@@ -1,0 +1,1433 @@
+):
++  from PySide6.QtWidgets import QLabel
++  for language in ('ko','en'):
++   folder=tempfile.TemporaryDirectory();self.addCleanup(folder.cleanup)
++   settings=Settings(folder.name);settings.values.update(language=language,text_scale=150,ui_theme='dark');settings.save()
++   for restart in (False,True):
++    with self.subTest(language=language,restart=restart):
++     other=Controller(Settings(folder.name),start_worker=False,start_usage=False);self.addCleanup(other.close)
++     other.window.show();other.window.resize(800,600);APP.processEvents()
++     controls=[other.window.language_combo,other.orbit29.theme_combo,other.orbit29.text_size]
++     controls += other.orbit29.preferences.findChildren(QLabel)
++     for widget in controls:
++      self.assertEqual(QFontInfo(widget.font()).pixelSize(),20)
++      self.assertLessEqual(widget.fontMetrics().height(),widget.height())
++     self.assertEqual(Settings(folder.name).values['text_scale'],150)
++     other.close();APP.processEvents()
++
++ def test_new_row_inherits_unscaled_font_at_150_without_multiplication(self):
++  from PySide6.QtWidgets import QLabel
++  self.c.orbit29.option('text_scale',150)
++  label=QLabel('합성 새 행',self.c.orbit29.preferences)
++  theme.set_ui_style(label,'color:#193c36;');label.ensurePolished();APP.processEvents()
++  self.assertEqual(QFontInfo(label.font()).pixelSize(),20)
++  self.c.orbit29.apply_text_size();APP.processEvents()
++  self.assertEqual(label.property('baseFont31'),13);self.assertEqual(QFontInfo(label.font()).pixelSize(),20)
++  self.c.orbit29.option('text_scale',100);self.assertEqual(QFontInfo(label.font()).pixelSize(),13)
++  self.c.orbit29.option('text_scale',150);self.assertEqual(QFontInfo(label.font()).pixelSize(),20)
++
++  self.c.update_usage({'rows':[{'bucket':'Synthetic Codex','period':'주간','remaining':43.25,'resets_at':None}],
++                       'stale':False,'busy':False,'checked_at':1,'status':'합성 한도 예시'})
++  self.c.orbit29.open_page(1);self.c.window.show();APP.processEvents()
++  number=self.c.window.usage_rows_layout.itemAt(3).widget()
++  self.assertEqual(QFontInfo(number.font()).pixelSize(),63)
++  self.c.orbit29.option('text_scale',100);APP.processEvents();self.assertEqual(QFontInfo(number.font()).pixelSize(),42)
++  self.c.orbit29.option('text_scale',150);APP.processEvents();self.assertEqual(QFontInfo(number.font()).pixelSize(),63)
++
++ def test_history_detail_fits_viewport_and_keeps_full_evidence_when_resized(self):
++  from PySide6.QtTest import QTest
++  from PySide6.QtGui import QTextCursor
++  import json
++  w=self.c.window
++  event={'id':'synthetic-responsive-history','target':'synthetic-responsive-history','kind':'settings',
++         'chat_name':'합성 긴 제목과 모델 변경 기록을 끝까지 확인합니다. '*4,
++         'task_summary':'Synthetic recorded task with a readable explanation. '*5,
++         'before':{'model':'gpt-6.1-sol','effort':'medium'},'after':{'model':'gpt-6-astra','effort':'high'},
++         'reason':'공개 설명의 줄바꿈과 마지막 줄을 확인합니다. '*30+'마지막 합성 이유 문장'}
++  w.add_event(event);self.c.show();w.evidence_toggle.setChecked(True)
++  for language in ('ko','en'):
++   self.c.set_language(language)
++   for scale in (100,150):
++    self.c.orbit29.option('text_scale',scale)
++    for width,height in ((800,600),(1400,900)):
++     with self.subTest(language=language,scale=scale,width=width):
++      w.resize(width,height);QTest.qWait(35)
++      scroll=w.history_detail_scroll;panel=scroll.widget();split=w.history.parentWidget()
++      measured={'split':split.width(),'viewport':scroll.viewport().width(),'panel':panel.width(),'panel_min':panel.minimumSizeHint().width(),'card':w.card.width(),'card_min':w.card.minimumSizeHint().width()}
++      self.assertLessEqual(panel.width(),scroll.viewport().width(),json.dumps(measured))
++      self.assertEqual(scroll.horizontalScrollBar().maximum(),0)
++      self.assertEqual(split.orientation(),Qt.Orientation.Vertical if width==800 else Qt.Orientation.Horizontal)
++      self.assertEqual(w.history.currentItem().data(Qt.ItemDataRole.UserRole)['id'],event['id'])
++      if width==800:
++       self.c.set_language('en' if language=='ko' else 'ko');QTest.qWait(15)
++       self.assertEqual(split.orientation(),Qt.Orientation.Vertical)
++       self.c.set_language(language);QTest.qWait(15)
++       self.assertEqual(split.orientation(),Qt.Orientation.Vertical)
++      for label in (w.chat_title,w.change_heading,w.task_value,w.reason_value,w.model_previous,w.model_current,w.effort_previous,w.effort_current):
++       self.assertGreaterEqual(label.height(),label.heightForWidth(label.width()),label.text())
++       left=label.mapTo(scroll.viewport(),label.rect().topLeft()).x()
++       self.assertGreaterEqual(left,0);self.assertLessEqual(left+label.width(),scroll.viewport().width(),label.text())
++      scroll.ensureWidgetVisible(w.detail);scroll.verticalScrollBar().setValue(scroll.verticalScrollBar().maximum())
++      cursor=w.detail.textCursor();cursor.movePosition(QTextCursor.MoveOperation.End);w.detail.setTextCursor(cursor);w.detail.ensureCursorVisible();QTest.qWait(10)
++      self.assertIn(event['reason'],w.detail.toPlainText())
++      self.assertTrue(w.detail.viewport().rect().intersects(w.detail.cursorRect()))
+diff --git "a/history/47\354\260\250/source/tests/test_ui_smoke32.py" "b/history/47\354\260\250/source/tests/test_ui_smoke32.py"
+new file mode 100644
+index 0000000..602e871
+--- /dev/null
++++ "b/history/47\354\260\250/source/tests/test_ui_smoke32.py"
+@@ -0,0 +1,37 @@
++"""화면 검사 모드가 기존 자료나 일반 실행 옵션에 접근하지 않는지 확인합니다."""
++from pathlib import Path
++from types import SimpleNamespace
++import sys
++import tempfile
++import unittest
++sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
++from ui_smoke32 import prepare_directory
++
++class UiSmokeBoundary32Tests(unittest.TestCase):
++    def test_explicit_new_directory_creates_only_synthetic_marker(self):
++        with tempfile.TemporaryDirectory() as parent:
++            path = Path(parent) / '새검사'
++            self.assertEqual(prepare_directory(SimpleNamespace(data_dir=path), ['--ui-smoke-test','--data-dir',str(path)]), path)
++            self.assertEqual(sorted(p.name for p in path.iterdir()), ['합성검사전용.json'])
++    def test_default_directory_is_rejected_without_creating_files(self):
++        with tempfile.TemporaryDirectory() as parent:
++            path = Path(parent) / '없는폴더'
++            with self.assertRaises(ValueError):
++                prepare_directory(SimpleNamespace(data_dir=path), ['--ui-smoke-test'])
++            self.assertFalse(path.exists())
++    def test_existing_directory_and_original_bytes_are_preserved(self):
++        with tempfile.TemporaryDirectory() as parent:
++            path = Path(parent); original = path / '사용자원본.txt'; original.write_bytes(b'original')
++            with self.assertRaises(ValueError):
++                prepare_directory(SimpleNamespace(data_dir=path), ['--data-dir',str(path)])
++            self.assertEqual(original.read_bytes(), b'original')
++            self.assertEqual(len(list(path.iterdir())), 1)
++    def test_sessions_account_and_external_report_options_are_rejected(self):
++        with tempfile.TemporaryDirectory() as parent:
++            for name in ('sessions','usage_smoke_test','smoke_test','smoke_report','show_details','show_event'):
++                with self.subTest(option=name):
++                    path = Path(parent) / name
++                    args = SimpleNamespace(data_dir=path, **{name: True})
++                    with self.assertRaises(ValueError):
++                        prepare_directory(args, ['--data-dir',str(path)])
++                    self.assertFalse(path.exists())
+diff --git "a/history/47\354\260\250/source/tests/test_unknown_fields.py" "b/history/47\354\260\250/source/tests/test_unknown_fields.py"
+new file mode 100644
+index 0000000..0d0acfb
+--- /dev/null
++++ "b/history/47\354\260\250/source/tests/test_unknown_fields.py"
+@@ -0,0 +1,16 @@
++"""개별 모델·추론 필드의 미확인을 화면에서 명시하는 검사."""
++from pathlib import Path
++import sys,unittest
++sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
++from app import model_label,model_card_label
++class UnknownFieldsTests(unittest.TestCase):
++ def test_null_fields_are_not_rendered_as_python_none(self):
++  for function in (model_label,model_card_label):
++   value=function({'model':None,'effort':None})
++   self.assertNotIn('None',value)
++   self.assertEqual(value.count('확인 불가'),2)
++ def test_exact_known_values_remain_visible(self):
++  for function in (model_label,model_card_label):
++   value=function({'model':'gpt-6.1-sol','effort':'high'})
++   self.assertIn('gpt-6.1-sol',value)
++   self.assertIn('high',value)
+diff --git "a/history/47\354\260\250/source/tests/test_update37.py" "b/history/47\354\260\250/source/tests/test_update37.py"
+new file mode 100644
+index 0000000..c595475
+--- /dev/null
++++ "b/history/47\354\260\250/source/tests/test_update37.py"
+@@ -0,0 +1,147 @@
++"""37차 변경 경로만 합성 자료로 검사하며 실제 설치·네트워크는 사용하지 않습니다."""
++import json
++import sys
++import unittest
++from pathlib import Path
++from types import SimpleNamespace
++from unittest.mock import patch
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
++sys.path.insert(0, str(Path(__file__).resolve().parent))
++from test_safe_update29 import SafeUpdateTests
++import safe_update as update
++
++
++class Update37Tests(unittest.TestCase):
++    setUp = SafeUpdateTests.setUp
++    metadata = SafeUpdateTests.metadata
++    checked = SafeUpdateTests.checked
++    staged = SafeUpdateTests.staged
++    plan = SafeUpdateTests.plan
++    assert_personal_data_preserved = SafeUpdateTests.assert_personal_data_preserved
++
++    def test_disk_requirement_uses_staging_volume_before_network(self):
++        release = self.checked()
++        required = release['size'] * 3 + 64 * 1024 * 1024
++        with patch('safe_update.shutil.disk_usage', return_value=SimpleNamespace(free=required - 1)) as disk, \
++             patch('safe_update.fetch_bytes') as fetch:
++            with self.assertRaises(update.UpdateError):
++                self.updater.stage(release)
++            fetch.assert_not_called()
++            self.assertTrue(Path(disk.call_args.args[0]).is_relative_to(update._stage_root()))
++        phases = []
++        with patch('safe_update.shutil.disk_usage', return_value=SimpleNamespace(free=required)), \
++             patch('safe_update.fetch_bytes', return_value=self.body):
++            self.updater.stage(release, progress=phases.append)
++        self.assertEqual(phases, ['download', 'verify'])
++        self.assert_personal_data_preserved()
++
++    def test_receipt_allowed_fields_and_bounded_reader(self):
++        self.assertTrue(update._record_update_result(self.data, '3.7.0', 'updated'))
++        self.assertEqual(set(update.read_update_result(self.data)), {'status', 'time', 'version'})
++        path = self.data / 'update-result.json'
++        good = json.loads(path.read_text(encoding='utf-8'))
++        for bad in ({**good, 'path': 'private'}, {**good, 'error': 'secret'},
++                    {**good, 'time': 'yesterday'}, {**good, 'version': '../private'}):
++            path.write_text(json.dumps(bad), encoding='utf-8')
++            self.assertEqual(update.read_update_result(self.data), {})
++        path.write_bytes(b' ' * 16385)
++        self.assertEqual(update.read_update_result(self.data), {})
++
++    def test_receipt_reparse_point_is_rejected_without_following(self):
++        update._record_update_result(self.data, '3.7.0', 'updated')
++        plan = self.plan()
++        original = Path.lstat
++        def attributes(path):
++            info = original(path)
++            if path == self.data:
++                return SimpleNamespace(st_mode=info.st_mode, st_file_attributes=0x400)
++            return info
++        with patch.object(Path, 'lstat', attributes):
++            self.assertEqual(update.read_update_result(self.data), {})
++            self.assertFalse(update._record_update_result(self.data, '3.7.0', 'failed', 'apply_failed'))
++            with patch('safe_update._write_json') as writer:
++                result = update.apply_update_plan(plan, wait_for_parent=lambda pid: None,
++                                                 smoke=lambda *args: False, restart=lambda *args: True)
++                self.assertTrue(result['rollback_restarted'])
++                writer.assert_not_called()
++        self.assertEqual(self.updater.data_directory, self.data.absolute())
++
++    def test_rollback_receipt_distinguishes_recovered_start(self):
++        result = update.apply_update_plan(self.plan(), wait_for_parent=lambda pid: None,
++                                         smoke=lambda *args: False, restart=lambda *args: True)
++        self.assertTrue(result['rollback_restarted'])
++        receipt = update.read_update_result(self.data)
++        self.assertEqual((receipt['status'], receipt['error']), ('rolled_back', 'smoke_failed'))
++        self.assertEqual(self.exe.read_bytes(), self.old)
++        self.assert_personal_data_preserved()
++
++    def test_rollback_start_failure_is_not_successful_recovery(self):
++        result = update.apply_update_plan(self.plan(), wait_for_parent=lambda pid: None,
++                                         smoke=lambda *args: False, restart=lambda *args: False)
++        self.assertFalse(result['rollback_restarted'])
++        receipt = update.read_update_result(self.data)
++        self.assertEqual((receipt['status'], receipt['error']), ('failed', 'rollback_restart_failed'))
++        self.assertEqual(self.exe.read_bytes(), self.old)
++
++    def test_receipt_write_failure_never_blocks_rollback_or_masks_original(self):
++        plan = self.plan()
++        with patch('safe_update._write_json', side_effect=OSError('제어된 기록 실패')):
++            result = update.apply_update_plan(plan, wait_for_parent=lambda pid: None,
++                                             smoke=lambda *args: False, restart=lambda *args: True)
++        self.assertTrue(result['rollback_restarted'])
++        self.assertEqual(self.exe.read_bytes(), self.old)
++        (plan.parent / 'previous.exe').unlink(missing_ok=True)
++        error = OSError('원래 부모 대기 실패')
++        def fail(pid):
++            raise error
++        with patch('safe_update._write_json', side_effect=OSError('제어된 기록 실패')):
++            with self.assertRaises(OSError) as raised:
++                update.apply_update_plan(plan, wait_for_parent=fail)
++        self.assertIs(raised.exception, error)
++
++    def test_dialog_version_plaintext_result_and_verified_copy(self):
++        from PySide6.QtWidgets import QApplication, QWidget
++        from PySide6.QtCore import QEvent
++        import update_widgets as widgets
++        app = QApplication.instance() or QApplication([])
++        window = QWidget()
++        controller = SimpleNamespace(window=window, settings=SimpleNamespace(directory=self.data), request_quit=lambda: None)
++        update._record_update_result(self.data, '3.7.0', 'failed', 'restart_failed')
++        dialog = widgets.UpdateDialog(controller)
++        from app_version import VERSION
++        self.assertEqual(widgets.VERSION, VERSION)
++        self.assertIn('3.7.0', dialog.label.text())
++        self.assertFalse(dialog.copy_button.isVisible())
++        with patch.object(widgets.QDesktopServices, 'openUrl') as open_url:
++            dialog.open_release()
++            self.assertEqual(open_url.call_args.args[0].toString(), widgets.RELEASES_URL)
++        dialog.release = self.checked()
++        dialog.retranslate()
++        self.assertIn('MB', dialog.label.text())
++        dialog.stage_kind = 'stage'
++        dialog.handle_result(self.staged(), None)
++        dialog.copy_sha()
++        self.assertEqual(app.clipboard().text(), dialog.staged['sha256'])
++        dialog.error_text = '<b>원문</b>'
++        dialog.retranslate()
++        dialog.details_button.setChecked(True)
++        self.assertEqual(dialog.error_details.toPlainText(), '<b>원문</b>')
++        dialog.busy = True
++        event = QEvent(QEvent.Type.Close)
++        dialog.closeEvent(event)
++        self.assertFalse(event.isAccepted())
++        dialog.busy = False
++        dialog.close()
++        reopened = widgets.UpdateDialog(controller)
++        self.assertEqual(reopened.recent_result['status'], 'failed')
++        self.assert_personal_data_preserved()
++        reopened.close()
++        window.close()
++
++
++# 원래 검사 클래스를 이 모듈의 unittest 수집 대상에서 제외합니다.
++del SafeUpdateTests
++
++if __name__ == '__main__':
++    unittest.main()
+diff --git "a/history/47\354\260\250/source/tests/test_usability_repairs.py" "b/history/47\354\260\250/source/tests/test_usability_repairs.py"
+new file mode 100644
+index 0000000..f269193
+--- /dev/null
++++ "b/history/47\354\260\250/source/tests/test_usability_repairs.py"
+@@ -0,0 +1,127 @@
++"""새 캡처에서 확인한 제목·MD 공간과 의도한 감시 재시작의 회귀 검사입니다."""
++from pathlib import Path
++import sys
++import tempfile
++import unittest
++from types import SimpleNamespace
++from unittest.mock import patch
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
++from PySide6.QtCore import QRect, QThread
++from PySide6.QtTest import QTest
++from PySide6.QtWidgets import QApplication, QMessageBox, QScrollArea
++from app import Controller, Monitor, Settings
++from qt_test_support import cleanup_qt_widgets
++from theme import apply_theme
++from typography import app_font
++
++
++class SlowStoppingMonitor(Monitor):
++    paths = []
++
++    def __init__(self, sessions, directory):
++        super().__init__(sessions, directory)
++        self.paths.append(str(sessions))
++
++    def run(self):
++        while not self.isInterruptionRequested():
++            QThread.msleep(2)
++        QThread.msleep(40)
++
++
++class UsabilityRepairTests(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        cls.qt = QApplication.instance() or QApplication([])
++        cls.original_font = cls.qt.font()
++        # 실제 앱의 font-load 단계처럼 창의 첫 글자 치수 계산 전에 번들 글꼴을 준비합니다.
++        apply_theme()
++        cls.qt.setFont(app_font())
++
++    @classmethod
++    def tearDownClass(cls):
++        cls.qt.setFont(cls.original_font)
++
++    def setUp(self):
++        self.addCleanup(cleanup_qt_widgets, self)
++        self.folder = tempfile.TemporaryDirectory()
++        self.addCleanup(self.folder.cleanup)
++        self.controller = Controller(Settings(self.folder.name), start_worker=False, start_usage=False)
++        self.addCleanup(self.close_controller)
++
++    def close_controller(self):
++        worker = self.controller.monitor
++        self.controller.close()
++        if worker is not None:
++            self.assertTrue(worker.wait(2000))
++
++    def test_long_notice_title_uses_real_width_and_preserves_full_event(self):
++        title = '긴 채팅 제목의 줄바꿈과 가독성을 확인하는 프로젝트 · ' * 6
++        rect = QRect(0, 0, 1000, 1000)
++        with patch('app.QApplication.screenAt', return_value=SimpleNamespace(availableGeometry=lambda: rect)):
++            self.controller.receive({'id': 'long', 'target': 'target', 'chat_name': title,
++                                     'before': {'model': 'a', 'effort': 'medium'},
++                                     'after': {'model': 'b', 'effort': 'high'}})
++        card = self.controller.notice
++        self.assertEqual(card.title.text(), title)
++        self.assertGreaterEqual(card.title.height(), card.title.heightForWidth(card.title.width()))
++        self.assertEqual(card.notice_event['chat_name'], title)
++        self.assertTrue(rect.contains(card.geometry()))
++
++    def test_extreme_title_is_explicitly_shortened_inside_small_screen_and_refreshes(self):
++        rect = QRect(0, 0, 700, 400)
++        title = '화면을 넘는 긴 제목과 원문 보존 · ' * 60
++        with patch('app.QApplication.screenAt', return_value=SimpleNamespace(availableGeometry=lambda: rect)):
++            self.controller.receive({'id': 'huge', 'target': 'target', 'chat_name': title,
++                                     'after': {'model': 'm', 'effort': 'medium'}})
++            card = self.controller.notice
++            self.assertTrue(card.title.text().endswith('…'))
++            self.assertEqual(card.title.toolTip(), title)
++            self.assertEqual(card.notice_event['chat_name'], title)
++            self.assertGreaterEqual(card.title.height(), card.title.heightForWidth(card.title.width()))
++            self.assertTrue(rect.contains(card.geometry()))
++            self.controller.refresh_history([{**card.notice_event, 'chat_name': '짧아진 제목'}])
++            self.assertEqual(card.title.text(), '짧아진 제목')
++            self.assertTrue(rect.contains(card.geometry()))
++
++
++    def start_slow_monitor(self):
++        root = Path(self.folder.name)
++        for name in ('first', 'second', 'final'):
++            (root / name).mkdir(exist_ok=True)
++        self.controller.settings.values['sessions'] = str(root / 'first')
++        SlowStoppingMonitor.paths = []
++        self.controller.start_monitor()
++        return self.controller.monitor
++
++    def test_settings_restart_waits_for_finished_once_uses_latest_path_and_no_retry_budget(self):
++        c = self.controller
++        with patch('app.Monitor', SlowStoppingMonitor):
++            old = self.start_slow_monitor()
++            c.monitor_retries = 3
++            for name in ('second', 'final'):
++                c.settings.values['sessions'] = str(Path(self.folder.name) / name)
++                self.assertFalse(c.start_monitor())
++            self.assertIs(c.monitor, old)
++            self.assertTrue(old.isInterruptionRequested())
++            for _ in range(100):
++                QTest.qWait(5)
++                if c.monitor is not old:
++                    break
++            self.assertIsNot(c.monitor, old)
++            self.assertEqual(SlowStoppingMonitor.paths, [str(Path(self.folder.name) / 'first'),
++                                                       str(Path(self.folder.name) / 'final')])
++            self.assertEqual(c.monitor_retries, 3)
++            self.assertFalse(c.monitor_retry_timer.isActive())
++            self.assertIn('준비', c.window.summary.text())
++
++    def test_closing_cancels_pending_settings_restart(self):
++        c = self.controller
++        with patch('app.Monitor', SlowStoppingMonitor):
++            old = self.start_slow_monitor()
++            self.assertFalse(c.start_monitor())
++            c.close()
++            self.assertTrue(old.wait(2000))
++            QTest.qWait(10)
++            self.assertEqual(len(SlowStoppingMonitor.paths), 1)
++            self.assertFalse(getattr(c, 'monitor_restart_pending', False))
+diff --git "a/history/47\354\260\250/source/tests/test_usage.py" "b/history/47\354\260\250/source/tests/test_usage.py"
+new file mode 100644
+index 0000000..20e568e
+--- /dev/null
++++ "b/history/47\354\260\250/source/tests/test_usage.py"
+@@ -0,0 +1,306 @@
++"""계정 한도 정규화와 읽기 전용 비동기 연결의 경계 검사."""
++import importlib.util
++import json
++from pathlib import Path
++import sys
++import tempfile
++import unittest
++from unittest.mock import patch
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
++from PySide6.QtCore import QProcess
++from PySide6.QtWidgets import QApplication
++from qt_test_support import cleanup_qt_widgets
++
++AVAILABLE = importlib.util.find_spec('usage') is not None
++if AVAILABLE:
++    from usage import UsageClient, normalize_limits, reset_label, discover_codex
++
++
++def window(used=19, minutes=10080, reset=1793431262):
++    return {'usedPercent': used, 'windowDurationMins': minutes, 'resetsAt': reset}
++
++
++def result(used=19):
++    return {'rateLimits': {'limitId': 'codex', 'primary': window(used), 'secondary': None}}
++
++
++class FeaturePresence(unittest.TestCase):
++    def test_readonly_usage_feature_exists(self):
++        self.assertTrue(AVAILABLE, '계정 한도 조회 모듈이 아직 없습니다.')
++
++
++@unittest.skipUnless(AVAILABLE, '최초 RED 이후 구현할 기능')
++class UsageTests(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        cls.app = QApplication.instance() or QApplication([])
++
++    def setUp(self):
++        self.addCleanup(cleanup_qt_widgets, self)
++
++    def test_weekly_only_does_not_invent_five_hour_window(self):
++        rows = normalize_limits(result())
++        self.assertEqual(len(rows), 1)
++        self.assertEqual((rows[0]['period'], rows[0]['remaining']), ('주간', 81))
++        self.assertIn('2026.10.31 16:21:02 KST', reset_label(rows[0]['resets_at']))
++
++    def test_multibucket_preferred_to_legacy(self):
++        value = result(99)
++        value['rateLimitsByLimitId'] = {
++            'codex': {'primary': window(20, 300), 'secondary': window(40)},
++            'other': {'primary': window(10, 60), 'secondary': None}}
++        rows = normalize_limits(value)
++        self.assertEqual([(r['bucket'], r['period'], r['remaining']) for r in rows],
++                         [('codex', '5시간', 80), ('codex', '주간', 60), ('other', '60분', 90)])
++
++    def test_empty_multibucket_does_not_restore_old_legacy(self):
++        self.assertEqual(normalize_limits({**result(), 'rateLimitsByLimitId': {}}), [])
++
++    def test_missing_and_invalid_values_stay_unknown(self):
++        for bad in (None, True, False, float('nan'), float('inf'), '20'):
++            with self.subTest(bad=bad):
++                rows = normalize_limits(result(bad))
++                self.assertIsNone(rows[0]['remaining'])
++        self.assertEqual(normalize_limits({}), [])
++        self.assertEqual(normalize_limits({'rateLimits': None}), [])
++
++    def test_clamp_and_unknown_duration_and_reset(self):
++        self.assertEqual(normalize_limits(result(-5))[0]['remaining'], 100)
++        self.assertEqual(normalize_limits(result(101))[0]['remaining'], 0)
++        row = normalize_limits({'rateLimits': {'primary': window(0, None, True)}})[0]
++        self.assertEqual(row['period'], '기간 미확인')
++        self.assertEqual(reset_label(row['resets_at']), '초기화 미확인')
++
++    def test_oversized_json_integer_is_unknown_in_all_numeric_fields_and_ui(self):
++        from app import Controller, Settings
++        enormous = 10 ** 400
++        with tempfile.TemporaryDirectory() as name:
++            c = Controller(Settings(name), start_worker=False)
++            try:
++                value = result()
++                value['rateLimits']['primary']['usedPercent'] = enormous
++                value['rateLimits']['primary']['windowDurationMins'] = enormous
++                value['rateLimits']['primary']['resetsAt'] = enormous
++                decoded = json.loads(json.dumps(value))
++                row = normalize_limits(decoded)[0]
++                self.assertIsNone(row['remaining'])
++                self.assertEqual(row['period'], '기간 미확인')
++                self.assertIsNone(row['resets_at'])
++                self.assertEqual(reset_label(enormous), '초기화 미확인')
++                c.update_usage({'rows': [row], 'busy': False, 'stale': False, 'checked_at': 1792830645, 'status': '조회 완료'})
++                self.assertEqual(c.orbit.usage_badge, '—')
++                self.assertIn('미확인', c.window.usage_values.text())
++            finally:
++                c.close()
++
++    def make_client(self):
++        client = UsageClient()
++        self.addCleanup(client.close)
++        client.ready = True
++        # 외부 인증/네트워크 프로세스만 대체하고 실제 인코딩/상태/파서를 검사합니다.
++        captured = []
++        self.patch = patch.object(client.process, 'write', side_effect=lambda data: captured.append(bytes(data)) or len(data))
++        self.patch.start()
++        self.addCleanup(self.patch.stop)
++        self.addCleanup(client.close)
++        return client, captured
++
++    def reply(self, client, value):
++        client.feed_bytes((json.dumps(value, ensure_ascii=False) + '\n').encode('utf-8'))
++
++    def test_initialize_handshake_then_only_read_and_duplicate_suppression(self):
++        c, sent = self.make_client()
++        c.ready = False
++        c._started()
++        initial = json.loads(sent[0])
++        self.assertEqual(initial['method'], 'initialize')
++        self.reply(c, {'id': initial['id'], 'result': {'userAgent': 'test'}})
++        self.assertEqual([json.loads(v)['method'] for v in sent],
++                         ['initialize', 'initialized', 'account/rateLimits/read'])
++        self.assertFalse(c.refresh())
++        self.assertEqual(len(sent), 3)
++        self.reply(c, {'id': json.loads(sent[-1])['id'], 'result': result()})
++        self.assertEqual(c.snapshot['rows'][0]['remaining'], 81)
++        self.assertFalse(c.snapshot['stale'])
++
++    def test_partial_physical_lf_and_unicode_separator(self):
++        c, sent = self.make_client()
++        c.refresh()
++        value = result()
++        value['rateLimits']['limitName'] = '버킷\u0085이름'
++        data = (json.dumps({'id': json.loads(sent[-1])['id'], 'result': value}, ensure_ascii=False) + '\n').encode()
++        for part in (data[:20], data[20:-1]):
++            c.feed_bytes(part)
++            self.assertTrue(c.snapshot['busy'])
++        c.feed_bytes(data[-1:])
++        self.assertEqual(c.snapshot['rows'][0]['remaining'], 81)
++
++    def test_auth_error_is_sanitized_and_prior_values_marked_stale(self):
++        c, sent = self.make_client()
++        c.refresh()
++        self.reply(c, {'id': json.loads(sent[-1])['id'], 'result': result()})
++        c.refresh()
++        self.reply(c, {'id': json.loads(sent[-1])['id'], 'error': {'code': -32001, 'message': 'Unauthorized secret@example.com'}})
++        self.assertTrue(c.snapshot['stale'])
++        self.assertIn('로그인', c.snapshot['status'])
++        self.assertNotIn('secret@', json.dumps(c.snapshot))
++        self.assertEqual(c.snapshot['rows'][0]['remaining'], 81)
++
++    def test_timeout_preserves_old_value_as_delayed(self):
++        c, sent = self.make_client()
++        c.refresh()
++        self.reply(c, {'id': json.loads(sent[-1])['id'], 'result': result()})
++        c.refresh()
++        c._timeout()
++        self.assertTrue(c.snapshot['stale'])
++        self.assertFalse(c.snapshot['busy'])
++        self.assertIn('시간', c.snapshot['status'])
++
++    def test_unknown_ids_and_unrelated_notifications_do_not_complete_read(self):
++        c, sent = self.make_client()
++        c.refresh()
++        self.reply(c, {'id': 500, 'result': result(90)})
++        self.reply(c, {'method': 'thread/started', 'params': result(90)})
++        self.assertTrue(c.snapshot['busy'])
++        self.assertEqual(c.snapshot['rows'], [])
++
++    def test_updated_merges_single_bucket_without_losing_other_windows(self):
++        c, sent = self.make_client()
++        c.refresh()
++        value = {'rateLimitsByLimitId': {'codex': {'primary': window()}, 'other': {'primary': window(10, 60)}}}
++        self.reply(c, {'id': json.loads(sent[-1])['id'], 'result': value})
++        self.reply(c, {'method': 'account/rateLimits/updated', 'params': result(30)})
++        self.assertEqual([(r['bucket'], r['remaining']) for r in c.snapshot['rows']], [('codex', 70), ('other', 90)])
++
++    def test_account_change_removes_previous_account_values(self):
++        c, sent = self.make_client()
++        c.refresh()
++        self.reply(c, {'id': json.loads(sent[-1])['id'], 'result': result()})
++        self.reply(c, {'method': 'account/updated', 'params': {'authMode': None}})
++        self.assertEqual(c.snapshot['rows'], [])
++        self.assertTrue(c.snapshot['stale'])
++
++    def test_startup_account_notification_does_not_disconnect_and_discards_old_read(self):
++        c, sent = self.make_client()
++        c.refresh()
++        old_id = json.loads(sent[-1])['id']
++        self.reply(c, {'method': 'account/updated', 'params': {'authMode': 'chatgpt'}})
++        self.assertFalse(c.failed_connection, '초기 계정 통지로 정상 연결을 끊으면 안 됩니다.')
++        self.reply(c, {'id': old_id, 'result': result(10)})
++        self.assertEqual(c.snapshot['rows'], [])
++        self.assertEqual(json.loads(sent[-1])['method'], 'account/rateLimits/read')
++        self.assertNotEqual(json.loads(sent[-1])['id'], old_id)
++        self.reply(c, {'id': json.loads(sent[-1])['id'], 'result': result(30)})
++        self.assertEqual(c.snapshot['rows'][0]['remaining'], 70)
++
++    def test_previous_account_error_is_discarded_before_error_handler(self):
++        c, sent = self.make_client()
++        c.refresh()
++        previous = json.loads(sent[-1])['id']
++        self.reply(c, {'method': 'account/updated', 'params': {'authMode': 'chatgpt'}})
++        self.reply(c, {'id': previous, 'error': {'code': -32001, 'message': 'Unauthorized'}})
++        self.assertFalse(c.failed_connection, '구계정 오류는 현재 연결의 오류가 아닙니다.')
++        self.assertEqual(c.snapshot['rows'], [])
++        self.assertTrue(c.snapshot['busy'])
++        current = json.loads(sent[-1])['id']
++        self.assertNotEqual(current, previous)
++        self.reply(c, {'id': current, 'result': result(40)})
++        self.assertEqual(c.snapshot['rows'][0]['remaining'], 60)
++
++    def test_account_notice_during_initialize_still_completes_handshake(self):
++        c, sent = self.make_client()
++        c.ready = False
++        c._started()
++        initial = json.loads(sent[-1])['id']
++        self.reply(c, {'method': 'account/updated', 'params': {'authMode': 'chatgpt'}})
++        self.reply(c, {'id': initial, 'result': {'userAgent': 'fixture'}})
++        self.assertTrue(c.ready)
++        self.assertEqual([json.loads(v)['method'] for v in sent],
++                         ['initialize', 'initialized', 'account/rateLimits/read'])
++
++    def test_kill_error_does_not_overwrite_first_failure(self):
++        c, _ = self.make_client()
++        c._timeout()
++        original = c.snapshot['status']
++        c._process_error(QProcess.ProcessError.Crashed)
++        self.assertEqual(c.snapshot['status'], original)
++
++    def test_partial_update_never_publishes_other_stale_bucket_as_current(self):
++        c, sent = self.make_client()
++        c.refresh()
++        self.reply(c, {'id': json.loads(sent[-1])['id'], 'result': {
++            'rateLimitsByLimitId': {'codex': {'primary': window()}, 'other': {'primary': window(60, 300)}}}})
++        c._publish(stale=True, status='조회 지연')
++        events = []
++        c.changed.connect(lambda value: events.append(value))
++        self.reply(c, {'method': 'account/rateLimits/updated', 'params': result(30)})
++        self.assertTrue(events)
++        self.assertTrue(all(value['stale'] for value in events), '다른 버킷의 낡은 수치가 순간적으로 현재값으로 발행됐습니다.')
++        self.assertEqual(c.snapshot['rows'][0]['remaining'], 70)
++
++    def test_oversized_and_invalid_utf8_fail_closed(self):
++        for payload in (b'x' * (1024 * 1024 + 1), b'\xff\n', b'{bad}\n'):
++            with self.subTest(length=len(payload)):
++                c, sent = self.make_client()
++                c.refresh()
++                c.feed_bytes(payload)
++                self.assertTrue(c.snapshot['stale'])
++                self.assertFalse(c.snapshot['busy'])
++                self.assertEqual(c.snapshot['rows'], [])
++
++    def test_connection_end_and_close_block_more_requests(self):
++        c, sent = self.make_client()
++        c.refresh()
++        c._finished(1, QProcess.ExitStatus.NormalExit)
++        self.assertTrue(c.snapshot['stale'])
++        c.close()
++        before = len(sent)
++        self.assertFalse(c.refresh())
++        self.assertEqual(len(sent), before)
++        self.assertFalse(c.poll_timer.isActive())
++
++    def test_retry_is_bounded_after_repeated_failures(self):
++        c, _ = self.make_client()
++        c.enabled = True
++        starts = []
++        with patch.object(c, '_launch', side_effect=lambda: starts.append(True)):
++            for _ in range(8):
++                c._failed('조회 실패')
++                c.retry_timer.stop()
++                c._retry()
++        self.assertLessEqual(len(starts), 3)
++        self.assertTrue(c.snapshot['stale'])
++
++    def test_discovery_override_is_explicit_and_invalid_override_not_silently_ignored(self):
++        with tempfile.TemporaryDirectory() as name:
++            file = Path(name) / 'codex.exe'
++            file.write_bytes(b'fixture')
++            self.assertEqual(discover_codex(str(file)), str(file))
++            self.assertIsNone(discover_codex(str(file.with_name('absent.exe'))))
++
++    def test_usage_panel_stale_badge_refresh_and_no_background_for_smoke(self):
++        from app import Controller, Settings
++        with tempfile.TemporaryDirectory() as name:
++            c = Controller(Settings(name), start_worker=False)
++            try:
++                self.assertEqual(c.usage.process.state(), QProcess.ProcessState.NotRunning)
++                value = {'rows': normalize_limits(result()), 'checked_at': 1792830645,
++                         'status': '조회 완료', 'busy': False, 'stale': False}
++                c.update_usage(value)
++                self.assertEqual(c.orbit.usage_badge, '81.0%')
++                self.assertIn('주간', c.window.usage_values.text())
++                self.assertNotIn('5시간', c.window.usage_values.text())
++                self.assertTrue(c.window.usage_refresh.isEnabled())
++                c.update_usage({**value, 'stale': True, 'status': '조회 시간 초과'})
++                self.assertEqual(c.orbit.usage_badge, '?')
++                self.assertIn('이전 조회', c.window.usage_values.text())
++                self.assertIn('지연', c.window.usage_status.text())
++                c.update_usage({**value, 'busy': True})
++                self.assertFalse(c.window.usage_refresh.isEnabled())
++            finally:
++                c.close()
++
++
++if __name__ == '__main__':
++    unittest.main()
+diff --git "a/history/47\354\260\250/source/tests/test_usage_frames.py" "b/history/47\354\260\250/source/tests/test_usage_frames.py"
+new file mode 100644
+index 0000000..034a6e6
+--- /dev/null
++++ "b/history/47\354\260\250/source/tests/test_usage_frames.py"
+@@ -0,0 +1,122 @@
++"""조형 팩의 무결성·제한 캐시·재생 시간과 자원 종료를 확인합니다."""
++import hashlib
++import json
++from pathlib import Path
++import struct
++import sys
++import tempfile
++import unittest
++from unittest.mock import patch
++import zipfile
++
++sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
++from PySide6.QtCore import QBuffer, QIODevice
++from PySide6.QtGui import QImage, QColor
++import usage_frames as usage
++
++
++class UsageFramesTests(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        cls.temp=tempfile.TemporaryDirectory(); cls.root=Path(cls.temp.name)
++        image=QImage(384,384,QImage.Format.Format_RGBA8888); image.fill(0)
++        image.setPixelColor(192,192,QColor(180,210,230,128))
++        buffer=QBuffer(); buffer.open(QIODevice.OpenModeFlag.WriteOnly); image.save(buffer,'PNG')
++        cls.png=bytes(buffer.data()); buffer.close()
++        cls.directory=cls.make_pack(cls.root/'valid')
++
++    @classmethod
++    def tearDownClass(cls):
++        usage.close_usage_frames(); cls.temp.cleanup()
++
++    @classmethod
++    def make_pack(cls,path,transform=None,raw=None):
++        path.mkdir()
++        with zipfile.ZipFile(path/'frames.zip','w',compression=zipfile.ZIP_STORED) as archive:
++            for index in range(360):
++                name=f'frame_{index:04d}.png'
++                if transform:name=transform(index,name)
++                archive.writestr(name,cls.png if raw is None else raw)
++        manifest={'schema_version':1,'width':384,'height':384,'fps':30,'period_seconds':12,'frame_count':360,
++                  'frame_pattern':'frame_{:04d}.png','archive':'frames.zip','geometry':'검사 fixture',
++                  'lighting':'검사 fixture','source':'검사 fixture',
++                  'archive_sha256':hashlib.sha256((path/'frames.zip').read_bytes()).hexdigest()}
++        (path/'manifest.json').write_text(json.dumps(manifest),encoding='utf-8')
++        return path
++
++    def tearDown(self):
++        usage.close_usage_frames()
++
++    def test_cache_loop_and_premultiplied(self):
++        pack=usage.UsageFrames(self.directory)
++        try:
++            self.assertEqual(pack.frame(0),pack.frame(12))
++            for index in range(40):pack.frame(index/30)
++            self.assertEqual(len(pack.cache),16)
++            self.assertLessEqual(pack.cache_bytes,16*384*384*4)
++            image=pack.frame(0)
++            self.assertEqual(image.format(),QImage.Format.Format_ARGB32_Premultiplied)
++            color=image.pixelColor(192,192)
++            self.assertEqual(color.alpha(),128)
++            for actual,expected in zip((color.red(),color.green(),color.blue()),(180,210,230)):
++                self.assertLessEqual(abs(actual-expected),1)
++            self.assertEqual(image.pixelColor(0,0).alpha(),0)
++        finally:pack.close()
++        self.assertIsNone(pack.archive); self.assertIsNone(pack._stream); self.assertFalse(pack.cache)
++        with self.assertRaises(usage.UsageAssetError):pack.frame(0)
++        pack.close()
++
++    def test_time_domain_and_exact_loop(self):
++        for value in (True,None,'1',float('nan'),float('inf'),-float('inf'),10**400):
++            with self.subTest(value=str(value)[:20]),self.assertRaises(usage.UsageAssetError):usage.UsageFrames.frame_index(value)
++        for value in (0,.5,3,11.5,-.5):
++            self.assertEqual(usage.UsageFrames.frame_index(value),usage.UsageFrames.frame_index(value+12))
++        self.assertEqual(usage.UsageFrames.frame_index(-1/30),359)
++
++    def test_single_shared_loader_and_reopen(self):
++        with patch.object(usage,'asset_directory',return_value=self.directory):
++            first=usage.preflight_usage_frames()
++            self.assertIs(first,usage.preflight_usage_frames())
++            self.assertEqual(usage.get_usage_frame(0),first.frame(0))
++            usage.close_usage_frames(); self.assertIsNone(first.archive)
++            second=usage.preflight_usage_frames(); self.assertIsNot(second,first)
++
++    def test_missing_hash_and_duplicate_contract_rejected(self):
++        with self.assertRaises(usage.UsageAssetError):usage.UsageFrames(self.root/'missing')
++        path=self.make_pack(self.root/'hash')
++        raw=(path/'manifest.json').read_text()
++        manifest=json.loads(raw); manifest['archive_sha256']='0'*64
++        (path/'manifest.json').write_text(json.dumps(manifest))
++        with self.assertRaisesRegex(usage.UsageAssetError,'SHA256'):usage.UsageFrames(path)
++        (path/'manifest.json').write_text(raw[:-1]+',"width":384}')
++        with self.assertRaisesRegex(usage.UsageAssetError,'중복'):usage.UsageFrames(path)
++        manifest=json.loads(raw); manifest['fps']=True
++        (path/'manifest.json').write_text(json.dumps(manifest))
++        with self.assertRaisesRegex(usage.UsageAssetError,'계약'):usage.UsageFrames(path)
++
++    def test_path_members_and_wrong_png_rejected(self):
++        path=self.make_pack(self.root/'traversal',lambda i,name:'../escape.png' if i==359 else name)
++        with self.assertRaisesRegex(usage.UsageAssetError,'목록'):usage.UsageFrames(path)
++        wrong=bytearray(self.png); wrong[16:20]=struct.pack('>I',192)
++        path=self.make_pack(self.root/'wrong',raw=bytes(wrong))
++        with self.assertRaisesRegex(usage.UsageAssetError,'RGBA'):usage.UsageFrames(path)
++
++    def test_last_frame_crc_is_checked_during_preflight(self):
++        path=self.make_pack(self.root/'crc')
++        with zipfile.ZipFile(path/'frames.zip') as archive:offset=archive.getinfo('frame_0359.png').header_offset
++        data=bytearray((path/'frames.zip').read_bytes()); name_len,extra_len=struct.unpack('<HH',data[offset+26:offset+30])
++        data[offset+30+name_len+extra_len+50]^=1
++        (path/'frames.zip').write_bytes(data)
++        manifest=json.loads((path/'manifest.json').read_text()); manifest['archive_sha256']=hashlib.sha256(data).hexdigest()
++        (path/'manifest.json').write_text(json.dumps(manifest))
++        with self.assertRaisesRegex(usage.UsageAssetError,'CRC'):usage.UsageFrames(path)
++
++    def test_asset_change_is_explicit(self):
++        path=self.make_pack(self.root/'changed'); pack=usage.UsageFrames(path)
++        try:
++            with (path/'manifest.json').open('a') as stream:stream.write(' ')
++            with self.assertRaisesRegex(usage.UsageAssetError,'변경'):pack.frame(0)
++        finally:pack.close()
++
++
++if __name__=='__main__':unittest.main()
+diff --git "a/history/47\354\260\250/source/tests/test_usage_presentation.py" "b/history/47\354\260\250/source/tests/test_usage_presentation.py"
+new file mode 100644
+index 0000000..1f0c7df
+--- /dev/null
++++ "b/history/47\354\260\250/source/tests/test_usage_presentation.py"
+@@ -0,0 +1,51 @@
++"""사용 한도 표시의 수치와 상태를 검증합니다."""
++import os
++import sys
++import unittest
++from pathlib import Path
++
++os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
++sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
++from PySide6.QtCore import QCoreApplication, QEvent
++from PySide6.QtWidgets import QApplication, QProgressBar
++from app import Details
++
++
++class UsagePresentationTests(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        cls.app = QApplication.instance() or QApplication([])
++
++    def test_values_status_and_refresh(self):
++        window = Details(None)
++        try:
++            row = {'bucket': 'codex', 'period': '주간', 'remaining': 43.25, 'resets_at': None}
++            window.display_usage({'rows': [row], 'stale': False, 'busy': True, 'status': '조회 완료'})
++            bar = window.usage_rows_layout.itemAt(1).widget()
++            self.assertIsInstance(bar, QProgressBar)
++            self.assertEqual(bar.value(), 432500)
++            self.assertFalse(window.usage_refresh.isEnabled())
++            self.assertIn('43.3%', window.usage_values.text())
++            self.assertIn('43.25%', bar.toolTip())
++            self.assertIn('0.4325', bar.toolTip())
++            self.assertEqual(row, {'bucket': 'codex', 'period': '주간', 'remaining': 43.25, 'resets_at': None})
++            self.assertEqual(window.usage_panel.maximumHeight(), 430)
++            window.display_usage({'rows': [row, row], 'stale': False})
++            self.assertGreater(window.usage_panel.maximumHeight(), 430)
++            window.display_usage({'rows': [row], 'stale': True, 'checked_at': 1})
++            self.assertEqual(window.usage_rows_layout.itemAt(1).widget().value(), 0)
++            self.assertIn('이전 조회', window.usage_status.text())
++            row['remaining'] = None
++            window.display_usage({'rows': [row], 'stale': False})
++            self.assertIn('잔량 미확인', window.usage_values.text())
++            self.assertFalse(window.usage_rows_layout.itemAt(1).widget().isEnabled())
++            window.display_usage({'rows': [], 'stale': False})
++            self.assertIn('토큰 개수가 아닌', window.usage_values.text())
++        finally:
++            window.close()
++            window.deleteLater()
++            QCoreApplication.sendPostedEvents(window, QEvent.Type.DeferredDelete)
++            self.app.processEvents()
++
++if __name__ == '__main__':
++    unittest.main()
+diff --git "a/history/47\354\260\250/source/tests/test_version47.py" "b/history/47\354\260\250/source/tests/test_version47.py"
+new file mode 100644
+index 0000000..fe4f480
+--- /dev/null
++++ "b/history/47\354\260\250/source/tests/test_version47.py"
+@@ -0,0 +1,21 @@
++"""차수 버전과 설치·업데이트 비교를 함께 확인합니다."""
++import sys,unittest
++from pathlib import Path
++ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'src'))
++from app_version import VERSION,REVISION
++from update_widgets import VERSION as DISPLAY_VERSION
++from safe_update import _newer
++
++class RevisionVersionTests(unittest.TestCase):
++    def test_revision_display_and_installer_use_same_version(self):
++        self.assertEqual(VERSION,f'{REVISION // 10}.{REVISION % 10}.0')
++        if ROOT.name.endswith('차') and ROOT.name[:-1].isdigit():
++            self.assertEqual(ROOT.name,f'{REVISION}차')
++        self.assertEqual(DISPLAY_VERSION,VERSION)
++        self.assertIn('AppVersion='+VERSION,(ROOT/'tools/installer47.iss').read_text(encoding='utf-8'))
++    def test_update_comparison_accepts_revision_versions(self):
++        self.assertTrue(_newer('4.7.0','3.13.0'))
++        self.assertTrue(_newer('4.8.0','4.7.0'))
++        self.assertFalse(_newer('3.15.0','4.7.0'))
++
++if __name__=='__main__':unittest.main()
+diff --git "a/history/47\354\260\250/source/tests/test_visuals.py" "b/history/47\354\260\250/source/tests/test_visuals.py"
+new file mode 100644
+index 0000000..e58969e
+--- /dev/null
++++ "b/history/47\354\260\250/source/tests/test_visuals.py"
+@@ -0,0 +1,158 @@
++"""무채색 입체 궤도와 실제 잔량·앱 대화상자의 회귀 기준입니다."""
++import importlib
++from pathlib import Path
++import sys
++import tempfile
++import unittest
++from unittest.mock import patch
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
++from PySide6.QtWidgets import QApplication, QFileDialog
++from app import Controller, Settings
++from qt_test_support import cleanup_qt_widgets
++
++
++class VisualTests(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        cls.qt = QApplication.instance() or QApplication([])
++
++    def setUp(self):
++        self.addCleanup(cleanup_qt_widgets, self)
++        self.folder = tempfile.TemporaryDirectory()
++        self.addCleanup(self.folder.cleanup)
++        self.controller = Controller(Settings(self.folder.name), start_worker=False)
++        self.addCleanup(self.controller.close)
++
++    def test_three_dimensional_depth_and_perspective_change_over_time(self):
++        visuals = importlib.import_module('visuals')
++        first, second = visuals.orbit_segments(0), visuals.orbit_segments(1.2)
++        self.assertEqual(len(first), len(second))
++        self.assertGreater(len(first), 100)
++        self.assertLess(min(segment[0] for segment in first), -20)
++        self.assertGreater(max(segment[0] for segment in first), 20)
++        self.assertEqual(first, sorted(first, key=lambda segment: segment[0]))
++        self.assertNotEqual([round(s[0], 2) for s in first], [round(s[0], 2) for s in second])
++        # 원근 투영은 깊이에 따라 같은 길이의 축척도 달라야 합니다.
++        self.assertGreater(visuals.project_point((10, 0, 30))[0], visuals.project_point((10, 0, -30))[0])
++
++    def test_tube_extents_stay_inside_circular_envelope_across_rotation(self):
++        import math
++        from visuals import orbit_segments
++        for frame in range(32):
++            for _, start, end, *_ in orbit_segments(frame / 2):
++                self.assertLess(max(math.hypot(*start), math.hypot(*end)) + 4.2, 67)
++
++    def test_orbit_text_disables_subpixel_color_fringes(self):
++        from PySide6.QtGui import QFont, QImage, QPainter
++        from visuals import draw_orbit
++        image = QImage(148, 148, QImage.Format.Format_ARGB32)
++        painter = QPainter(image)
++        painter.translate(74, 74)
++        draw_orbit(painter, 0, '40%', .4, 'fresh', True)
++        strategy = painter.font().styleStrategy()
++        painter.end()
++        self.assertTrue(strategy & QFont.StyleStrategy.NoSubpixelAntialias)
++
++    def test_daily_color_preserves_square_envelope_and_transparent_margin(self):
++        from PySide6.QtCore import QRectF
++        from calendar_art import current_date, design_for_date
++        from visuals import desktop_widget_layout
++        widget = self.controller.orbit
++        layout = desktop_widget_layout(widget.width(), widget.height(), design_for_date(current_date()).title, show_weather=True)
++        # 위젯은 독립 크기의 사각형이고 내부 조형만 정사각형을 유지합니다.
++        self.assertEqual(layout['art'].width(), layout['art'].height())
++        self.assertGreater(layout['art'].width(), 0)
++        self.assertTrue(QRectF(widget.rect()).contains(layout['art']))
++        for moment in (0, 0.7, 2.1):
++            widget.render_time = moment
++            image = widget.grab().toImage()
++            points = []
++            chromatic = 0
++            for y in range(image.height()):
++                for x in range(image.width()):
++                    color = image.pixelColor(x, y)
++                    if color.alpha() > 5:
++                        chromatic += color.red() != color.green() or color.green() != color.blue()
++                        points.append((x, y))
++            self.assertGreater(chromatic, 100)
++            self.assertEqual(image.width(), round(widget.width() * image.devicePixelRatio()))
++            self.assertEqual(image.height(), round(widget.height() * image.devicePixelRatio()))
++            self.assertGreater(len(points), 2000)
++            self.assertTrue(all(0 < x < image.width()-1 and 0 < y < image.height()-1 for x, y in points))
++            self.assertEqual(image.pixelColor(0, 0).alpha(), 0)
++
++    def test_fractional_verified_number_is_immediate_and_stale_is_distinct(self):
++        value = {'rows': [{'remaining': 81.25, 'bucket': 'codex', 'period': '주간', 'resets_at': None}],
++                 'stale': False, 'checked_at': 1, 'status': '조회 완료'}
++        self.controller.update_usage(value)
++        self.assertEqual(self.controller.orbit.usage_badge, '81.3%')
++        self.assertIn('81.25%',self.controller.orbit.usage_tooltip)
++        self.assertEqual(self.controller.orbit.usage_fraction, .8125)
++        self.controller.update_usage({**value, 'stale': True})
++        self.assertEqual(self.controller.orbit.usage_badge, '?')
++        self.assertEqual(self.controller.orbit.usage_state, 'stale')
++        self.controller.update_usage({'rows': [], 'stale': True})
++        self.assertEqual(self.controller.orbit.usage_state, 'unknown')
++
++
++    def test_soft_theme_palette_and_body_contrast_follow_new_color_contract(self):
++        from PySide6.QtGui import QColor,QFontInfo,QPalette
++        from theme import apply_theme,colors
++        def luminance(code):
++            color=QColor(code)
++            channels=[color.redF(),color.greenF(),color.blueF()]
++            linear=[value/12.92 if value<=.04045 else ((value+.055)/1.055)**2.4 for value in channels]
++            return sum(a*b for a,b in zip(linear,(.2126,.7152,.0722)))
++        for mode in ('light','dark'):
++            with self.subTest(mode=mode):
++                apply_theme(mode)
++                style=self.qt.styleSheet()
++                self.assertIn(colors()['bg'],style)
++                self.assertIn(colors()['focus'],style)
++                self.assertIn('font-weight:700',style)
++                window=self.controller.window
++                self.assertEqual(QFontInfo(window.font()).weight(),700)
++                self.assertIn('NanumGothic',QFontInfo(window.font()).family())
++                foreground=window.palette().color(QPalette.ColorRole.WindowText)
++                background=window.palette().color(QPalette.ColorRole.Window)
++                high,low=sorted((luminance(foreground),luminance(background)),reverse=True)
++                self.assertGreater((high+.05)/(low+.05),10)
++
++    def test_actual_three_public_reasons_select_task_sentence(self):
++        from app import short_reason
++        # 5차 final-live-demo.json의 실제 공개 이유에서 배정·목적 두 문장을 그대로 보존합니다.
++        examples = [
++            ('**1/3 — `final_luna_v5`: 미배정 → quick / `gpt-6-luna` / `medium`**으로 배정합니다. ',
++             '최종 EXE의 해시를 읽기 전용으로 대조하면서 첫 알림을 확인합니다.'),
++            ('**2/3 — `final_astra_v5`: 미배정 → escalate / `gpt-6-astra` / `medium`**으로 배정합니다. ',
++             '최종 검토문에 최초 중단 원인의 미확정 범위가 정확히 남아 있는지 읽기 전용으로 대조하면서 두 번째 알림을 확인합니다.'),
++            ('**3/3 — `final_sol_v5`: 미배정 → verifier / `gpt-6.1-sol` / `high`**로 배정합니다. ',
++             '이미 발급된 독립 영수증의 통과·소스 불변 값을 읽기 전용으로 확인하면서 세 번째 알림을 검증합니다.')]
++        for assignment, task in examples:
++            event = {'reason': assignment + task}
++            self.assertEqual(short_reason(event), task)
++            self.assertEqual(event['reason'], assignment + task)
++
++
++
++    def test_dialog_translation_preserves_unknown_label_and_accelerators(self):
++        from theme import KoreanDialogs
++        translator = KoreanDialogs()
++        self.assertEqual(translator.translate('QFileDialog', 'File &name:'), '파일 이름:')
++        self.assertEqual(translator.translate('QFileDialog', '새로운 미등록 문구'), '새로운 미등록 문구')
++
++    def test_file_dialog_name_column_and_korean_controls_remain_readable(self):
++        from PySide6.QtWidgets import QTreeView
++        dialog = QFileDialog(self.controller.window)
++        dialog.setOption(QFileDialog.Option.DontUseNativeDialog)
++        dialog.setDirectory(self.folder.name)
++        dialog.show()
++        self.qt.processEvents()
++        self.qt.processEvents()
++        self.assertEqual(dialog.labelText(QFileDialog.DialogLabel.FileName), '파일 이름:')
++        trees = [tree for tree in dialog.findChildren(QTreeView) if tree.model() and tree.model().columnCount() >= 4]
++        self.assertTrue(trees)
++        self.assertGreaterEqual(trees[0].header().sectionSize(0), 250)
++        self.assertEqual(trees[0].horizontalScrollBar().maximum(), 0)
++        dialog.reject()
+diff --git "a/history/47\354\260\250/source/tests/test_weather37.py" "b/history/47\354\260\250/source/tests/test_weather37.py"
+new file mode 100644
+index 0000000..3b4f92e
+--- /dev/null
++++ "b/history/47\354\260\250/source/tests/test_weather37.py"
+@@ -0,0 +1,69 @@
++"""합성 응답으로 자동 지역의 도시·행정구역 정합성만 검사합니다."""
++import os
++import unittest
++from unittest.mock import patch
++
++os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
++from PySide6.QtCore import QCoreApplication
++from weather import WeatherClient, select_geocoded_region
++
++APP = QCoreApplication.instance() or QCoreApplication([])
++
++
++class WeatherRegion37Tests(unittest.TestCase):
++    def setUp(self):
++        # 공개 도시 중심점과 식별자를 사용하며 사용자 IP·위치는 읽지 않습니다.
++        self.location = dict(city='Suwon', region='Gyeonggi-do', country_code='KR',
++                             latitude=37.27818, longitude=127.03164)
++        self.english = dict(id=1835553, name='Suwon', admin1='Gyeonggi-do', admin1_id=1841610,
++                            country='South Korea', country_code='KR', latitude=37.27818, longitude=127.03164)
++        self.localized = dict(self.english, name='수원시', admin1='경기도', country='대한민국')
++
++    def client(self):
++        client = WeatherClient(language='ko')
++        self.addCleanup(client.close)
++        client._location = dict(self.location)
++        client._region = 'IP original'
++        client.snapshot['region'] = 'IP original'
++        patcher = patch.object(client, '_get')
++        patcher.start()
++        self.addCleanup(patcher.stop)
++        return client
++
++    def test_nearby_candidate_with_other_administration_is_rejected(self):
++        wrong = dict(self.localized, id=12010348, admin1='충청남도', admin1_id=1845105)
++        self.assertIsNone(select_geocoded_region(self.location, dict(results=[wrong])))
++        self.assertEqual(select_geocoded_region(self.location, dict(results=[wrong, self.localized])),
++                         '수원시 · 경기도 · 대한민국')
++
++    def test_distant_homonym_is_not_substituted_for_suwon_city(self):
++        village = dict(self.localized, id=11906993, name='수원', admin1='전라북도',
++                       admin1_id=1845789, latitude=35.35881, longitude=126.53487)
++        self.assertIsNone(select_geocoded_region(self.location, dict(results=[village])))
++        self.assertEqual(select_geocoded_region(self.location, dict(results=[village, self.localized])),
++                         '수원시 · 경기도 · 대한민국')
++
++    def test_translation_is_published_only_after_same_city_and_admin_ids(self):
++        client = self.client()
++        client._geocode_done(dict(results=[self.localized]))
++        self.assertEqual(client.snapshot['region'], 'IP original')
++        _, callback = client._get.call_args.args
++        callback(dict(results=[self.english]))
++        self.assertEqual(client.snapshot['region'], '수원시 · 경기도 · 대한민국')
++        self.assertEqual(client.snapshot['city_ref']['geonames_id'], 1835553)
++
++    def test_mismatched_identity_or_admin_keeps_original_ip_label(self):
++        for row in (dict(self.english, id=12010348),
++                    dict(self.english, admin1_id=1845105),
++                    dict(self.english, name='Different City')):
++            with self.subTest(row=row):
++                client = self.client()
++                client._geocode_done(dict(results=[self.localized]))
++                _, callback = client._get.call_args.args
++                callback(dict(results=[row]))
++                self.assertEqual(client.snapshot['region'], 'IP original')
++                self.assertIsNone(client.snapshot['city_ref'])
++
++
++if __name__ == '__main__':
++    unittest.main()
+diff --git "a/history/47\354\260\250/source/tests/test_weather43.py" "b/history/47\354\260\250/source/tests/test_weather43.py"
+new file mode 100644
+index 0000000..038bb0f
+--- /dev/null
++++ "b/history/47\354\260\250/source/tests/test_weather43.py"
+@@ -0,0 +1,49 @@
++"""1분 갱신·연결별 도시 보정·다른 지역 응답 거부를 확인합니다."""
++import os, sys, time, unittest
++from pathlib import Path
++from unittest.mock import patch
++os.environ.setdefault('QT_QPA_PLATFORM','offscreen')
++sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
++from PySide6.QtWidgets import QApplication
++from weather import WeatherClient, CitySearchClient, network_key
++from weather_native import validate_weather_grid
++CITY=dict(name='Suwon',admin1='Gyeonggi-do',country='대한민국',country_code='KR',latitude=37.27818,longitude=127.03164,id=1835553)
++class Weather43Tests(unittest.TestCase):
++ @classmethod
++ def setUpClass(cls):cls.app=QApplication.instance() or QApplication([])
++ def client(self):
++  c=WeatherClient(auto_correction=dict(source='user_confirmed',network_key=network_key('192.0.2.4'),city=CITY))
++  self.addCleanup(c.close);c._get=lambda *a:None;return c
++ def provider(self,ip='192.0.2.4'):
++  return dict(success=True,ip=ip,city='Seoul',region='Seoul',country='대한민국',country_code='KR',latitude=37.5665,longitude=126.978)
++ def test_city_search_constructor_preserved(self):
++  c=CitySearchClient();self.addCleanup(c.close);self.assertEqual(c.language,'ko')
++ def test_minute_weather_separate_location_cache(self):
++  c=self.client();self.assertEqual(c.poll_timer.interval(),60000)
++  c._location_done(self.provider())
++  with patch.object(c,'_get') as get:c.refresh();self.assertIn('api.open-meteo.com',get.call_args.args[0])
++  c._location_checked_at-=301
++  with patch.object(c,'_get') as get:c.refresh();self.assertEqual(get.call_args.args[0],'https://ipwho.is/')
++ def test_confirmed_city_not_overwritten_by_geocoding_or_language(self):
++  c=self.client();c._location_done(self.provider());self.assertIn('수원',c.snapshot['region']);self.assertIn('경기도',c.snapshot['region'])
++  self.assertEqual(c.snapshot['location_mode'],'automatic');self.assertEqual(c.snapshot['city_ref']['geonames_id'],1835553)
++  self.assertEqual(c._location['latitude'],CITY['latitude'])
++  with patch.object(c,'_get') as get:c._lookup_region();get.assert_not_called()
++  c.set_language('en');self.assertIn('Suwon',c.snapshot['region']);self.assertNotIn('Seoul',c.snapshot['region'])
++ def test_network_change_removes_correction_and_previous_weather(self):
++  c=self.client();c._location_done(self.provider());c.snapshot['temperature']=12
++  c._location_done(self.provider('192.0.2.5'));self.assertFalse(c._correction_active);self.assertIn('서울',c.snapshot['region']);self.assertIsNone(c.snapshot['temperature'])
++ def test_no_public_default_or_invalid_identity_correction(self):
++  c=self.client();d=self.provider();d.pop('ip');c._location_done(d);self.assertFalse(c._correction_active)
++ def test_manual_remains_selected(self):
++  c=self.client();c.set_location_override(CITY);self.assertEqual(c.snapshot['location_mode'],'manual');self.assertIn('수원',c.snapshot['region'])
++ def test_rust_rejects_wrong_city_and_invalid_coordinates(self):
++  self.assertLess(validate_weather_grid(CITY,dict(latitude=37.28,longitude=127.03)),1)
++  with self.assertRaises(ValueError):validate_weather_grid(CITY,dict(latitude=37.5665,longitude=126.978))
++  with self.assertRaises(ValueError):validate_weather_grid(CITY,dict(latitude=float('nan'),longitude=127))
++ def test_rust_missing_is_explicit_error(self):
++  with patch('weather_native._distance_function',side_effect=ValueError('날씨 위치 검증기를 불러올 수 없습니다')):
++   with self.assertRaises(ValueError):validate_weather_grid(CITY,{})
++ def test_closed_or_old_callbacks_do_not_update(self):
++  c=self.client();cb=c._guard(c._location_done);c.close();cb(self.provider());self.assertEqual(c.snapshot['region'],'')
++if __name__=='__main__':unittest.main()
+diff --git "a/history/47\354\260\250/source/tests/test_weather_city_ref33.py" "b/history/47\354\260\250/source/tests/test_weather_city_ref33.py"
+new file mode 100644
+index 0000000..4f4be16
+--- /dev/null
++++ "b/history/47\354\260\250/source/tests/test_weather_city_ref33.py"
+@@ -0,0 +1,49 @@
++"""도시 식별자는 선택·동일 국가·동일 이름 근거가 있을 때만 전달합니다."""
++import os,sys,unittest
++from pathlib import Path
++from unittest.mock import patch
++os.environ.setdefault('QT_QPA_PLATFORM','offscreen')
++sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
++from PySide6.QtWidgets import QApplication
++from weather import WeatherClient,select_geocoded_city_ref
++APP=QApplication.instance() or QApplication([])
++CITY=dict(name='Example City',admin1='Example State',country='Example',country_code='US',latitude=40.,longitude=-75.,id=123)
++class WeatherCityRef33Tests(unittest.TestCase):
++    def client(self,value):
++        client=WeatherClient(location_override=value);self.addCleanup(client.close)
++        patcher=patch.object(client,'_get');patcher.start();self.addCleanup(patcher.stop);return client
++    def test_selected_geonames_identifier_has_selected_provenance(self):
++        client=self.client(CITY);ref=client.snapshot['city_ref']
++        self.assertEqual(ref['geonames_id'],123);self.assertEqual(ref['confidence'],'selected');self.assertEqual(ref['country_code'],'US')
++    def test_photon_place_is_not_forced_to_a_geonames_city(self):
++        client=self.client(dict(CITY,display_name='Example Place',address={'city':'Example City'}))
++        self.assertIsNone(client.snapshot['city_ref'])
++    def test_estimated_city_requires_name_country_and_identifier_not_only_nearby_coordinates(self):
++        location=dict(city='Example City',country_code='US',latitude=40.,longitude=-75.)
++        row=dict(CITY)
++        ref=select_geocoded_city_ref(location,dict(results=[row]))
++        self.assertEqual(ref['confidence'],'estimated');self.assertEqual(ref['geonames_id'],123)
++        for changed in [dict(row,name='Different City'),dict(row,country_code='CA'),dict(row,id=True),dict(row,id=None)]:
++            with self.subTest(row=changed):self.assertIsNone(select_geocoded_city_ref(location,dict(results=[changed])))
++    def test_automatic_return_clears_selected_city_reference(self):
++        client=self.client(CITY);client.set_location_override(None)
++        self.assertIsNone(client.snapshot['city_ref']);self.assertIsNone(client.location_override)
++
++    def test_localized_and_english_rows_must_have_the_same_identifier(self):
++        client=self.client(None)
++        client._location=dict(city='Example City',country_code='US',latitude=40.,longitude=-75.)
++        localized=dict(CITY,name='합성시')
++        client._geocode_done(dict(results=[localized]))
++        url,callback=client._get.call_args.args
++        self.assertIn('language=en',url);self.assertIn('countryCode=US',url)
++        label=client.snapshot['region'];callback(dict(results=[CITY]))
++        self.assertEqual(client.snapshot['city_ref']['geonames_id'],123)
++        self.assertEqual(client.snapshot['region'],'합성시 · Example State · Example')
++        client._city_ref=None;client._geocode_done(dict(results=[localized]))
++        _,callback=client._get.call_args.args;callback(dict(results=[dict(CITY,id=456)]))
++        self.assertIsNone(client.snapshot['city_ref'])
++    def test_identity_lookup_failure_does_not_invalidate_fresh_weather(self):
++        client=self.client(None);client.snapshot.update(temperature=12,stale=False)
++        client._stage='geocode_identity';client._request_failed('synthetic identity lookup failure')
++        self.assertFalse(client.snapshot['stale']);self.assertEqual(client.snapshot['temperature'],12)
++        self.assertIsNone(client.snapshot['city_ref'])
+diff --git "a/history/47\354\260\250/source/tests/test_weather_details32.py" "b/history/47\354\260\250/source/tests/test_weather_details32.py"
+new file mode 100644
+index 0000000..1221e8e
+--- /dev/null
++++ "b/history/47\354\260\250/source/tests/test_weather_details32.py"
+@@ -0,0 +1,35 @@
++"""기온과 같은 도시·시각에 연결된 날씨·습도·해 시각을 검사합니다."""
++import os,sys,time,unittest
++from pathlib import Path
++from unittest.mock import patch
++from urllib.parse import parse_qs,urlparse
++os.environ.setdefault('QT_QPA_PLATFORM','offscreen')
++sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
++from PySide6.QtWidgets import QApplication
++from weather import WeatherClient,weather_description,weather_sun_time
++CITY=dict(name='수원시',admin1='경기도',country='대한민국',country_code='KR',latitude=37.29111,longitude=127.00889)
++class WeatherDetailsTests(unittest.TestCase):
++ @classmethod
++ def setUpClass(cls):cls.app=QApplication.instance() or QApplication([])
++ def create(self):
++  c=WeatherClient(location_override=CITY);self.addCleanup(c.close);requests=[]
++  p=patch.object(c,'_get',side_effect=lambda u,cb:requests.append((u,cb)));p.start();self.addCleanup(p.stop);return c,requests
++ def payload(self):
++  now=time.time();return dict(current=dict(time=now,temperature_2m=8,relative_humidity_2m=67,weather_code=3),daily=dict(sunrise=[now-10000],sunset=[now+10000]),timezone='Asia/Seoul',utc_offset_seconds=32400)
++ def test_one_request_same_coordinates_has_current_and_daily_fields(self):
++  c,requests=self.create();c.refresh();q=parse_qs(urlparse(requests[-1][0]).query)
++  self.assertEqual(set(q['current'][0].split(',')),{'temperature_2m','relative_humidity_2m','weather_code','precipitation'});self.assertEqual(q['daily'],['sunrise,sunset']);self.assertEqual(q['timezone'],['auto']);self.assertEqual(q['forecast_days'],['1'])
++ def test_valid_details_share_region_and_provider_time_zone(self):
++  c,_=self.create();data=self.payload();c._weather_done(data)
++  self.assertEqual(c.snapshot['humidity'],67);self.assertEqual(c.snapshot['weather_code'],3);self.assertEqual(c.snapshot['sunrise'],data['daily']['sunrise'][0]);self.assertEqual(c.snapshot['utc_offset_seconds'],32400);self.assertIn('수원',c.snapshot['region'])
++ def test_missing_or_polar_sun_is_unknown_while_valid_temperature_remains(self):
++  c,_=self.create();data=self.payload();data['current']['relative_humidity_2m']=True;data['current']['weather_code']=True;data['daily']=dict(sunrise=[0],sunset=[None]);c._weather_done(data)
++  self.assertEqual(c.snapshot['temperature'],8);self.assertIsNone(c.snapshot['humidity']);self.assertIsNone(c.snapshot['weather_code']);self.assertIsNone(c.snapshot['sunrise']);self.assertIsNone(c.snapshot['sunset'])
++ def test_location_switch_clears_all_previous_details(self):
++  c,_=self.create();c._weather_done(self.payload());c.set_location_override(None)
++  for field in ('temperature','humidity','weather_code','sunrise','sunset','utc_offset_seconds'):self.assertIsNone(c.snapshot[field],field)
++ def test_description_localization_and_unknown_codes(self):
++  self.assertEqual(weather_description(0),'맑음');self.assertEqual(weather_description(95),'뇌우');self.assertEqual(weather_description(97),'강한 뇌우');self.assertEqual(weather_description(3,'en'),'Overcast');self.assertEqual(weather_description(True),'날씨 미확인');self.assertEqual(weather_description(123),'날씨 미확인')
++ def test_sun_time_uses_selected_city_offset_not_computer_local_time(self):
++  self.assertEqual(weather_sun_time(1704067200,32400),'09:00');self.assertEqual(weather_sun_time(1704067200,-18000),'19:00');self.assertEqual(weather_sun_time(None,32400),'—');self.assertEqual(weather_sun_time(0,None),'—')
++if __name__=='__main__':unittest.main()
+diff --git "a/history/47\354\260\250/source/tests/test_weather_global.py" "b/history/47\354\260\250/source/tests/test_weather_global.py"
+new file mode 100644
+index 0000000..ea25e78
+--- /dev/null
++++ "b/history/47\354\260\250/source/tests/test_weather_global.py"
+@@ -0,0 +1,170 @@
++"""전세계 공개 도시 좌표의 제어 응답으로 언어·국가·거리·수명 경계를 검사합니다."""
++import json
++import os
++from pathlib import Path
++import sys
++import time
++import unittest
++from urllib.parse import parse_qs, urlparse
++from unittest.mock import patch
++
++os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
++sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
++from PySide6.QtNetwork import QNetworkReply
++from PySide6.QtWidgets import QApplication
++from weather import WeatherClient
++
++
++# 번역 문자열은 제어 응답이며 실제 API 번역 지원을 주장하는 자료가 아닙니다.
++CASES = (
++    ('JP', 'Tokyo', 35.68, 139.69, ('도쿄', '도쿄도', '일본'), ('Tokyo', 'Tokyo', 'Japan')),
++    ('FR', 'Paris', 48.86, 2.35, ('파리', '일드프랑스', '프랑스'), ('Paris', 'Ile-de-France', 'France')),
++    ('KE', 'Nairobi', -1.29, 36.82, ('나이로비', '나이로비 카운티', '케냐'), ('Nairobi', 'Nairobi County', 'Kenya')),
++    ('US', 'New York', 40.71, -74.01, ('뉴욕', '뉴욕주', '미국'), ('New York', 'New York', 'United States')),
++)
++
++
++class Reply:
++    def __init__(self, raw=b'{}', error=QNetworkReply.NetworkError.NoError):
++        self.raw=raw; self.network_error=error; self.aborted=False
++    def read(self,count):return self.raw[:count]
++    def error(self):return self.network_error
++    def abort(self):self.aborted=True
++    def deleteLater(self):pass
++
++
++class GlobalWeatherTests(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):cls.app=QApplication.instance() or QApplication([])
++
++    def create(self,language='ko'):
++        client=WeatherClient(language=language)
++        self.addCleanup(client.close)
++        requests=[]
++        mocked=patch.object(client,'_get',side_effect=lambda url,callback:requests.append((url,callback)))
++        mocked.start();self.addCleanup(mocked.stop)
++        return client,requests
++
++    def locate(self,client,requests,code='JP',city='Tokyo',latitude=35.68,longitude=139.69,expect_geo=True):
++        client._location_done(dict(success=True,country_code=code,city=city,region='Original region',country='Original country',
++                                   latitude=latitude,longitude=longitude))
++        self.assertIn('api.open-meteo.com/v1/forecast',requests[0][0])
++        requests.pop(0)[1](dict(current=dict(temperature_2m=18.5,time=time.time())))
++        self.assertEqual(client.snapshot['temperature'],18.5)
++        self.assertFalse(client.snapshot['stale'])
++        if expect_geo:self.assertIn('geocoding-api.open-meteo.com',requests[-1][0])
++
++    def test_four_continents_in_both_languages_and_request_parameters(self):
++        for code,city,lat,lon,ko,en in CASES:
++            for language,names in (('ko',ko),('en',en)):
++                with self.subTest(country=code,language=language):
++                    client,requests=self.create(language)
++                    self.locate(client,requests,code,city,lat,lon)
++                    query=parse_qs(urlparse(requests[-1][0]).query)
++                    self.assertEqual(query['language'],[language]);self.assertEqual(query['countryCode'],[code])
++                    self.assertEqual(query['count'],['10']);self.assertEqual(query['name'],[city])
++                    row=dict(name=names[0],admin1=names[1],country=names[2],country_code=code,latitude=lat,longitude=lon)
++                    requests.pop()[1](dict(results=[row]))
++                    self.assertEqual(client.snapshot['region'],' · '.join(dict.fromkeys(names)))
++                    self.assertEqual(client.snapshot['language'],language)
++                    self.assertIn('GeoNames',client.snapshot['region_source'])
++                    self.assertIn(city,client.snapshot['region_original'])
++
++    def test_country_mismatch_distance_and_malformed_candidates_use_original(self):
++        for row in (dict(name='다른 나라',country_code='US',latitude=35.68,longitude=139.69),
++                    dict(name='먼 도시',country_code='JP',latitude=45,longitude=140),
++                    dict(name='잘못된 좌표',country_code='JP',latitude=True,longitude=139.69),
++                    dict(name=123,country_code='JP',latitude=35.68,longitude=139.69)):
++            with self.subTest(candidate=row):
++                client,requests=self.create();self.locate(client,requests)
++                requests.pop()[1](dict(results=[row]))
++                self.assertIn('Tokyo',client.snapshot['region'])
++                self.assertEqual(client.snapshot['temperature'],18.5)
++                self.assertFalse(client.snapshot['busy']);self.assertFalse(client.snapshot['stale'])
++
++    def test_nearest_same_country_candidate_and_missing_translation_preserved(self):
++        client,requests=self.create();self.locate(client,requests)
++        requests.pop()[1](dict(results=[dict(name='Wrong city',country_code='JP',latitude=35.85,longitude=139.69),
++                                       dict(name='Tokyo native fallback',country='Japan',country_code='JP',latitude=35.681,longitude=139.69)]))
++        self.assertEqual(client.snapshot['region'],'Tokyo native fallback · Japan')

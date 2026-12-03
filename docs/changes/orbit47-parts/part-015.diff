@@ -1,0 +1,939 @@
+림
++semolina_halva|세몰리나 할바|C0AD88|grain_mould|17|25|21|고운 알갱이 결의 주름진 원뿔대 과자
++kulfi|쿨피|C9C39F|ice_cone|7|16|34|긴 원뿔형 냉과와 박힌 견과 조각
++granita|그라니타|C3BEAD|ice_shards|65|25|23|낮은 잔 속 불규칙하게 쌓인 얼음 결정
++cassata|카사타|BFB9A3|iced_round|9|26|20|밝은 원통 크림 케이크 위 방사형 설탕절임 과일
++malabi|말라비|D6CFC0|milk_cup|1|24|19|우유 푸딩 윗면의 얇은 시럽층과 잘게 부순 견과
++'''
++# Whitespace in keys is prohibited; this also catches accidental authoring typos.
++_DATA=[line.split('|') for line in _ROWS.strip().splitlines()]
++_DATA=[([v[0].replace(' ','')]+v[1:]) for v in _DATA]
++SUBJECTS=MappingProxyType({k:ObjectSpec(k,n,'특집','decade_botanical_b02_'+k,'#'+c,int(a),1,float(b),float(cc),f) for k,n,c,kind,a,b,cc,f in _DATA})
++_TYPES={k:kind for k,n,c,kind,*rest in _DATA}
++EVENT_KINDS=MappingProxyType({})
++SUBJECT_THEMES=MappingProxyType({})
++_MORE='''
++conchiglie|콘킬리에|D0C5A1|pasta_shell|13|24|27|굵은 홈이 난 속 빈 조개 모양 파스타
++orecchiette|오레키에테|D0C4A0|pasta_ear|1|25|12|가운데가 오목하고 가장자리가 두꺼운 작은 귀 모양
++rigatoni|리가토니|CFC39E|pasta_rib_tube|18|13|29|평평하게 자른 양끝과 깊은 세로 홈의 굵은 관
++tortellini|토르텔리니|D0C4A0|pasta_knot|1|24|19|가운데를 부풀려 접은 반죽의 양끝을 잇는 고리
++tagliatelle|탈리아텔레|D1C5A3|pasta_ribbon_nest|8|4|27|폭이 있는 긴 납작 반죽이 포개진 둥지
++pappardelle|파파르델레|D1C49E|pasta_broad_fold|4|12|32|아주 넓은 긴 반죽 띠가 느슨하게 접힌 형태
++cannelloni|카넬로니|CEC29C|pasta_filled_tube|7|14|32|긴 두꺼운 관 양끝에 보이는 다진 소
++rotelle|로텔레|D1C6A5|pasta_wheel|9|25|7|바깥 톱니 고리와 중심을 잇는 바퀴살
++radiatori|라디아토리|CFC39E|pasta_fins|10|21|25|두꺼운 중심축 양옆으로 촘촘한 평행 냉각핀
++cavatappi|카바타피|D0C5A0|pasta_corkscrew|3|10|30|속 빈 관이 크게 세 번 휘감긴 나선
++gemelli|제멜리|CFC4A1|pasta_twins|2|5|31|두 가닥이 평행하게 비틀려 붙은 짧은 반죽
++strozzapreti|스트로차프레티|CFC39D|pasta_twisted_sheet|3|8|29|납작한 반죽의 양끝을 반대로 비튼 형태
++garganelli|가르가넬리|D0C4A1|pasta_diagonal_roll|14|15|28|마름모 반죽을 대각으로 말아 겹침이 보이는 관
++campanelle|캄파넬레|CEC29D|pasta_flared_bell|7|24|29|한쪽이 좁고 넓은 입이 물결치는 나팔 모양
++mafaldine|마팔디네|D0C39E|pasta_frilled_ribbon|15|10|34|넓은 띠 양쪽 가장자리를 따라 물결 프릴
++stelline|스텔리네|CFC3A1|pasta_star_hole|5|24|6|가운데 작은 구멍이 있는 다섯 갈래 별
++anellini|아넬리니|D1C5A3|pasta_ring|1|22|7|균일한 굵기의 작고 매끈한 원형 고리
++risoni|리소니|D0C49D|pasta_rice|1|10|28|가운데가 통통하고 양끝이 뾰족한 쌀알형 반죽
++fregola|프레골라|C6B68D|pasta_toasted_beads|37|4|6|표면이 거친 구운 작은 둥근 반죽 알갱이
++gnocchi|뇨키|CFC5A4|pasta_grooved_pillow|7|17|25|한쪽이 파이고 포크의 짧은 평행 홈이 있는 덩어리
++cavatelli|카바텔리|D1C7A8|pasta_open_curl|1|21|28|가운데 길게 열린 홈이 있는 짧게 말린 반죽
++trofie|트로피에|CFC5A2|pasta_taper_twist|4|5|31|양끝이 가늘고 가운데가 단단히 꼬인 반죽
++busiate|부시아테|D0C4A1|pasta_spiral_tube|5|6|32|가는 막대에 느슨하게 감은 긴 속 빈 나선
++casarecce|카사레체|CFC39F|pasta_s_groove|2|10|29|두 가장자리가 반대로 감겨 S자 홈이 난 반죽
++pici|피치|CFC4A0|pasta_handcoil|9|2|30|손으로 밀어 굵기가 불규칙한 긴 반죽을 감은 고리
++risotto|리소토|C8C1A2|rice_mound|90|27|13|한 알씩 보이는 짧은 쌀알이 모인 되직한 요리
++arancini|아란치니|BEAB85|rice_cone|55|23|31|빵가루를 입힌 원뿔형 주먹밥의 드러난 소
++omurice|오므라이스|D0BE83|egg_blanket|1|29|18|밥을 감싼 길쭉한 달걀 막과 중앙의 소스
++jumeok_bap_cylinder|충무김밥|9BA48B|seaweed_cigar|6|7|29|속 재료 없이 밥을 가늘고 길게 감싼 김말이
++congee|죽|D2CBAD|rice_bowl|95|27|17|낟알이 풀어진 되직한 표면과 얇은 고명
++polenta|폴렌타|CEBD83|grain_cake|9|28|14|굵은 옥수수 결이 드러나는 낮은 원형 곡물 케이크
++tabouleh|타불레|A8B38A|herb_grains|100|27|15|작은 곡물과 잘게 잘린 잎이 엉긴 낮은 언덕
++biryani|비리야니|C9B995|longrice_heap|95|27|20|긴 쌀알이 층져 쌓인 봉긋한 향신료 밥
++nasi_tumpeng|툼펭|C9B776|rice_mountain|100|25|34|밥알 결이 촘촘한 높고 뾰족한 원뿔 밥
++soba|소바|B8AE94|noodle_mat|27|1|30|낮은 채반 위 나란히 놓인 가는 곧은 면
++naengmyeon|냉면|B5AC97|noodle_bowl_egg|23|1|27|큰 그릇 안 가는 면 둥지와 반으로 자른 달걀
++kalguksu|칼국수|D0C9AE|noodle_wide_bowl|20|2|29|그릇 안 폭이 불규칙한 납작 면과 채소 줄기
++jajangmyeon|짜장면|A5967F|black_noodle_mound|22|1|27|밝은 면 둥지 위 두꺼운 검은 소스와 오이채
++laksa|락사|C2AD8B|noodle_spiced_bowl|22|1|27|넓은 면과 주황 국물 위 구멍 난 두부 조각
++bun_cha|분짜|BFB79F|noodle_coils_herbs|16|1|25|잘게 감은 흰 쌀면 둥지 옆 긴 허브 줄기
++pierogi|피에로기|CCC1A1|dumpling_fold|9|27|16|낮고 넓은 반달 반죽의 도드라진 접합 가장자리
++khinkali|힌칼리|D1C7AA|dumpling_topknot|16|25|31|깊은 주름이 꼭대기 큰 매듭으로 모이는 주머니
++manti|만티|CEC3A2|dumpling_fourcorners|4|25|22|사각 반죽의 네 모서리를 중앙에서 잇는 찐만두
++pelmeni|펠메니|D0C5A5|dumpling_earring|1|24|17|작게 접은 반달의 양끝이 붙어 있는 귀 모양
++chebureki|체부레키|C4AF87|fried_flat_half|17|31|18|얇고 넓은 반달 튀김의 부푼 작은 기포
++kibbeh|키베|AE9A76|pointed_croquette|17|16|29|양끝이 뾰족한 두꺼운 곡물 껍질과 고기 소
++borek|뵈레크|C1AE89|rolled_spiral_pie|6|27|9|얇은 반죽 관이 큰 평면 나선으로 감긴 파이
++spanakopita|스파나코피타|BEAD8A|leafy_triangle|7|27|15|여러 얇은 삼각 반죽 층 안 녹색 잎 소
++quiche|키슈|C4B58F|custard_pie_wedge|12|29|18|높은 물결 껍질과 두꺼운 달걀 속의 삼각 단면
++calzone|칼초네|C5AF85|folded_pizza|13|30|18|두껍게 부푼 반달 피자와 꼬인 빵 가장자리
++'''
++_MORE_DATA=[line.split('|') for line in _MORE.strip().splitlines()]
++_DATA+=_MORE_DATA
++SUBJECTS=MappingProxyType({k:ObjectSpec(k,n,'특집','decade_botanical_b02_'+k,'#'+c,int(a),1,float(b),float(cc),f) for k,n,c,kind,a,b,cc,f in _DATA})
++_TYPES={k:kind for k,n,c,kind,*rest in _DATA}
++
++class _Builder:
++    def __init__(self,color):
++        import numpy as np
++        self.np=np;self.parts=[];self.color=color
++        self.green=(.15,.28,.065);self.brown=(.30,.17,.075);self.white=(.82,.80,.70);self.dark=(.055,.035,.025);self.gold=(.68,.48,.16);self.red=(.55,.10,.055)
++    def add(self,mesh,pos=(0,0,0),color=None,scale=(1,1,1),angle=0):
++        from calendar_renderer import _transformed
++        self.parts.append((_transformed(mesh,pos,scale,angle),self.color if color is None else color,0.,.78))
++    def ball(self,pos,scale,color=None):
++        from calendar_renderer import sphere_mesh
++        self.add(sphere_mesh(1,14,9),pos,color,scale)
++    def box(self,pos,size,color=None,angle=0):
++        from calendar_renderer import box
++        self.add(box(size,min(size)*.1,4),pos,color,angle=angle)
++    def tube(self,points,r=.7,color=None,closed=False):
++        from fruit_surface import surface_tube
++        self.add(surface_tube(points,r,closed,8),color=color)
++    def profile(self,points,pos=(0,0,0),color=None,scale=(1,1,1)):
++        from calendar_renderer import lathe
++        self.add(lathe(points,32),pos,color,scale)
++    def ring(self,pos,r,thick=1,color=None,axis='y'):
++        pts=[(pos[0]+r*math.cos(a),pos[1],pos[2]+r*math.sin(a)) if axis=='y' else (pos[0]+r*math.cos(a),pos[1]+r*math.sin(a),pos[2]) for a in self.np.linspace(0,math.tau,49)]
++        self.tube(pts,thick,color,True)
++    def mesh(self,positions,indices,color=None):
++        np=self.np;v=np.zeros((len(positions),6),dtype='f4');v[:,:3]=positions;ix=np.array(indices,dtype='u4');tr=ix.reshape(-1,3);norm=np.zeros((len(v),3));fn=np.cross(v[tr[:,1],:3]-v[tr[:,0],:3],v[tr[:,2],:3]-v[tr[:,0],:3])
++        for c in range(3):np.add.at(norm,tr[:,c],fn)
++        ll=np.linalg.norm(norm,axis=1);norm[ll<1e-10]=(0,0,1);norm/=np.linalg.norm(norm,axis=1)[:,None];v[:,3:]=norm;self.add((v,ix),color=color)
++    def blade(self,pos,a,w,l,color=None,curl=3,notches=0):
++        pts=[];ix=[]
++        for j in range(17):
++            t=j/16;spread=max(.008,math.sin(math.pi*t))**.68
++            for q in range(13):
++                b=q*math.tau/12;x=w*spread*math.cos(b)*(1+notches*.12*math.sin(t*40));y=l*t;z=.6*spread*math.sin(b)+curl*t*t
++                pts.append((pos[0]+x*math.cos(a)-y*math.sin(a),pos[1]+x*math.sin(a)+y*math.cos(a),pos[2]+z))
++        for j in range(16):
++            for q in range(12):o=j*13+q;n=o+13;ix.extend((o,n,o+1,o+1,n,n+1))
++        self.mesh(pts,ix,color)
++    def flower(self,pos,n,w,l,color=None,curl=3,offset=0,eye=True):
++        for j in range(n):self.blade(pos,j*math.tau/n+offset,w,l,color,curl)
++        if eye:self.ball((pos[0],pos[1],pos[2]+3),(2,2,1.5),self.gold)
++    def stem(self,top=(0,8,0),leaves=2):
++        self.tube([(0,-34,0),(-1,-15,0),top],.9,self.green)
++        for j in range(leaves):self.blade((0,-25+j*10,0),(-1)**j*.8,4,18,self.green,1)
++    def trumpet(self,pos,r,l,color=None):
++        self.profile([(0,0),(r*.22,0),(r*.28,l*.55),(r,l),(r*.86,l),(r*.15,l*.55),(0,0)],pos,color)
++    def scatter(self,pos,rx,rz,n,color=None,scale=(1,.6,1.6)):
++        for j in range(n):a=j*2.39996323;r=math.sqrt((j+.5)/n);self.ball((pos[0]+rx*r*math.cos(a),pos[1]+(j%3)*.15,pos[2]+rz*r*math.sin(a)),scale,color)
++    def wedge(self,polygon,height,color=None,y=0):
++        n=len(polygon);pts=[(x,yy+y,z) for yy in (-height/2,height/2) for x,z in polygon];ix=[]
++        for j in range(1,n-1):ix.extend((0,j+1,j,n,n+j,n+j+1))
++        for j in range(n):a=j;b=(j+1)%n;ix.extend((a,b,n+a,b,n+b,n+a))
++        self.mesh(pts,ix,color)
++    def plate(self):self.profile([(0,-22),(26,-22),(31,-18),(30,-16),(24,-18),(0,-18)],color=(.58,.62,.57))
++    def bowl(self):self.profile([(0,-26),(10,-26),(25,-10),(29,2),(27,3),(22,-10),(8,-22),(0,-22)],color=(.59,.63,.58))
++    def finish(self,tilt=0):
++        np=self.np
++        if tilt:
++            from calendar_renderer import rotation
++            mat=rotation((1,0,0),tilt)
++        out=[]
++        for (v,ix),c,m,r in self.parts:
++            v=v.copy();n=v[:,3:].astype('f8');nn=np.linalg.norm(n,axis=1);n[nn<1e-9]=(0,0,1);n/=np.linalg.norm(n,axis=1)[:,None];v[:,3:]=n
++            if tilt:v[:,:3]=v[:,:3]@mat.T;v[:,3:]=v[:,3:]@mat.T
++            out.append(((v.astype('f4'),ix.astype('u4')),c,m,r))
++        return out
++
++def _flowers(b,s,t):
++    n=s.count;w=s.width;l=s.length;np=b.np;g=b.green;d=b.dark;c=b.color
++    b.stem()
++    if t in {'single','collar','triple','marked','tiger','spoonray','fringedstar','fourbowl','woodflower'}:
++        if t=='triple':
++            for q in range(3):b.blade((0,-5,-3),q*math.tau/3,12,30,g,1)
++        if t=='collar':
++            for q in range(7):b.blade((0,5,-3),q*math.tau/7,2,20,g)
++        if t=='spoonray':
++            for q in range(n):
++                a=q*math.tau/n;b.blade((0,8,0),a,1,18,c);b.ball((-21*math.sin(a),8+21*math.cos(a),3),(2.8,2.8,1),c)
++            b.ball((0,8,3),(7,7,2),d)
++        else:b.flower((0,8,0),n,w,l,c,curl=4)
++        if t in ('marked','tiger'):
++            b.flower((0,8,4),3 if t=='tiger' else 6,4,12,d,curl=0)
++            for q in range(25):a=q*2.4;r=10*math.sqrt(q/25);b.ball((r*math.cos(a),8+r*math.sin(a),6),(.7,.7,.4),b.gold)
++        if t in ('fringedstar','single','fourbowl','woodflower'):
++            count=15 if t!='fringedstar' else 25
++            for q in range(count):a=q*math.tau/count;end=(8*math.cos(a),8+8*math.sin(a),9);b.tube([(0,8,3),end],.2,b.white);b.ball(end,(.65,.65,.65),b.gold)
++        if t=='woodflower':b.tube([(-14,-30,-3),(0,-5,-3),(17,26,-3)],1.6,b.brown)
++    elif t in ('pendant','reflex','checkbell','pouch','breeches'):
++        b.tube([(0,8,0),(4,28,0),(19,25,0),(21,19,0)],.9,g)
++        p=(21,17,0)
++        if t=='pouch':
++            b.ball((6,0,0),(15,18,12));b.ball((6,14,7),(6,3,2),d);b.blade((6,16,-1),0,5,10,c)
++        elif t=='breeches':
++            for j in range(5):
++                x=-12+j*7;y=12+j%2*5
++                for ss in (-1,1):b.profile([(0,0),(4,0),(4,8),(1,15),(0,16)],(x+ss*3,y,0),b.white)
++                b.ball((x,y-2,1),(3,3,2),b.gold)
++        elif t=='checkbell':
++            b.profile([(0,-17),(10,-17),(13,-10),(10,5),(4,10),(0,10)],p)
++            for j in range(8):
++                a=j*math.tau/8
++                for row in range(5):b.ball((21+12*math.cos(a),4+row*4,12*math.sin(a)),(1.5,1.8,.7),b.brown)
++        else:
++            for q in range(6):b.blade(p,(q-2.5)*.3+math.pi,3,l,c,curl=-13 if t=='reflex' else 7)
++            for q in range(6):b.tube([p,(19+(q-2.5)*1.3,-4,10)],.3,b.gold)
++    elif t in ('forked','umbel','flatcluster','headcluster','creeping','corymb','raceme','tinybranch','budpanicle','doublepanicle','longstar','spike','forkedspike'):
++        count={'forked':7,'umbel':7,'flatcluster':19,'headcluster':15,'creeping':5,'corymb':23,'raceme':5,'tinybranch':35,'budpanicle':23,'doublepanicle':9,'longstar':3,'spike':7,'forkedspike':8}[t]
++        for j in range(count):
++            if t in ('spike','raceme','forkedspike'):p=(((-1)**j)*(7+j%3*2),-7+j*6,3*math.sin(j))
++            elif t=='creeping':p=(-25+j*12,-14+4*math.sin(j),2)
++            else:
++                a=j*2.4;r=(19 if t!='longstar' else 12)*math.sqrt(j/max(1,count-1));p=(r*math.cos(a),12+(r*math.sin(a) if t not in ('flatcluster','headcluster') else (0 if t=='flatcluster' else 10*(1-r/23))),r*math.sin(a)*.3)
++            b.tube([(0,-4,0),p],.4,g)
++            if t in ('headcluster','longstar','forkedspike','forked'):b.trumpet(p,2,l*.7)
++            b.flower((p[0],p[1],p[2]+3),n,w,l,c,curl=1)
++    elif t in ('bilabiate','twospur','wishbone','spider','spurcluster','pairedtubes','branchbells'):
++        count=2 if t=='pairedtubes' else 5 if t not in ('spider','bilabiate') else 1
++        for j in range(count):
++            p=((j-(count-1)/2)*8,10+j%2*9,j%2*3);b.tube([(0,-3,0),p],.5,g)
++            if t=='spider':
++                for q in range(4):b.blade(p,(q-1.5)*.45,5,19,c)
++                for q in range(7):b.tube([p,(p[0]+(q-3)*7,p[1]-20,6+q)],.3,c)
++            else:
++                b.trumpet((p[0],p[1]-6,p[2]),w,l,c);b.blade(p,math.pi,8,15,c,2)
++                for q in range(4):b.blade(p,(q-1.5)*.4,3,9,c,3)
++                if t in ('twospur','spurcluster'):
++                    for ss in ((-1,1) if t=='twospur' else (1,)):b.tube([p,(p[0]+ss*7,p[1]-5,-8),(p[0]+ss*4,p[1]-8,-15)],1.2,c)
++                if t=='wishbone':b.tube([(p[0]-4,p[1]-2,p[2]+5),(p[0],p[1]+4,p[2]+7),(p[0]+4,p[1]-2,p[2]+5)],.5,b.white)
++    elif t in ('hangingchain','beadchain'):
++        b.tube([(-24,23,0),(0,24,0),(27,19,0)],1.2,b.brown)
++        for j in range(5):
++            x=(j-2)*10;b.tube([(x,23,0),(x,-13+j%2*5,0)],.5,g)
++            for q in range(6 if t=='beadchain' else 4):
++                y=15-q*6;b.ball((x,y,0),(3,3,2.5),c)
++                if t=='hangingchain':b.flower((x,y,2),5,1.5,4,c,1)
++    else:raise KeyError(t)
++    return b.finish()
++
++def _fruits(b,s,t):
++    n=s.count;w=s.width;l=s.length;g=b.green;br=b.brown;np=b.np
++    if t in ('clusterfruit','peelcluster','trunkfruit','ridgedcluster','berrybranch','hangingberries','crowncluster','leafberry','trailingberry'):
++        b.tube([(0,-31,0),(0,29,0)],2 if t=='trunkfruit' else .8,br)
++        for j in range(n):
++            a=j*2.4;y=-20+42*j/max(1,n-1);r=9 if t=='trunkfruit' else 11+7*math.sin(j);p=(r*math.cos(a),y,r*math.sin(a))
++            b.tube([(0,y+8,0),p],.35,br);b.ball(p,(w,l,w))
++            if t=='ridgedcluster':
++                for q in range(5):aa=q*math.tau/5;b.tube([(p[0]+w*math.cos(aa),y-l*.8,p[2]+w*math.sin(aa)),(p[0]+w*math.cos(aa),y+l*.8,p[2]+w*math.sin(aa))],.35,g)
++            if t in ('crowncluster','hangingberries'):
++                for q in range(5):b.blade((p[0],y-l,p[2]),q*math.tau/5,1,3,br)
++            if t in ('leafberry','berrybranch','trailingberry') and j%2==0:b.blade((0,y,0),a,3,12,g)
++        if t=='peelcluster':
++            b.ball((14,5,10),(9,12,7),b.white)
++            for q in range(3):b.tube([(12,0,15),(12+q*2,10,14)],.3,br)
++    elif t in ('splitfruit','hardcut','segmentedcut','blackseeds','giantseed','lobeseed','twoseedrooms','citruspearls','fibrousstone'):
++        b.ball((0,0,-2),(w,l,11));b.ball((0,0,6),(w*.83,l*.83,3),b.white if t in ('splitfruit','segmentedcut') else b.gold)
++        if t=='splitfruit':
++            for q in range(3):a=q*math.tau/3;b.blade((0,0,0),a,11,28,b.color,7);b.ball((9*math.cos(a),9*math.sin(a),9),(5,5,3),b.dark)
++        elif t=='citruspearls':
++            for j in range(n):a=j*2.4;r=math.sqrt(j/n);b.ball((w*.7*r*math.cos(a),l*.8*r*math.sin(a),10),(1.6,1.6,1.6),g)
++        elif t=='fibrousstone':
++            b.ball((0,0,11),(7,14,3),br)
++            for j in range(30):a=j*2.4;b.tube([(4*math.cos(a),10*math.sin(a),11),(12*math.cos(a),22*math.sin(a),12)],.3,br)
++        elif t=='twoseedrooms':
++            for ss in (-1,1):
++                b.ball((ss*7,0,10),(5,19,1),br)
++                for j in range(15):a=j*2.4;b.ball((ss*7+3*math.cos(a),16*math.sin(a),12),(.8,1,.5),b.gold)
++        elif t=='segmentedcut':
++            for q in range(5):a=q*math.tau/5;b.ball((8*math.cos(a),8*math.sin(a),10),(6,8,3),b.white)
++        elif t=='hardcut':
++            for q in range(n):a=q*math.tau/n;b.tube([(0,0,11),(w*.8*math.cos(a),l*.8*math.sin(a),10)],.7,br)
++        else:
++            for q in range(n):a=q*2.4;b.ball(((0 if n==1 else 8)*math.cos(a),4*math.sin(a),11),(8 if n<3 else 3,14 if n<3 else 8,3),b.dark)
++    elif t in ('longdrupe','fewdrupe'):
++        for j in range(n):
++            a=j*2.4;y=1-2*(j+.5)/n;r=math.sqrt(1-y*y);b.ball((w*r*math.cos(a),l*y,w*r*math.sin(a)),(3 if t=='longdrupe' else 8,3 if t=='longdrupe' else 8,3 if t=='longdrupe' else 7))
++        b.tube([(0,l,0),(4,l+7,0)],1,g)
++    elif t=='fingers':
++        b.ball((0,-15,0),(16,13,15))
++        for j in range(n):a=j*math.tau/n;b.tube([(11*math.cos(a),-9,11*math.sin(a)),(19*math.cos(a),8+j%3*4,19*math.sin(a)),(16*math.cos(a+.3),27+j%3*3,16*math.sin(a+.3))],3.2)
++    elif t in ('horned','snakefruit','ribbedberry','stripedoval','pointfruit','eggfruit','flowerend','hollowbell','openeye'):
++        if t in ('pointfruit','eggfruit','hollowbell'):
++            b.profile([(0,-l),(w*.8,-l*.8),(w,-l*.3),(w*.75,l*.6),(3,l),(0,l+4)],scale=(1,1,.85))
++        else:b.ball((0,0,0),(w,l,w*.85))
++        if t=='horned':
++            for j in range(n):a=j*2.4;yy=1-2*(j+.5)/n;r=math.sqrt(1-yy*yy);p=(w*r*math.cos(a),l*yy,w*.85*r*math.sin(a));b.tube([p,(p[0]*1.3,p[1]*1.15,p[2]*1.3)],2)
++        if t=='snakefruit':
++            for row in range(10):
++                y=-l*.8+row*l*.17;r=w*math.sqrt(max(.05,1-(y/l)**2))
++                for q in range(12):a=q*math.tau/12+row*.2;b.blade((r*math.cos(a),y,r*.85*math.sin(a)),a*.1,2.5,6,br,0)
++        if t in ('stripedoval','ribbedberry'):
++            for q in range(n):a=q*math.tau/n;b.tube([(w*math.cos(a)*math.sin(j*math.pi/16),l*math.cos(j*math.pi/16),w*.86*math.sin(a)*math.sin(j*math.pi/16)) for j in range(1,16)],.5,br)
++        if t in ('openeye','hollowbell','flowerend'):
++            b.ring((0,-l+2,0),9 if t=='openeye' else 5,1.2,br)
++            for q in range(n):b.blade((0,-l,0),q*math.tau/n,3,11,br)
++        b.tube([(0,l-1,0),(3,l+7,0)],1,g)
++    else:raise KeyError(t)
++    return b.finish()
++
++def _seeds(b,s,t):
++    n=s.count;w=s.width;l=s.length;np=b.np;br=b.brown;g=b.green
++    if t in ('hornnut','star_capsules','star_nut','wingseed','tetra_seed','triangularnut'):
++        if t=='hornnut':
++            b.ball((0,0,0),(15,10,10))
++            for ss in (-1,1):b.tube([(ss*10,1,0),(ss*24,7,0),(ss*29,18,0),(ss*22,23,0)],2.5)
++        elif t in ('tetra_seed','triangularnut'):
++            pts=[(-w,-l*.7,-w*.6),(w,-l*.7,-w*.6),(0,-l*.7,w),(0,l,0)];b.mesh(pts,[0,2,1,0,1,3,1,2,3,2,0,3])
++            if t=='triangularnut':
++                for p in pts[:3]:b.tube([p,pts[3]],.6,br)
++        elif t=='wingseed':
++            b.ball((0,0,0),(7,9,7),br)
++            for q in range(3):b.blade((0,0,0),q*math.tau/3,12,24,b.white,1)
++        else:
++            b.ball((0,0,0),(5,5,5),br)
++            for q in range(n):
++                a=q*math.tau/n;b.blade((0,0,0),a,6 if t=='star_capsules' else 12,l,b.color,2)
++                b.ball((-l*.55*math.sin(a),l*.55*math.cos(a),3),(2,3,1.3),b.dark)
++    elif t in ('lobednut','eye_capsule','splitcapsule','fivecapsule','triangularpod','spinycapsule'):
++        for q in range(n):
++            a=q*math.tau/n;p=(w*.5*math.cos(a),0,w*.5*math.sin(a));b.ball(p,(w*.6,l,w*.5))
++            if t in ('splitcapsule','triangularpod','eye_capsule'):b.blade((0,-l,0),a*.4,5,l*1.8,b.color,9)
++            if t in ('eye_capsule','lobednut'):b.ball((p[0],2,p[2]+w*.4),(6,8,5),b.white);b.ball((p[0],3,p[2]+w*.6),(4,5,3),b.dark)
++        if t=='spinycapsule':
++            for j in range(65):a=j*2.4;yy=1-2*(j+.5)/65;r=math.sqrt(1-yy*yy);p=(w*r*math.cos(a),l*yy,w*r*math.sin(a));b.tube([p,(p[0]*1.25,p[1]*1.13,p[2]*1.25)],.65,br)
++    elif t=='doublenut':
++        for ss in (-1,1):b.ball((ss*11,0,0),(16,27,15))
++        b.tube([(0,-24,12),(0,0,15),(0,24,10)],1.1,br)
++    elif t in ('lacenut','marblednut','roughnut','poppedseed'):
++        b.ball((0,0,0),(w,l,w*.85))
++        if t=='lacenut':
++            for q in range(14):a=q*math.tau/14;b.tube([(w*math.sin(u)*math.cos(a+.4*math.sin(u*5)),l*math.cos(u),w*.86*math.sin(u)*math.sin(a+.4*math.sin(u*5))) for u in np.linspace(.1,math.pi-.1,35)],.8,b.red)
++        elif t=='marblednut':
++            b.ball((0,0,12),(15,19,2),b.white)
++            for q in range(13):a=q*2.4;b.tube([(0,0,14),(8*math.cos(a),12*math.sin(a),14),(14*math.cos(a+.3),18*math.sin(a+.3),14)],.55,br)
++        else:
++            for j in range(n):a=j*2.4;r=math.sqrt(j/max(1,n));b.ball((w*r*math.cos(a),l*r*math.sin(a),w*.8),(3 if t=='poppedseed' else 1.5,3 if t=='poppedseed' else 1.5,2),b.white if t=='poppedseed' else br)
++    elif t=='grain_panicle':
++        b.stem((0,30,0))
++        for j in range(n):a=j*2.4;y=-3+35*j/n;r=8*(1-j/n)+2;p=(r*math.cos(a),y,r*math.sin(a));b.tube([(0,y-5,0),p],.2,b.green);b.ball(p,(2,2,1.5))
++    else:
++        flat=t in ('longseed','flatseed','stripeseed','creasebean','slendergrain','creasegrain','flatkernel','jewel_aril')
++        b.ball((0,0,0),(w,l,5 if flat else w*.65))
++        if t=='embryoseed':b.ball((0,l-3,5),(4,3,1),br);b.blade((0,-10,9),.15,2,22,g)
++        if t in ('creasebean','creasegrain'):b.tube([(-2*math.sin(y*.2),y,5.3) for y in np.linspace(-l*.8,l*.8,30)],1.1,br)
++        if t in ('wrinkledbean','almondbean','stripeseed','ridgednut'):
++            for q in range(n):a=q*math.tau/max(1,n);b.tube([(w*math.sin(u)*math.cos(a),l*math.cos(u), (5 if flat else w*.66)*math.sin(u)*math.sin(a)) for u in np.linspace(.1,math.pi-.1,30)],.4,br)
++        if t=='longseed':
++            for sign in (-1,1):b.tube([(sign*w*.7*math.sin(a),l*.92*math.cos(a),4.5) for a in np.linspace(.1,math.pi-.1,30)],.35,br)
++        if t=='slendergrain':
++            b.tube([(1.5*math.sin(y*.1),y,5.2) for y in np.linspace(-l*.85,l*.85,30)],.35,b.white)
++            b.ball((0,-l*.7,5),(2,3,.6),br)
++        if t=='flatseed':b.tube([(w*math.cos(a),l*math.sin(a),4) for a in np.linspace(0,math.tau,65)],1,b.white,True)
++        if t=='flatkernel':b.ball((0,-l*.7,1),(6,6,4),b.white);b.tube([(-w*.6,l*.6,4),(0,l*.8,5),(w*.6,l*.6,4)],.5,br)
++        if t=='jewel_aril':b.ball((0,-l*.7,4),(6,7,2),b.white)
++    return b.finish()
++
++def _organs(b,s,t):
++    n=s.count;w=s.width;l=s.length;np=b.np;g=b.green;br=b.brown
++    if t in ('tooth_rosette','rigid_rosette','spoon_rosette','zebra_rosette','air_rosette','quills'):
++        for j in range(n):
++            a=j*2.39996;layer=j//8;ll=l*(1-.13*layer);p=(4*math.sin(a),-22+layer*4,4*math.cos(a));b.blade(p,a,w,ll,b.color,4 if t not in ('air_rosette','quills') else -8)
++            if t in ('tooth_rosette','rigid_rosette'):
++                for q in range(8):
++                    rr=q/9*ll;ss=math.sin(math.pi*q/9)*w
++                    for sign in (-1,1):p0=(-rr*math.sin(a)+sign*ss*math.cos(a),-22+rr*math.cos(a),4);b.tube([p0,(p0[0]+sign*2*math.cos(a),p0[1]+sign*2*math.sin(a),5)],.25,br)
++            if t=='zebra_rosette':
++                for q in range(6):rr=(q+2)/9*ll;b.tube([(-rr*math.sin(a)-2*math.cos(a),-22+rr*math.cos(a)-2*math.sin(a),4),(-rr*math.sin(a)+2*math.cos(a),-22+rr*math.cos(a)+2*math.sin(a),4)],.55,b.white)
++    elif t in ('cleftpair','ribball','barrelcactus'):
++        if t=='cleftpair':
++            for ss in (-1,1):b.ball((ss*10,0,0),(13,18,16));b.ball((ss*10,14,0),(11,2,13),br)
++        else:
++            for q in range(n):a=q*math.tau/n;b.ball((4*math.cos(a),0,4*math.sin(a)),(w-3,l,w-3))
++            for q in range(n):
++                a=q*math.tau/n
++                for row in range(7):
++                    yy=-l*.75+row*l*.25;rr=w*math.sqrt(max(.1,1-(yy/l)**2));p=(rr*math.cos(a),yy,rr*math.sin(a))
++                    if t=='barrelcactus':
++                        for d in (-1,0,1):b.tube([p,(p[0]*1.2+d,p[1]+d*3,p[2]*1.2)],.3,b.gold)
++                    else:b.ball(p,(.8,.8,.8),br)
++    elif t in ('branchedcactus','padcactus','zigzagcactus','hangingcactus','bottletrunk','moss_hanging','fernball','club_stem','two_ribbons'):
++        if t=='branchedcactus':
++            b.tube([(0,-32,0),(0,34,0)],7)
++            for ss in (-1,1):b.tube([(0,-4,0),(ss*19,-4,0),(ss*23,5,0),(ss*23,21,0)],5)
++            for q in range(9):a=q*math.tau/9;b.tube([(7*math.cos(a),-28,7*math.sin(a)),(7*math.cos(a),30,7*math.sin(a))],.35,br)
++        elif t=='padcactus':
++            for j,(x,y,a) in enumerate(((0,-20,0),(-14,0,-.5),(14,3,.5),(-22,23,-.4),(22,26,.3))):
++                b.add(__import__('calendar_renderer').sphere_mesh(1,14,9),(x,y,0),scale=(11,17,3),angle=a)
++                for q in range(9):aa=q*2.4;r=math.sqrt(q/9);b.ball((x+8*r*math.cos(aa),y+13*r*math.sin(aa),3),(.7,.7,.5),br)
++        elif t=='zigzagcactus':
++            for j in range(15):
++                y=-32+j*4.5;b.box((0,y,0),(9+18*(j%2),5,3),angle=(-1)**j*.24)
++        elif t in ('hangingcactus','moss_hanging'):
++            for j in range(n):
++                x=(j-(n-1)/2)*2.5;b.tube([(x,29,0),(x+4*math.sin(j),4,2),(x+6*math.sin(j*2),-26-j%3*4,4)],.8 if t=='hangingcactus' else .25)
++                if t=='moss_hanging':
++                    for q in range(5):b.tube([(x,24-q*11,0),(x+(-1)**q*6,20-q*11,3)],.2)
++        elif t=='bottletrunk':
++            b.profile([(0,-31),(17,-31),(19,-19),(8,-4),(4,21),(0,24)],color=br)
++            for j in range(n):a=j*math.tau/n;b.tube([(0,23,0),(23*math.cos(a),28,23*math.sin(a)),(31*math.cos(a),-6,31*math.sin(a))],.45)
++        elif t=='two_ribbons':
++            b.ball((0,-22,0),(14,7,12),br)
++            for ss in (-1,1):
++                b.blade((ss*3,-21,0),ss*1.4,12,47,b.color,-10)
++                for q in range(4):b.tube([(ss*19,-15,q*3-5),(ss*34,-28,q*4-6)],1)
++        elif t=='club_stem':
++            for j in range(7):
++                x=(j-3)*7;b.tube([(0,-33,0),(x,2,0),(x,23,0)],1)
++                for q in range(14):b.blade((x,-10+q*2,0),(-1)**q*.5,1,5,g)
++                b.profile([(0,22),(2,22),(2,34),(0,37)],(x,0,0),br)
++        else:
++            for j in range(15):a=j*2.4;b.tube([(0,-8,0),(14*math.cos(a),10+8*math.sin(a),8*math.sin(a)),(8*math.cos(a),20,6*math.sin(a))],.6)
++            for j in range(30):a=j*2.4;b.blade((10*math.cos(a),6*math.sin(a),0),a,2,10,g)
++    else:
++        b.stem((0,25,0))
++        if t in ('velvetpod','velvetlegume','inflatedpod'):b.ball((0,-1,0),(w,l,w*.7))
++        elif t=='silkpod':
++            for q in range(5):a=q*math.tau/5;b.blade((0,-25,0),a*.25,6,50,br,12)
++            for q in range(8):a=q*2.4;b.ball((7*math.cos(a),q*5-20,6*math.sin(a)),(6,9,6),b.white)
++        elif t=='spikedball':
++            b.ball((0,0,0),(16,16,16))
++            for q in range(35):yy=1-2*(q+.5)/35;a=q*2.4;r=math.sqrt(1-yy*yy);p=(16*r*math.cos(a),16*yy,16*r*math.sin(a));b.tube([p,(p[0]*1.5,p[1]*1.5,p[2]*1.5)],.6,br)
++        elif t=='gumnut':
++            b.profile([(0,-18),(13,-18),(20,3),(18,15),(13,17),(10,12),(0,5)])
++            for q in range(4):a=q*math.tau/4;b.blade((10*math.cos(a),11,10*math.sin(a)),a,4,13,br)
++        elif t=='coiledpod':b.tube([(r*math.cos(a),0,r*math.sin(a)) for a in np.linspace(0,math.tau*2.5,110) for r in [4+a*1.3]],2.5)
++        elif t=='beakedpod':
++            for ss in (-1,1):b.ball((ss*5,0,0),(10,22,9));b.tube([(ss*5,12,0),(ss*7,26,0),(ss*2,33,0)],2,br)
++        elif t=='openfollicles':
++            b.ball((0,0,0),(15,31,15),br)
++            for q in range(24):a=q*2.4;y=-22+44*q/24;p=(15*math.cos(a),y,15*math.sin(a));b.ball(p,(5,3,5));b.tube([(p[0]-3,y,p[2]),(p[0]+3,y,p[2])],.9,b.dark)
++        elif t=='hairseed':
++            b.ball((0,8,0),(3,18,3),br)
++            for q in range(25):a=q*2.4;b.tube([(0,-7,0),(18*math.cos(a),-28,18*math.sin(a))],.18,b.white)
++        elif t=='singlewing':b.blade((0,-30,0),.1,8,53,b.color,1);b.ball((0,-23,1),(4,10,2),br)
++        elif t=='roundwing':
++            b.ball((0,0,0),(24,25,.7));b.ball((0,-1,1),(6,8,1.5),br);b.tube([(24*math.cos(a),25*math.sin(a),1) for a in np.linspace(.2,math.tau-.2,64)],.6,br)
++        else:raise KeyError(t)
++    return b.finish()
++
++def _baked(b,s,t):
++    n=s.count;w=s.width;l=s.length;np=b.np;br=b.brown;wh=b.white
++    if t in ('porous_loaf','dense_loaf','split_muffin','corn_disk','grain_wedge','rice_saucer','pressed_powder','finger_biscuit','oblique_slice','forked_finger','rocky_scone','cracked_cookie'):
++        if t=='grain_wedge':b.wedge([(-24,-22),(24,-22),(0,28)],13)
++        elif t in ('porous_loaf','dense_loaf','forked_finger'):b.box((0,0,0),(w*2,13 if t!='dense_loaf' else 29,l*1.7))
++        else:b.ball((0,0,0),(w, l if t in ('rocky_scone','cracked_cookie') else 5 if t=='rice_saucer' else 10, l if t in ('finger_biscuit','oblique_slice') else w*.92))
++        if t in ('porous_loaf','split_muffin'):
++            for j in range(n):a=j*2.4;r=math.sqrt((j+.5)/n);b.ball((w*.85*r*math.cos(a),7 if t=='porous_loaf' else 9,w*.8*r*math.sin(a)),(2+j%3,1,2),br)
++            if t=='split_muffin':b.ring((0,0,0),23,.8,br)
++        elif t=='cracked_cookie':
++            for q in range(7):a=q*math.tau/7;b.tube([(2*math.cos(a),16,2*math.sin(a)),(14*math.cos(a),11,14*math.sin(a)),(22*math.cos(a+.1),4,22*math.sin(a+.1))],.6,br)
++        elif t=='forked_finger':
++            for x in (-5,5):
++                for z in range(-22,23,6):b.ball((x,6.7,z),(.65,.3,.65),br)
++        else:
++            b.scatter((0,14 if t=='dense_loaf' else 8,0),w*.8,l*.65,n,br if t in ('dense_loaf','oblique_slice','rocky_scone') else wh,(1,.6,1.6))
++            if t=='rocky_scone':
++                for j in range(9):a=j*2.4;r=13*math.sqrt(j/9);b.ball((r*math.cos(a),11+j%3*2,r*math.sin(a)),(5,5,4))
++    elif t in ('porous_sheet','hole_bread','crisp_wheel','lace_bowl','jam_tart','custard_tart','crosshatch_disk','wafer_sandwich','nut_lace'):
++        if t in ('crisp_wheel','lace_bowl'):
++            b.profile([(7,-4),(26,-4),(29,0),(26,3),(7,0),(7,-4)])
++            if t=='lace_bowl':b.ball((0,-4,0),(16,2,16),wh)
++        elif t in ('jam_tart','custard_tart'):
++            b.profile([(0,-10),(18,-10),(25,2),(23,7),(18,3),(0,3)])
++            b.ball((0,3,0),(21,1.4,21),b.gold if t=='custard_tart' else b.red)
++            for q in range(n):a=q*math.tau/n;b.tube([(18*math.cos(a),-9,18*math.sin(a)),(25*math.cos(a),4,25*math.sin(a))],.6,br)
++        else:b.profile([(0,-5),(w,-5),(w,1),(0,1)])
++        if t=='wafer_sandwich':b.profile([(0,-1),(w-1,-1),(w-1,0),(0,0)],color=br)
++        if t in ('crosshatch_disk','wafer_sandwich'):
++            for sign in (-1,1):
++                for x in range(-20,21,5):
++                    ext=math.sqrt(max(0,w*w-x*x));b.tube([(x,2,-ext),(x+sign*6,2,ext)],.4,br)
++        elif t in ('nut_lace','custard_tart'):b.scatter((0,4 if t=='custard_tart' else 2,0),w*.78,w*.78,n,br,(1.5,.5,3))
++        else:
++            for j in range(n):a=j*2.4;r=math.sqrt((j+.5)/n);b.ball((w*.88*r*math.cos(a),2,w*.88*r*math.sin(a)),(.6+j%2*.5,.3,.6+j%2*.5),br)
++    elif t in ('folded_sheet','curved_wafer','folded_cookie','wafer_tube','bread_sticks','flaky_spiral','shell_layers','double_scroll','four_fold','steamed_roll','split_cup','sesame_ring','boat_bread','segmented_roll','hollow_loaf','fluted_cup','cut_cookie'):
++        if t=='folded_sheet':
++            for j in range(3):b.box((j*2,j*2,0),(43-j*5,.8,58-j*4),angle=(j-1)*.08)
++            b.tube([(-21,0,-28),(-23,4,0),(-19,7,26)],.8,br)
++        elif t=='curved_wafer':
++            pts=[];ix=[]
++            for j in range(13):
++                a=(j/12-.5)*2
++                for q in range(9):pts.append((24*math.sin(a),12*math.cos(a)-10,(q/8-.5)*40))
++            for j in range(12):
++                for q in range(8):o=j*9+q;z=o+9;ix.extend((o,z,o+1,o+1,z,z+1))
++            b.mesh(pts,ix);b.scatter((0,2,0),15,15,9,br,(1,.3,1))
++        elif t=='folded_cookie':
++            for ss in (-1,1):b.tube([(0,0,-12),(ss*14,8,-5),(ss*23,2,12),(ss*17,-3,20)],4)
++            b.tube([(-18,-3,12),(0,-7,5),(18,-3,12)],3)
++        elif t=='wafer_tube':
++            from calendar_renderer import lathe
++            b.add(lathe([(4,-32),(7,-32),(7,32),(4,32),(4,-32)],24),angle=math.pi/2)
++            b.tube([(x,6*math.cos(x*.3),6*math.sin(x*.3)) for x in np.linspace(-31,31,90)],.4,br)
++        elif t=='bread_sticks':
++            for j in range(n):b.tube([((j-3)*5,-31,0),((j-3)*5+math.sin(j)*2,0,2),((j-3)*5,31,0)],1.6)
++        elif t=='flaky_spiral':
++            b.profile([(0,-4),(27,-4),(27,0),(0,0)])
++            for q in range(6):b.tube([(r*math.cos(a),q*.3,r*math.sin(a)) for a in np.linspace(0,math.tau*4,130) for r in [1+a*.95]],.35,wh)
++        elif t=='shell_layers':
++            for j in range(n):
++                scale=1-j/(n+2);b.tube([(scale*24*math.cos(a),j*.7,scale*29*math.sin(a)-j) for a in np.linspace(0,math.pi,35)],1.2)
++        elif t=='double_scroll':
++            for ss in (-1,1):b.tube([(ss*(11+r*math.cos(a)),math.sin(a)*.3,r*math.sin(a)) for a in np.linspace(0,math.tau*2.7,100) for r in [a*.6]],1.1)
++        elif t=='four_fold':
++            b.box((0,-5,0),(40,10,40))
++            for q in range(4):a=q*math.pi/2;b.blade((19*math.cos(a),1,19*math.sin(a)),a+math.pi/2,8,24,b.color,3)
++        elif t=='steamed_roll':
++            b.box((0,0,0),(35,28,46),wh)
++            b.tube([(18,r*math.cos(a),r*math.sin(a)) for a in np.linspace(0,math.tau*2,80) for r in [a*.9]],.4,br)
++        elif t=='split_cup':
++            b.profile([(0,-19),(17,-19),(23,8),(15,18),(0,13)])
++            for q in range(4):a=q*math.pi/2;b.blade((0,7,0),a,8,20,wh,10)
++        elif t=='sesame_ring':
++            for ss in (-1,1):b.tube([((21+ss*1.3*math.sin(a*9))*math.cos(a),ss*1.3*math.cos(a*9),(21+ss*1.3*math.sin(a*9))*math.sin(a)) for a in np.linspace(0,math.tau,110)],3.4,closed=True)
++            for j in range(n):a=j*2.4;b.ball((21*math.cos(a),4,21*math.sin(a)),(.6,.4,1.4),wh)
++        elif t=='boat_bread':
++            b.ball((0,-3,0),(16,3,31));b.tube([(-1,2,-31),(-15,4,-15),(-17,4,0),(-15,4,15),(0,2,31),(15,4,15),(17,4,0),(15,4,-15),(-1,2,-31)],2.7)
++            b.scatter((0,1,0),11,22,35,br,(1,.6,1))
++        elif t=='segmented_roll':
++            for q in range(n):a=q*math.tau/n;b.ball((10*math.cos(a),0,10*math.sin(a)),(13,14,13))
++            b.ball((0,14,0),(7,5,7))
++        elif t=='hollow_loaf':
++            b.profile([(0,-20),(20,-20),(28,0),(24,18),(17,20),(14,12),(17,-9),(0,-13)])
++            b.ring((0,18,0),20,.8,br)
++        elif t=='fluted_cup':
++            b.profile([(0,-25),(15,-25),(20,20),(17,25),(8,22),(0,22)])
++            for q in range(n):a=q*math.tau/n;b.tube([(15*math.cos(a),-24,15*math.sin(a)),(20*math.cos(a),20,20*math.sin(a))],1.3,br)
++        else:
++            b.profile([(0,-5),(25,-5),(25,-1),(0,-1)],color=b.red)
++            # Ring-shaped upper cookie leaves the jam physically exposed.
++            b.profile([(9,0),(25,0),(25,4),(9,4),(9,0)])
++            for q in range(6):a=q*math.tau/6;b.ball((9*math.cos(a),4,9*math.sin(a)),(2,.4,2),br)
++    else:raise KeyError(t)
++    return b.finish(.70)
++
++def _desserts(b,s,t):
++    n=s.count;w=s.width;l=s.length;np=b.np;wh=b.white;br=b.brown
++    if t in ('glazed_wedge','caramel_fan','cherry_cake','powder_layers','berry_section','prune_square','iced_round','custard_pie_wedge'):
++        wedge=t in ('glazed_wedge','custard_pie_wedge');square=t in ('powder_layers','prune_square','berry_section')
++        if t=='prune_square':b.box((0,0,0),(48,20,39))
++        else:
++            for j in range(6 if t in ('caramel_fan','powder_layers') else 4):
++                y=-14+j*5;tint=br if j%2==0 else wh
++                if wedge:b.wedge([(-25,-22),(25,-22),(0,29)],4,tint,y)
++                elif square:b.box((0,y,0),(48,4,39),tint)
++                else:b.profile([(0,y-2),(25,y-2),(25,y+2),(0,y+2)],color=tint)
++        if t=='caramel_fan':
++            for q in range(8):a=q*math.tau/8;b.wedge([(0,0),(25*math.cos(a),25*math.sin(a)),(25*math.cos(a+.65),25*math.sin(a+.65))],1,b.gold,17)
++        elif t=='cherry_cake':
++            for q in range(8):a=q*math.tau/8;b.ball((19*math.cos(a),13,19*math.sin(a)),(3,3,3),b.red)
++            for q in range(15):a=q*2.4;b.box((14*math.cos(a),13,14*math.sin(a)),(3,1,7),br,angle=a)
++        elif t=='berry_section':
++            for j in range(7):b.ball((-20+j*6.7,-3,20),(3,7,1.2),b.red);b.ball((-20+j*6.7,-2,21),(1,2,.4),wh)
++        elif t=='prune_square':
++            for q in range(7):a=q*2.4;b.ball((18*math.cos(a),10,14*math.sin(a)),(4,1,5),b.dark)
++        elif t=='powder_layers':b.scatter((0,16,0),21,17,100,br,(.6,.3,.6))
++        elif t=='glazed_wedge':b.wedge([(-25,-22),(25,-22),(0,29)],1,br,8);b.tube([(-21,6,-21),(0,8,25),(21,6,-21)],.5,b.gold)
++        elif t=='iced_round':
++            for q in range(9):a=q*math.tau/9;b.blade((0,9,0),a,3,21,b.red if q%2 else b.green,0)
++        else:
++            b.tube([(-25,-12,-22),(-25,9,-22),(0,11,-25),(25,9,-22),(25,-12,-22)],2)
++            b.scatter((0,8,0),15,15,12,b.green,(2,1,3))
++    elif t in ('biscuit_fence','puff_ring','cream_wheel','cream_threads','meringue_dome','glass_layers','fruit_custard','rice_pudding','grain_mould','ice_cone','ice_shards','milk_cup'):
++        if t=='biscuit_fence':
++            b.profile([(0,-20),(24,-20),(24,15),(0,15)],color=wh)
++            for q in range(17):a=q*math.tau/17;b.ball((24*math.cos(a),-1,24*math.sin(a)),(3,22,3))
++            b.scatter((0,16,0),19,19,25,b.red,(2,2,2))
++        elif t in ('puff_ring','cream_wheel'):
++            for yy in (-7,7):b.ring((0,yy,0),19,5)
++            b.ring((0,0,0),19,3,wh)
++            if t=='puff_ring':
++                for q in range(10):a=q*math.tau/10;b.ball((22*math.cos(a),14,22*math.sin(a)),(5,5,5))
++                for q in range(7):b.blade((0,5,0),q*math.tau/7,3,17,wh,4)
++            else:
++                for q in range(12):a=q*math.tau/12;b.ball((19*math.cos(a),0,19*math.sin(a)),(3.5,4,3.5),wh)
++                b.scatter((0,12,0),21,21,30,wh,(1,.4,2))
++        elif t in ('cream_threads','meringue_dome'):
++            b.profile([(0,-23),(24,-23),(24,-17),(0,-17)])
++            b.ball((0,-5,0),(21,25,21),wh)
++            if t=='cream_threads':
++                for j in range(15):
++                    y=-16+j*2.5;r=21*math.sqrt(max(.04,1-((y+5)/25)**2));b.tube([(r*math.cos(a),y+.6*math.sin(a*9+j),r*math.sin(a)) for a in np.linspace(0,math.tau,85)],.6,closed=True)
++            else:
++                for q in range(16):a=q*2.4;r=17*math.sqrt(q/16);b.profile([(0,0),(4,0),(3,5),(0,10)],(r*math.cos(a),5+(1-r/21)*15,r*math.sin(a)),wh)
++        elif t=='glass_layers':
++            b.profile([(0,-27),(15,-27),(23,25),(22,26),(20,19),(12,-23),(0,-23)],color=(.49,.58,.56))
++            for j in range(6):b.profile([(0,-19+j*7),(13+j*1.4,-19+j*7),(13+j*1.4,-13+j*7),(0,-13+j*7)],color=wh if j%2 else b.red)
++        elif t in ('rice_pudding','milk_cup','ice_shards'):
++            b.bowl();b.ball((0,-5,0),(25,4,25),wh)
++            if t=='rice_pudding':b.scatter((0,-1,0),23,23,70,b.color,(.8,.5,2))
++            elif t=='milk_cup':b.ball((0,-1,0),(23,.7,23),b.red);b.scatter((0,0,0),20,20,35,b.green,(.7,.4,1.4))
++            else:
++                for q in range(65):a=q*2.4;r=21*math.sqrt(q/65);y=-2+(21-r)*.7;b.wedge([(-2,-2),(3,-1),(0,4)],3,b.white,y);mesh,c,m,rr=b.parts[-1];b.parts[-1]=((__import__('calendar_renderer')._transformed(mesh,(r*math.cos(a),0,r*math.sin(a)))),c,m,rr)
++        elif t=='grain_mould':
++            b.profile([(0,-20),(25,-20),(18,17),(0,17)])
++            for q in range(17):a=q*math.tau/17;b.tube([(24*math.cos(a),-18,24*math.sin(a)),(18*math.cos(a),16,18*math.sin(a))],.7,br)
++            b.scatter((0,18,0),15,15,45,wh,(.7,.4,.7))
++        elif t=='ice_cone':
++            b.profile([(0,-31),(9,-28),(17,27),(0,29)])
++            b.tube([(0,-43,0),(0,-27,0)],1,br)
++            for q in range(7):a=q*math.tau/7;b.tube([(7*math.cos(a),-25,7*math.sin(a)),(16*math.cos(a),25,16*math.sin(a))],.6,wh)
++            b.scatter((0,28,0),12,12,20,b.green,(1,.5,2))
++        else:
++            b.profile([(0,-11),(26,-11),(29,-3),(27,4),(0,4)])
++            b.ball((0,3,0),(25,2,25),wh);b.scatter((0,5,0),23,23,22,br,(2.3,.9,2.3))
++    else:raise KeyError(t)
++    return b.finish(.85 if t in ('rice_pudding','milk_cup','ice_shards','glass_layers') else .70)
++
++def _pasta(b,s,t):
++    n=s.count;w=s.width;l=s.length;np=b.np;br=b.brown
++    if t in ('pasta_shell','pasta_ear','pasta_open_curl','pasta_flared_bell'):
++        pts=[];ix=[]
++        for j in range(17):
++            u=j/16
++            for q in range(25):
++                a=q/24*math.pi*(1.65 if t!='pasta_ear' else 2)
++                if t=='pasta_ear':r=25*u;x=r*math.cos(a);z=r*math.sin(a);y=12*(1-u*u)
++                elif t=='pasta_flared_bell':r=3+21*u;x=r*math.cos(a)*(1+.08*math.sin(a*7));z=r*math.sin(a)*(1+.08*math.sin(a*7));y=-27+54*u
++                elif t=='pasta_open_curl':r=8;x=r*math.cos(a);y=-26+52*u;z=r*math.sin(a)+4*math.sin(u*math.pi)
++                else:r=4+22*math.sin(u*math.pi*.8);x=r*math.cos(a);z=r*math.sin(a);y=-23+46*u
++                pts.append((x,y,z))
++        for j in range(16):
++            for q in range(24):a=j*25+q;c=a+25;ix.extend((a,c,a+1,a+1,c,c+1))
++        b.mesh(pts,ix)
++        if t=='pasta_shell':
++            for q in range(13):a=q/12*math.pi*1.65;b.tube([((4+22*math.sin(u*math.pi*.8))*math.cos(a),-23+46*u,(4+22*math.sin(u*math.pi*.8))*math.sin(a)) for u in np.linspace(0,1,30)],.6)
++        elif t=='pasta_ear':b.ring((0,0,0),25,1.6)
++    elif t in ('pasta_rib_tube','pasta_filled_tube','pasta_diagonal_roll'):
++        from calendar_renderer import lathe
++        b.add(lathe([(w-3,-l),(w,-l),(w,l),(w-3,l),(w-3,-l)],32))
++        for q in range(n):a=q*math.tau/n;b.tube([(w*math.cos(a),-l,w*math.sin(a)),(w*math.cos(a),l,w*math.sin(a))],.45)
++        if t=='pasta_diagonal_roll':b.tube([(w*math.cos(a),-l+a*l/math.pi,w*math.sin(a)) for a in np.linspace(0,math.tau,80)],.8,br)
++        if t=='pasta_filled_tube':
++            for yy in (-l,l):b.scatter((0,yy,0),w-3,w-3,25,br,(1,.5,1))
++    elif t in ('pasta_knot','pasta_twins','pasta_corkscrew','pasta_spiral_tube','pasta_taper_twist','pasta_handcoil'):
++        if t=='pasta_knot':
++            b.ring((0,0,0),15,6);b.ball((0,-7,9),(16,9,10));b.tube([(-15,0,0),(0,8,4),(15,0,0)],1.5,br)
++        elif t=='pasta_twins':
++            for ss in (-1,1):b.tube([(ss*4*math.cos(y*.18),y,ss*4*math.sin(y*.18)) for y in np.linspace(-31,31,85)],2.7)
++        elif t=='pasta_handcoil':
++            for j in range(9):b.ring((0,j*1.1,0),4+j*2.5,1.3+.25*math.sin(j))
++        else:
++            turns=3 if t=='pasta_corkscrew' else 5 if t=='pasta_spiral_tube' else 4
++            rad=10 if t=='pasta_corkscrew' else 6 if t=='pasta_spiral_tube' else 3
++            pts=[(rad*math.cos(a)* (math.sin(a/(turns*2)) if t=='pasta_taper_twist' else 1),-30+a*60/(math.tau*turns),rad*math.sin(a)) for a in np.linspace(0,math.tau*turns,100)]
++            b.tube(pts,2.4 if t!='pasta_spiral_tube' else 1.6)
++            if t=='pasta_corkscrew':
++                for p in (pts[0],pts[-1]):b.ring(p,2.4,.4,br)
++    elif t in ('pasta_ribbon_nest','pasta_broad_fold','pasta_twisted_sheet','pasta_frilled_ribbon','pasta_s_groove'):
++        if t=='pasta_ribbon_nest':
++            for j in range(8):b.tube([((12+j*1.6)*math.cos(a),j*1.2,(12+j*1.6)*math.sin(a)) for a in np.linspace(0,math.tau,70)],1.6,closed=True)
++        else:
++            pts=[];ix=[]
++            for j in range(33):
++                u=j/32;y=-31+62*u
++                for q in range(9):
++                    x=(q/8*2-1)*w;z=3*math.sin(u*math.pi*3)
++                    if t=='pasta_twisted_sheet':xx=x*math.cos(u*math.pi*2);z+=x*math.sin(u*math.pi*2);x=xx
++                    if t=='pasta_frilled_ribbon':z+=abs(q/4-1)**3*3*math.sin(u*math.pi*14)
++                    if t=='pasta_s_groove':z+=5*math.sin(x/w*math.pi)
++                    if t=='pasta_broad_fold':z+=12*math.cos(u*math.pi*3)
++                    pts.append((x,y,z))
++            for j in range(32):
++                for q in range(8):a=j*9+q;c=a+9;ix.extend((a,c,a+1,a+1,c,c+1))
++            b.mesh(pts,ix)
++    elif t in ('pasta_wheel','pasta_fins','pasta_star_hole','pasta_ring','pasta_rice','pasta_toasted_beads','pasta_grooved_pillow'):
++        if t=='pasta_wheel':
++            b.ring((0,0,0),23,2);b.ring((0,0,0),5,2)
++            for q in range(n):a=q*math.tau/n;b.tube([(5*math.cos(a),0,5*math.sin(a)),(23*math.cos(a),0,23*math.sin(a))],1.3)
++            for q in range(27):a=q*math.tau/27;b.ball((25*math.cos(a),0,25*math.sin(a)),(1.3,2,1.3))
++        elif t=='pasta_fins':
++            b.tube([(0,-27,0),(0,27,0)],5)
++            for j in range(10):b.profile([(5,0),(19,0),(19,1.3),(5,1.3),(5,0)],(0,-24+j*5,0))
++        elif t=='pasta_star_hole':
++            for q in range(5):a=q*math.tau/5;b.wedge([(7*math.cos(a-.3),7*math.sin(a-.3)),(25*math.cos(a),25*math.sin(a)),(7*math.cos(a+.3),7*math.sin(a+.3))],4)
++            b.ring((0,0,0),7,2)
++        elif t=='pasta_ring':b.ring((0,0,0),22,4)
++        elif t=='pasta_rice':b.ball((0,0,0),(10,28,7));b.tube([(0,-23,7),(2,0,8),(0,23,7)],.25,br)
++        elif t=='pasta_toasted_beads':
++            for j in range(n):a=j*2.4;r=22*math.sqrt(j/n);b.ball((r*math.cos(a),j%4*3,r*math.sin(a)),(3,3,3));b.ball((r*math.cos(a),j%4*3+2.6,r*math.sin(a)),(.5,.5,.5),br)
++        else:
++            b.ball((0,0,0),(17,12,25));b.ball((0,3,11),(7,3,12),br)
++            for j in range(7):b.tube([(-13,-5+j*3,-13),(0,5+j*.4,-18),(13,-5+j*3,-13)],.6)
++    else:raise KeyError(t)
++    return b.finish(.65)
++
++def _savory(b,s,t):
++    n=s.count;np=b.np;br=b.brown;wh=b.white;g=b.green
++    if t in ('rice_mound','rice_bowl','longrice_heap','rice_mountain','herb_grains','noodle_bowl_egg','noodle_wide_bowl','black_noodle_mound','noodle_spiced_bowl','noodle_coils_herbs','noodle_mat'):
++        if t in ('rice_bowl','noodle_bowl_egg','noodle_wide_bowl','noodle_spiced_bowl'):b.bowl();base=-6
++        else:b.plate();base=-16
++        if t.startswith('rice') or t in ('longrice_heap','herb_grains'):
++            for j in range(n):
++                a=j*2.4;r=24*math.sqrt(j/n);height=(24-r)*(1.9 if t=='rice_mountain' else .55 if t!='rice_bowl' else .06)
++                b.ball((r*math.cos(a),base+height,r*math.sin(a)),(.8 if t!='herb_grains' else 1.2,.6,2 if t in ('longrice_heap','rice_mound','rice_mountain') else 1.2),g if t=='herb_grains' and j%2 else b.color)
++        else:
++            for j in range(20):
++                if t=='noodle_mat':pts=[(-24+q*2.5,base+j%3*.5,(j-10)*2) for q in range(20)]
++                else:pts=[((4+j)*math.cos(a),base+j%4*.8,(4+j)*math.sin(a)) for a in np.linspace(j,j+math.tau*1.3,70)]
++                b.tube(pts,1.2 if t=='noodle_wide_bowl' else .55,br if t=='noodle_bowl_egg' else wh)
++            if t=='noodle_bowl_egg':b.ball((9,base+5,0),(7,2,10),wh);b.ball((9,base+7,0),(3,1.5,4),b.gold)
++            elif t=='black_noodle_mound':b.ball((0,base+5,0),(17,3,17),b.dark)
++            elif t=='noodle_spiced_bowl':
++                for j in range(5):b.box((-16+j*8,base+6,-5),(6,4,7),b.gold);b.ball((-16+j*8,base+8,-5),(1.2,.4,1.2),br)
++            elif t=='noodle_coils_herbs':
++                for q in range(4):b.blade((16,base+5,-4),q*.3,2,18,g)
++            else:
++                for q in range(6):b.tube([(-15+q*6,base+4,-12),(-10+q*5,base+4,12)],.8,g)
++    elif t in ('rice_cone','egg_blanket','seaweed_cigar','grain_cake','pointed_croquette','leafy_triangle','rolled_spiral_pie','folded_pizza','fried_flat_half','dumpling_fold','dumpling_topknot','dumpling_fourcorners','dumpling_earring'):
++        if t=='rice_cone':
++            b.profile([(0,-27),(23,-27),(20,-8),(6,22),(0,31)])
++            for j in range(55):a=j*2.4;yy=-23+j*48/55;r=23*(1-(yy+23)/65);b.ball((r*math.cos(a),yy,r*math.sin(a)),(.9,.8,.9),br)
++        elif t=='egg_blanket':b.ball((0,0,0),(29,14,18),b.gold);b.tube([(-17,12,0),(0,15,2),(17,12,0)],2,b.red)
++        elif t=='seaweed_cigar':
++            b.profile([(0,-29),(7,-29),(7,29),(0,29)],color=b.dark)
++            for yy in (-29,29):b.profile([(0,yy),(6,yy),(0,yy+.1)],color=wh)
++        elif t=='grain_cake':
++            b.profile([(0,-9),(27,-9),(28,7),(0,7)]);b.scatter((0,8,0),24,24,60,b.gold,(.8,.4,.8))
++        elif t=='pointed_croquette':
++            b.profile([(0,-31),(9,-20),(16,0),(9,20),(0,31)])
++            for q in range(17):a=q*2.4;b.ball((12*math.cos(a),15*math.sin(a),12),(.8,.8,.8),br)
++            b.ball((0,0,12),(10,17,2),br)
++        elif t=='leafy_triangle':
++            for j in range(7):b.wedge([(-25,-20),(25,-20),(0,27)],1.3,wh if j%2 else b.color,-5+j*1.5)
++            b.tube([(-20,2,-19),(0,2,22),(20,2,-19)],1.5,g)
++        elif t=='rolled_spiral_pie':b.tube([(r*math.cos(a),0,r*math.sin(a)) for a in np.linspace(0,math.tau*3,120) for r in [2+a*1.3]],3.2)
++        elif t=='dumpling_topknot':
++            b.profile([(0,-25),(21,-25),(25,-10),(16,11),(6,24),(5,31),(0,32)],color=wh)
++            for q in range(16):a=q*math.tau/16;b.tube([(23*math.cos(a),-10,23*math.sin(a)),(13*math.cos(a),13,13*math.sin(a)),(5*math.cos(a),30,5*math.sin(a))],.6,br)
++        elif t=='dumpling_fourcorners':
++            b.box((0,-4,0),(35,9,35),wh);b.ball((0,0,0),(15,12,15),wh)
++            for q in range(4):a=q*math.pi/2+.8;b.blade((18*math.cos(a),-2,18*math.sin(a)),a+math.pi/2,6,24,wh,7)
++        elif t=='dumpling_earring':b.ring((0,0,0),14,5,wh);b.ball((0,-6,6),(17,8,12),wh);b.tube([(-15,0,0),(0,9,3),(15,0,0)],.8,br)
++        else:
++            b.ball((0,0,0),(31 if t in ('folded_pizza','fried_flat_half') else 27,12 if t=='folded_pizza' else 7,18))
++            for q in range(n):a=q*math.pi/max(1,n-1);b.ball(((30 if t!='dumpling_fold' else 26)*math.cos(a),1,17*math.sin(a)),(2,2,2),br)
++            if t=='fried_flat_half':
++                for j in range(20):a=j*2.4;r=math.sqrt(j/20);b.ball((22*r*math.cos(a),6,12*r*math.sin(a)),(1.5,1,1.5))
++            elif t=='folded_pizza':b.tube([(-27,6,-7),(0,13,-9),(27,6,-7)],2,br)
++            else:b.tube([(-24,3,-12),(0,7,-15),(24,3,-12)],1,wh)
++    else:raise KeyError(t)
++    return b.finish(.85 if t in ('rice_bowl','noodle_bowl_egg','noodle_wide_bowl','noodle_spiced_bowl') else .70)
++
++# Dispatch is explicit and derived from the section boundaries of the authoring table.
++_KEYS=[r[0] for r in _DATA]
++_FLOWER_KEYS=set(_KEYS[:_KEYS.index('ackee')])
++_FRUIT_KEYS=set(_KEYS[_KEYS.index('ackee'):_KEYS.index('pine_nut')])
++_SEED_KEYS=set(_KEYS[_KEYS.index('pine_nut'):_KEYS.index('aloe_vera')])
++_ORGAN_KEYS=set(_KEYS[_KEYS.index('aloe_vera'):_KEYS.index('ciabatta')])
++_BAKED_KEYS=set(_KEYS[_KEYS.index('ciabatta'):_KEYS.index('sachertorte')])
++_DESSERT_KEYS=set(_KEYS[_KEYS.index('sachertorte'):_KEYS.index('conchiglie')])
++_PASTA_KEYS=set(_KEYS[_KEYS.index('conchiglie'):_KEYS.index('risotto')])
++_SAVORY_KEYS=set(_KEYS[_KEYS.index('risotto'):])
++
++def geometry(spec,color):
++    b=_Builder(color);k=spec.key;t=_TYPES[k]
++    if t=='custard_pie_wedge':return _desserts(b,spec,t)
++    for keys,fn in ((_FLOWER_KEYS,_flowers),(_FRUIT_KEYS,_fruits),(_SEED_KEYS,_seeds),(_ORGAN_KEYS,_organs),(_BAKED_KEYS,_baked),(_DESSERT_KEYS,_desserts),(_PASTA_KEYS,_pasta),(_SAVORY_KEYS,_savory)):
++        if k in keys:return fn(b,spec,t)
++    raise KeyError(k)
++
++
++
++
++SUBJECT_THEMES=MappingProxyType({'hepatica': '꽃의 정원', 'pulmonaria': '꽃의 정원', 'primula': '꽃의 정원', 'adonis': '꽃의 정원', 'eranthis': '꽃의 정원', 'trillium': '꽃의 정원', 'uvularia': '꽃의 정원', 'erythronium': '꽃의 정원', 'fritillaria': '꽃의 정원', 'leucocoryne': '꽃의 정원', 'camassia': '꽃의 정원', 'sparaxis': '꽃의 정원', 'ixia': '꽃의 정원', 'tigridia': '꽃의 정원', 'watsonia': '꽃의 정원', 'verbena': '꽃의 정원', 'lantana': '꽃의 정원', 'pentas': '꽃의 정원', 'nemesia': '꽃의 정원', 'diascia': '꽃의 정원', 'torenia': '꽃의 정원', 'bacopa': '꽃의 정원', 'osteospermum': '꽃의 정원', 'calceolaria': '꽃의 정원', 'cleome': '꽃의 정원', 'corydalis': '꽃의 정원', 'corylopsis': '꽃의 정원', 'stachyurus': '꽃의 정원', 'dicentra_cucullaria': '꽃의 정원', 'parnassia': '꽃의 정원', 'abelia': '꽃의 정원', 'weigela': '꽃의 정원', 'deutzia': '꽃의 정원', 'philadelphus': '꽃의 정원', 'kerria': '꽃의 정원', 'chaenomeles': '꽃의 정원', 'spiraea': '꽃의 정원', 'exochorda': '꽃의 정원', 'ceanothus': '꽃의 정원', 'skimmia': '꽃의 정원', 'ackee': '과수원과 열대의 과일', 'bael': '과수원과 열대의 과일', 'medlar': '과수원과 열대의 과일', 'loquat': '과수원과 열대의 과일', 'salak': '과수원과 열대의 과일', 'santol': '과수원과 열대의 과일', 'langsat': '과수원과 열대의 과일', 'jabuticaba': '과수원과 열대의 과일', 'sapodilla': '과수원과 열대의 과일', 'mamey_sapote': '과수원과 열대의 과일', 'abiu': '과수원과 열대의 과일', 'canistel': '과수원과 열대의 과일', 'lucuma': '과수원과 열대의 과일', 'feijoa': '과수원과 열대의 과일', 'pepino': '과수원과 열대의 과일', 'tamarillo': '과수원과 열대의 과일', 'horned_melon': '과수원과 열대의 과일', 'finger_lime': '과수원과 열대의 과일', 'buddhas_hand': '과수원과 열대의 과일', 'rose_apple': '과수원과 열대의 과일', 'bilimbi': '과수원과 열대의 과일', 'ambarella': '과수원과 열대의 과일', 'sea_buckthorn': '과수원과 열대의 과일', 'blackcurrant': '과수원과 열대의 과일', 'redcurrant': '과수원과 열대의 과일', 'gooseberry': '과수원과 열대의 과일', 'saskatoon': '과수원과 열대의 과일', 'hawthorn': '과수원과 열대의 과일', 'mulberry_fruit': '과수원과 열대의 과일', 'cloudberry': '과수원과 열대의 과일', 'lingonberry': '과수원과 열대의 과일', 'cranberry': '과수원과 열대의 과일', 'pine_nut': '씨앗과 견과의 세계', 'candlenut': '씨앗과 견과의 세계', 'pili_nut': '씨앗과 견과의 세계', 'kola_nut': '씨앗과 견과의 세계', 'areca_nut': '씨앗과 견과의 세계', 'nutmeg': '씨앗과 견과의 세계', 'tonka_bean': '씨앗과 견과의 세계', 'coco_de_mer': '씨앗과 견과의 세계', 'lotus_seed': '씨앗과 견과의 세계', 'ginkgo_seed': '씨앗과 견과의 세계', 'water_caltrop': '씨앗과 견과의 세계', 'foxnut': '씨앗과 견과의 세계', 'sunflower_seed': '씨앗과 견과의 세계', 'pumpkin_seed': '씨앗과 견과의 세계', 'sesame_capsule': '씨앗과 견과의 세계', 'flax_capsule': '씨앗과 견과의 세계', 'castor_capsule': '씨앗과 견과의 세계', 'coffee_bean': '씨앗과 견과의 세계', 'cacao_bean': '씨앗과 견과의 세계', 'guarana_seed': '씨앗과 견과의 세계', 'cardamom_pod': '씨앗과 견과의 세계', 'star_anise': '씨앗과 견과의 세계', 'sacha_inchi': '씨앗과 견과의 세계', 'moringa_seed': '씨앗과 견과의 세계', 'quinoa_panicle': '씨앗과 견과의 세계', 'buckwheat_seed': '씨앗과 견과의 세계', 'pomegranate_aril': '씨앗과 견과의 세계', 'rice_grain': '씨앗과 견과의 세계', 'barley_grain': '씨앗과 견과의 세계', 'maize_kernel': '씨앗과 견과의 세계', 'aloe_vera': '식물의 생장 구조', 'agave': '식물의 생장 구조', 'echeveria': '식물의 생장 구조', 'haworthia': '식물의 생장 구조', 'lithops': '식물의 생장 구조', 'saguaro': '식물의 생장 구조', 'barrel_cactus': '식물의 생장 구조', 'prickly_pear': '식물의 생장 구조', 'fishbone_cactus': '식물의 생장 구조', 'rhipsalis': '식물의 생장 구조', 'baseball_plant': '식물의 생장 구조', 'pony_tail_palm': '식물의 생장 구조', 'air_plant': '식물의 생장 구조', 'spanish_moss': '식물의 생장 구조', 'resurrection_plant': '식물의 생장 구조', 'clubmoss': '식물의 생장 구조', 'quillwort': '식물의 생장 구조', 'welwitschia': '식물의 생장 구조', 'baobab_pod': '식물의 생장 구조', 'kapok_pod': '식물의 생장 구조', 'sweetgum_ball': '식물의 생장 구조', 'eucalyptus_capsule': '식물의 생장 구조', 'acacia_pod': '식물의 생장 구조', 'wisteria_pod': '식물의 생장 구조', 'hakea_pod': '식물의 생장 구조', 'banksia_cone': '식물의 생장 구조', 'sycamore_seed': '식물의 생장 구조', 'ash_samara': '식물의 생장 구조', 'elm_samara': '식물의 생장 구조', 'bladder_senna': '식물의 생장 구조', 'ciabatta': '세계의 빵', 'pumpernickel': '세계의 빵', 'injera': '세계의 빵', 'lavash': '세계의 빵', 'grissini': '세계의 빵', 'knackebrod': '세계의 빵', 'simit': '세계의 빵', 'pide': '세계의 빵', 'english_muffin': '세계의 빵', 'crumpet': '세계의 빵', 'arepa': '세계의 빵', 'cornbread': '세계의 빵', 'mantou': '세계의 빵', 'fa_gao': '세계의 빵', 'appam': '세계의 빵', 'idli': '세계의 빵', 'parotta': '세계의 빵', 'michetta': '세계의 빵', 'bread_bowl': '세계의 빵', 'sfogliatella': '작은 과자와 페이스트리', 'palmiers': '작은 과자와 페이스트리', 'kouign_amann': '작은 과자와 페이스트리', 'canele': '작은 과자와 페이스트리', 'pastel_de_nata': '작은 과자와 페이스트리', 'linzer_cookie': '작은 과자와 페이스트리', 'stroopwafel': '작은 과자와 페이스트리', 'florentine': '작은 과자와 페이스트리', 'biscotti': '작은 과자와 페이스트리', 'tuille': '작은 과자와 페이스트리', 'ladyfinger': '작은 과자와 페이스트리', 'amaretti': '작은 과자와 페이스트리', 'polvoron': '작은 과자와 페이스트리', 'shortbread': '작은 과자와 페이스트리', 'galette_bretonne': '작은 과자와 페이스트리', 'fortune_cookie': '작은 과자와 페이스트리', 'cigarette_cookie': '작은 과자와 페이스트리', 'jammie_wheel': '작은 과자와 페이스트리', 'rock_cake': '작은 과자와 페이스트리', 'sachertorte': '층과 크림의 디저트', 'dobos_torte': '층과 크림의 디저트', 'black_forest': '층과 크림의 디저트', 'tiramisu': '층과 크림의 디저트', 'charlotte_cake': '층과 크림의 디저트', 'fraiser': '층과 크림의 디저트', 'saint_honore': '층과 크림의 디저트', 'paris_brest': '층과 크림의 디저트', 'mont_blanc': '층과 크림의 디저트', 'baked_alaska': '층과 크림의 디저트', 'trifle': '층과 크림의 디저트', 'clafoutis': '층과 크림의 디저트', 'far_breton': '층과 크림의 디저트', 'rice_pudding': '층과 크림의 디저트', 'semolina_halva': '층과 크림의 디저트', 'kulfi': '층과 크림의 디저트', 'granita': '층과 크림의 디저트', 'cassata': '층과 크림의 디저트', 'malabi': '층과 크림의 디저트', 'conchiglie': '파스타의 조형', 'orecchiette': '파스타의 조형', 'rigatoni': '파스타의 조형', 'tortellini': '파스타의 조형', 'tagliatelle': '파스타의 조형', 'pappardelle': '파스타의 조형', 'cannelloni': '파스타의 조형', 'rotelle': '파스타의 조형', 'radiatori': '파스타의 조형', 'cavatappi': '파스타의 조형', 'gemelli': '파스타의 조형', 'strozzapreti': '파스타의 조형', 'garganelli': '파스타의 조형', 'campanelle': '파스타의 조형', 'mafaldine': '파스타의 조형', 'stelline': '파스타의 조형', 'anellini': '파스타의 조형', 'risoni': '파스타의 조형', 'fregola': '파스타의 조형', 'gnocchi': '파스타의 조형', 'cavatelli': '파스타의 조형', 'trofie': '파스타의 조형', 'busiate': '파스타의 조형', 'casarecce': '파스타의 조형', 'pici': '파스타의 조형', 'risotto': '밥과 면, 속을 채운 반죽', 'arancini': '밥과 면, 속을 채운 반죽', 'omurice': '밥과 면, 속을 채운 반죽', 'jumeok_bap_cylinder': '밥과 면, 속을 채운 반죽', 'congee': '밥과 면, 속을 채운 반죽', 'polenta': '밥과 면, 속을 채운 반죽', 'tabouleh': '밥과 면, 속을 채운 반죽', 'biryani': '밥과 면, 속을 채운 반죽', 'nasi_tumpeng': '밥과 면, 속을 채운 반죽', 'soba': '밥과 면, 속을 채운 반죽', 'naengmyeon': '밥과 면, 속을 채운 반죽', 'kalguksu': '밥과 면, 속을 채운 반죽', 'jajangmyeon': '밥과 면, 속을 채운 반죽', 'laksa': '밥과 면, 속을 채운 반죽', 'bun_cha': '밥과 면, 속을 채운 반죽', 'pierogi': '밥과 면, 속을 채운 반죽', 'khinkali': '밥과 면, 속을 채운 반죽', 'manti': '밥과 면, 속을 채운 반죽', 'pelmeni': '밥과 면, 속을 채운 반죽', 'chebureki': '밥과 면, 속을 채운 반죽', 'kibbeh': '밥과 면, 속을 채운 반죽', 'borek': '밥과 면, 속을 채운 반죽', 'spanakopita': '밥과 면, 속을 채운 반죽', 'quiche': '밥과 면, 속을 채운 반죽', 'calzone': '밥과 면, 속을 채운 반죽'})
+diff --git "a/history/47\354\260\250/source/src/decade_botanical_b03_46.py" "b/history/47\354\260\250/source/src/decade_botanical_b03_46.py"
+new file mode 100644
+index 0000000..e6201d7
+--- /dev/null
++++ "b/history/47\354\260\250/source/src/decade_botanical_b03_46.py"
+@@ -0,0 +1,551 @@
++"""Authored festival and ritual objects, not ordinary-month theme filler.
++
++All objects are recognizable cultural artifacts. Event metadata is conservative:
++regional events absent from the application's schema retain an empty event list.
++No country-specific dates are assigned here. See ready manifest for source scope.
++"""
++import math
++from types import MappingProxyType
++from calendar_catalog import ObjectSpec
++from decade_botanical_b02_46 import _Builder
++
++# key|Korean name|color|construction|event kind (blank means unsupported)|structure
++_ROWS='''
++julbock|율보크 짚염소|C5B28A|straw_goat|christmas|빨간 끈으로 묶은 짚 몸통과 네 다리 및 굽은 뿔
++himmeli|힘멜리|C8BC9A|straw_mobile|christmas|가는 짚대가 빈 팔면체를 이루는 입체 모빌
++weihnachtspyramide|크리스마스 피라미드|B8A584|rotor_pyramid|christmas|층층이 놓인 원반과 위의 큰 바람개비 회전자
++schwibbogen|슈비프보겐|C1AE88|candle_arch|christmas|위에 촛불이 일렬로 선 나무 반원 아치
++raeuchermann|로이헤르만|B6A184|incense_smoker|christmas|입에 작은 파이프를 문 속 빈 나무 사람 인형
++moravian_star|헤른후트 별|CEC7A7|many_point_star|christmas|여러 방향으로 길게 솟는 다면체 입체 별
++christmas_stocking|크리스마스 양말|B9908C|stocking|christmas|넓은 흰 입구와 옆으로 굽은 발끝이 있는 긴 천 양말
++christmas_cracker|크리스마스 크래커|C1A38F|cracker|christmas|중앙 원통 양쪽에 주름진 종이 날개와 묶음끈
++advent_calendar|대림절 달력|B7AB95|calendar_doors|christmas|여러 작은 여닫이 문이 모인 집 모양의 달력
++christmas_bauble|유리 크리스마스 구슬|B8AB9C|glass_bauble|christmas|얇은 유리 구 아래 돌출부와 위의 금속 캡 및 고리
++paper_chain|크리스마스 종이사슬|BDA897|paper_chain|christmas|납작한 종이 띠 고리가 서로 직각으로 이어진 사슬
++nativity_manger|성탄 구유|BDAE92|manger|christmas|교차한 나무 받침과 사각 건초 요람 속 작은 포대기
++straw_star|짚별 장식|C5BA99|flat_straw_star|christmas|납작한 방사형 짚대 여덟 방향을 묶은 별
++jultomte|율톰테 인형|B7A099|gnome|christmas|눈을 덮는 높은 구부러진 모자와 긴 흰 수염
++mari_lwyd|마리 루이드|C1BCAF|horse_skull_pole|christmas|긴 말 두개골 모형 아래 흰 천과 옆의 긴 리본
++parol|파롤|C7B48E|star_lantern|christmas|대나무 틀의 큰 오각 별등과 아래 두 긴 술
++hongbao|홍바오|C49B90|red_envelope|lunar_new_year|접힌 뒷면 덮개와 금빛 테두리를 가진 붉은 돈 봉투
++firecracker_chain|폭죽 타래|BE9385|firecracker_chain|lunar_new_year|굵은 중심 줄 양쪽에 짧은 원통 폭죽이 촘촘하게 달림
++chinese_lion_head|중국 사자춤 머리|BEA58D|chinese_lion|lunar_new_year|크게 튀어나온 둥근 눈과 뿔 및 넓은 수염이 있는 탈
++parade_dragon|용춤 꼭두각시|B4AC8B|dragon_puppet|lunar_new_year|긴 용 몸통의 여러 고리와 아래 조종 막대
++palace_lantern|궁등|BAA990|palace_lantern|lunar_new_year|각진 기둥과 처마 지붕을 가진 육각 매달림 등
++rabbit_lantern|토끼등|CBC4AD|rabbit_lantern|lunar_new_year|긴 귀가 선 종이 토끼 몸체와 아래 작은 수레바퀴
++lotus_lantern|연꽃등|C6A8B2|lotus_lantern||겹친 종이 연꽃잎 사이 둥근 빈 등 몸체
++zoumadeng|주마등|C4B797|revolving_lantern|lunar_new_year|통 안의 회전축과 윗바람개비 및 바깥 종이 창
++sky_lantern|천등|CFC7AE|sky_lantern||위가 부푼 종이 주머니와 열린 밑고리의 십자 틀
++yuanbao|위안바오|C5B67E|sycee|lunar_new_year|가운데가 낮고 양끝이 위로 들린 배 모양 금괴
++cay_neu|꺼이네우|B6B899|newyear_pole|lunar_new_year|긴 대나무 장대 끝의 둥근 고리와 매달린 작은 장식
++chinese_endless_knot|중국 매듭 장식|BC9A91|endless_knot|lunar_new_year|격자로 교차하는 끈과 아래 긴 술의 길상 매듭
++daruma|다루마|BBA399|daruma|new_year|바닥이 둥근 오뚝이 몸체에 깊은 눈썹과 큰 두 눈
++shishimai_head|시시마이 머리|B59E85|japanese_lion|new_year|각진 나무 얼굴의 넓은 이빨 입과 뒤로 드리운 천
++akabeko|아카베코|B79A8F|bobble_ox|new_year|낮고 긴 종이소 몸체와 따로 흔들리는 작은 머리
++inu_hariko|이누하리코|C6C0AB|paper_dog|new_year|앞가슴이 곧고 꼬리가 위로 말린 통통한 종이 개 인형
++maneki_neko|마네키네코|C9C4B2|beckoning_cat||곧게 앉은 고양이 인형의 위로 든 앞발과 목방울
++hina_dolls|히나 인형|B8A59F|hina_pair||층층이 넓어지는 예복 위 두 작은 얼굴과 부채
++kabuto_display|고가쓰 가부토|B5AC8D|festival_helmet|children|넓게 펼쳐진 목가리개와 앞의 큰 초승달형 장식 투구
++koinobori|고이노보리|B6AF9E|carp_streamer|children|입고리가 열린 긴 천 물고기와 두 갈래 꼬리
++ tanabata_kazari|다나바타 장식|B9B2AB|festival_streamers||종이 공 아래 폭이 다른 긴 종이 띠가 여러 겹 늘어짐
++teru_teru_bozu|테루테루보즈|CCC9B9|weather_doll||둥근 머리를 묶은 흰 천이 아래로 넓게 펼쳐진 인형
++ema_plaque|에마|BCAE90|votive_plaque|new_year|오각 지붕 모양 나무판과 두 구멍의 매다는 끈
++omikuji|오미쿠지|CBC7B9|tied_fortune|new_year|접힌 긴 종이의 가운데를 묶고 양끝을 늘어뜨린 매듭
++tsurushi_kazari|쓰루시 장식|B9A6A2|doll_mobile||둥근 고리 아래 여러 줄로 매달린 작은 천 주머니 인형
++jegi|제기|C2B9A6|kick_shuttle|lunar_new_year|납작한 무게추 위 얇은 종이 띠가 풍성하게 펼쳐짐
++jangseung|장승|AF9D82|guardian_post||긴 나무 몸체에 크게 새긴 눈과 이빨 및 높은 관
++sotdae|솟대|B3A78B|bird_pole||긴 나무 기둥 위 가로로 앉은 간결한 나무 새
++hahoetal|하회탈|BAA287|hahoetal||볼록한 광대와 비대칭 눈 및 따로 움직이는 아래턱
++cheoyong_mask|처용탈|BAA192|cheoyong||넓은 붉은 얼굴 위 검은 관과 옆의 꽃모양 장식
++ dano_fan|단오선|C3B99D|festival_fan||방사형 대나무 살이 보이는 둥근 종이 부채
++vajra|금강저|B5AC8E|vajra||양끝의 여러 금속 갈래가 안으로 모이는 짧은 의식구
++ghanta|금강령|B6AE96|vajra_bell||큰 종 몸체 위 짧은 금강저 모양 손잡이
++prayer_wheel|마니차|B6A58A|prayer_wheel||긴 손잡이 위 회전 원통과 옆으로 뻗은 사슬추
++phurba|푸르바|AFA68D|ritual_dagger||세 면의 긴 쐐기 날 위 세 얼굴과 짧은 금강저 손잡이
++torma|토르마|C3A993|ritual_sculpture||높은 반죽 원뿔 둘레에 불꽃형 판과 둥근 버터 장식
++mandala_offering|만다라 공양구|BCAE88|offering_tiers||크기가 줄어드는 세 원반과 중앙 높은 꼭대기
++kapala|카팔라|B8B19C|skull_cup||치아가 없는 두개골 윗부분 모양의 얕은 잔과 삼각 받침
++khakkhara|석장|B5AC90|ring_staff||긴 지팡이 끝의 빈 원형 금속 틀에 여러 고리가 달림
++gohei|고헤이|C7C3B3|paper_wand||곧은 나무 막대 양옆의 넓은 지그재그 흰 종이
++nilavilakku|닐라빌라쿠|B8AE88|standing_oil_lamp|lights|높은 금속 기둥 위 넓은 기름 접시와 새 모양 꼭대기
++deepalakshmi|디팔락슈미|B7A98A|woman_lamp|lights|두 손으로 얕은 등잔을 받쳐 든 긴 치마의 금속 인물
++dhunuchi|두누치|B7A58D|clay_censer||잘록한 높은 발과 밖으로 크게 벌어진 흙 향로
++aarti_thali|아르티 탈리|BCAA87|ritual_tray|lights|낮은 금속 공양 접시와 중앙의 큰 불꽃형 다구 등잔
++kalash|칼라시|C0B18E|sacred_pot|lights|넓은 금속 단지 입에서 펼친 잎과 위의 코코넛
++pichkari|피치카리|B4AD9C|water_syringe||긴 원통의 옆 손잡이와 뒤로 뺀 물총 피스톤
++ravana_effigy|라바나 허수아비|BDA899|ten_head_effigy||넓은 몸통 위 가로로 펼쳐진 열 머리와 긴 왕관
++ garba_pot|가르바 항아리|BAA58A|perforated_pot||몸체 전체에 여러 빈 구멍이 난 둥근 흙 항아리
++lakshmi_paduka|락슈미 파두카|B9AB85|sacred_footprints|lights|발가락과 발바닥 윤곽이 솟은 한 쌍의 작은 금속 발
++shofar|쇼파르|BAAB8D|ram_horn||좁은 취구에서 넓어지며 크게 굽은 마디진 양뿔
++etrog_box|에트로그 상자|BAB5A6|citron_box||타원 금속 상자 아래 네 발과 위 힌지 및 손잡이
++lulav_bundle|룰라브|B4B89B|palm_bundle||중앙의 긴 곧은 야자 잎과 양옆 낮은 잎가지 묶음
++havdalah_candle|하브달라 초|C6BCA5|braided_candle||여러 가닥 왁스가 꼬여 하나가 되는 굵은 초
++besamim_tower|브사밈 향료함|B7B5A6|spice_tower||빈 창이 난 금속 탑 몸체 아래 높은 발과 작은 깃발
++seder_plate|세데르 접시|C3BDA9|six_well_plate||커다란 원형 접시 둘레의 여섯 독립된 오목한 자리
++megillah_case|메길라 두루마리함|B8AF9E|scroll_case||긴 원통 함의 위아래 둥근 손잡이와 옆 작은 말림축
++misbaha|미스바하|B8B19B|prayer_beads|crescent|긴 타원으로 이어진 작은 구슬과 하나의 긴 술
++mabkhara|마브카라|B7A88B|square_censer|crescent|네 발 위 각진 향로 몸체와 높게 열린 사각 입
++seven_point_pinata|칠각 피냐타|BDB09C|seven_cone_pinata|christmas|둥근 종이 몸체에서 일곱 원뿔이 솟고 끝에 종이 술
++bauta_mask|바우타 가면|CEC8B5|bauta||코 아래가 앞으로 돌출되어 턱선이 넓게 벌어진 흰 탈
++plague_doctor_mask|메디코 델라 페스테 가면|BCBAAF|plague_mask||두 둥근 눈구멍 아래 아주 길게 뻗은 새부리 모양 코
++barong_mask|바롱 가면|B9AA92|barong||넓은 턱과 굵은 이빨 및 양옆 큰 둥근 귀의 의례 탈
++rangda_mask|랑다 가면|B7A195|rangda||크게 튀어나온 눈과 긴 송곳니 및 아래로 길게 나온 혀
++kukeri_mask|쿠케리 가면|B6AA98|kukeri||높은 원뿔 머리장식에 격자 천과 옆의 긴 방울줄
++buso_mask|부쇼 가면|B6A18D|buso||큰 두 뿔의 나무 얼굴 둘레를 감싸는 두꺼운 양털
++catrina_figure|카트리나 인형|C3B9AA|skeleton_lady||넓은 모자를 쓴 해골 얼굴 아래 드러난 갈비와 긴 치마
++gegant|제간트|BAAB9D|processional_giant||높은 치마형 운반 틀 위 큰 머리와 가는 팔의 행렬 인형
++'''
++_DATA=[[v.strip() for v in line.split('|')] for line in _ROWS.strip().splitlines()]
++SUBJECTS=MappingProxyType({k:ObjectSpec(k,n,'특집','decade_botanical_b03_'+k,'#'+c,1,1,24,30,f) for k,n,c,t,e,f in _DATA})
++_TYPES={k:t for k,n,c,t,e,f in _DATA}
++EVENT_KINDS=MappingProxyType({k:[e] if e else [] for k,n,c,t,e,f in _DATA})
++SUBJECT_THEMES=MappingProxyType({k:'세계의 명절과 의례 물건' for k in SUBJECTS})
++
++def geometry(spec,color):
++    import numpy as np
++    from calendar_renderer import lathe,_transformed,rotation
++    b=_Builder(color);k=spec.key;t=_TYPES[k];wh=b.white;br=b.brown;g=b.green;gold=b.gold;red=b.red;dark=b.dark
++    def stick(points,r=.8,c=None):b.tube(points,r,color if c is None else c)
++    def candle(x,y,z,h=12):
++        b.profile([(0,0),(1.8,0),(1.8,h),(0,h)],(x,y,z),wh);b.ball((x,y+h+2,z),(1,2.4,.9),gold)
++    def octa(cx,cy,cz,r,h,c=None):
++        pts=[(cx,cy+h,cz),(cx,cy-h,cz),(cx+r,cy,cz),(cx,cy,cz+r),(cx-r,cy,cz),(cx,cy,cz-r)]
++        for a,d in ((2,3),(3,4),(4,5),(5,2)):
++            for top in (0,1):stick([pts[top],pts[a],pts[d],pts[top]],.5,c)
++    def cone(p,tip,r,c=None):
++        p=np.asarray(p,dtype=float);tip=np.asarray(tip,dtype=float);axis=tip-p;axis/=np.linalg.norm(axis);up=np.eye(3)[np.argmin(abs(axis))];side=np.cross(axis,up);side/=np.linalg.norm(side);other=np.cross(axis,side);pts=[];ix=[]
++        for q in range(17):a=q*math.tau/16;pts.append(p+r*(side*math.cos(a)+other*math.sin(a)))
++        pts.append(tip);pts.append(p)
++        for q in range(16):ix.extend((q,q+1,17,18,q+1,q))
++        b.mesh(pts,ix,c)
++    def tassel(p,length=14,c=None,count=9):
++        b.ball(p,(2,3,2),c)
++        for q in range(count):a=q*math.tau/count;stick([p,(p[0]+2*math.cos(a),p[1]-length,p[2]+2*math.sin(a))],.3,c)
++    def person(pos=(0,0,0),size=1,hat=True):
++        x,y,z=pos;b.profile([(0,-19),(11,-19),(8,0),(4,8),(0,8)],pos,scale=(size,size,size))
++        b.ball((x,y+12*size,z),(5*size,6*size,4.5*size),wh)
++        for ss in (-1,1):stick([(x+ss*5*size,y+5*size,z),(x+ss*13*size,y-3*size,z)],1.6*size)
++        if hat:cone((x,y+16*size,z),(x,y+29*size,z),7*size,br)
++    def face_shell(w=22,h=28,depth=9,c=None):
++        # Curved shell with physical eye holes; discarded triangles leave openings.
++        pts=[];ix=[];cols=33;rows=41
++        for j in range(rows):
++            yy=(j/(rows-1)*2-1)*h
++            for q in range(cols):
++                xx=(q/(cols-1)*2-1)*w;z=depth*math.sqrt(max(.01,1-(xx/w)**2))*(1-.12*(yy/h)**2);pts.append((xx,yy,z))
++        for j in range(rows-1):
++            for q in range(cols-1):
++                x=(q+.5)/(cols-1)*2*w-w;y=(j+.5)/(rows-1)*2*h-h
++                inside=(x/w)**2+(y/h)**2<1
++                eyes=any(((x-ss*w*.39)/(w*.22))**2+((y-h*.20)/(h*.13))**2<1 for ss in (-1,1))
++                if inside and not eyes:
++                    a=j*cols+q;d=a+cols;ix.extend((a,d,a+1,a+1,d,d+1))
++        b.mesh(pts,ix,c)
++    def horn(p,sign=1,length=20,c=None):
++        pts=[]
++        for u in np.linspace(0,1,45):pts.append((p[0]+sign*length*.55*math.sin(u*math.pi*.8),p[1]+length*u,p[2]+length*.25*math.sin(u*math.pi)))
++        # Nested tapered segments are individually capped, retaining a pointed silhouette.
++        for j in range(0,42,3):cone(pts[j],pts[min(j+5,44)],3*(1-j/45)+.3,c)
++    if t in ('straw_goat','bobble_ox','paper_dog','beckoning_cat','rabbit_lantern'):
++        if t=='straw_goat':
++            b.ball((0,-1,0),(19,9,8))
++            for x in (-12,12):
++                for z in (-5,5):stick([(x,-3,z),(x-2,-25,z)],3)
++            stick([(13,0,0),(21,17,0)],5);b.ball((23,18,0),(9,5,5))
++            for z in (-3,3):stick([(20,20,z),(15,30,z),(5,31,z),(4,24,z)],1.7)
++            for x in (-10,0,10):b.ring((x,-1,0),8,1,red,axis='z')
++            for q in range(15):a=q*math.tau/15;stick([(-17,7*math.cos(a),7*math.sin(a)),(16,7*math.cos(a),7*math.sin(a))],.3,wh)
++        elif t=='rabbit_lantern':
++            b.ball((0,-6,0),(20,13,11),wh);b.ball((16,5,0),(9,9,8),wh)
++            for z in (-4,4):b.blade((16,11,z),-.15,3,23,wh,0)
++            for x in (-12,12):
++                for z in (-9,9):b.ring((x,-19,z),4,1.3,br,axis='z')
++            b.ball((21,7,7),(1.1,1.1,.7),red)
++        elif t=='bobble_ox':
++            b.box((0,-6,0),(36,15,16));b.ball((23,1,0),(9,7,7))
++            stick([(14,0,0),(19,1,0)],.7,dark)
++            for x in (-12,12):
++                for z in (-5,5):b.box((x,-17,z),(5,13,5))
++            for z in (-6,6):horn((21,7,z),1,7,wh)
++            b.ball((28,3,5),(1,1,.6),dark);stick([(-19,-5,0),(-25,-13,0)],.8)
++        elif t=='paper_dog':
++            b.ball((0,-10,0),(15,15,12),wh);b.ball((8,10,0),(12,11,9),wh)
++            for ss in (-1,1):cone((8+ss*7,16,0),(8+ss*8,29,0),4,br)
++            for x in (-10,11):b.ball((x,-23,7),(6,3,6),wh)
++            stick([(-13,-2,0),(-24,6,0),(-21,15,0),(-14,11,0)],3,wh)
++            b.ball((18,11,6),(3,2,2),dark);b.ball((8,12,8),(1,1,.6),dark)
++        else:
++            b.ball((0,-10,0),(16,19,12),wh);b.ball((0,14,0),(14,12,10),wh)
++            for ss in (-1,1):cone((ss*9,20,0),(ss*13,32,0),4,wh)
++            stick([(12,-8,4),(23,3,4),(23,21,4)],4,wh)
++            for ss in (-1,1):b.ball((ss*5,16,9),(1.3,1.3,.7),dark)
++            b.ball((0,3,11),(3,3,1.5),gold);b.box((-7,-14,11),(9,16,2),gold)
++    elif t in ('straw_mobile','flat_straw_star','many_point_star','seven_cone_pinata','star_lantern','paper_chain','endless_knot'):
++        if t=='straw_mobile':
++            octa(0,10,0,15,23)
++            for q in range(4):a=q*math.tau/4;octa(20*math.cos(a),-18,20*math.sin(a),7,10)
++            stick([(0,33,0),(0,43,0)],.25)
++        elif t=='flat_straw_star':
++            for q in range(8):
++                a=q*math.tau/8
++                for d in (-1,0,1):stick([(d*1.2,0,0),(30*math.cos(a)+d*1.2,30*math.sin(a),0)],.45)
++            b.ring((0,0,0),7,.5,red,axis='z')
++            stick([(0,30,0),(0,39,0)],.25)
++        elif t=='many_point_star':
++            b.ball((0,0,0),(12,12,12))
++            directions=[(ss,0,0) for ss in (-1,1)]+[(0,ss,0) for ss in (-1,1)]+[(0,0,ss) for ss in (-1,1)]
++            directions +=[(x,y,z) for x in (-1,1) for y in (-1,1) for z in (-1,1)]
++            directions +=[(x,y,0) for x in (-1,1) for y in (-1,1)]+[(0,y,z) for y in (-1,1) for z in (-1,1)]+[(x,0,z) for x in (-1,1) for z in (-1,1)]
++            for d in

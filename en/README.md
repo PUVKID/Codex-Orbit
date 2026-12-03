@@ -2,6 +2,14 @@
 
 [한국어](../README.md)
 
+**Revision 47 · 4.7.0 development source archive.** Executables, runtime/motion assets and 30 held geometry recipes are excluded. The installed application and historical source remain unchanged.
+
+## Revision 47 source archive
+
+| Scope | Details | Comparison |
+|---|---|---|
+| [Revision 47](../history/47차/) · 4.7.0 source only | [LEVEL 1–5](docs/orbit47.md) | [Diff](../history/47차/docs/차수비교.md) |
+
 **Preserve current public revision44 and restore omitted revision42 as a separate historical branch.**
 The Astryx UI branch is based on41; this does not replace the installed or running app.
 
@@ -16,6 +24,7 @@ The Astryx UI branch is based on41; this does not replace the installed or runni
 | Revision | Detailed explanation |
 |---|---|
 | 42차 | [Read](docs/round42.md) |
+
 
 <details>
 <summary>Earlier revision descriptions</summary>
@@ -44,6 +53,8 @@ The Astryx UI branch is based on41; this does not replace the installed or runni
   <img src="../assets/readme/flow-en-light.svg" alt="Dates · observations: Dates, country and observation records → 3D themes · notifications: Date-specific models and change alerts → Desktop themes · records: Desktop display and notification center" width="100%" />
 </picture>
 <!-- readme-header32:end -->
+
+
 
 <a name="-codex-orbit-320"></a>
 

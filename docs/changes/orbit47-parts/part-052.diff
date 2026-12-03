@@ -1,0 +1,1276 @@
++            points = np.concatenate([mesh[0][:, :3] for mesh, *_ in parts])
++            self.assertGreater(np.ptp(points[:, 2]), 2)
++            self.assertGreater(np.ptp(points, axis=0).max(), 90)
++            fingerprints.add(hashlib.sha256(points.tobytes()).hexdigest())
++            for (vertices, indices), _, _, _ in parts:
++                self.assertTrue(np.isfinite(vertices).all())
++                self.assertTrue(np.allclose(np.linalg.norm(vertices[:, 3:], axis=1), 1, atol=2e-5))
++                self.assertLess(indices.max(), len(vertices))
++        self.assertEqual(len(fingerprints), 8)
++
++
++if __name__ == '__main__':
++    unittest.main()
+diff --git "a/history/47\354\260\250/source/tests/test_city_calendar33.py" "b/history/47\354\260\250/source/tests/test_city_calendar33.py"
+new file mode 100644
+index 0000000..20f51a0
+--- /dev/null
++++ "b/history/47\354\260\250/source/tests/test_city_calendar33.py"
+@@ -0,0 +1,68 @@
++"""발표된 도시 행사만 기존 달력 우선순위와 메시로 연결하는지 검사합니다."""
++import hashlib,sys,unittest
++from pathlib import Path
++from datetime import date
++from unittest.mock import patch
++sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
++import calendar_specials,calendar_art
++CITY=dict(provider='geonames',geonames_id=123,country_code='US',confidence='selected',provenance='synthetic')
++EVENT=dict(id='synthetic-festival',title='합성 음악 행사',title_en='Synthetic music festival',kind='music',status='announced',date_precision='day',date_evidence='official_api_consistent')
++
++class CityCalendar33Tests(unittest.TestCase):
++    def test_only_explicit_date_evidence_can_override_and_conflicts_need_page_crosscheck(self):
++        for evidence,conflict,expected in [('official_api_consistent',False,True),
++                                           ('official_api_consistent',True,False),
++                                           ('official_page_crosschecked',True,True),
++                                           ('official_page_crosschecked',False,True),
++                                           (None,False,False),('unverified',False,False)]:
++            with self.subTest(evidence=evidence,conflict=conflict),patch('city_festivals.city_events_for_date',return_value=[dict(EVENT,date_evidence=evidence,time_conflict=conflict)]),patch('calendar_specials.event_for_date',return_value=None):
++                selected=calendar_specials.special_for_date(date(2027,6,17),'US',CITY)
++                self.assertEqual(selected is not None and selected.recipe=='city_music',expected)
++
++    def test_announced_city_event_precedes_general_public_holiday(self):
++        holiday=dict(kind='public_holiday',title='합성 공휴일')
++        with patch('city_festivals.city_events_for_date',return_value=[EVENT]),patch('calendar_specials.event_for_date',return_value=holiday):
++            special=calendar_specials.special_for_date(date(2026,6,17),'US',CITY)
++        self.assertEqual(special.name,EVENT['title']);self.assertEqual(special.recipe,'city_music')
++    def test_major_fixed_special_still_precedes_city_event(self):
++        with patch('city_festivals.city_events_for_date',return_value=[EVENT]):
++            special=calendar_specials.special_for_date(date(2026,12,25),'US',CITY)
++        self.assertEqual(special.key,'special_christmas')
++    def test_unannounced_or_imprecise_events_do_not_replace_original_date(self):
++        for status,precision in [('catalog_only','month'),('announced','month')]:
++            with self.subTest(status=status,precision=precision),patch('city_festivals.city_events_for_date',return_value=[dict(EVENT,status=status,date_precision=precision)]):
++                design=calendar_art.design_for_date(date(2026,6,17),'US',CITY)
++                self.assertFalse(design.object_id.startswith('city_festival_'))
++    def test_selected_city_and_none_do_not_share_design_cache(self):
++        with patch('city_festivals.city_events_for_date',return_value=[dict(EVENT,date_precision='day')]):
++            city=calendar_art.design_for_date(date(2026,6,18),'US',CITY)
++            normal=calendar_art.design_for_date(date(2026,6,18),'US')
++        self.assertNotEqual(city.object_id,normal.object_id)
++    def test_all_eight_categories_have_distinct_nonempty_meshes(self):
++        from calendar_renderer import build_geometry
++        fingerprints=set()
++        for index,kind in enumerate(('music','film','snow','lights','carnival','flowers','culture','balloon')):
++            with self.subTest(kind=kind),patch('city_festivals.city_events_for_date',return_value=[dict(EVENT,kind=kind,date_precision='day')]):
++                design=calendar_art.design_for_date(date(2026,7,index+10),'US',CITY)
++                self.assertEqual(design.shape_recipe,'city_'+kind)
++                parts=build_geometry(design)
++                self.assertTrue(parts)
++                self.assertTrue(all(len(mesh[0])>0 and len(mesh[1])>0 for mesh,*_ in parts))
++                fingerprints.add(hashlib.sha256(b''.join(mesh[0].tobytes()+mesh[1].tobytes() for mesh,*_ in parts)).hexdigest())
++        self.assertEqual(len(fingerprints),8)
++    def test_city_context_setter_defensively_copies_and_clears(self):
++        from calendar_motion import _Worker
++        worker=_Worker();city=dict(CITY);worker.configure(city_ref=city);city['geonames_id']=999
++        self.assertEqual(worker.city_ref['geonames_id'],123)
++        version=worker.scene_version;worker.configure(city_ref=None)
++        self.assertIsNone(worker.city_ref);self.assertGreater(worker.scene_version,version)
++
++    def test_catalog_revision_invalidates_same_city_and_date(self):
++        from calendar_motion import _Worker
++        worker=_Worker();worker.configure(catalog_revision='first');version=worker.scene_version
++        worker.configure(catalog_revision='second');self.assertGreater(worker.scene_version,version)
++        with patch('city_festivals.city_events_for_date',return_value=[EVENT]),patch('city_festivals.get_city_catalog_revision',return_value='synthetic-first'):
++            first=calendar_art.design_for_date(date(2026,7,29),'US',CITY)
++        with patch('city_festivals.city_events_for_date',return_value=[dict(EVENT,title='새 합성 일정')]),patch('city_festivals.get_city_catalog_revision',return_value='synthetic-second'):
++            second=calendar_art.design_for_date(date(2026,7,29),'US',CITY)
++        self.assertNotEqual(first.title,second.title)
+diff --git "a/history/47\354\260\250/source/tests/test_city_festivals33.py" "b/history/47\354\260\250/source/tests/test_city_festivals33.py"
+new file mode 100644
+index 0000000..93a08be
+--- /dev/null
++++ "b/history/47\354\260\250/source/tests/test_city_festivals33.py"
+@@ -0,0 +1,433 @@
++"""도시 신원·발표 일정·미발표·자료 변조 경계를 실제 JSON으로 검사합니다."""
++from datetime import date, datetime
++import copy
++import hashlib
++import importlib
++import importlib.util
++import json
++import gzip
++from pathlib import Path
++import sys
++import tempfile
++import unittest
++from unittest.mock import patch
++
++ROOT = Path(__file__).resolve().parents[1]
++sys.path.insert(0, str(ROOT / 'src'))
++
++
++CITY = dict(provider='geonames', geonames_id=3028808, country_code='FR', confidence='selected', provenance='Open-Meteo / GeoNames')
++SERIES = dict(id='wikidata:Q42369', title='칸 영화제', title_en='Cannes Film Festival', kind='film', country_code='FR',
++              city_refs=[dict(wikidata_qid='Q39984', geonames_id=3028808)], month=5,
++              source_url='https://www.wikidata.org/wiki/Q42369', license='CC0-1.0', status='catalog_only',item_role='series')
++EVENT = dict(id='official:cannes:2027', series_id='wikidata:Q42369', title='칸 영화제', title_en='Cannes Film Festival',
++             kind='film', country_code='FR', city_refs=[dict(wikidata_qid='Q39984', geonames_id=3028808)],
++             dates=['2027-05-11', '2027-05-12', '2027-05-22'], date_precision='day', status='announced',
++             time_conflict=False, source_url='https://www.festival-cannes.com/en/', license='factual-schedule',
++             checked_at='2026-11-10T09:50:00+09:00', location_confidence='city_verified')
++
++
++def write_bundle(target, series=None, events=None):
++    files = []
++    for folder, kind, rows, license_id in [('catalog', 'series', series if series is not None else [SERIES], 'CC0-1.0'),
++                                         ('announced', 'occurrences', events if events is not None else [EVENT], 'factual-schedule')]:
++        path = target / folder / 'FR.json'
++        path.parent.mkdir(exist_ok=True)
++        raw = (json.dumps(dict(schema_version=1, country_code='FR', license=license_id, **{kind: rows}), ensure_ascii=False) + '\n').encode('utf-8')
++        path.write_bytes(raw)
++        files.append(dict(path=folder+'/FR.json', bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest(), license=license_id))
++    index = dict(schema_version=1, first_year=2026, last_year=2099, generated_at='2026-11-10T09:50:00+09:00',
++                 coverage_status='partial', countries=[dict(code='FR', files=files)],
++                 collection=dict(complete=False, series_count=1, truncated=False))
++    (target/'index.json').write_text(json.dumps(index, ensure_ascii=False), encoding='utf-8')
++
++
++class CityFestivalTests(unittest.TestCase):
++    def setUp(self):
++        # 누락 모듈을 성공으로 건너뛰지 않아 제어 RED 원인을 명확히 합니다.
++        self.assertIsNotNone(importlib.util.find_spec('city_festivals'), '도시 행사 조회 기능이 아직 없습니다.')
++        self.api = importlib.import_module('city_festivals')
++        self.temp = tempfile.TemporaryDirectory()
++        self.addCleanup(self.temp.cleanup)
++        self.target = Path(self.temp.name)
++        write_bundle(self.target)
++        self.root_patch = patch.object(self.api, '_root', return_value=self.target)
++        self.root_patch.start()
++        self.addCleanup(self.root_patch.stop)
++        self.api.clear_cache()
++        self.addCleanup(self.api.clear_cache)
++
++    def test_only_announced_discrete_days_match(self):
++        self.assertEqual(self.api.city_events_for_date(date(2027,5,11), CITY, 'FR')[0]['kind'], 'film')
++        self.assertEqual(self.api.city_events_for_date(date(2027,5,12), CITY, 'FR')[0]['local_date'], '2027-05-12')
++        self.assertEqual(self.api.city_events_for_date(date(2027,5,13), CITY, 'FR'), [])
++        self.assertEqual(self.api.city_events_for_date(date(2028,5,11), CITY, 'FR'), [])
++
++    def test_series_month_does_not_create_future_occurrence(self):
++        self.assertEqual(len(self.api.series_for_city(CITY, 'FR')), 1)
++        self.assertEqual(self.api.city_events_for_date(date(2099,5,11), CITY, 'FR'), [])
++        coverage = self.api.city_coverage(CITY, 'FR', 2099)
++        self.assertTrue(coverage['catalog_only'])
++        self.assertEqual(coverage['catalog_series_count'], 1)
++        self.assertEqual(coverage['announced_occurrences_count'], 0)
++
++    def test_foreign_country_and_nearby_coordinates_never_match_city(self):
++        foreign = dict(CITY, country_code='US')
++        with self.assertRaises(ValueError): self.api.city_events_for_date(date(2027,5,11), foreign, 'FR')
++        self.assertEqual(self.api.series_for_city(dict(country_code='FR', latitude=43.55, longitude=7.018), 'FR'), [])
++        self.assertEqual(self.api.series_for_city(dict(CITY, geonames_id=9999999), 'FR'), [])
++
++    def test_qid_and_geonames_must_both_match_when_both_present(self):
++        self.assertEqual(len(self.api.series_for_city(dict(CITY, wikidata_qid='Q39984'), 'FR')), 1)
++        self.assertEqual(self.api.series_for_city(dict(CITY, wikidata_qid='Q90'), 'FR'), [])
++        self.assertEqual(len(self.api.series_for_city(dict(country_code='FR', wikidata_qid='Q39984'), 'FR')), 1)
++
++    def test_provider_namespace_and_estimated_selection_are_preserved(self):
++        self.assertEqual(self.api.series_for_city(dict(country_code='FR', provider='photon', id=3028808), 'FR'), [])
++        event = self.api.city_events_for_date(date(2027,5,11), dict(CITY, confidence='estimated'), 'FR')[0]
++        self.assertEqual(event['selection_confidence'], 'estimated')
++        self.assertEqual(event['location_confidence'], 'city_verified')
++        self.assertEqual(event['source_url'], EVENT['source_url'])
++
++    def test_cancelled_and_month_precision_do_not_activate_theme(self):
++        cancelled = dict(EVENT, status='cancelled')
++        write_bundle(self.target, events=[cancelled])
++        self.assertEqual(self.api.city_events_for_date(date(2027,5,11), CITY, 'FR'), [])
++        self.api.clear_cache()
++        write_bundle(self.target, events=[dict(EVENT, date_precision='month')])
++        with self.assertRaises(ValueError): self.api.city_events_for_date(date(2027,5,11), CITY, 'FR')
++
++    def test_invalid_dates_and_types_are_rejected(self):
++        for value in [date(2025,12,31), date(2100,1,1), datetime(2027,5,11), '2027-05-11']:
++            with self.subTest(value=value), self.assertRaises(ValueError): self.api.city_events_for_date(value, CITY, 'FR')
++        for year in [True, 2025, 2100]:
++            with self.assertRaises(ValueError): self.api.city_coverage(CITY, 'FR', year)
++
++    def test_hash_tampering_and_path_traversal_fail_closed(self):
++        p=self.target/'catalog/FR.json'; p.write_bytes(p.read_bytes()+b' ')
++        with self.assertRaises(ValueError): self.api.series_for_city(CITY, 'FR')
++        self.api.clear_cache(); write_bundle(self.target)
++        index=json.loads((self.target/'index.json').read_text(encoding='utf-8'))
++        index['countries'][0]['files'][0]['path']='../FR.json'
++        (self.target/'index.json').write_text(json.dumps(index), encoding='utf-8')
++        with self.assertRaises(ValueError): self.api.series_for_city(CITY, 'FR')
++
++    def test_mutating_return_values_does_not_change_cached_catalog(self):
++        self.api.series_for_city(CITY, 'FR')[0]['city_refs'].clear()
++        event=self.api.city_events_for_date(date(2027,5,11), CITY, 'FR')[0]
++        event['dates'].clear()
++        self.assertEqual(len(self.api.series_for_city(CITY, 'FR')), 1)
++        self.assertEqual(len(self.api.city_events_for_date(date(2027,5,11), CITY, 'FR')), 1)
++
++    def test_coverage_counts_events_and_dates_separately(self):
++        coverage=self.api.city_coverage(CITY, 'FR', 2027)
++        self.assertEqual(coverage['catalog_series_count'],1)
++        self.assertEqual(coverage['announced_occurrences_count'],1)
++        self.assertEqual(coverage['announced_dates_count'],3)
++        self.assertEqual(coverage['coverage_status'],'partial')
++        self.assertFalse(coverage['catalog_only'])
++
++    def test_unclassified_and_editions_stay_in_catalog_without_becoming_series(self):
++        unknown=dict(SERIES,id='wikidata:Q900001',item_role='unclassified')
++        edition=dict(SERIES,id='wikidata:Q900002',item_role='edition')
++        write_bundle(self.target,series=[SERIES,unknown,edition])
++        self.assertEqual(len(self.api.series_for_city(CITY,'FR')),3)
++        info=self.api.city_coverage(CITY,'FR',2027)
++        self.assertEqual(info['catalog_items_count'],3)
++        self.assertEqual(info['series_count'],1)
++        self.assertEqual(info['edition_count'],1)
++        self.assertEqual(info['unclassified_count'],1)
++
++    def test_year_query_preserves_original_date_set(self):
++        self.assertTrue(hasattr(self.api,'announced_events_for_year'),'연도별 발표 일정 기능이 아직 없습니다.')
++        rows=self.api.announced_events_for_year(CITY,'FR',2027)
++        self.assertEqual(len(rows),1);self.assertEqual(rows[0]['dates'],EVENT['dates'])
++        self.assertEqual(rows[0]['all_dates'],EVENT['dates'])
++        self.assertEqual(self.api.announced_events_for_year(CITY,'FR',2099),[])
++
++    def test_cache_revision_changes_only_after_verified_activation(self):
++        self.assertTrue(hasattr(self.api,'configure_city_cache'),'검증 캐시 기능이 아직 없습니다.')
++        with tempfile.TemporaryDirectory() as directory:
++            data_dir=Path(directory)
++            self.api.configure_city_cache(data_dir)
++            self.addCleanup(self.api.configure_city_cache,None)
++            before=self.api.get_city_catalog_revision()
++            generation=data_dir/'city-festivals/generations'/('a'*64)
++            generation.mkdir(parents=True)
++            write_bundle(generation,events=[dict(EVENT,title='갱신한 영화제')])
++            self.api.activate_country_cache('FR',generation)
++            self.assertNotEqual(self.api.get_city_catalog_revision(),before)
++            self.assertEqual(self.api.city_events_for_date(date(2027,5,11),CITY,'FR')[0]['title'],'갱신한 영화제')
++            self.api.configure_city_cache(data_dir)
++            self.assertEqual(self.api.city_events_for_date(date(2027,5,11),CITY,'FR')[0]['title'],'갱신한 영화제')
++
++    def test_cache_coverage_uses_updated_source_timestamp(self):
++        with tempfile.TemporaryDirectory() as directory:
++            data_dir=Path(directory);self.api.configure_city_cache(data_dir)
++            self.addCleanup(self.api.configure_city_cache,None)
++            generation=data_dir/'city-festivals/generations'/('b'*64);generation.mkdir(parents=True)
++            write_bundle(generation)
++            index=json.loads((generation/'index.json').read_text(encoding='utf-8'))
++            index['generated_at']='2026-11-11T10:00:00+09:00'
++            (generation/'index.json').write_text(json.dumps(index),encoding='utf-8')
++            self.api.activate_country_cache('FR',generation)
++            self.assertEqual(self.api.city_coverage(CITY,'FR',2027)['source_checked_at'],'2026-11-11T10:00:00+09:00')
++            self.api.configure_city_cache(data_dir)
++            self.assertEqual(self.api.city_coverage(CITY,'FR',2027)['source_checked_at'],'2026-11-11T10:00:00+09:00')
++
++    def test_gzip_archive_is_bounded_and_single_stream(self):
++        index=json.loads((self.target/'index.json').read_text(encoding='utf-8'))
++        entry=index['countries'][0]['files'][0]
++        plain=(self.target/entry['path']).read_bytes();payload=gzip.compress(plain,mtime=0)
++        path=self.target/(entry['path']+'.gz');path.write_bytes(payload)
++        entry.update(path=entry['path']+'.gz',bytes=len(payload),sha256=hashlib.sha256(payload).hexdigest())
++        (self.target/'index.json').write_text(json.dumps(index),encoding='utf-8')
++        self.assertEqual(len(self.api.series_for_city(CITY,'FR')),1)
++        self.api.clear_cache();bad=payload+gzip.compress(b'{}',mtime=0);path.write_bytes(bad)
++        entry.update(bytes=len(bad),sha256=hashlib.sha256(bad).hexdigest())
++        (self.target/'index.json').write_text(json.dumps(index),encoding='utf-8')
++        with self.assertRaises(ValueError):self.api.series_for_city(CITY,'FR')
++
++
++class CityFestivalUpdateTests(unittest.TestCase):
++    def setUp(self):
++        self.assertIsNotNone(importlib.util.find_spec('city_festival_updates'),'비동기 자료 갱신 기능이 아직 없습니다.')
++        self.updates=importlib.import_module('city_festival_updates')
++
++    def test_downloaded_country_must_match_index_hash_and_license(self):
++        with tempfile.TemporaryDirectory() as directory:
++            target=Path(directory);write_bundle(target)
++            index=json.loads((target/'index.json').read_text(encoding='utf-8'))
++            meta=index['countries'][0]['files'][0];raw=(target/meta['path']).read_bytes()
++            result=self.updates.validate_download(raw,meta,'FR')
++            self.assertEqual(result['country_code'],'FR')
++            with self.assertRaises(ValueError):self.updates.validate_download(raw+b' ',meta,'FR')
++            with self.assertRaises(ValueError):self.updates.validate_download(raw,meta,'US')
++
++    def test_update_url_does_not_accept_another_owner_or_scheme(self):
++        for url in ['http://raw.githubusercontent.com/PUVKID/Codex-Orbit/main/assets/city-festivals/index.json',
++                    'https://raw.githubusercontent.com/other/repo/main/assets/city-festivals/index.json',
++                    'https://raw.githubusercontent.com/PUVKID/Codex-Orbit/main/assets/city-festivals/../x.py']:
++            self.assertFalse(self.updates.allowed_url(url))
++        self.assertTrue(self.updates.allowed_url(self.updates.BASE_URL+'index.json'))
++
++    def test_constructor_and_close_do_not_start_network(self):
++        from PySide6.QtWidgets import QApplication
++        app=QApplication.instance() or QApplication([])
++        with tempfile.TemporaryDirectory() as directory:
++            updater=self.updates.CityFestivalUpdater(Path(directory))
++            self.addCleanup(importlib.import_module('city_festivals').configure_city_cache,None)
++            self.assertFalse(updater.busy);self.assertIsNone(updater.reply)
++            updater.close();self.assertTrue(updater.closed)
++            self.assertFalse(updater.refresh('FR'))
++
++    def test_attempt_write_failure_is_reported_without_network(self):
++        from PySide6.QtWidgets import QApplication
++        app=QApplication.instance() or QApplication([])
++        with tempfile.TemporaryDirectory() as directory:
++            data_dir=Path(directory);blocker=data_dir/'city-festivals/attempts/FR.json';blocker.mkdir(parents=True)
++            updater=self.updates.CityFestivalUpdater(data_dir)
++            self.addCleanup(importlib.import_module('city_festivals').configure_city_cache,None)
++            failures=[];updater.failed.connect(failures.append)
++            self.assertFalse(updater.refresh('FR'))
++            self.assertTrue(failures);self.assertFalse(updater.busy);self.assertIsNone(updater.reply)
++            updater.close()
++
++
++class CityFestivalGeneratorTests(unittest.TestCase):
++    def setUp(self):
++        spec=importlib.util.spec_from_file_location('city_generator',ROOT/'tools/generate_city_festivals.py')
++        self.generator=importlib.util.module_from_spec(spec); spec.loader.exec_module(self.generator)
++
++    def followup_fixture(self, target):
++        checkpoint=target/'evidence/checkpoint';checkpoint.mkdir(parents=True)
++        started=datetime.now(self.generator.timezone.utc)-self.generator.timedelta(hours=2)
++        first=dict(recorded_at_kst=started.isoformat(),session='session',task='task')
++        raw=self.generator.encode(first);(checkpoint/'requests.jsonl').write_bytes(raw)
++        now=datetime.now(self.generator.timezone.utc)
++        value=dict(schema_version=1,phase_id='city-join-paris-1',session='session',task='task',
++                   checkpoint='evidence/checkpoint',original_started_at=started.isoformat(),
++                   original_deadline=(started+self.generator.timedelta(seconds=2700)).isoformat(),
++                   original_exit_code=1,original_requests_bytes=len(raw),original_requests_sha256=hashlib.sha256(raw).hexdigest(),
++                   started_at=now.isoformat(),deadline=(now+self.generator.timedelta(seconds=1800)).isoformat(),
++                   duration_seconds=1800,allowed_request_prefixes=['city-direct-v3-','city-parent-v3-','paris-offset-'])
++        manifest=target/'evidence/followup.json';manifest.write_bytes(self.generator.encode(value))
++        return checkpoint,manifest,value
++
++    def test_followup_window_is_fixed_and_cached_metadata_needs_no_network(self):
++        with tempfile.TemporaryDirectory() as directory:
++            target=Path(directory);checkpoint,manifest,value=self.followup_fixture(target)
++            with patch.object(self.generator,'ROOT',target):
++                collector=self.generator.Collector(checkpoint,followup_window=manifest)
++                self.generator.save(checkpoint/'metadata-known.json',{'cached':True})
++                with patch.object(self.generator,'urlopen') as network:
++                    self.assertEqual(collector.query('metadata-known','query'),{'cached':True})
++                    with self.assertRaises(ValueError):collector.query('metadata-missing','query')
++                    with self.assertRaises(ValueError):collector.fetch('paris-offset-0','https://example.com/records')
++                    network.assert_not_called()
++                value['deadline']=(datetime.fromisoformat(value['deadline'])+self.generator.timedelta(seconds=1)).isoformat()
++                manifest.write_bytes(self.generator.encode(value))
++                with self.assertRaises(ValueError):self.generator.Collector(checkpoint,followup_window=manifest)
++
++    def test_followup_rejects_log_tampering_and_cannot_reset_start(self):
++        with tempfile.TemporaryDirectory() as directory:
++            target=Path(directory);checkpoint,manifest,value=self.followup_fixture(target)
++            with patch.object(self.generator,'ROOT',target):
++                self.generator.Collector(checkpoint,followup_window=manifest)
++                value['started_at']=(datetime.fromisoformat(value['started_at'])+self.generator.timedelta(seconds=1)).isoformat()
++                value['deadline']=(datetime.fromisoformat(value['deadline'])+self.generator.timedelta(seconds=1)).isoformat()
++                manifest.write_bytes(self.generator.encode(value))
++                with self.assertRaises(ValueError):self.generator.Collector(checkpoint,followup_window=manifest)
++                (checkpoint/'requests.jsonl').write_bytes(b'{}\n')
++                with self.assertRaises(ValueError):self.generator.Collector(checkpoint,followup_window=manifest)
++
++    def test_offline_fetch_and_expired_followup_do_not_use_network(self):
++        with tempfile.TemporaryDirectory() as directory:
++            target=Path(directory);checkpoint,manifest,value=self.followup_fixture(target)
++            with patch.object(self.generator,'ROOT',target),patch.object(self.generator,'urlopen') as network:
++                collector=self.generator.Collector(checkpoint,offline=True)
++                with self.assertRaises(ValueError):collector.fetch('paris-offset-0','https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/que-faire-a-paris-/records')
++                value['started_at']=(datetime.now(self.generator.timezone.utc)-self.generator.timedelta(seconds=1900)).isoformat()
++                value['deadline']=(datetime.fromisoformat(value['started_at'])+self.generator.timedelta(seconds=1800)).isoformat()
++                manifest.write_bytes(self.generator.encode(value))
++                collector=self.generator.Collector(checkpoint,followup_window=manifest)
++                with self.assertRaises(TimeoutError):collector.query('city-parent-v3-'+'a'*20,'query')
++                network.assert_not_called()
++
++    def test_only_failed_uncached_parent_batch_is_split(self):
++        places=['Q'+str(number) for number in range(100,300)]
++        digest=lambda batch:hashlib.sha256(' '.join(batch).encode()).hexdigest()[:20]
++        failed='city-parent-v3-'+digest(places)
++        for cached in (False,True):
++            with self.subTest(parent_cached=cached),tempfile.TemporaryDirectory() as directory:
++                checkpoint=Path(directory)
++                self.generator.save(checkpoint/'requests.jsonl',dict(name=failed,phase='failure',error_type='TimeoutError'))
++                if cached:self.generator.save(checkpoint/(failed+'.json'),{'results':{'bindings':[]}})
++                names=[]
++                class FakeCollector:
++                    def query(self,name,query):
++                        names.append(name)
++                        return {'results':{'bindings':[]}}
++                collector=FakeCollector();collector.checkpoint=checkpoint
++                self.assertEqual(self.generator.collect_cities(collector,places),{})
++                expected=['settlement-types-v2-limit20001','city-direct-v3-'+digest(places)]
++                expected+=([failed] if cached else ['city-parent-v3-'+digest(places[:100]),'city-parent-v3-'+digest(places[100:])])
++                self.assertEqual(names,expected)
++
++    def test_uncached_parent_batches_are_bounded_without_timeout_probe(self):
++        places=['Q'+str(number) for number in range(400,600)]
++        digest=lambda batch:hashlib.sha256(' '.join(batch).encode()).hexdigest()[:20]
++        original='city-parent-v3-'+digest(places)
++        for cached in (False,True):
++            with self.subTest(parent_cached=cached),tempfile.TemporaryDirectory() as directory:
++                checkpoint=Path(directory)
++                self.generator.save(checkpoint/'requests.jsonl',dict(name='unrelated',phase='success'))
++                if cached:self.generator.save(checkpoint/(original+'.json'),{'results':{'bindings':[]}})
++                calls=[]
++                class FakeCollector:
++                    def query(self,name,query):
++                        calls.append((name,query))
++                        return {'results':{'bindings':[]}}
++                collector=FakeCollector();collector.checkpoint=checkpoint
++                self.generator.collect_cities(collector,places)
++                parent=[(name,query) for name,query in calls if name.startswith('city-parent-')]
++                self.assertEqual([name for name,query in parent],[original] if cached else
++                                 ['city-parent-v3-'+digest(places[:100]),'city-parent-v3-'+digest(places[100:])])
++                if not cached:
++                    for name,query in parent:
++                        group=self.generator.re.search(r'VALUES\s+\?place\s*\{([^}]+)\}',query)
++                        self.assertLessEqual(len(self.generator.re.findall(r'wd:Q[0-9]+',group.group(1))),100)
++                self.assertIn('city-direct-v3-'+digest(places),[name for name,query in calls])
++
++    def test_metadata_keeps_month_without_inventing_a_date(self):
++        self.assertTrue(hasattr(self.generator,'normalize_metadata'),'메타 정규화 기능이 아직 없습니다.')
++        rows=[{'item':{'value':'http://www.wikidata.org/entity/Q42369'},'en':{'value':'Cannes Film Festival'},
++               'ko':{'value':'칸 영화제'},'cc':{'value':'FR'},'place':{'value':'http://www.wikidata.org/entity/Q39984'},
++               'month':{'value':'http://www.wikidata.org/entity/Q119'},'typeLabel':{'value':'film festival'}}]
++        row=self.generator.normalize_metadata(rows)['Q42369']
++        self.assertEqual(row['kind'],'film'); self.assertNotIn('dates',row)
++        self.assertEqual(row['location_qids'],['Q39984'])
++
++    def test_unknown_classification_is_not_default_series(self):
++        source={'item':{'value':'http://www.wikidata.org/entity/Q900001'},'en':{'value':'Unknown cultural item'}}
++        row=self.generator.normalize_metadata([source])['Q900001']
++        self.assertEqual(row['item_role'],'unclassified')
++
++    def test_general_festival_type_alone_does_not_confirm_series(self):
++        source={'item':{'value':'http://www.wikidata.org/entity/Q900001'},'type':{'value':'http://www.wikidata.org/entity/Q132241'},
++                'typeLabel':{'value':'festival'}}
++        row=self.generator.normalize_metadata([source])['Q900001']
++        self.assertEqual(row['item_role'],'unclassified')
++        self.assertEqual(row['type_qids'],['Q132241'])
++        self.assertEqual(row['type_labels'],['festival'])
++
++    def test_explicit_recurring_event_type_confirms_series(self):
++        source={'item':{'value':'http://www.wikidata.org/entity/Q900001'},'typeLabel':{'value':'recurring event'}}
++        row=self.generator.normalize_metadata([source])['Q900001']
++        self.assertEqual(row['item_role'],'series')
++
++    def test_series_references_are_classified_across_metadata_batches(self):
++        ids=['Q'+str(number) for number in range(1,202)]
++        with tempfile.TemporaryDirectory() as directory:
++            checkpoint=Path(directory)
++            self.generator.save(checkpoint/'requests.jsonl',dict(name='initial',phase='success'))
++            generator=self.generator
++            class FakeCollector:
++                def query(self,name,query):
++                    group=generator.re.search(r'VALUES\s+\?item\s*\{([^}]+)\}',query)
++                    values=generator.re.findall(r'wd:(Q[0-9]+)',group.group(1));rows=[]
++                    for qid in values:
++                        row={'item':{'value':'http://www.wikidata.org/entity/'+qid},'typeLabel':{'value':'festival'}}
++                        if qid=='Q1':row['series']={'value':'http://www.wikidata.org/entity/Q201'}
++                        rows.append(row)
++                    return {'results':{'bindings':rows}}
++            collector=FakeCollector();collector.checkpoint=checkpoint
++            rows=generator.collect_metadata(collector,ids)
++            self.assertEqual(len(rows),201)
++            self.assertEqual(rows['Q201']['item_role'],'series')
++            self.assertEqual(rows['Q1']['item_role'],'unclassified')
++            self.assertEqual(rows['Q1']['parent_series'],['Q201'])
++
++    def test_paris_consistent_discrete_occurrences_are_not_interpolated(self):
++        self.assertTrue(hasattr(self.generator,'normalize_paris'),'공식 일정 정규화 기능이 아직 없습니다.')
++        raw=dict(id='1',title='Atelier',address_city='Paris',date_start='2026-11-11T20:30:00+02:00',
++                 date_end='2026-11-18T21:45:00+02:00',
++                 occurrences='2026-11-11T20:30:00+02:00_2026-11-11T21:45:00+02:00;2026-11-18T20:30:00+02:00_2026-11-18T21:45:00+02:00',
++                 date_description='Le mercredi 11 novembre 2026 et le mercredi 18 novembre 2026',
++                 url='https://www.paris.fr/evenements/atelier-1',lat_lon=dict(lat=48.85,lon=2.35),updated_at='2026-11-01T00:00:00Z')
++        row=self.generator.normalize_paris(raw,'2026-11-10T10:00:00+09:00')
++        self.assertEqual(row['dates'],['2026-11-11','2026-11-18'])
++        self.assertFalse(row['time_conflict']); self.assertEqual(row['license'],'ODbL-1.0')
++        self.assertNotIn('2026-11-12',row['dates'])
++        self.assertIsNone(self.generator.normalize_paris(dict(raw,address_city='Lyon'),'2026-11-10T10:00:00+09:00'))
++
++    def test_paris_unverified_offset_conflicts_never_activate_dates(self):
++        row=dict(id='999999',title='Unknown',address_city='Paris',date_start='2026-11-11T20:30:00+00:00',
++                 date_end='2026-11-11T21:45:00+00:00',occurrences='2026-11-11T20:30:00+02:00_2026-11-11T21:45:00+02:00',
++                 url='https://www.paris.fr/evenements/unknown-999999')
++        self.assertIsNone(self.generator.normalize_paris(row,'2026-11-10T10:00:00+09:00'))
++
++    def test_paris_confirmed_page_id_and_day_allow_only_that_day(self):
++        row=dict(id='126680',title='Samarpanam',address_city='Paris',date_start='2026-11-11T20:30:00+00:00',
++                 date_end='2026-11-11T21:45:00+00:00',occurrences='2026-11-11T20:30:00+02:00_2026-11-11T21:45:00+02:00',
++                 url='https://www.paris.fr/evenements/samarpanam-danse-d-inde-du-sud-126680')
++        accepted=self.generator.normalize_paris(row,'2026-11-10T10:00:00+09:00')
++        self.assertEqual(accepted['dates'],['2026-11-11']);self.assertTrue(accepted['time_conflict'])
++        self.assertEqual(accepted['date_evidence'],'official_page_crosschecked')
++        self.assertIsNone(self.generator.normalize_paris(dict(row,occurrences='2026-11-12T20:30:00+02:00_2026-11-12T21:45:00+02:00'),'2026-11-10T10:00:00+09:00'))
++
++    def test_paris_missing_bounds_and_date_contradictions_are_not_filled(self):
++        row=dict(id='3',title='Unknown',address_city='Paris',date_start='2026-11-11T20:30:00+02:00',
++                 date_end='2026-11-11T21:45:00+02:00',occurrences='2026-11-12T20:30:00+02:00_2026-11-12T21:45:00+02:00',
++                 url='https://www.paris.fr/evenements/unknown-3')
++        self.assertIsNone(self.generator.normalize_paris(row,'2026-11-10T10:00:00+09:00'))
++        self.assertIsNone(self.generator.normalize_paris(dict(row,date_start=None),'2026-11-10T10:00:00+09:00'))
++
++    def test_paris_unverifiable_or_missing_schedule_is_not_filled(self):
++        self.assertTrue(hasattr(self.generator,'normalize_paris'),'공식 일정 정규화 기능이 아직 없습니다.')
++        row=dict(id='2',title='Unknown',address_city='Paris',date_start='2026-01-01T00:00:00+00:00',
++                 date_end='2099-01-01T00:00:00+00:00',occurrences='',url='https://www.paris.fr/evenements/unknown-2')
++        self.assertIsNone(self.generator.normalize_paris(row,'2026-11-10T10:00:00+09:00'))
++
++
++if __name__ == '__main__': unittest.main()
+diff --git "a/history/47\354\260\250/source/tests/test_city_ui33.py" "b/history/47\354\260\250/source/tests/test_city_ui33.py"
+new file mode 100644
+index 0000000..175ce3e
+--- /dev/null
++++ "b/history/47\354\260\250/source/tests/test_city_ui33.py"
+@@ -0,0 +1,34 @@
++"""행사 목록·발표 일정·출처를 구분하며 없는 자료를 만들지 않습니다."""
++import os,sys,unittest
++from pathlib import Path
++from datetime import date
++from unittest.mock import patch
++os.environ.setdefault('QT_QPA_PLATFORM','offscreen')
++sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
++from PySide6.QtWidgets import QApplication
++from city_ui33 import CityEventsDialog,city_summary
++from i18n import set_language
++APP=QApplication.instance() or QApplication([])
++CITY=dict(provider='geonames',geonames_id=123,country_code='US',confidence='estimated',provenance='synthetic')
++COVERAGE=dict(catalog_items_count=5,series_count=3,edition_count=1,unclassified_count=1,catalog_series_count=3,announced_occurrences_count=1,announced_dates_count=2,coverage_status='partial')
++EVENT=dict(id='synthetic-event',title='합성 축제',title_en='Synthetic festival',status='announced',kind='music',dates=['2027-06-10','2027-06-11'],license='CC0-1.0',source_url='https://example.org/synthetic')
++class CityUi33Tests(unittest.TestCase):
++    def tearDown(self):set_language('ko')
++    def test_unidentified_city_does_not_invent_zero_catalog_coverage(self):
++        text=city_summary(None,'US',2027);self.assertIn('식별자 미확인',text);self.assertNotIn('0개',text)
++    def test_estimated_user_location_is_distinct_from_announced_schedule(self):
++        with patch('city_festivals.city_coverage',return_value=COVERAGE):
++            text=city_summary(CITY,'US',2027)
++        self.assertIn('도시 행사',text);self.assertNotIn('추정',text);self.assertIn('축제 목록 5개 항목',text);self.assertIn('발표 일정 1개',text)
++    def test_annual_announced_dates_sources_and_license_remain_accessible(self):
++        with patch('city_festivals.city_coverage',return_value=COVERAGE),patch('city_festivals.series_for_city',return_value=[dict(EVENT,display_title='합성 행사 시리즈',dates=[])]),patch('city_festivals.announced_events_for_year',return_value=[dict(EVENT,time_conflict=True,date_evidence='official_page_crosschecked')]):
++            dialog=CityEventsDialog(None,CITY,'US',date(2027,6,10));self.addCleanup(dialog.close)
++            self.assertEqual(dialog.rows.count(),2);self.assertIn('발표된 일정',dialog.rows.item(0).text())
++            self.assertIn('2027-06-11',dialog.details.toPlainText());self.assertIn('CC0-1.0',dialog.details.toPlainText());self.assertIn('https://example.org/synthetic',dialog.details.toPlainText())
++            self.assertIn('공식 페이지에서 날짜 확인',dialog.details.toPlainText());self.assertIn('시간은 미확인',dialog.details.toPlainText())
++            dialog.rows.setCurrentRow(1);self.assertIn('행사 목록입니다',dialog.details.toPlainText())
++    def test_english_summary_and_limits_are_app_owned_translations(self):
++        set_language('en')
++        with patch('city_festivals.city_coverage',return_value=COVERAGE):self.assertIn('City events',city_summary(CITY,'US',2027))
++        dialog=CityEventsDialog(None,None,'US',date(2027,1,1));self.addCleanup(dialog.close)
++        self.assertIn('not guaranteed',dialog.limits.text());self.assertIn('unavailable',dialog.summary.text())
+diff --git "a/history/47\354\260\250/source/tests/test_core.py" "b/history/47\354\260\250/source/tests/test_core.py"
+new file mode 100644
+index 0000000..3cea77c
+--- /dev/null
++++ "b/history/47\354\260\250/source/tests/test_core.py"
+@@ -0,0 +1,124 @@
++"""지침 적용과 제한된 로컬 읽기의 실패 경로 검사."""
++import hashlib
++import json
++import os
++import subprocess
++from pathlib import Path
++import sys
++import tempfile
++import unittest
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
++from core import InstructionStore, read_jsonl_tail, session_titles, clamp_position
++
++
++class InstructionTests(unittest.TestCase):
++    def setUp(self):
++        self.tmp = tempfile.TemporaryDirectory()
++        self.addCleanup(self.tmp.cleanup)
++        self.root = Path(self.tmp.name)
++        self.target = self.root / 'AGENTS.md'
++        self.original = b'\xef\xbb\xbf# original\r\nkeep bytes\r\n'
++        self.target.write_bytes(self.original)
++        self.store = InstructionStore(self.root / 'data')
++
++    def test_apply_preserves_prefix_and_restores_exact_bytes(self):
++        plan = self.store.preview(self.target, '# 새 지침\n한국어')
++        self.assertEqual(self.target.read_bytes(), self.original)
++        receipt = self.store.apply(plan)
++        self.assertTrue(self.target.read_bytes().startswith(self.original))
++        self.assertIn('한국어', self.target.read_text(encoding='utf-8'))
++        self.store.restore(receipt)
++        self.assertEqual(self.target.read_bytes(), self.original)
++
++    def test_replace_managed_block_without_duplicate(self):
++        self.store.apply(self.store.preview(self.target, '첫 지침'))
++        self.store.apply(self.store.preview(self.target, '다음 지침'))
++        text = self.target.read_text(encoding='utf-8')
++        self.assertEqual(text.count('<!-- CODEX-ORBIT:BEGIN -->'), 1)
++        self.assertNotIn('첫 지침', text)
++        self.assertIn('다음 지침', text)
++
++    def test_concurrent_change_refused(self):
++        plan = self.store.preview(self.target, '새 내용')
++        self.target.write_bytes(b'changed')
++        with self.assertRaisesRegex(ValueError, '변경'):
++            self.store.apply(plan)
++        self.assertEqual(self.target.read_bytes(), b'changed')
++
++    def test_restore_refuses_changes_and_tampered_backup(self):
++        receipt = self.store.apply(self.store.preview(self.target, '새 내용'))
++        self.target.write_bytes(b'changed')
++        with self.assertRaisesRegex(ValueError, '변경'):
++            self.store.restore(receipt)
++        self.target.write_bytes(receipt['applied_bytes'])
++        Path(receipt['backup']).write_bytes(b'tampered')
++        with self.assertRaisesRegex(ValueError, '백업'):
++            self.store.restore(receipt)
++
++    def test_new_file_restore_removes_created_file(self):
++        self.target.unlink()
++        receipt = self.store.apply(self.store.preview(self.target, '새 내용'))
++        self.store.restore(receipt)
++        self.assertFalse(self.target.exists())
++
++    def test_invalid_utf8_and_non_agents_target_refused(self):
++        self.target.write_bytes(b'\xff')
++        with self.assertRaises(UnicodeError):
++            self.store.preview(self.target, '새 내용')
++        with self.assertRaisesRegex(ValueError, 'AGENTS'):
++            self.store.preview(self.root / 'config.toml', '새 내용')
++
++    def test_marker_in_content_and_malformed_target_refused(self):
++        with self.assertRaisesRegex(ValueError, '관리구역'):
++            self.store.preview(self.target, '<!-- CODEX-ORBIT:BEGIN -->')
++        self.target.write_text('<!-- CODEX-ORBIT:BEGIN -->', encoding='utf-8')
++        with self.assertRaisesRegex(ValueError, '관리구역'):
++            self.store.preview(self.target, '새 내용')
++
++    def test_symlink_target_refused(self):
++        link = self.root / 'linked'
++        try:
++            link.symlink_to(self.root, target_is_directory=True)
++        except OSError:
++            self.skipTest('현재 Windows 권한에서 심볼릭 링크 생성 불가')
++        with self.assertRaisesRegex(ValueError, '링크|재분석'):
++            self.store.preview(link / 'AGENTS.md', '새 내용')
++
++    @unittest.skipUnless(os.name == 'nt', 'Windows 정션 검사')
++    def test_windows_junction_ancestor_refused(self):
++        link = self.root / 'junction'
++        result = subprocess.run(['cmd.exe', '/d', '/c', 'mklink', '/J', str(link), str(self.root)], capture_output=True)
++        self.assertEqual(result.returncode, 0, repr(result.stderr))
++        try:
++            with self.assertRaisesRegex(ValueError, '링크|재분석'):
++                self.store.preview(link / 'AGENTS.md', '새 내용')
++        finally:
++            link.rmdir()
++
++
++class ReadTests(unittest.TestCase):
++    def test_lf_only_invalid_middle_and_partial_tail(self):
++        with tempfile.TemporaryDirectory() as name:
++            path = Path(name) / 'log.jsonl'
++            path.write_bytes(b'{bad}\n' + json.dumps({'text': '가\u0085나'}, ensure_ascii=False).encode('utf-8') + b'\n{"partial":')
++            rows, problems = read_jsonl_tail(path)
++            self.assertEqual(rows, [{'text': '가\u0085나'}])
++            self.assertTrue(problems)
++
++    def test_titles_use_confirmed_field_and_bounded_tail(self):
++        with tempfile.TemporaryDirectory() as name:
++            path = Path(name) / 'session_index.jsonl'
++            path.write_text('{"id":"a","thread_name":"첫 제목"}\n{"id":"a","thread_name":"다음 제목"}\n', encoding='utf-8')
++            self.assertEqual(session_titles(path), {'a': '다음 제목'})
++            rows, _ = read_jsonl_tail(path, max_records=1)
++            self.assertEqual(len(rows), 1)
++
++    def test_screen_position_keeps_visible_or_recovers(self):
++        screens = [(0, 0, 1920, 1080), (-1280, 0, 1280, 1024)]
++        self.assertEqual(clamp_position((-1000, 500), screens, 140), (-1000, 500))
++        self.assertEqual(clamp_position((9000, 9000), screens, 140), (24, 24))
++
++
++if __name__ == '__main__':
++    unittest.main()
+diff --git "a/history/47\354\260\250/source/tests/test_daily_subjects45.py" "b/history/47\354\260\250/source/tests/test_daily_subjects45.py"
+new file mode 100644
+index 0000000..8c95c55
+--- /dev/null
++++ "b/history/47\354\260\250/source/tests/test_daily_subjects45.py"
+@@ -0,0 +1,62 @@
++"""실제 파일을 사용하는 중복·누락 방지 계약 검사. 새 그림 제작 검사는 아닙니다."""
++import copy,json,sys,unittest
++from datetime import date
++from pathlib import Path
++ROOT=Path(__file__).resolve().parents[1]
++sys.path.insert(0,str(ROOT/'src'))
++from daily_subjects import SubjectCatalog,DailyAssignments,SubjectCatalogError,SubjectNotPrepared,DAY_COUNT
++
++class DailySubjectTests(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        cls.folder=ROOT/'assets/daily-subjects'
++        cls.rows=json.loads((cls.folder/'subjects.json').read_bytes())['subjects']
++        cls.catalog=SubjectCatalog.load(cls.folder)
++
++    def test_same_material_on_second_date_rejected(self):
++        key=self.rows[0]['key']
++        with self.assertRaisesRegex(SubjectCatalogError,'소재 재사용'):
++            DailyAssignments(self.catalog,[{'date':d,'subject':key} for d in ['2026-12-01','2099-12-31']])
++
++    def test_renaming_model_does_not_create_new_material(self):
++        row=copy.deepcopy(self.rows[0]);row['key']='new-subject';row['name']='새 이름'
++        with self.assertRaisesRegex(SubjectCatalogError,'동일 모형'):SubjectCatalog(self.folder,[row])
++
++    def test_alias_collision_rejected(self):
++        rows=copy.deepcopy(self.rows[:2]);rows[1]['aliases'].append(rows[0]['name'])
++        with self.assertRaisesRegex(SubjectCatalogError,'동의어 중복'):SubjectCatalog(self.folder,rows)
++
++    def test_identical_picture_rejected(self):
++        rows=copy.deepcopy(self.rows[:2])
++        for field in ['preview','preview_sha256']:rows[1][field]=rows[0][field]
++        with self.assertRaisesRegex(SubjectCatalogError,'같은 그림'):SubjectCatalog(self.folder,rows)
++
++    def test_missing_picture_and_invalid_hash_rejected(self):
++        for field,value in [('preview','previews/does-not-exist.png'),('preview_sha256','0'*64)]:
++            with self.subTest(field=field):
++                row=copy.deepcopy(self.rows[0]);row[field]=value
++                with self.assertRaises(SubjectCatalogError):SubjectCatalog(self.folder,[row])
++
++    def test_event_requires_matching_subject(self):
++        with self.assertRaisesRegex(SubjectCatalogError,'해당 행사'):
++            DailyAssignments(self.catalog,[{'date':'2026-12-25','subject':self.rows[0]['key'],'event_kind':'christmas'}])
++
++    def test_unprepared_date_does_not_fall_back(self):
++        assignments=DailyAssignments(self.catalog,[])
++        with self.assertRaises(SubjectNotPrepared):assignments.for_date(date(2099,12,31))
++        self.assertEqual(assignments.readiness()['unprepared_days'],26694)
++        with self.assertRaises(SubjectNotPrepared):assignments.require_release_ready()
++
++    def test_endpoints_and_leap_date(self):
++        days=['2026-12-01','2028-02-29','2099-12-31']
++        assignments=DailyAssignments(self.catalog,[{'date':day,'subject':row['key']} for day,row in zip(days,self.rows)])
++        for day in days:self.assertIsNotNone(assignments.for_date(date.fromisoformat(day)))
++        self.assertEqual(DAY_COUNT,26694)
++        with self.assertRaises(SubjectCatalogError):assignments.for_date(date(2100,1,1))
++
++    def test_disk_manifest_is_incomplete(self):
++        assignments=DailyAssignments.load(self.folder)
++        self.assertFalse(assignments.readiness()['complete'])
++        self.assertLess(len(assignments.dates),26694)
++
++if __name__=='__main__':unittest.main(verbosity=2)
+diff --git "a/history/47\354\260\250/source/tests/test_decade_batches46.py" "b/history/47\354\260\250/source/tests/test_decade_batches46.py"
+new file mode 100644
+index 0000000..a55dbd0
+--- /dev/null
++++ "b/history/47\354\260\250/source/tests/test_decade_batches46.py"
+@@ -0,0 +1,36 @@
++"""범위 누락·중복 및 미완성 묶음의 잘못된 완료 판정을 방지합니다."""
++from pathlib import Path
++import importlib.util,sys,unittest,tempfile
++ROOT=Path(__file__).resolve().parents[1]
++sys.path[:0]=[str(ROOT/'src'),str(ROOT/'tools')]
++spec=importlib.util.spec_from_file_location('producer',ROOT/'tools/produce_decade46.py')
++producer=importlib.util.module_from_spec(spec);spec.loader.exec_module(producer)
++
++class DecadeBatchesTests(unittest.TestCase):
++    def test_degenerate_pole_normal_stays_finite(self):
++        import numpy as np
++        from calendar_renderer import _transformed
++        vertices=np.array([[0,0,0,0,0,0],[1,0,0,0,1,0],[0,1,0,0,1,0]],dtype='f4')
++        mesh=_transformed((vertices,np.array([0,1,2],dtype='u4')))
++        self.assertTrue(np.isfinite(mesh[0]).all())
++        self.assertTrue((np.linalg.norm(mesh[0][:,3:],axis=1)>.5).all())
++        with self.assertRaises(ValueError):_transformed((vertices,np.array([0,1,2],dtype='u4')),scale=(0,1,1))
++    def test_all_dates_covered_once_and_leap_days_preserved(self):
++        chunks=producer.year_chunks();days=[]
++        for first,last in chunks:days.extend(producer.all_days(first,last))
++        self.assertEqual(len(days),27028);self.assertEqual(len(days),len(set(days)))
++        self.assertEqual(len(list(producer.all_days(2026,2035))),3652)
++        self.assertEqual(chunks[-1],(2096,2099))
++        self.assertEqual(days[0].isoformat(),'2026-01-01');self.assertEqual(days[-1].isoformat(),'2099-12-31')
++
++    def test_model_change_cannot_reuse_stale_motion_as_current(self):
++        original=producer.ASSETS
++        with tempfile.TemporaryDirectory(prefix='batch-check-') as temp:
++            producer.ASSETS=Path(temp);(Path(temp)/'motions').mkdir();(Path(temp)/'motions/test.gif').write_bytes(b'stale')
++            try:
++                row={'subject':{'render_key':'test','geometry_sha256':'new','motion_geometry_sha256':'old'}}
++                self.assertFalse(producer.current_motion(row))
++                row['subject']['motion_geometry_sha256']='new';self.assertTrue(producer.current_motion(row))
++            finally:producer.ASSETS=original
++
++if __name__=='__main__':unittest.main(verbosity=2)
+diff --git "a/history/47\354\260\250/source/tests/test_design_sync47.py" "b/history/47\354\260\250/source/tests/test_design_sync47.py"
+new file mode 100644
+index 0000000..60d57b7
+--- /dev/null
++++ "b/history/47\354\260\250/source/tests/test_design_sync47.py"
+@@ -0,0 +1,158 @@
++import sys,json,hashlib,tempfile,zipfile,io
++from pathlib import Path
++from datetime import date
++import unittest
++import time
++from contextlib import contextmanager
++@contextmanager
++def raises(kind):
++    try:yield
++    except kind:return
++    raise AssertionError('Expected '+kind.__name__)
++ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'src'))
++from design_sync47 import DesignSync,verify_package,install,remote_design,remote_frame
++from regional_calendar46 import set_mode
++
++def package():
++    """Small synthetic channel pack; no private production work directory required."""
++    from PIL import Image
++    frames=[Image.new('RGB',(32,32),(n*10,30,80)) for n in range(24)]
++    motion=io.BytesIO()
++    frames[0].save(motion,format='GIF',save_all=True,append_images=frames[1:],duration=100,loop=0)
++    def row(key,name):
++        return {'name':name,'theme':'동기화 예제','render_key':key,'gif':'example.gif'}
++    metadata={'schema_version':1,'month':'2026-12',
++              'dates':{'2026-12-02':row('example_subject','예제 그림')},
++              'specials':{'2026-12-25':row('special_christmas','크리스마스 - 예제'),
++                          '2026-12-31':row('special_year_end','연말 - 예제')}}
++    for day,kind in [('2026-12-25','christmas'),('2026-12-31','year_end')]:
++        metadata['specials'][day].update(event_kind=kind,eligible_countries=['KR','US'])
++    output=io.BytesIO()
++    with zipfile.ZipFile(output,'w') as archive:
++        archive.writestr('calendar.json',json.dumps(metadata,ensure_ascii=False))
++        archive.writestr('example.gif',motion.getvalue())
++    return output.getvalue()
++
++def test_atomic_package_update_offline_and_restart():
++    raw=package();digest=hashlib.sha256(raw).hexdigest()
++    manifest={'schema_version':1,'revision':47,'months':{'2026-12':{'file_id':'pack_abcdefghijk','sha256':digest,'bytes':len(raw)}}}
++    responses={'manifest_abcdefghijk':json.dumps(manifest).encode(),'pack_abcdefghijk':raw}
++    with tempfile.TemporaryDirectory(prefix='orbit47-sync-') as directory:
++        service=DesignSync(directory,{'manifest_file_id':'manifest_abcdefghijk'},download=lambda key,limit:responses[key])
++        assert service.refresh('2026-12')['state']=='updated'
++        assert service.refresh('2026-12')['state']=='current'
++        install(service);set_mode('auto')
++        try:
++            ordinary=remote_design(date(2026,12,2),'KR');assert ordinary.artwork_state=='cloud'
++            assert not remote_frame(ordinary,1,'KR').isNull()
++            assert remote_design(date(2034,1,1),'KR') is None
++            assert remote_design(date(2026,12,25),'KR').object_id=='special_christmas'
++            assert remote_design(date(2026,12,31),'KR').object_id=='special_year_end'
++            # A corrupted replacement cannot displace the verified cache.
++            manifest['months']['2026-12']['sha256']='0'*64
++            responses['manifest_abcdefghijk']=json.dumps(manifest).encode()
++            with raises(ValueError):service.refresh('2026-12')
++            assert service.packages['2026-12'][2]==digest
++            responses.clear()
++            with raises(KeyError):service.refresh('2026-12')
++            restored=DesignSync(directory,{});assert restored.packages['2026-12'][2]==digest
++            assert not remote_frame(ordinary,2,'KR').isNull()
++        finally:install(None);set_mode('monthly');service.close()
++
++def test_zip_traversal_is_rejected():
++    buffer=io.BytesIO()
++    with zipfile.ZipFile(buffer,'w') as archive:archive.writestr('../outside.gif',b'not a picture')
++    with raises(ValueError):verify_package(buffer.getvalue(),'2026-12')
++
++def test_downloaded_animation_preserves_authored_frame_delays():
++    from PIL import Image
++    from design_sync47 import decoded_frames,timed_frame
++    pictures=[Image.new('RGB',(32,32),(n*10,30,80)) for n in range(24)]
++    delays=[100,300]+[100]*22
++    gif=io.BytesIO()
++    pictures[0].save(gif,format='GIF',save_all=True,append_images=pictures[1:],duration=delays,loop=0)
++    with tempfile.TemporaryDirectory(prefix='orbit47-timing-') as directory:
++        path=Path(directory)/'timing.zip'
++        with zipfile.ZipFile(path,'w') as archive:archive.writestr('motion.gif',gif.getvalue())
++        animation=decoded_frames(str(path),'motion.gif','timing-test')
++        assert animation[2]==2600
++        for elapsed,expected in [(0,0),(.099,0),(.1,1),(.399,1),(.4,2),(2.599,23),(2.6,0),(2.7,1)]:
++            assert timed_frame(animation,elapsed).pixelColor(0,0).red()==expected*10,(elapsed,expected)
++    decoded_frames.cache_clear()
++
++def test_downloaded_motion_replays_without_a_gpu_and_pauses():
++    from PySide6.QtWidgets import QApplication
++    from PySide6.QtCore import QObject
++    from calendar_motion import CalendarMotion
++    app=QApplication.instance() or QApplication([])
++    raw=package();digest=hashlib.sha256(raw).hexdigest()
++    manifest={'schema_version':1,'revision':47,'months':{'2026-12':{'file_id':'pack_abcdefghijk','sha256':digest,'bytes':len(raw)}}}
++    with tempfile.TemporaryDirectory(prefix='orbit47-motion-') as directory:
++        service=DesignSync(directory,{'manifest_file_id':'manifest_abcdefghijk'},download=lambda key,limit:json.dumps(manifest).encode() if key.startswith('manifest') else raw)
++        service.refresh('2026-12');install(service);set_mode('auto')
++        def no_gpu(*args,**kwargs):raise AssertionError('Downloaded GIF must not initialize another GPU')
++        motion=CalendarMotion(renderer_factory=no_gpu);owner=QObject()
++        try:
++            motion.frame(value=date(2026,12,2));motion.visible(owner,True)
++            deadline=time.monotonic()+1
++            while time.monotonic()<deadline:app.processEvents();time.sleep(.01)
++            assert motion.worker.render_count>=5,motion.worker.error
++            assert not motion.worker.error and motion.worker.renderer is None
++            motion.worker.configure(options={'paused':True,'reduced_motion':False,'quality':'balanced'})
++            deadline=time.monotonic()+.15
++            while time.monotonic()<deadline:app.processEvents();time.sleep(.01)
++            count=motion.worker.render_count;time.sleep(.1);app.processEvents()
++            assert motion.worker.render_count==count
++        finally:
++            assert motion.close(5000);install(None);set_mode('monthly');service.close()
++
++def test_country_and_city_channels_do_not_leak_to_another_country():
++    def variant(label):
++        out=io.BytesIO()
++        with zipfile.ZipFile(io.BytesIO(package())) as source,zipfile.ZipFile(out,'w') as target:
++            meta=json.loads(source.read('calendar.json'));meta['dates']['2026-12-02']['name']=label
++            for name in source.namelist():target.writestr(name,json.dumps(meta,ensure_ascii=False).encode() if name=='calendar.json' else source.read(name))
++        return out.getvalue()
++    base=package();local=variant('국가 경로 검사');urban=variant('도시 경로 검사')
++    def entry(key,raw):return {'file_id':key,'sha256':hashlib.sha256(raw).hexdigest(),'bytes':len(raw)}
++    master={'schema_version':1,'revision':47,'countries':{'KR':'country_abcdefghijk'},'months':{'2026-12':entry('base_abcdefghijk',base)}}
++    country={'schema_version':1,'revision':47,'country_code':'KR','cities':{'g1835553':'city_abcdefghijk'},'months':{'2026-12':entry('local_abcdefghijk',local)}}
++    city={'schema_version':1,'revision':47,'country_code':'KR','city_id':'g1835553','months':{'2026-12':entry('urban_abcdefghijk',urban)}}
++    responses={'manifest_abcdefghijk':json.dumps(master).encode(),'country_abcdefghijk':json.dumps(country).encode(),'city_abcdefghijk':json.dumps(city).encode(),'base_abcdefghijk':base,'local_abcdefghijk':local,'urban_abcdefghijk':urban}
++    ref={'country_code':'KR','confidence':'selected','geonames_id':1835553,'provenance':'synthetic test'}
++    with tempfile.TemporaryDirectory(prefix='orbit47-region-') as directory:
++        service=DesignSync(directory,{'manifest_file_id':'manifest_abcdefghijk'},download=lambda key,limit:responses[key]);service.wanted_city='g1835553'
++        service.refresh('2026-12');install(service);set_mode('auto')
++        try:
++            assert remote_design(date(2026,12,2),'KR',ref).title=='도시 경로 검사'
++            assert remote_design(date(2026,12,2),'KR').title=='국가 경로 검사'
++            assert remote_design(date(2026,12,2),'US').title not in ('국가 경로 검사','도시 경로 검사')
++        finally:install(None);set_mode('monthly');service.close()
++
++def test_city_identity_and_active_date_scope():
++    from regional_calendar46 import same_city
++    from design_sync47 import valid_month
++    selected={'country_code':'KR','confidence':'selected','geonames_id':1835553,'provenance':'manual'}
++    estimated={**selected,'confidence':'estimated','provenance':'network'}
++    assert same_city(selected,estimated)
++    assert not same_city(selected,{**estimated,'geonames_id':1835848})
++    assert not same_city(selected,{**estimated,'country_code':'US'})
++    assert not same_city(None,selected)
++    assert valid_month('2026-12') and valid_month('2099-12')
++    assert not valid_month('2026-11') and not valid_month('2100-01')
++    assert not valid_month('2026-2') and not valid_month(None)
++    with tempfile.TemporaryDirectory(prefix='orbit47-wake-') as directory:
++        service=DesignSync(directory,{})
++        service.request_region('2034-08','KR','g1835553')
++        assert service.wake_event.is_set()
++        service.wake_event.clear()
++        service.request_region('2034-08','KR','g1835553')
++        assert not service.wake_event.is_set()
++        service.request_region('2034-08','US',None)
++        assert service.wake_event.is_set()
++        service.wake_event.clear();service.close()
++        assert service.wake_event.is_set() and service.stop_event.is_set()
++
++if __name__=='__main__':
++    suite=unittest.TestSuite(unittest.FunctionTestCase(f) for f in [test_atomic_package_update_offline_and_restart,test_zip_traversal_is_rejected,test_downloaded_animation_preserves_authored_frame_delays,test_downloaded_motion_replays_without_a_gpu_and_pauses,test_country_and_city_channels_do_not_leak_to_another_country,test_city_identity_and_active_date_scope])
++    result=unittest.TextTestRunner(verbosity=2).run(suite);sys.exit(not result.wasSuccessful())
+diff --git "a/history/47\354\260\250/source/tests/test_desktop_overlay_cache.py" "b/history/47\354\260\250/source/tests/test_desktop_overlay_cache.py"
+new file mode 100644
+index 0000000..e13ab89
+--- /dev/null
++++ "b/history/47\354\260\250/source/tests/test_desktop_overlay_cache.py"
+@@ -0,0 +1,222 @@
++"""수리9 이전 원본 픽셀과 단일 정적 레이어의 완전 입력 무효화를 검사합니다."""
++from dataclasses import replace
++from datetime import date
++import math
++import os
++from pathlib import Path
++import sys
++import unittest
++from unittest.mock import patch
++
++os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
++sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
++from PySide6.QtCore import QPointF, QRectF, Qt
++from PySide6.QtGui import QColor, QFont, QFontMetricsF, QImage, QPainter, QLinearGradient, QTextLayout, QTextOption
++from PySide6.QtWidgets import QApplication
++from calendar_art import design_for_date
++from i18n import translate as t, set_language
++from typography import app_font
++import visuals
++from visuals import gray, usage_bar, USAGE_TRACK_RECT
++DIRECT_LAYOUT = visuals.desktop_widget_layout
++
++# 수리9 제품 변경 전 원본에서 보존한 독립 기준입니다. 현재 제품에서 다시 생성하지 않습니다.
++BASELINE_SOURCE_SHA256 = 'd4bb20ebbfa421b5f05a482aedbb0b2202b7f7ffc2e6f7e22916ace3d0d72e1d'
++
++def _baseline_layout(width, height, title, show_weather=False, show_location=False):
++    """이름을 화면 픽셀 크기로 줄 바꿈하고 조형·잔량 영역을 분리합니다."""
++    name_font = app_font(weight=QFont.Weight.Bold)
++    name_font.setPixelSize(16)
++    date_font = app_font(weight=QFont.Weight.Bold)
++    date_font.setPixelSize(14)
++    metrics = QFontMetricsF(name_font)
++    text_width = max(1, width - 32)
++    layout = QTextLayout(title, name_font)
++    option = QTextOption()
++    option.setWrapMode(QTextOption.WrapMode.WrapAnywhere)
++    layout.setTextOption(option)
++    layout.beginLayout()
++    lines = []
++    while True:
++        line = layout.createLine()
++        if not line.isValid():
++            break
++        line.setLineWidth(text_width)
++        lines.append(title[line.textStart():line.textStart()+line.textLength()])
++    layout.endLayout()
++    line_height = math.ceil(metrics.height())
++    dock_height = 24 + line_height * max(1, len(lines)) + 8
++    usage = QRectF(8, height - 34, width - 16, 26)
++    weather = QRectF(8, usage.top() - 32, width - 16, 26) if show_weather else QRectF()
++    info_bottom = weather.top() - 6 if show_weather else usage.top() - 6
++    location = QRectF(8, info_bottom - 26, width - 16, 26) if show_location else QRectF()
++    dock_bottom = location.top() - 6 if show_location else info_bottom
++    dock = QRectF(8, dock_bottom - dock_height, width - 16, dock_height)
++    art_bottom = max(0, dock.top() - 5)
++    side = max(0, min(width - 20, art_bottom - 6))
++    art = QRectF((width-side)/2, max(0, (art_bottom-side)/2), side, side)
++    return {'art': art, 'dock': dock, 'location': location, 'weather': weather, 'usage': usage, 'lines': lines, 'name_font': name_font,
++            'date_font': date_font, 'line_height': line_height}
++
++
++def _baseline_draw(painter, width, height, source, design, fraction, state, clock_text=None, weather_text=None, location_text=None):
++    """위젯의 조형과 글자를 별개 영역에 그려 작은 글자 축소를 막습니다."""
++    layout = _baseline_layout(width, height, t(design.title), weather_text is not None, location_text is not None)
++    painter.save()
++    painter.setRenderHint(QPainter.RenderHint.Antialiasing)
++    painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
++    painter.drawImage(layout['art'], source)
++    def surface(rect, radius):
++        gradient = QLinearGradient(rect.topLeft(), rect.bottomLeft())
++        gradient.setColorAt(0, QColor('#34414f'))
++        gradient.setColorAt(.48, QColor('#202b37'))
++        gradient.setColorAt(1, QColor('#101923'))
++        painter.setPen(QColor('#778b9f'))
++        painter.setBrush(gradient)
++        painter.drawRoundedRect(rect, radius, radius)
++    dock, usage = layout['dock'], layout['usage']
++    surface(dock, 8)
++    painter.setFont(layout['date_font'])
++    painter.setPen(QColor(design.accent))
++    painter.drawText(QRectF(dock.left()+8, dock.top()+3, dock.width()-16, 20),
++                     Qt.AlignmentFlag.AlignCenter, f'{design.date.month}/{design.date.day}' + ('  ' + clock_text if clock_text else ''))
++    painter.setFont(layout['name_font'])
++    painter.setPen(gray(248))
++    for index, line in enumerate(layout['lines']):
++        painter.drawText(QRectF(dock.left()+8, dock.top()+24+index*layout['line_height'],
++                               dock.width()-16, layout['line_height']), Qt.AlignmentFlag.AlignCenter, line)
++    if location_text is not None:
++        surface(layout['location'], 6)
++        painter.setFont(layout['date_font'])
++        painter.setPen(gray(248))
++        # 전체 지역명은 위젯 툴팁에 보존하고 화면에는 한 줄만 배치합니다.
++        layout['location_text'] = QFontMetricsF(layout['date_font']).elidedText(
++            location_text, Qt.TextElideMode.ElideRight, max(0, layout['location'].width()-16))
++        painter.drawText(layout['location'].adjusted(8, 0, -8, 0), Qt.AlignmentFlag.AlignCenter, layout['location_text'])
++    if weather_text is not None:
++        surface(layout['weather'], 6)
++        painter.setFont(layout['date_font'])
++        painter.setPen(gray(248))
++        painter.drawText(layout['weather'], Qt.AlignmentFlag.AlignCenter, weather_text)
++    surface(usage, 6)
++    fill, label = usage_bar('', fraction, state)
++    track = QRectF(usage.left()+8, usage.bottom()-7, max(0, usage.width()-16), 3)
++    painter.setPen(Qt.PenStyle.NoPen)
++    painter.setBrush(QColor('#445364'))
++    painter.drawRect(track)
++    painter.setBrush(QColor(design.accent))
++    fill_rect = QRectF(track.left(), track.top(), track.width()*fill.width()/USAGE_TRACK_RECT.width(), track.height())
++    painter.drawRect(fill_rect)
++    layout['track'], layout['fill'] = track, fill_rect
++    font = app_font(weight=QFont.Weight.Bold)
++    font.setPixelSize(14)
++    painter.setFont(font)
++    painter.setPen(gray(248))
++    painter.drawText(QRectF(usage.left()+5, usage.top()+1, usage.width()-10, 18), Qt.AlignmentFlag.AlignCenter, label)
++    painter.restore()
++    return layout
++
++
++class DesktopOverlayCacheTests(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        cls.app = QApplication.instance() or QApplication([])
++
++    def setUp(self):
++        set_language('ko')
++        self.addCleanup(set_language, 'ko')
++
++    def cache(self):
++        kind = getattr(visuals, 'DesktopOverlayCache', None)
++        self.assertIsNotNone(kind, '위젯 소유 단일 정적 레이어 캐시가 없습니다.')
++        return kind()
++
++    def values(self):
++        return dict(width=220, height=332, dpr=1.0,
++                    design=design_for_date(date(2026, 10, 30)), fraction=.4325,
++                    state='fresh', clock_text='23:59:58', weather_text='18.5℃',
++                    location_text='대한민국 · 예시 지역')
++
++    def paint(self, values, cache=None, baseline=False, source_color='#7198C0'):
++        width, height, dpr = values['width'], values['height'], values['dpr']
++        image = QImage(math.ceil(width*dpr), math.ceil(height*dpr), QImage.Format.Format_ARGB32_Premultiplied)
++        image.setDevicePixelRatio(dpr)
++        image.fill(Qt.GlobalColor.transparent)
++        source = QImage(96, 96, QImage.Format.Format_ARGB32_Premultiplied)
++        source.fill(QColor(source_color))
++        painter = QPainter(image)
++        args = (painter, width, height, source, values['design'], values['fraction'],
++                values['state'], values['clock_text'], values['weather_text'], values['location_text'])
++        try:
++            if baseline:
++                layout = _baseline_draw(*args)
++            else:
++                layout = visuals.draw_desktop_orbit(*args, cache=cache)
++        finally:
++            painter.end()
++        return image, layout
++
++    def pixels(self, image):
++        rgba = image.convertToFormat(QImage.Format.Format_RGBA8888)
++        return bytes(rgba.constBits())
++
++    def assert_matches_baseline(self, values, cache):
++        # r11은 레이아웃 자체를 바꾸므로 과거 원문은 보존하고 캐시 투명성을 확인합니다.
++        with patch.object(visuals, 'desktop_widget_layout', DIRECT_LAYOUT):
++            expected, expected_layout = self.paint(values)
++        actual, actual_layout = self.paint(values, cache)
++        self.assertEqual(self.pixels(actual), self.pixels(expected))
++        for key in ('art', 'dock', 'weather', 'location', 'usage', 'track', 'fill', 'lines', 'line_height'):
++            self.assertEqual(actual_layout[key], expected_layout[key])
++
++    def test_cached_pixels_match_direct_drawing_for_sizes_values_languages_and_dpr(self):
++        cache = self.cache()
++        for language in ('ko', 'en'):
++            set_language(language)
++            for size in ((180, 250), (220, 332), (420, 270)):
++                for dpr in (1.0, 1.25, 2.0):
++                    for fraction, state in ((None, 'unknown'), (0.0, 'fresh'), (.4325, 'fresh'), (1.0, 'fresh'), (.4, 'stale')):
++                        with self.subTest(language=language, size=size, dpr=dpr, fraction=fraction, state=state):
++                            values = dict(self.values(), width=size[0], height=size[1], dpr=dpr, fraction=fraction, state=state)
++                            self.assert_matches_baseline(values, cache)
++
++    def test_same_inputs_reuse_overlay_while_real_source_pixels_change(self):
++        cache = self.cache()
++        values = self.values()
++        images = []
++        with patch.object(visuals, 'desktop_widget_layout', wraps=visuals.desktop_widget_layout) as layout:
++            for color in ('#7198C0', '#B8C8D4', '#223344'):
++                image, _ = self.paint(values, cache, source_color=color)
++                with patch.object(visuals, 'desktop_widget_layout', DIRECT_LAYOUT):
++                    expected, _ = self.paint(values, source_color=color)
++                self.assertEqual(self.pixels(image), self.pixels(expected))
++                images.append(self.pixels(image))
++            self.assertEqual(layout.call_count, 1)
++        self.assertEqual(len(set(images)), 3, '오버레이 재사용이 실제 모션 이미지를 고정하면 안 됩니다.')
++
++    def test_every_display_input_invalidates_the_single_overlay_immediately(self):
++        base = self.values()
++        changes = ({'width': 260}, {'height': 380}, {'dpr': 1.5},
++                   {'design': replace(base['design'], title='긴 새 조형 이름')},
++                   {'design': replace(base['design'], date=date(2026, 10, 31))},
++                   {'design': replace(base['design'], accent='#DCC771')},
++                   {'fraction': .91}, {'state': 'stale'}, {'clock_text': '23:59:59'},
++                   {'weather_text': '이전 10.5℃'}, {'location_text': '아주 긴 새 지역 이름'},
++                   {'weather_text': None}, {'location_text': None}, {'language': 'en'})
++        for changed in changes:
++            with self.subTest(changed=changed):
++                set_language('ko')
++                cache = self.cache()
++                with patch.object(visuals, 'desktop_widget_layout', wraps=visuals.desktop_widget_layout) as layout:
++                    self.paint(base, cache)
++                    values = dict(base)
++                    if 'language' in changed:
++                        set_language(changed['language'])
++                    else:
++                        values.update(changed)
++                    self.assert_matches_baseline(values, cache)
++                    self.assertEqual(layout.call_count, 2)
++
++
++if __name__ == '__main__':
++    unittest.main()
+diff --git "a/history/47\354\260\250/source/tests/test_desktop_scale29.py" "b/history/47\354\260\250/source/tests/test_desktop_scale29.py"
+new file mode 100644
+index 0000000..fe01922
+--- /dev/null
++++ "b/history/47\354\260\250/source/tests/test_desktop_scale29.py"
+@@ -0,0 +1,74 @@
++"""위젯 글자 배율이 정보 영역과 실제 그리기·캐시까지 전달되는지 확인합니다."""
++import os,sys,tempfile,unittest
++from pathlib import Path
++os.environ.setdefault('QT_QPA_PLATFORM','offscreen')
++sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
++from PySide6.QtWidgets import QApplication
++from PySide6.QtGui import QImage,QPainter
++from PySide6.QtCore import Qt
++from visuals import desktop_widget_layout,DesktopOverlayCache
++from calendar_art import design_for_date,current_date
++from unittest.mock import patch
++APP=QApplication.instance() or QApplication([])
++class DesktopScale29Tests(unittest.TestCase):
++ def test_large_text_keeps_information_areas_separate(self):
++  normal=desktop_widget_layout(340,500,'긴 지역과 오늘의 조형',True,True)
++  large=desktop_widget_layout(340,500,'긴 지역과 오늘의 조형',True,True,text_scale=1.5)
++  self.assertGreater(large['name_font'].pixelSize(),normal['name_font'].pixelSize())
++  self.assertLess(large['art'].bottom(),large['dock'].top())
++  self.assertLess(large['dock'].bottom(),large['location'].top())
++  self.assertLess(large['location'].bottom(),large['weather'].top())
++  self.assertLess(large['weather'].bottom(),large['usage'].top())
++  self.assertLessEqual(large['usage'].bottom(),500)
++ def test_cache_invalidates_when_only_text_scale_changes(self):
++  image=QImage(340,500,QImage.Format.Format_ARGB32_Premultiplied);image.fill(Qt.GlobalColor.transparent)
++  source=QImage(100,100,QImage.Format.Format_ARGB32_Premultiplied);source.fill(Qt.GlobalColor.transparent)
++  cache=DesktopOverlayCache();p=QPainter(image)
++  try:
++   cache.draw(p,340,500,source,design_for_date(current_date()),.72,'fresh','12:00:00','18°C','서울',text_scale=1.)
++   old=cache.key;pixels=cache.layout['date_font'].pixelSize()
++   cache.draw(p,340,500,source,design_for_date(current_date()),.72,'fresh','12:00:00','18°C','서울',text_scale=1.5)
++   self.assertNotEqual(cache.key,old);self.assertGreater(cache.layout['date_font'].pixelSize(),pixels)
++  finally:p.end()
++ def test_user_control_reaches_widget_painter_without_resizing_window(self):
++  from app import Settings,Controller
++  from qt_test_support import cleanup_qt_widgets
++  self.addCleanup(cleanup_qt_widgets,self)
++  folder=tempfile.TemporaryDirectory();self.addCleanup(folder.cleanup)
++  c=Controller(Settings(folder.name),start_worker=False,start_usage=False);self.addCleanup(c.close)
++  original=c.orbit.size();c.orbit29.option('text_scale',150)
++  with patch('app.draw_desktop_orbit') as draw:c.orbit.grab()
++  self.assertEqual(c.orbit.size(),original);self.assertEqual(draw.call_args.kwargs['text_scale'],1.5)
++
++ def test_retained_orbit_painter_ends_before_grab_returns_and_widget_gc(self):
++  import gc
++  from app import Settings,Controller
++  from qt_test_support import cleanup_qt_widgets
++  self.addCleanup(cleanup_qt_widgets,self)
++  folder=tempfile.TemporaryDirectory();self.addCleanup(folder.cleanup)
++  c=Controller(Settings(folder.name),start_worker=False,start_usage=False);self.addCleanup(c.close)
++  with patch('app.draw_desktop_orbit') as draw:c.orbit.grab()
++  painter=draw.call_args.args[0]
++  self.assertFalse(painter.isActive(),'그리기 함수가 끝나면 보관된 painter도 비활성이어야 합니다.')
++  c.close();cleanup_qt_widgets(self)
++  draw.reset_mock();del painter,draw
++  gc.collect()
++
++ def test_retained_scene_painter_ends_before_grab_returns_and_widget_gc(self):
++  import gc
++  from app import Settings,Controller
++  from observatory_panel import SceneCanvas
++  from qt_test_support import cleanup_qt_widgets
++  self.addCleanup(cleanup_qt_widgets,self)
++  folder=tempfile.TemporaryDirectory();self.addCleanup(folder.cleanup)
++  c=Controller(Settings(folder.name),start_worker=False,start_usage=False);self.addCleanup(c.close)
++  canvas=c.window.findChild(SceneCanvas)
++  self.assertIsNotNone(canvas)
++  held=[]
++  def capture(device):
++   painter=QPainter(device);held.append(painter);return painter
++  with patch('observatory_panel.QPainter',side_effect=capture):canvas.grab()
++  self.assertTrue(held)
++  self.assertTrue(all(not painter.isActive() for painter in held),'관측소 

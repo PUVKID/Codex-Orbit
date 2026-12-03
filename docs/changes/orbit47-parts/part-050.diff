@@ -1,0 +1,1466 @@
+en, call in (
++            ('선택 요약 복사', 'Copy summary', self._copy),
++            ('알림 다시 보기', 'Replay notification', lambda: self._event_action('replay_event')),
++            ('전체 설명·근거 보기', 'Full details', lambda: self._event_action('show')),
++            ('선택 채팅 30분 무음', 'Mute chat: 30 min', self._mute)):
++            self.selection_buttons.append(self._button(history_layout, ko, en, call))
++        history_layout.addWidget(ResponsiveRow(self.selection_buttons))
++        self._button(history_layout, '현재 결과 CSV 저장', 'Save filtered CSV', lambda: self._export('csv'))
++        self._button(history_layout, '현재 결과 JSON 저장', 'Save filtered JSON', lambda: self._export('json'))
++        policy_layout = QVBoxLayout(settings)
++        form = QFormLayout()
++        form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
++        policy_layout.addLayout(form)
++        self.option_controls = {}
++        for key, low, high, ko, en in (
++            ('notice_duration_seconds', 5, 120, '알림 표시 시간(초)', 'Notification duration (seconds)'),
++            ('visible_limit', 1, 8, '동시 표시 개수', 'Visible notification limit')):
++            spin = QSpinBox()
++            spin.setRange(low, high)
++            label = QLabel()
++            label.setWordWrap(True)
++            self._texts.append((label, ko, en))
++            form.addRow(label, spin)
++            spin.valueChanged.connect(lambda value, name=key: self._set_option(name, value))
++            self.option_controls[key] = spin
++        for key, ko, en in (('activity_popup', '작업 알림 표시', 'Activity alerts'),
++                            ('compact_activity', '작업 알림 간결하게', 'Compact activity alerts'),
++                            ('sound', '알림음', 'Notification sound')):
++            self.option_controls[key] = self._check(policy_layout, ko, en, lambda value, name=key: self._set_option(name, value))
++        for minutes in (15, 30, 60):
++            self._button(policy_layout, f'{minutes}분 집중', f'Focus for {minutes} minutes', lambda checked=False, value=minutes: self._policy('focus', value))
++        self._button(policy_layout, '알림 다시 받기', 'Resume notifications', lambda: self._policy('resume'))
++        self._button(policy_layout, '모든 무음 해제', 'Clear all chat mutes', lambda: self._policy('clear_mutes'))
++        for kind, ko, en in (('model', '모델 알림 미리보기', 'Preview model notification'),
++                             ('effort', '추론 알림 미리보기', 'Preview effort notification'),
++                             ('activity', '작업 알림 미리보기', 'Preview activity notification')):
++            self._button(policy_layout, ko, en, lambda checked=False, value=kind: controller.preview_notice37(value))
++        self._button(policy_layout, '고정하지 않은 알림 모두 닫기', 'Close unpinned alerts', controller.dismiss_unpinned37)
++        self.policy_summary = QLabel()
++        self.policy_summary.setTextFormat(Qt.TextFormat.PlainText)
++        self.policy_summary.setWordWrap(True)
++        policy_layout.addWidget(self.policy_summary)
++        policy_layout.addStretch()
++        self.retranslate()
++
++    def _button(self, layout, ko, en, callback):
++        button = QPushButton()
++        self._texts.append((button, ko, en))
++        button.clicked.connect(callback)
++        layout.addWidget(button)
++        return button
++
++    def _check(self, layout, ko, en, callback):
++        check = QCheckBox()
++        self._texts.append((check, ko, en))
++        check.toggled.connect(callback)
++        layout.addWidget(check)
++        return check
++
++    def _private(self):
++        return bool(self.controller.settings.values.get('broadcast_mode', False))
++
++    def _reset(self):
++        self.search.clear()
++        for combo in (self.kind, self.period, self.order):
++            combo.setCurrentIndex(0)
++        for check in (self.bookmarked, self.pinned):
++            check.setChecked(False)
++        self.refresh()
++
++    def refresh(self, *unused):
++        current = self.records.currentItem()
++        identity = current.data(Qt.ItemDataRole.UserRole) if current else None
++        features = self.controller.features
++        events = features.snapshot()['events']
++        signature = (self.search.text(), self.kind.currentData(), self.period.currentData(),
++                     self.bookmarked.isChecked(), self.pinned.isChecked(), self.grouped.isChecked(),
++                     self.order.currentData(), self._private(), get_language(), tuple(sorted(features.pins)),
++                     tuple(sorted(features.bookmarks)), json.dumps(events, sort_keys=True, ensure_ascii=False, default=str))
++        if getattr(self, '_history_signature37', None) == signature:
++            self._sync_policy()
++            return
++        self._history_signature37 = signature
++        self._rows = filter_events(events, self.search.text(), self.kind.currentData() or 'all',
++            self.period.currentData() or 'all', self.bookmarked.isChecked(), self.pinned.isChecked(),
++            features.bookmarks, features.pins, self.order.currentData() == 'oldest')[:500]
++        self.records.blockSignals(True)
++        self.records.clear()
++        groups = group_events(self._rows) if self.grouped.isChecked() else {'': self._rows}
++        chosen = None
++        for target, rows in groups.items():
++            if self.grouped.isChecked():
++                header = QListWidgetItem(f'{tr("비공개", "Private") if self._private() else title(rows[0])} · {len(rows)} {tr("건", "records")}')
++                header.setFlags(Qt.ItemFlag.NoItemFlags)
++                # 그룹 헤더는 별도 항목을 늘리지 않고 첫 기록의 표시 접두사로 사용합니다.
++                prefix = header.text() + '\n'
++            else:
++                prefix = ''
++            for index, event in enumerate(rows):
++                item = QListWidgetItem((prefix if index == 0 else '') + record_display(event,self._private()))
++                item.setData(Qt.ItemDataRole.UserRole, event.get('id'))
++                self.records.addItem(item)
++                if event.get('id') == identity:
++                    chosen = item
++        self.records.setCurrentItem(chosen or self.records.item(0))
++        self.records.blockSignals(False)
++        self.records.fit_rows()
++        self.count.setText(f'{len(self._rows)} {tr("건", "records")}' + ('' if self._rows else ' · ' + tr('검색 결과가 없습니다. 필터를 바꿔 주세요.', 'No results. Change the filters.')))
++        self._select()
++        self._sync_policy()
++
++    def _selected(self):
++        item = self.records.currentItem()
++        identity = item.data(Qt.ItemDataRole.UserRole) if item else None
++        return next((event for event in self._rows if event.get('id') == identity), None)
++
++    def _select(self, *unused):
++        event = self._selected()
++        from observatory_panel import present_event
++        from app import display_notice_comparison
++        from notice_format import notice_reason
++        shown=present_event(event,self._private()) if event else None
++        self.comparison_previous.setText(tr('이전','Previous'));self.comparison_current.setText(tr('현재','Current'))
++        for label in (self.comparison_model,self.comparison_model_current):label.setText(tr('모델','Model'))
++        for label in (self.comparison_effort,self.comparison_effort_current):
++            label.setText(tr('추론 강도','Effort'));label.setAccessibleName(tr('추론 강도','Reasoning effort'))
++        self.comparison.setVisible(shown is not None)
++        if shown:display_notice_comparison(self,shown)
++        self._fit_comparison()
++        self.detail.setText(title(shown)+'\n'+tr('이유: ','Reason: ')+notice_reason(shown,140,max_sentences=1) if shown else tr('기록을 선택하면 이전·현재 값과 이유가 표시됩니다.','Select a record to compare values and read its reason.'))
++        for button in self.selection_buttons:
++            button.setEnabled(event is not None)
++
++    def _fit_comparison(self):
++        if not hasattr(self,'comparison_columns'):return
++        values=(self.model_previous,self.model_current,self.effort_previous,self.effort_current)
++        value_width=max(label.fontMetrics().horizontalAdvance(label.text())+label.contentsMargins().left()+16 for label in values)
++        columns=2 if self.comparison.width()>=2*value_width+116 else 1
++        if columns==self.comparison_columns:return
++        self.comparison_columns=columns;grid=self.comparison_grid
++        while grid.count():grid.takeAt(0)
++        self.comparison_arrow.setVisible(columns==2)
++        for label in (self.comparison_model_current,self.comparison_effort_current):label.setVisible(columns==1)
++        if columns==2:
++            for widget,row,column in [(self.comparison_previous,0,1),(self.comparison_arrow,0,2),(self.comparison_current,0,3),
++                (self.comparison_model,1,0),(self.model_previous,1,1),(self.model_current,1,3),
++                (self.comparison_effort,2,0),(self.effort_previous,2,1),(self.effort_current,2,3)]:grid.addWidget(widget,row,column)
++        else:
++            for offset,heading,model_caption,effort_caption,model,effort in [
++                (0,self.comparison_previous,self.comparison_model,self.comparison_effort,self.model_previous,self.effort_previous),
++                (3,self.comparison_current,self.comparison_model_current,self.comparison_effort_current,self.model_current,self.effort_current)]:
++                grid.addWidget(heading,offset,1,1,3)
++                grid.addWidget(model_caption,offset+1,0);grid.addWidget(model,offset+1,1,1,3)
++                grid.addWidget(effort_caption,offset+2,0);grid.addWidget(effort,offset+2,1,1,3)
++
++    def _copy(self):
++        event = self._selected()
++        if event:
++            QApplication.clipboard().setText(summary_text(event, self._private()))
++
++    def _event_action(self, method):
++        event = self._selected()
++        if event:
++            getattr(self.controller, method)(event['id'])
++
++    def _sync_policy(self):
++        policy = self.controller.workspace_policy
++        for key, control in self.option_controls.items():
++            control.blockSignals(True)
++            value = policy.options.get(key, 5 if key == 'notice_duration_seconds' else 1 if key == 'visible_limit' else False)
++            control.setChecked(bool(value)) if isinstance(control, QCheckBox) else control.setValue(value)
++            control.blockSignals(False)
++        self.policy_summary.setText(str(policy.summary()))
++
++    def _error(self, error):
++        box = QMessageBox(QMessageBox.Icon.Warning, tr('저장 실패', 'Save failed'), tr('변경을 저장하지 못했습니다. 현재 설정을 복원합니다.', 'Could not save the change. Restoring current settings.'), parent=self)
++        box.setTextFormat(Qt.TextFormat.PlainText)
++        box.exec()
++
++    def _set_option(self, key, value):
++        self._policy('set_options', **{key: value})
++
++    def _policy(self, method, *args, **kwargs):
++        try:
++            getattr(self.controller.workspace_policy, method)(*args, **kwargs)
++        except (OSError, ValueError, TypeError, RuntimeError) as error:
++            self._error(error)
++        self._sync_policy()
++
++    def _mute(self):
++        event = self._selected()
++        if event:
++            self._policy('mute_target', event['target'], minutes=30)
++
++    def _export(self, kind):
++        path, _ = QFileDialog.getSaveFileName(self, tr('현재 필터 결과 저장', 'Save filtered records'),
++            f'orbit-records.{kind}', f'{kind.upper()} (*.{kind})', options=QFileDialog.Option.DontUseNativeDialog)
++        if not path:
++            return
++        try:
++            text = csv_text(self._rows, self._private()) if kind == 'csv' else json.dumps(export_rows(self._rows, self._private()), ensure_ascii=False, indent=2)
++            with open(path, 'w', encoding='utf-8', newline='') as stream:
++                stream.write(text)
++        except (OSError, ValueError, TypeError) as error:
++            self._error(error)
++
++    def retranslate(self):
++        self._display_language=get_language()
++        for widget, ko, en in self._texts:
++            widget.setText(tr(ko, en))
++        self.tabs.setTabText(0, tr('기록 탐색', 'History explorer'))
++        self.tabs.setTabText(1, tr('알림 설정', 'Notification settings'))
++        self.search.setPlaceholderText(tr('제목·모델·이유·작업 통합 검색', 'Search title, model, reason and task'))
++        for combo, values in ((self.kind, [('all', '모든 종류', 'All kinds'), ('model', '모델 변경', 'Model changes'), ('effort', '추론 강도 변경', 'Effort changes'), ('resumed', '작업 재개', 'Resumed tasks')]),
++                              (self.period, [('all', '전체 기간', 'All dates'), ('today', '오늘', 'Today'), ('week', '최근 7일', 'Last 7 days')]),
++                              (self.order, [('newest', '최신순', 'Newest first'), ('oldest', '오래된순', 'Oldest first')])):
++            selected = combo.currentData()
++            combo.blockSignals(True)
++            combo.clear()
++            for value, ko, en in values:
++                combo.addItem(tr(ko, en), value)
++            combo.setCurrentIndex(max(0, combo.findData(selected)))
++            combo.blockSignals(False)
++        self.refresh()
++
++    def showEvent(self,event):
++        super().showEvent(event)
++        # 숨겨 둔 알림센터도 언어 선택 후 처음 열 때 같은 언어로 갱신합니다.
++        if getattr(self,'_display_language',None)!=get_language():self.retranslate()
+diff --git "a/history/47\354\260\250/source/tests/qt_test_support.py" "b/history/47\354\260\250/source/tests/qt_test_support.py"
+new file mode 100644
+index 0000000..14165a8
+--- /dev/null
++++ "b/history/47\354\260\250/source/tests/qt_test_support.py"
+@@ -0,0 +1,76 @@
++"""제품 수명주기를 바꾸지 않는 Qt 시험 자원 정리와 짧은 시험 주기."""
++import os
++import sys
++import traceback
++
++# 시험 프로세스와 그 격리 자식만 화면 서버에 의존하지 않으며 제품 실행 환경은 바꾸지 않습니다.
++os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
++
++from PySide6.QtCore import QCoreApplication, QEvent, QEventLoop, QThread, QTimer, Qt
++from PySide6.QtWidgets import QApplication
++from app import Details, Monitor, OrbitWidget
++
++
++_qt_slot_errors = []
++_previous_excepthook = sys.excepthook
++
++
++def _record_qt_slot_exception(kind, value, trace):
++    """Qt가 시험 밖으로 전달한 예외도 원문을 출력하고 해당 시험을 실패시킵니다."""
++    _qt_slot_errors.append(''.join(traceback.format_exception(kind, value, trace)))
++    _previous_excepthook(kind, value, trace)
++
++
++sys.excepthook = _record_qt_slot_exception
++
++
++class FastMonitor(Monitor):
++    """실제 감시 흐름·입출력을 유지하고 시험의 주기 대기만 줄입니다."""
++    @staticmethod
++    def msleep(milliseconds):
++        QThread.msleep(min(milliseconds, 2))
++
++
++def wait_qt(milliseconds):
++    """실제 정밀 타이머가 끝날 때까지 GUI 이벤트 루프에서 기다립니다."""
++    loop = QEventLoop()
++    timer = QTimer(loop)
++    timer.setSingleShot(True)
++    timer.setTimerType(Qt.TimerType.PreciseTimer)
++    timer.timeout.connect(loop.quit)
++    timer.start(milliseconds)
++    try:
++        loop.exec()
++    finally:
++        timer.stop()
++
++
++def cleanup_qt_widgets(testcase):
++    """시험별 close와 작업자 종료 뒤 남은 타이머·위젯을 정리합니다."""
++    application = QApplication.instance()
++    if application is None:
++        return
++    widgets = application.topLevelWidgets()
++    controllers = {widget.controller for widget in widgets if isinstance(widget, Details)}
++    for controller in controllers:
++        worker = controller.monitor
++        controller.close()
++        if isinstance(worker, QThread):
++            testcase.assertTrue(worker.wait(2000), '시험 위젯을 없애기 전에 감시 작업자가 종료돼야 합니다.')
++    for widget in widgets:
++        timer = getattr(widget, 'timer', None)
++        if timer is not None:
++            timer.stop()
++        widget.close()
++        widget.deleteLater()
++    # unittest는 앱의 aboutToQuit를 발생시키지 않으므로 인터프리터 종료 전에 GPU 작업자도 닫습니다.
++    import calendar_motion
++    calendar_motion.close_calendar_motion()
++    testcase.assertIsNone(calendar_motion._service, '시험의 전역 GPU 서비스가 정리돼야 합니다.')
++    testcase.assertIsNone(calendar_motion._retiring, '미종료 GPU 작업자를 다음 시험이나 atexit에 넘기지 않습니다.')
++    QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
++    testcase.assertFalse(any(isinstance(widget, OrbitWidget) for widget in application.topLevelWidgets()),
++                         '다음 시험에 궤도 위젯이나 회전 타이머를 남기지 않습니다.')
++    errors = list(_qt_slot_errors)
++    _qt_slot_errors.clear()
++    testcase.assertFalse(errors, '처리되지 않은 Qt 슬롯 예외:\n' + '\n'.join(errors))
+diff --git "a/history/47\354\260\250/source/tests/renderer_test_support34.py" "b/history/47\354\260\250/source/tests/renderer_test_support34.py"
+new file mode 100644
+index 0000000..6470d61
+--- /dev/null
++++ "b/history/47\354\260\250/source/tests/renderer_test_support34.py"
+@@ -0,0 +1,33 @@
++"""GPU 자체가 목적이 아닌 개별 fixture의 명시 renderer factory입니다."""
++from functools import partial
++from unittest.mock import patch
++from PySide6.QtGui import QColor, QImage
++import calendar_motion as motion
++
++
++def motion_renderer_factory(factory):
++    """서비스 생성 때만 factory를 주입하며 제품 기본값과 전역 Qt helper는 바꾸지 않습니다."""
++    return patch.object(motion,'CalendarMotion',partial(motion.CalendarMotion,renderer_factory=factory))
++
++
++def direct_renderer_factory(size,check_cancelled=None):
++    """import/생성 중 stop의 직접 렌더 경계를 유지하는 기존 수명 검사용입니다."""
++    from calendar_renderer import CalendarRenderer
++    if check_cancelled:check_cancelled()
++    return CalendarRenderer(size,check_cancelled=check_cancelled)
++
++
++class LayoutRenderer:
++    """배치·원문·GUI 소유권 fixture에만 사용합니다. 실제 GPU 증거로 세지 않습니다."""
++    def __init__(self,size,check_cancelled=None):
++        self.ctx=type('Context',(),{'info':{'GL_RENDERER':'개별 배치 fixture'}})()
++        self.size=384
++    def set_output_size(self,size):self.size=size
++    def render(self,value,elapsed,country='KR',city_ref=None):
++        image=QImage(self.size,self.size,QImage.Format.Format_RGBA8888)
++        image.fill(QColor(40+int(abs(elapsed)*20)%100,80,120,160))
++        return image
++    def render_observatory(self,scene,elapsed=0):
++        from datetime import date
++        return self.render(date(2026,11,13),elapsed)
++    def close(self):pass
+diff --git "a/history/47\354\260\250/source/tests/test_4k240.py" "b/history/47\354\260\250/source/tests/test_4k240.py"
+new file mode 100644
+index 0000000..b6edc7e
+--- /dev/null
++++ "b/history/47\354\260\250/source/tests/test_4k240.py"
+@@ -0,0 +1,185 @@
++"""25차 한글 지역·실제 4K 렌더와 240fps 전달 계약을 검증합니다."""
++import os
++from pathlib import Path
++import sys
++import time
++import unittest
++from datetime import date
++from unittest.mock import patch
++
++os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
++sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
++import numpy as np
++from PySide6.QtCore import QEventLoop, QTimer
++from PySide6.QtWidgets import QApplication
++import calendar_motion as motion
++from renderer_test_support34 import motion_renderer_factory
++from calendar_renderer import CalendarRenderer
++from weather import WeatherClient
++from test_calendar_motion import FakeRenderer
++
++
++class KoreanRegionTests(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        cls.app = QApplication.instance() or QApplication([])
++
++    def test_korean_mapping_native_duplicate_and_foreign_are_separated(self):
++        from weather import localized_region
++        for data, expected in ((dict(country_code='KR', city='Seoul', region='Seoul'), '서울특별시'),
++                               (dict(country_code='KR', city='Suwon-si', region='Gyeonggi-do'), '경기도 · 수원시'),
++                               (dict(country_code='KR', city='부산광역시', region='Busan'), '부산광역시'),
++                               (dict(country_code='US', city='Seoul', region='Virginia'), 'Seoul · Virginia · 미국'),
++                               ({}, '위치 정보 없음')):
++            self.assertEqual(localized_region(data)[0], expected)
++        label, original = localized_region(dict(country_code='KR', city='Unknown', region='Gyeonggi-do'))
++        self.assertEqual(label, '경기도 · Unknown')
++        self.assertIn('Unknown', original)
++        self.assertNotIn('서울', label)
++        self.assertEqual(localized_region(dict(city=123, region=[]))[0], '위치 정보 없음')
++
++    def test_snapshot_keeps_original_region_without_ip_or_coordinates(self):
++        client = WeatherClient()
++        try:
++            with patch.object(client, '_get'):
++                client._location_done(dict(success=True, latitude=37.5, longitude=127,
++                                           country_code='KR', city='Suwon-si', region='Gyeonggi-do'))
++                client._weather_done(dict(current=dict(temperature_2m=12.5, time=time.time())))
++            self.assertEqual(client.snapshot['region'], '경기도 · 수원시')
++            self.assertIn('Suwon-si', client.snapshot['region_original'])
++            self.assertFalse({'ip', 'latitude', 'longitude'} & client.snapshot.keys())
++        finally:
++            client.close()
++
++    def test_ambiguous_gwangju_requires_confirmed_province(self):
++        from weather import localized_region
++        for region, expected in (('Gyeonggi-do', '경기도 · 광주시'),
++                                 ('Gwangju', '광주광역시'),
++                                 ('', 'Gwangju'),
++                                 ('Unknown', 'Unknown · Gwangju')):
++            with self.subTest(region=region):
++                label, original = localized_region(dict(country_code='KR',city='Gwangju',region=region))
++                self.assertEqual(label, expected)
++                self.assertIn('Gwangju', original)
++                if region:
++                    self.assertIn(region, original)
++
++
++class FourKRendererTests(unittest.TestCase):
++    def test_actual_4k_target_square_gpu_delivery_and_original_export(self):
++        renderer = CalendarRenderer((3840, 2160))
++        try:
++            renderer.set_output_size(192)
++            image = renderer.render(date(2026, 10, 30), .5)
++            self.assertEqual(renderer.target.size, (3840, 2160))
++            self.assertEqual(renderer.resolved.size, (3840, 2160))
++            self.assertEqual(image.size().toTuple(), (192, 192))
++            self.assertEqual(image.pixelColor(0, 0).alpha(), 0)
++            raw = renderer.render_original(date(2026, 10, 30), .5)
++            self.assertEqual(raw.size().toTuple(), (3840, 2160))
++            pixels = np.frombuffer(raw.constBits(), dtype=np.uint8).reshape(2160, 3840, 4)
++            ys, xs = np.nonzero(pixels[:, :, 3])
++            self.assertGreater(len(xs), 1000)
++            self.assertLess(abs((int(xs.max()) + int(xs.min())) / 2 - 1920), 100)
++            self.assertLess(abs((int(ys.max()) + int(ys.min())) / 2 - 1080), 100)
++            self.assertTrue(np.all(pixels[:, :400, 3] == 0))
++            self.assertTrue(np.all(pixels[:, -400:, 3] == 0))
++            renderer.set_output_size(512)
++            self.assertEqual(renderer.render(date(2026, 10, 30), .6).size().toTuple(), (512, 512))
++        finally:
++            renderer.close()
++
++    def test_invalid_resolution_and_output_size_are_rejected(self):
++        for size in ((3840, 3840), (True, 2160), (3840,), '4K'):
++            with self.assertRaises(ValueError):
++                CalendarRenderer(size)
++        renderer = CalendarRenderer(64)
++        try:
++            for size in (True, 0, 2161, float('inf')):
++                with self.assertRaises(ValueError):
++                    renderer.set_output_size(size)
++        finally:
++            renderer.close()
++
++
++class Motion240Tests(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        cls.app = QApplication.instance() or QApplication([])
++
++    def tearDown(self):
++        motion.close_calendar_motion()
++
++    def test_absolute_deadlines_resume_late_frames_without_extra_wait(self):
++        self.assertEqual(motion.FPS, 240)
++        from calendar_motion import next_frame_deadline
++        self.assertAlmostEqual(next_frame_deadline(1, 1.001), 1 + 1 / 240)
++        self.assertEqual(next_frame_deadline(1, 1.02), 1.02)
++
++    def test_native_waiter_handle_lifecycle_and_errors(self):
++        import ctypes
++        import threading
++        from frame_pacing import FrameWaiter
++        with patch('frame_pacing.ctypes.WinDLL') as library:
++            kernel=library.return_value
++            kernel.CreateWaitableTimerExW.return_value=123
++            kernel.SetWaitableTimer.return_value=1
++            kernel.WaitForSingleObject.return_value=0
++            kernel.CloseHandle.return_value=1
++            waiter=FrameWaiter()
++            try:
++                self.assertEqual(waiter.backend,'Windows 고해상도 대기 타이머')
++                waiter.wait(.001,threading.Condition())
++                kernel.WaitForSingleObject.return_value=258
++                with self.assertRaisesRegex(OSError,'258'):waiter.wait(.001,threading.Condition())
++                kernel.SetWaitableTimer.return_value=0
++                with patch('ctypes.get_last_error',return_value=5):
++                    with self.assertRaises(OSError):waiter.wait(.001,threading.Condition())
++            finally:
++                waiter.close()
++            waiter.close()
++            kernel.CloseHandle.assert_called_once_with(123)
++            kernel.CreateWaitableTimerExW.return_value=0
++            with patch('ctypes.get_last_error',return_value=87):unsupported=FrameWaiter()
++            self.assertIn('미지원',unsupported.warning)
++            unsupported.close()
++            kernel.CreateWaitableTimerExW.return_value=456
++            kernel.CloseHandle.return_value=0
++            bad_close=FrameWaiter()
++            with patch('ctypes.get_last_error',return_value=6):
++                with self.assertRaises(OSError):bad_close.close()
++
++    def test_arrival_dispatch_metrics_resize_and_pause(self):
++        class Owner:
++            def __init__(self):
++                self.arrivals = 0
++            def calendar_frame_ready(self):
++                self.arrivals += 1
++        owner = Owner()
++        with motion_renderer_factory(FakeRenderer):
++            motion.set_calendar_motion_visible(owner, True)
++            motion.set_calendar_motion_size(owner, 512)
++            # 비동기 준비를 고정 80ms로 가정하지 않고 동일한 세 조건까지 최대 1초 기다립니다.
++            deadline = time.monotonic() + 1.0
++            while True:
++                loop = QEventLoop(); QTimer.singleShot(10, loop.quit); loop.exec()
++                status = motion.calendar_motion_status()
++                if (status['render_count'] > 6 and owner.arrivals > 2 and status['dispatch_count'] > 2
++                        or time.monotonic() >= deadline):
++                    break
++            self.assertEqual(status['target_fps'], 240)
++            self.assertEqual(status['pacing_clock'], 'perf_counter')
++            self.assertEqual(status['source_dimensions'], [3840, 2160])
++            self.assertEqual(status['requested_delivery_size'], 512)
++            self.assertGreater(status['render_count'], 6)
++            self.assertGreater(owner.arrivals, 2)
++            self.assertGreater(status['dispatch_count'], 2)
++            motion.set_calendar_motion_visible(owner, False)
++            time.sleep(.02)
++            before = motion.calendar_motion_status()['render_count']
++            time.sleep(.03)
++            self.assertEqual(before, motion.calendar_motion_status()['render_count'])
++
++
++if __name__ == '__main__':
++    unittest.main()
+diff --git "a/history/47\354\260\250/source/tests/test_activity.py" "b/history/47\354\260\250/source/tests/test_activity.py"
+new file mode 100644
+index 0000000..b48ea01
+--- /dev/null
++++ "b/history/47\354\260\250/source/tests/test_activity.py"
+@@ -0,0 +1,358 @@
++"""공개 호출과 정확한 native 완료 활동을 연결하는 격리 감지 검사."""
++import json
++from pathlib import Path
++import sys
++import tempfile
++import unittest
++from unittest.mock import patch
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
++from notifier import Watcher
++
++
++PARENT = '00000000-0000-4000-8000-000000000001'
++CHILD = '00000000-0000-4000-8000-000000000002'
++AGENT_PATH = '/root/independent_verify'
++SAME = {'model': 'gpt-6.1-sol', 'effort': 'high'}
++PUBLIC = '예제 설정과 검사 결과를 비교하도록 검증 작업을 다시 맡깁니다.'
++
++
++def meta(sid, **extra):
++    return {'type': 'session_meta', 'payload': {'id': sid, **extra}}
++
++
++def context(sid=CHILD, model='gpt-6.1-sol', effort='high', when='2026-10-26T01:52:48Z'):
++    return [
++        {'type': 'event_msg', 'payload': {'type': 'task_started', 'turn_id': sid + '-turn'}},
++        {'type': 'turn_context', 'timestamp': when,
++         'payload': {'turn_id': sid + '-turn', 'model': model, 'effort': effort}},
++    ]
++
++
++def activity(call='call-control', operation='followup_task', target=CHILD,
++             path=AGENT_PATH, parent=PARENT, namespace='collaboration',
++             commentary=PUBLIC, when='2026-10-26T01:52:47.840Z', **item_extra):
++    arguments = ({'task_name': path.rsplit('/', 1)[-1], 'agent_type': 'verifier',
++                  'message': '기존 검사 결과를 독립적으로 확인해 주세요.'}
++                 if operation == 'spawn_agent' else
++                 {'target': path, 'message': 'gAAAA' + 'A' * 180})
++    return [
++        {'type': 'response_item', 'payload': {'type': 'message', 'role': 'assistant',
++         'phase': 'commentary', 'content': [{'type': 'output_text', 'text': commentary}]}},
++        {'type': 'response_item', 'timestamp': '2026-10-26T01:52:47.835Z',
++         'payload': {'type': 'function_call', 'name': operation, 'namespace': namespace,
++                     'call_id': call, 'arguments': json.dumps(arguments)}},
++        {'type': 'event_msg', 'timestamp': when, 'payload': {'type': 'item_completed',
++         'thread_id': parent, 'turn_id': 'parent-turn', 'item': {
++             'type': 'SubAgentActivity', 'id': call,
++             'kind': 'started' if operation == 'spawn_agent' else 'interacted',
++             'agent_thread_id': target, 'agent_path': path,
++             'model': None, 'reasoning_effort': None, **item_extra}}},
++    ]
++
++
++class ActivityTests(unittest.TestCase):
++    def setUp(self):
++        temporary = tempfile.TemporaryDirectory()
++        self.addCleanup(temporary.cleanup)
++        self.root = Path(temporary.name)
++        self.sessions = self.root / 'sessions'
++        self.sessions.mkdir()
++        self.work = self.root / 'work'
++        self.sent = []
++        self.w = Watcher(self.sessions, self.work, self.sent.append)
++
++    def write(self, rows, name='z-parent.jsonl', mode='ab'):
++        path = self.sessions / name
++        with path.open(mode) as handle:
++            for row in rows:
++                handle.write((json.dumps(row, ensure_ascii=False) + '\n').encode('utf-8'))
++        return path
++
++    def baseline(self, child=True):
++        self.write([meta(PARENT)])
++        if child:
++            self.write([meta(CHILD, parent_thread_id=PARENT, agent_path=AGENT_PATH,
++                             agent_role='verifier'), *context(when='2026-10-26T01:00:00Z')],
++                       'a-child.jsonl')
++        self.assertEqual(self.w.poll(), [])
++
++    def activities(self):
++        return [value for value in self.sent if value.get('kind') == 'activity']
++
++    def test_same_model_followup_emits_separate_activity_with_exact_public_evidence(self):
++        self.baseline()
++        self.write(activity(call='call-example-resume-001'))
++        self.w.poll()
++        self.assertEqual(len(self.activities()), 1)
++        event = self.activities()[0]
++        self.assertEqual((event['activity_type'], event['target'], event['parent']),
++                         ('resumed', CHILD, PARENT))
++        self.assertEqual((event['before'], event['after']), (SAME, SAME))
++        self.assertEqual(event['reason'], PUBLIC)
++        self.assertEqual(event['task_summary'], PUBLIC)
++        self.assertEqual(event['reason_call_id'], 'call-example-resume-001')
++        self.assertEqual(event['source_time'], '2026-10-26T01:52:47.840Z')
++        self.assertNotIn('gAAAA', json.dumps(event))
++
++    def test_distinct_followups_notify_once_each_across_restart_and_rotation(self):
++        self.baseline()
++        rows = activity(call='call-one')
++        self.write(rows)
++        self.w.poll()
++        self.w = Watcher(self.sessions, self.work, self.sent.append)
++        self.write(rows)
++        self.write([meta(PARENT), *rows], 'rotation.jsonl')
++        self.write(activity(call='call-two'))
++        self.w.poll()
++        self.assertEqual(len(self.activities()), 2)
++        self.assertEqual(len({value['id'] for value in self.activities()}), 2)
++
++    def test_first_install_baselines_old_activities_without_history_flood(self):
++        self.write([meta(PARENT), *activity()])
++        self.assertEqual(self.w.poll(), [])
++        self.write(activity(call='call-new'))
++        self.w.poll()
++        self.assertEqual([value['call_id'] for value in self.activities()], ['call-new'])
++
++    def test_parent_owner_call_target_namespace_and_errors_must_all_match(self):
++        self.baseline()
++        invalid = [activity(call='wrong-owner', parent='other'),
++                   activity(call='wrong-target', path='/root/someone_else'),
++                   activity(call='collision', namespace='unrelated'),
++                   activity(call='not-a-resume', operation='send_message'),
++                   activity(call='failed', status='failed')]
++        invalid[1][1]['payload']['arguments'] = json.dumps({'target': AGENT_PATH})
++        for rows in invalid:
++            self.write(rows)
++        self.write([meta('other'), *activity(call='inherited')])
++        self.w.poll()
++        self.assertEqual(self.sent, [])
++
++    def test_incomplete_or_completed_activity_is_not_an_assignment(self):
++        self.baseline()
++        rows = activity()
++        rows[-1]['payload']['item']['kind'] = 'completed'
++        self.write(rows)
++        rows = activity(call='incomplete')
++        del rows[-1]['payload']['item']['agent_thread_id']
++        self.write(rows)
++        self.w.poll()
++        self.assertEqual(self.sent, [])
++
++    def test_spawn_and_late_first_child_observation_share_one_notice(self):
++        self.baseline(child=False)
++        self.write(activity(operation='spawn_agent'))
++        self.w.poll()
++        self.assertEqual(len(self.activities()), 1)
++        original = dict(self.activities()[0])
++        self.assertIsNone(original['after'])
++        self.write([meta(CHILD, parent_thread_id=PARENT, agent_path=AGENT_PATH,
++                         agent_role='verifier'), *context()], 'a-child.jsonl')
++        self.w.poll()
++        self.assertEqual(len(self.sent), 1)
++        enriched = self.w.enrich_event(original)
++        self.assertEqual(enriched['after'], SAME)
++        self.assertEqual(enriched['id'], original['id'])
++        self.write(context(model='gpt-6-astra', when='2026-10-26T01:53:00Z'), 'a-child.jsonl')
++        self.w.poll()
++        self.assertEqual(self.sent[-1]['kind'], 'observed')
++        self.assertEqual(self.w.enrich_event(original)['after'], SAME)
++
++    def test_same_poll_child_before_parent_does_not_duplicate_spawn_first_observation(self):
++        self.baseline(child=False)
++        self.write(activity(operation='spawn_agent'), 'a-parent-activity.jsonl')
++        self.write([meta(CHILD, parent_thread_id=PARENT, agent_path=AGENT_PATH,
++                         agent_role='verifier'), *context()], 'z-child.jsonl')
++        self.write([meta(PARENT)], 'a-parent-activity.jsonl', mode='wb')
++        self.write(activity(operation='spawn_agent'), 'a-parent-activity.jsonl')
++        self.w.poll()
++        self.assertEqual(len(self.sent), 1)
++        self.assertEqual(self.sent[0]['kind'], 'activity')
++        self.assertEqual(self.sent[0]['after'], SAME)
++
++    def test_protected_commentary_is_not_persisted_or_exposed(self):
++        self.baseline()
++        self.write(activity(commentary='gAAAA' + 'B' * 180))
++        self.w.poll()
++        self.assertEqual(len(self.activities()), 1)
++        event = self.activities()[0]
++        self.assertEqual(event['reason'], '확인 불가')
++        self.assertEqual(event['task_summary'], '확인 불가')
++        state = self.w.state_path.read_text(encoding='utf-8')
++        history = (self.work / 'history.jsonl').read_text(encoding='utf-8')
++        self.assertNotIn('gAAAA', state + history)
++
++    def test_read_only_reason_lookup_cannot_emit_activity(self):
++        self.baseline()
++        self.write(activity())
++        event = {'target': CHILD, 'parent': PARENT, 'agent_path': AGENT_PATH,
++                 'before': None, 'after': SAME, 'reason': '확인 불가'}
++        self.w.lookup_parent_reason(event)
++        self.assertEqual(self.w.state['pending'], [])
++        self.assertEqual(self.sent, [])
++
++    def test_schema3_migration_replays_consumed_activity_only_and_keeps_new_append(self):
++        self.write([meta(PARENT), *activity(call='old')])
++        self.w.poll()
++        legacy = json.loads(self.w.state_path.read_text(encoding='utf-8'))
++        legacy.pop('activity', None)
++        legacy['models'][CHILD] = SAME
++        legacy['settings'][CHILD] = {'model': 'selected-only', 'effort': 'medium'}
++        self.w.state_path.write_text(json.dumps(legacy), encoding='utf-8')
++        original = self.w.state_path.read_bytes()
++        self.w = Watcher(self.sessions, self.work, self.sent.append)
++        self.write(activity(call='new'))
++        with patch('notifier.READ_BYTES', 160):
++            for _ in range(40):
++                self.w.poll()
++                if self.activities() and self.w.state.get('activity_replay_remaining_bytes', 0) == 0:
++                    break
++        self.assertEqual([value['call_id'] for value in self.activities()], ['new'])
++        self.assertEqual(self.w.state['models'][CHILD], SAME)
++        self.assertEqual(self.w.state['settings'][CHILD], {'model': 'selected-only', 'effort': 'medium'})
++        backups = list(self.work.glob('state.before-activity-v1-*.json'))
++        self.assertEqual(len(backups), 1)
++        self.assertEqual(backups[0].read_bytes(), original)
++        self.assertEqual(self.w.state.get('activity_replay_remaining_bytes', 0), 0)
++        self.w = Watcher(self.sessions, self.work, self.sent.append)
++        self.w.poll()
++        self.assertEqual(len(self.activities()), 1)
++
++    def test_migration_recovers_call_consumed_before_new_completion(self):
++        self.baseline()
++        rows = activity(call='across-upgrade')
++        self.write(rows[:-1])
++        self.w.poll()
++        legacy = json.loads(self.w.state_path.read_text(encoding='utf-8'))
++        legacy.pop('activity', None)
++        for info in legacy['files'].values():
++            info.pop('activity_calls', None)
++            info.pop('activity_commentary', None)
++        self.w.state_path.write_text(json.dumps(legacy), encoding='utf-8')
++        self.w = Watcher(self.sessions, self.work, self.sent.append)
++        self.write(rows[-1:])
++        self.w.poll()
++        self.assertEqual([value['call_id'] for value in self.activities()], ['across-upgrade'])
++
++    def test_late_spawn_links_exact_delivered_first_observation_without_absorbing_later_change(self):
++        self.baseline(child=False)
++        self.write([meta(CHILD, parent_thread_id=PARENT, agent_path=AGENT_PATH,
++                         agent_role='verifier'), *context()], 'a-child.jsonl')
++        self.w.poll()
++        first = dict(self.sent[0])
++        self.write(context(model='gpt-6-astra', when='2026-10-26T01:53:00Z'), 'a-child.jsonl')
++        self.w.poll()
++        self.write(activity(operation='spawn_agent'))
++        self.w.poll()
++        event = self.activities()[0]
++        self.assertEqual(event['first_observation_id'], first['id'])
++        self.assertIs(event['first_observation_already_delivered'], True)
++        self.assertEqual(event['after'], SAME)
++        self.assertEqual([value['after']['model'] for value in self.sent if value['kind'] == 'observed'],
++                         ['gpt-6.1-sol', 'gpt-6-astra'])
++
++    def test_resume_episode_after_is_frozen_at_first_observation(self):
++        self.baseline()
++        self.write(activity())
++        self.w.poll()
++        original = dict(self.activities()[0])
++        self.write(context(), 'a-child.jsonl')
++        self.w.poll()
++        self.write(context(effort='xhigh', when='2026-10-26T01:54:00Z'), 'a-child.jsonl')
++        self.w.poll()
++        self.assertEqual(self.w.enrich_event(original)['after'], SAME)
++        self.assertEqual(self.sent[-1]['kind'], 'observed')
++        self.assertEqual(self.sent[-1]['before'], SAME)
++        self.assertEqual(self.sent[-1]['after']['effort'], 'xhigh')
++
++    def test_native_request_does_not_become_an_observed_model(self):
++        self.baseline()
++        self.write(activity(model='gpt-6-astra', reasoning_effort='xhigh'))
++        self.w.poll()
++        event = self.activities()[0]
++        self.assertEqual(event['native_request'], {'model': 'gpt-6-astra', 'effort': 'xhigh'})
++        self.assertEqual((event['before'], event['after']), (SAME, SAME))
++        self.assertEqual(self.w.state['models'][CHILD], SAME)
++
++    def test_untrusted_requested_field_cannot_expose_protected_text(self):
++        self.baseline()
++        rows = activity()
++        request = json.loads(rows[1]['payload']['arguments'])
++        request['model'] = 'gAAAA' + 'C' * 180
++        rows[1]['payload']['arguments'] = json.dumps(request)
++        self.write(rows)
++        self.w.poll()
++        self.assertEqual(len(self.activities()), 1)
++        self.assertIsNone(self.activities()[0]['requested']['model'])
++        self.assertNotIn('gAAAA', self.w.state_path.read_text(encoding='utf-8'))
++
++    def test_native_target_must_be_a_real_thread_id_shape(self):
++        self.baseline()
++        self.write(activity(target='not-a-thread-id'))
++        self.w.poll()
++        self.assertEqual(self.sent, [])
++
++    def test_activity_baseline_replay_does_not_pause_existing_selection_monitoring(self):
++        self.write([meta(PARENT), {'type': 'padding', 'payload': {'text': 'x' * 20000}}])
++        self.w.poll()
++        legacy = json.loads(self.w.state_path.read_text(encoding='utf-8'))
++        legacy.pop('activity', None)
++        legacy['models'][PARENT] = SAME
++        legacy['settings'][PARENT] = SAME
++        self.w.state_path.write_text(json.dumps(legacy), encoding='utf-8')
++        self.w = Watcher(self.sessions, self.work, self.sent.append)
++        self.write([{'type': 'event_msg', 'timestamp': '2026-10-26T02:00:00Z', 'payload': {
++            'type': 'thread_settings_applied', 'thread_id': PARENT,
++            'thread_settings': {'model': 'gpt-6-astra', 'reasoning_effort': 'medium'}}}])
++        with patch('notifier.READ_BYTES', 300):
++            self.w.poll()
++        self.assertEqual([(event['kind'], event['after']['model']) for event in self.sent],
++                         [('settings', 'gpt-6-astra')])
++        self.assertGreater(self.w.state['activity_replay_remaining_bytes'], 0)
++
++    def test_many_parent_files_cannot_accumulate_unbounded_public_call_text(self):
++        public = '공개 검증 작업을 다시 맡깁니다. ' * 600
++        for index in range(200):
++            self.write([meta(PARENT), *activity(call='pending-' + str(index), commentary=public)[:-1]],
++                       'parent-' + str(index) + '.jsonl')
++        self.w.poll()
++        self.assertLess(self.w.state_path.stat().st_size, 4 * 1024 * 1024)
++
++    def test_late_resume_never_uses_a_future_child_observation_as_its_previous_value(self):
++        self.baseline()
++        self.write(context(model='gpt-6-astra', effort='medium',
++                           when='2026-10-26T01:52:48Z'), 'a-child.jsonl')
++        self.w.poll()
++        self.write(activity(when='2026-10-26T01:52:47.840Z'))
++        self.w.poll()
++        event = self.activities()[0]
++        self.assertTrue(event['before'] is None or event['before'] == SAME,
++                        '활동 원본시각보다 미래인 관측을 이전값으로 쓰면 안 됩니다.')
++        self.assertEqual(event['after'], {'model': 'gpt-6-astra', 'effort': 'medium'})
++        changes = [value for value in self.sent if value['kind'] == 'observed']
++        self.assertEqual([(value['before'], value['after']) for value in changes],
++                         [(SAME, {'model': 'gpt-6-astra', 'effort': 'medium'})])
++
++    def test_untimed_legacy_model_cannot_fill_an_activity_previous_value(self):
++        self.baseline()
++        self.w.activity.data.get('configurations', []).clear()
++        self.write(activity(model='gpt-6-astra', reasoning_effort='xhigh'))
++        self.w.poll()
++        self.assertEqual(self.activities()[0]['before'], {'model': None, 'effort': None})
++        self.assertEqual(self.w.state['models'][CHILD], SAME)
++
++    def test_equal_or_naive_source_time_is_never_previous_evidence(self):
++        for when in ('2026-10-26T01:52:47.840Z', '2026-10-26T01:52:46'):
++            with self.subTest(when=when):
++                self.baseline()
++                self.w.activity.data.get('configurations', []).clear()
++                self.write(context(model='gpt-6-astra', when=when), 'a-child.jsonl')
++                self.w.poll()
++                self.write(activity(call='time-' + when))
++                self.w.poll()
++                self.assertEqual(self.activities()[-1]['before'], {'model': None, 'effort': None})
++
++
++if __name__ == '__main__':
++    unittest.main()
+diff --git "a/history/47\354\260\250/source/tests/test_activity_ui.py" "b/history/47\354\260\250/source/tests/test_activity_ui.py"
+new file mode 100644
+index 0000000..4db7ee7
+--- /dev/null
++++ "b/history/47\354\260\250/source/tests/test_activity_ui.py"
+@@ -0,0 +1,98 @@
++"""같은 설정의 실제 배정·재개를 구분하고 공개 설명을 앞에 표시합니다."""
++from pathlib import Path
++import sys
++import tempfile
++import unittest
++sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
++from PySide6.QtWidgets import QApplication
++from app import Controller,Settings,event_kind,event_description
++from qt_test_support import cleanup_qt_widgets
++
++
++class ActivityUITests(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):cls.qt=QApplication.instance() or QApplication([])
++    def setUp(self):
++        self.addCleanup(cleanup_qt_widgets,self)
++        folder=tempfile.TemporaryDirectory();self.addCleanup(folder.cleanup)
++        self.c=Controller(Settings(folder.name),start_worker=False,start_usage=False)
++        self.addCleanup(self.c.close)
++    def event(self,kind):
++        return {'id':kind,'kind':'activity','activity_type':kind,'parent':'parent','target':kind,
++                'chat_name':'정확한 부모 채팅','role':'build','call_id':'call-'+kind,
++                'task_summary':'알림의 전후 모델과 공개 이유를 읽기 쉽게 정리합니다.',
++                'task_source':'공개 설명','reason':'화면에서 이전 강도가 잘리는 문제를 확인하여 구현을 맡깁니다.',
++                'before':{'model':'gpt-6.1-sol','effort':'medium'},
++                'after':{'model':'gpt-6.1-sol','effort':'medium'}}
++    def test_same_settings_activity_is_named_as_assignment_or_resume(self):
++        for kind,expected in [('assigned','새 작업 배정'),('resumed','작업 재개')]:
++            event=self.event(kind)
++            self.assertEqual(event_kind(event),expected)
++            self.c.receive(event)
++            for surface in (self.c.window,self.c.notice):
++                text=surface.change_heading.text() if surface is self.c.window else surface.category.text()
++                self.assertIn(expected,text)
++                self.assertNotIn('변경',text)
++                self.assertIn('gpt-6.1-sol',surface.model_previous.text())
++                self.assertIn('medium',surface.effort_previous.text())
++    def test_task_and_missing_selection_reason_are_visible_without_invention(self):
++        event=self.event('assigned');event['reason']=''
++        self.c.receive(event);self.c.show();self.qt.processEvents()
++        for surface in (self.c.window,self.c.notice):
++            self.assertTrue(hasattr(surface,'task_value'),'공개된 맡긴 일을 별도 표시해야 합니다.')
++            # 28차 알림은 맡긴 일을 이유 한 곳에 연결하고 별도 중복 행을 숨깁니다.
++            self.assertEqual(surface.task_value.isVisible(), surface is self.c.window)
++            self.assertIn('전후 모델',surface.task_value.text() if surface is self.c.window else surface.text.text())
++            self.assertIn('공개',surface.selection_reason.text())
++        self.assertEqual(event['before'],event['after'])
++    def test_protected_payload_is_not_shown_as_public_explanation(self):
++        event=self.event('resumed');event['task_summary']='gAAAAA'+'A'*500
++        event['reason']='gAAAAA'+'B'*500
++        self.c.receive(event)
++        self.assertTrue(hasattr(self.c.window,'task_value'))
++        for surface in (self.c.window,self.c.notice):
++            visible=surface.task_value.text()+surface.selection_reason.text()
++            self.assertNotIn('gAAAAA',visible)
++            self.assertIn('공개',visible)
++        self.assertNotIn('gAAAAA',self.c.window.detail.toPlainText())
++
++    def test_late_assignment_reuses_first_observation_notice_and_exact_click_id(self):
++        first=self.event('assigned')
++        first.update(id='first-id',kind='observed',before=None)
++        self.c.receive(first)
++        notice=self.c.notice
++        deadline=notice.timer.remainingTime()
++        activity=self.event('assigned')
++        activity.update(id='activity-id',first_observation_id='first-id',first_observation_already_delivered=True)
++        self.c.receive(activity)
++        self.assertEqual(self.c.window.history.count(),1)
++        self.assertEqual(set(self.c.notices),{'activity-id'})
++        self.assertIs(self.c.notices['activity-id'],notice)
++        self.assertEqual(notice.event_id,'activity-id')
++        self.assertLessEqual(notice.timer.remainingTime(),deadline)
++        self.c.show(notice.event_id)
++        self.assertEqual(self.c.window.history.currentItem().data(256)['id'],'activity-id')
++
++    def test_late_activity_does_not_merge_a_real_model_change(self):
++        change=self.event('resumed')
++        change.update(id='real-change',kind='settings',after={'model':'gpt-6-astra','effort':'high'})
++        self.c.receive(change)
++        activity=self.event('assigned')
++        activity.update(id='new-activity',first_observation_id='real-change',first_observation_already_delivered=True)
++        self.c.receive(activity)
++        self.assertEqual(self.c.window.history.count(),2)
++        self.assertIn('real-change',self.c.notices)
++        self.assertEqual(self.c.notices['real-change'].notice_event['after']['model'],'gpt-6-astra')
++
++    def test_change_kinds_and_chat_worker_identity_are_explicit(self):
++        base=self.event('assigned');base['kind']='settings'
++        for after,expected in [({'model':'gpt-6-astra','effort':'medium'},'모델 변경'),({'model':'gpt-6.1-sol','effort':'high'},'추론 강도 변경'),({'model':'gpt-6-astra','effort':'high'},'모델 · 추론 강도 변경')]:
++            event={**base,'after':after}
++            self.assertEqual(event_kind(event),expected+' · 선택 설정')
++            self.assertEqual(event_kind({**event,'kind':'observed'}),expected)
++        description=event_description(base)
++        self.assertIn('채팅 ID: parent\n',description)
++        self.assertIn('작업자 ID: assigned\n',description)
++        unknown=event_description({**base,'after':None})
++        self.assertIn('변경 후: 모델·추론 확인 불가',unknown)
++        self.assertNotIn('변경 후: 이전 기록 없음',unknown)
+diff --git "a/history/47\354\260\250/source/tests/test_app.py" "b/history/47\354\260\250/source/tests/test_app.py"
+new file mode 100644
+index 0000000..fdf41c2
+--- /dev/null
++++ "b/history/47\354\260\250/source/tests/test_app.py"
+@@ -0,0 +1,683 @@
++"""실제 Qt 위젯의 투명 배경과 시간에 따른 프레임 검사."""
++import hashlib
++import json
++from pathlib import Path
++import sys
++import tempfile
++import unittest
++import time
++import subprocess
++import threading
++from concurrent.futures import ThreadPoolExecutor
++from types import SimpleNamespace
++from unittest.mock import patch
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
++from PySide6.QtCore import Qt, QPoint
++from PySide6.QtTest import QTest
++from PySide6.QtWidgets import QApplication
++from app import Controller, OrbitWidget, Settings, event_description
++from qt_test_support import FastMonitor, cleanup_qt_widgets, wait_qt
++from renderer_test_support34 import motion_renderer_factory, LayoutRenderer
++
++
++_SHUTDOWN_CODE = r'''
++import json, sys, tempfile, time
++from pathlib import Path
++from PySide6.QtCore import QThread, QTimer
++from PySide6.QtWidgets import QApplication
++from app import Controller, Settings
++app = QApplication([])
++app.setQuitOnLastWindowClosed(False)
++folder = tempfile.TemporaryDirectory()
++# 이 회귀는 실제 감시 스레드 종료를 검사하며 3D 초기화는 별도 GPU 회귀에서 검사합니다.
++import calendar_motion as motion
++from PySide6.QtGui import QImage
++static_frame = QImage(384, 384, QImage.Format.Format_ARGB32_Premultiplied)
++static_frame.fill(0)
++motion.set_calendar_motion_visible = lambda *args: None
++motion.get_calendar_frame = lambda *args: QImage(static_frame)
++c = Controller(Settings(folder.name), start_worker=False)
++class SlowWorker(QThread):
++    def run(self):
++        self.msleep(550)
++worker = SlowWorker()
++c.monitor = worker
++c.monitor_enabled = True
++ticks = []
++observations = []
++pulse = QTimer()
++pulse.timeout.connect(lambda: ticks.append(time.monotonic()))
++pulse.start(10)
++app.aboutToQuit.connect(lambda: observations.append({'running': worker.isRunning(), 'ticks': len(ticks), 'closing': c.closing}))
++worker.start()
++def quit_request():
++    if sys.argv[1] == 'direct':
++        app.quit()
++    else:
++        c.orbit.quit_app()
++    # 종료 중 늦게 도착한 정상 신호나 재시도가 감시를 되살리면 안 됩니다.
++    c.status({'state': '감시 중', 'time': 'late'})
++    c.restart_dead_monitor()
++QTimer.singleShot(50, quit_request)
++QTimer.singleShot(2500, lambda: app.exit(3))
++exit_code = app.exec()
++running = worker.isRunning()
++c.close()
++folder.cleanup()
++ok = exit_code == 0 and not running and observations and not observations[0]['running'] and observations[0]['ticks'] >= 25 and observations[0]['closing']
++gpu_not_started = 'calendar_renderer' not in sys.modules and 'moderngl' not in sys.modules and not motion.calendar_motion_status().get('running', False)
++assert gpu_not_started, '종료 회귀에서 GPU가 시작되면 안 됩니다.'
++print(json.dumps({'ok': bool(ok), 'observations': observations, 'worker_running_after_exec': running, 'gpu_not_started': gpu_not_started}, ensure_ascii=False))
++sys.exit(0 if ok else 1)
++'''
++
++
++class _ShutdownSubprocessBatch:
++    """현재 검사 클래스의 두 독립 자식만 동시에 실행하고 각각 정리합니다."""
++    def __init__(self, code):
++        self.processes = {}
++        self.closing = threading.Event()
++        self.pool = ThreadPoolExecutor(max_workers=2)
++        self.futures = {mode: self.pool.submit(self.run, code, mode) for mode in ('direct', 'ui')}
++
++    @staticmethod
++    def kill_tree(process):
++        if process.poll() is not None:
++            return
++        try:
++            killed = subprocess.run(['taskkill', '/PID', str(process.pid), '/T', '/F'],
++                                    capture_output=True, timeout=2)
++            if killed.returncode and process.poll() is None:
++                raise RuntimeError('종료 검사 자식 트리 정리 실패: ' + repr(killed.stdout + killed.stderr))
++        except Exception:
++            if process.poll() is None:
++                process.kill()
++            raise
++
++    def run(self, code, mode):
++        started = time.monotonic()
++        argv = [sys.executable, '-B', '-X', 'utf8', '-c', code, mode]
++        process = subprocess.Popen(argv, cwd=Path(__file__).resolve().parents[1] / 'src',
++                                   stdout=subprocess.PIPE, stderr=subprocess.PIPE,
++                                   text=True, encoding='utf-8')
++        self.processes[mode] = process
++        try:
++            if self.closing.is_set():
++                self.kill_tree(process)
++            stdout, stderr = process.communicate(timeout=max(0, started + 8 - time.monotonic()))
++            return subprocess.CompletedProcess(argv, process.returncode, stdout, stderr)
++        except subprocess.TimeoutExpired as error:
++            try:
++                self.kill_tree(process)
++            finally:
++                stdout, stderr = process.communicate(timeout=2)
++                error.output, error.stderr = stdout, stderr
++                error.timeout = 8
++                error.add_note('종료 검사 모드: ' + mode + '\n표준출력 원문:\n' + stdout
++                               + '\n표준오류 원문:\n' + stderr)
++            raise
++        except Exception:
++            self.kill_tree(process)
++            process.communicate(timeout=2)
++            raise
++
++    def close(self):
++        # 단일 검사만 선택했거나 한쪽이 실패한 경우에도 미사용 자식을 남기지 않습니다.
++        self.closing.set()
++        errors = []
++        for process in list(self.processes.values()):
++            try:
++                self.kill_tree(process)
++            except Exception as error:
++                errors.append(error)
++        self.pool.shutdown(wait=True, cancel_futures=True)
++        if errors:
++            raise errors[0]
++
++
++class AppTests(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        cls.app = QApplication.instance() or QApplication([])
++        cls.shutdown_batch = None
++        cls.addClassCleanup(cls.close_shutdown_batch)
++        cls.shutdown_batch = _ShutdownSubprocessBatch(_SHUTDOWN_CODE)
++
++    @classmethod
++    def close_shutdown_batch(cls):
++        if cls.shutdown_batch is not None:
++            cls.shutdown_batch.close()
++            cls.shutdown_batch = None
++
++    def setUp(self):
++        # 첫 모션 회귀는 운영 프로세스 경로를 그대로 검사합니다. 나머지는 UI/알림 fixture입니다.
++        if self._testMethodName!='test_transparent_topmost_animated_frames':
++            self.enterContext(motion_renderer_factory(LayoutRenderer))
++        # 개별 시험의 cleanup이 끝난 뒤 마지막으로 Qt 자원을 정리합니다.
++        self.addCleanup(cleanup_qt_widgets, self)
++
++    def test_transparent_topmost_animated_frames(self):
++        with tempfile.TemporaryDirectory() as name:
++            widget = OrbitWidget(Settings(Path(name)), lambda: None, lambda: None)
++            self.addCleanup(widget.close)
++            self.assertTrue(widget.testAttribute(Qt.WidgetAttribute.WA_TranslucentBackground))
++            self.assertTrue(widget.windowFlags() & Qt.WindowType.WindowStaysOnTopHint)
++            from calendar_motion import calendar_motion_status, get_calendar_error, prepare_calendar_motion
++            # 실제 main과 같은 최대5초 준비 뒤 표시 이후의 새 프레임 두 개를 별도로 검사합니다.
++            preparation_started=time.monotonic()
++            preparation=prepare_calendar_motion(5.0)
++            preparation_seconds=time.monotonic()-preparation_started
++            self.assertTrue(preparation['ready'],preparation)
++            print('실제 GPU 준비초',preparation_seconds,flush=True)
++            baseline=calendar_motion_status().get('render_count',0)
++            widget.show()
++            deadline = time.monotonic() + 2
++            while calendar_motion_status().get('render_count', 0) < baseline+2 and time.monotonic() < deadline:
++                wait_qt(20)
++            self.assertFalse(get_calendar_error())
++            self.assertGreaterEqual(calendar_motion_status().get('render_count', 0), baseline+2)
++            first = widget.grab().toImage()
++            wait_qt(100)
++            second = widget.grab().toImage()
++            self.assertEqual(first.pixelColor(0, 0).alpha(), 0)
++            self.assertNotEqual(hashlib.sha256(bytes(first.constBits())).digest(),
++                                hashlib.sha256(bytes(second.constBits())).digest())
++
++    def test_detail_preserves_reason_and_evidence(self):
++        event = {'target': 'abc', 'before': None, 'after': {'model': 'm', 'effort': 'high'},
++                 'reason': '공개 이유', 'evidence': '로컬 관측', 'role': 'build', 'parent': 'p', 'time': 'now'}
++        text = event_description(event)
++        for value in ('abc', '이전 기록 없음', 'm', 'high', '공개 이유', '로컬 관측', 'build', 'p'):
++            self.assertIn(value, text)
++
++    def test_short_reason_skips_delegation_preface_without_rewriting(self):
++        from app import short_reason
++        reason = '누락 검토를 별도 작업자에게 맡기겠습니다. 새 검증자는 승인된 25개 조작 표면과 기존 기능의 보존 기준을 대조합니다. 전체 원문은 보존합니다.'
++        self.assertEqual(short_reason({'reason':reason}), '새 검증자는 승인된 25개 조작 표면과 기존 기능의 보존 기준을 대조합니다.')
++        self.assertEqual(short_reason({'reason':reason,'short_reason':'승인된 명시 이유'}), '승인된 명시 이유')
++
++    def test_short_reason_extracts_actual_assignment_purpose_after_build_report(self):
++        from app import short_reason
++        reason = ('새 3차 EXE를 실행했고, 단일 실행본과 설치본 모두 투명 배경·회전 동작 검사를 통과했습니다. '
++                  '설치 후 제거해도 적용한 MD와 백업이 보존되는 것도 확인했습니다.\n\n'
++                  '이제 별도 자식 작업 `/root/verify_orbit_v3`를 **미배정 → verifier · gpt-6.1-sol · high**로 배정합니다. '
++                  'Astra가 수정한 제목 연결·공개 이유·알림 클릭 동작을 구현자와 독립적으로 검사하기 위한 배정입니다. '
++                  '이 호출로 새 실제 알림을 발생시키며, main 자체의 모델 변경은 아닙니다. '
++                  '검증자는 제품 파일을 수정하지 않고 실제 기록과 배포본을 검사합니다.')
++        event = {'reason': reason}
++        self.assertEqual(short_reason(event), 'Astra가 수정한 제목 연결·공개 이유·알림 클릭 동작을 구현자와 독립적으로 검사하기 위한 배정입니다.')
++        self.assertEqual(event['reason'], reason)
++        self.assertEqual(short_reason({**event, 'short_reason':'부모가 명시한 간결한 이유'}), '부모가 명시한 간결한 이유')
++
++    def test_short_reason_extracts_actual_astra_selection_cause(self):
++        from app import short_reason
++        reason = ('별도 작업자를 **미배정 → escalate / `gpt-6-astra` / medium**으로 배정합니다. '
++                  '대상은 「🔄 모델 변경 EXE Project」의 3차 제목·이유 연결 및 UI 개선입니다. '
++                  '기존 구현에서 실제 제목 누락과 이유 연결 실패가 확인돼 Astra의 재검토를 선택했습니다. '
++                  '실제 배정 모델은 이후 로컬 실행 기록으로 대조하겠습니다.')
++        self.assertEqual(short_reason({'reason':reason}), '기존 구현에서 실제 제목 누락과 이유 연결 실패가 확인돼 Astra의 재검토를 선택했습니다.')
++
++    def test_settings_roundtrip(self):
++        with tempfile.TemporaryDirectory() as name:
++            settings = Settings(Path(name))
++            settings.values['position'] = [-800, 200]
++            settings.save()
++            self.assertEqual(Settings(Path(name)).values['position'], [-800, 200])
++
++    def test_notice_burst_displays_three_immediately_and_completes_independently(self):
++        with tempfile.TemporaryDirectory() as name:
++            c = Controller(Settings(name), start_worker=False)
++            try:
++                for identity in ('first', 'second', 'third'):
++                    c.receive({'id': identity, 'target': identity, 'after': {'model': 'm'}, 'reason': identity})
++                from app import Notice
++                cards = {w.event_id: w for w in self.app.topLevelWidgets()
++                         if isinstance(w, Notice) and w.isVisible()}
++                self.assertEqual(set(cards), {'first', 'second', 'third'})
++                cards['first'].dismiss()
++                self.assertTrue(cards['second'].isVisible())
++                self.assertTrue(cards['third'].isVisible())
++                QTest.mouseClick(cards['second'], Qt.MouseButton.LeftButton, pos=QPoint(20, 20))
++                self.assertEqual(c.window.history.currentItem().data(Qt.ItemDataRole.UserRole)['id'], 'second')
++                self.assertTrue(cards['third'].isVisible())
++                cards['third'].timer.timeout.emit()
++                self.assertFalse(cards['third'].isVisible())
++            finally:
++                c.close()
++
++    def test_notice_cap_shows_newest_immediately_and_preserves_history(self):
++        with tempfile.TemporaryDirectory() as name:
++            c = Controller(Settings(name), start_worker=False)
++            try:
++                from PySide6.QtCore import QSignalBlocker
++                # 이력 준비 중의 상세 투영만 묶고 실제 알림·삽입·삭제는 모두 수행합니다.
++                signals_were_blocked = c.window.history.signalsBlocked()
++                with QSignalBlocker(c.window.history):
++                    for i in range(106):
++                        c.receive({'id': str(i), 'target': str(i), 'after': {'model': 'm'}})
++                self.assertEqual(c.window.history.signalsBlocked(), signals_were_blocked)
++                c.window.select_event(c.window.history.currentItem(), None)
++                self.assertEqual(len(c.notices), 8)
++                self.assertEqual(list(c.notices), [str(i) for i in range(98, 106)])
++                self.assertTrue(all(card.isVisible() for card in c.notices.values()))
++                self.assertEqual(c.window.history.count(), 106)
++                self.assertIn('98', c.notice.queue_hint.text())
++                self.assertIn('이력', c.notice.queue_hint.text())
++                self.assertIn('98', c.window.notice_summary.text())
++                self.assertTrue(c.replay_event('0'))
++                self.assertTrue(c.notices['0'].isVisible())
++                self.assertEqual(len(c.notices), 8)
++            finally:
++                c.close()
++
++    def test_replay_updates_same_card_and_manual_hold_keeps_other_cards(self):
++        with tempfile.TemporaryDirectory() as name:
++            settings = Settings(name)
++            settings.values['notice_timeout_ms'] = 0
++            c = Controller(settings, start_worker=False)
++            try:
++                for identity in ('first', 'second'):
++                    c.receive({'id': identity, 'target': identity, 'after': {'model': 'm'}})
++                self.assertTrue(c.replay_event('second'))
++                self.assertEqual(set(c.notices), {'first', 'second'})
++                self.assertTrue(all(not card.timer.isActive() for card in c.notices.values()))
++                c.notices['first'].dismiss()
++                self.assertTrue(c.notices['second'].isVisible())
++                self.assertFalse(c.notices['second'].timer.isActive())
++            finally:
++                c.close()
++
++    def test_notice_duplicate_enrichment_and_expiry_keep_other_card_deadline(self):
++        with tempfile.TemporaryDirectory() as name:
++            c = Controller(Settings(name), start_worker=False)
++            try:
++                first = {'id': 'one', 'target': 'one', 'after': {'model': 'm'}}
++                c.receive(first)
++                one = c.notices['one']
++                one.timer.start(12000)
++                c.receive({**first, 'chat_name': '갱신된 제목'})
++                c.receive({**first, 'id': 'two'})
++                self.assertIs(c.notices['one'], one)
++                self.assertEqual(one.title.text(), '갱신된 제목')
++                remaining = one.timer.remainingTime()
++                c.refresh_history([{**first, 'chat_name': '보강 제목', 'reason': '보강 이유'}])
++                self.assertEqual(one.title.text(), '보강 제목')
++                self.assertIn('보강 이유', one.text.text())
++                self.assertLessEqual(one.timer.remainingTime(), remaining)
++                c.notices['two'].timer.timeout.emit()
++                self.assertEqual(set(c.notices), {'one'})
++                self.assertTrue(one.isVisible())
++                self.assertTrue(one.timer.isActive())
++            finally:
++                c.close()
++
++    def test_notice_count_fits_once_per_card_with_latest_same_height_screen(self):
++        from PySide6.QtCore import QRect
++        from app import Notice
++        with tempfile.TemporaryDirectory() as name:
++            c = Controller(Settings(name), start_worker=False)
++            try:
++                original_rect = QRect(0, 0, 1000, 1000)
++                screen = SimpleNamespace(availableGeometry=lambda: original_rect)
++                with patch('app.QApplication.screenAt', return_value=screen):
++                    for identity in ('one', 'two'):
++                        c.receive({'id': identity, 'target': identity, 'after': {'model': 'm'}})
++                latest_rect = QRect(-500, 100, 1000, 1000)
++                screen = SimpleNamespace(availableGeometry=lambda: latest_rect)
++                calls = []
++                original_fit = Notice.fit_content
++
++                def record_fit(card, rect=None):
++                    calls.append((card.event_id, QRect(rect) if rect is not None else None))
++                    return original_fit(card, rect)
++
++                with patch('app.QApplication.screenAt', return_value=screen), patch.object(Notice, 'fit_content', record_fit):
++                    c.update_notice_count()
++                self.assertEqual(calls, [(identity, latest_rect) for identity in ('one', 'two')])
++                for card in c.notices.values():
++                    self.assertEqual(card.available_rect, latest_rect)
++                    self.assertTrue(latest_rect.contains(card.geometry()))
++                    self.assertEqual(card.queue_hint.text(), c.window.notice_summary.text())
++            finally:
++                c.close()
++
++    def test_notice_layout_stacks_and_overlaps_inside_available_screen(self):
++        from PySide6.QtCore import QRect
++        with tempfile.TemporaryDirectory() as name:
++            c = Controller(Settings(name), start_worker=False)
++            try:
++                c.orbit.move(9000, 9000)
++                for identity in ('one', 'two', 'three'):
++                    c.receive({'id': identity, 'target': identity, 'after': {'model': 'm'}})
++                for rect in (QRect(-1600, -900, 1500, 1600), QRect(0, 0, 700, 320)):
++                    with self.subTest(rect=rect):
++                        screen = SimpleNamespace(availableGeometry=lambda: rect)
++                        with patch('app.QApplication.screenAt', return_value=screen):
++                            c.layout_notices()
++                        cards = list(c.notices.values())
++                        self.assertEqual(len({(card.x(), card.y()) for card in cards}), 3)
++                        for card in cards:
++                            self.assertTrue(rect.contains(card.geometry()))
++                        if rect.height() == 1600:
++                            self.assertLess(cards[0].geometry().bottom(), cards[1].y())
++                            self.assertLess(cards[1].geometry().bottom(), cards[2].y())
++                        else:
++                            self.assertTrue(all(card.height() <= rect.height() for card in cards))
++                            self.assertGreater(sum(card.height() for card in cards), rect.height())
++                            self.assertTrue(cards[0].geometry().intersects(cards[1].geometry()))
++            finally:
++                c.close()
++
++    def test_all_three_notice_clicks_select_their_exact_original_ids(self):
++        with tempfile.TemporaryDirectory() as name:
++            c = Controller(Settings(name), start_worker=False)
++            try:
++                for identity in ('one', 'two', 'three'):
++                    c.receive({'id': identity, 'target': identity, 'after': {'model': identity}})
++                for identity in ('two', 'one', 'three'):
++                    QTest.mouseClick(c.notices[identity], Qt.MouseButton.LeftButton, pos=QPoint(20, 20))
++                    self.assertEqual(c.window.history.currentItem().data(Qt.ItemDataRole.UserRole)['id'], identity)
++                    self.assertNotIn(identity, c.notices)
++            finally:
++                c.close()
++
++    def test_notice_strength_labels_keep_every_raw_setting_and_unknown_value(self):
++        from app import Notice
++        for raw, label in [('none', '없음'), ('minimal', '최소'), ('low', '낮음'),
++                           ('medium', '보통'), ('high', '높음'), ('xhigh', '매우 높음'), ('ultra', '최고')]:
++            self.assertEqual(Notice.setting_label({'model': 'gpt-6.1-sol', 'effort': raw}),
++                             'gpt-6.1-sol\n추론 ' + label + ' (' + raw + ')')
++        self.assertEqual(Notice.setting_label({'model': 'unknown-model', 'effort': 'future'}),
++                         'unknown-model\n추론 future')
++
++    def test_notice_close_button_has_readable_content_and_closes_only_its_card(self):
++        from PySide6.QtWidgets import QPushButton, QStyle, QStyleOptionButton
++        with tempfile.TemporaryDirectory() as name:
++            c = Controller(Settings(name), start_worker=False)
++            try:
++                for identity in ('one', 'two'):
++                    c.receive({'id': identity, 'target': identity, 'after': {'model': identity}})
++                button = c.notices['one'].findChild(QPushButton)
++                button.ensurePolished()
++                c.notices['one'].layout().activate()
++                self.assertGreaterEqual(button.height(), 30, '테마 적용 뒤에도 닫기 클릭 영역의 높이를 유지합니다.')
++                option = QStyleOptionButton()
++                button.initStyleOption(option)
++                rect = button.style().subElementRect(QStyle.SubElement.SE_PushButtonContents, option, button)
++                self.assertGreaterEqual(rect.width(), button.fontMetrics().horizontalAdvance(button.text()))
++                self.assertGreaterEqual(rect.height(), button.fontMetrics().height())
++                QTest.mouseClick(button, Qt.MouseButton.LeftButton)
++                self.assertNotIn('one', c.notices)
++                self.assertTrue(c.notices['two'].isVisible())
++            finally:
++                c.close()
++
++    def test_closing_controller_stops_and_hides_every_notice(self):
++        with tempfile.TemporaryDirectory() as name:
++            c = Controller(Settings(name), start_worker=False)
++            for identity in ('one', 'two', 'three'):
++                c.receive({'id': identity, 'target': identity, 'after': {'model': 'm'}})
++            cards = list(c.notices.values())
++            c.close()
++            self.assertFalse(c.notices)
++            self.assertTrue(all(not card.isVisible() and not card.timer.isActive() for card in cards))
++            c.receive({'id': 'late'})
++            self.assertFalse(c.notices)
++
++    def test_notice_explains_change_category_strength_and_preserves_raw_values(self):
++        with tempfile.TemporaryDirectory() as name:
++            c = Controller(Settings(name), start_worker=False)
++            try:
++                before = {'model': 'gpt-6.1-sol', 'effort': 'medium'}
++                cases = [({'model': 'gpt-6-astra', 'effort': 'medium'}, '모델 변경', '보통 (medium)'),
++                         ({'model': 'gpt-6.1-sol', 'effort': 'high'}, '추론 강도 변경', '높음 (high)'),
++                         ({'model': 'gpt-6-astra', 'effort': 'xhigh'}, '모델·추론 변경', '매우 높음 (xhigh)')]
++                for index, (after, category, strength) in enumerate(cases):
++                    with self.subTest(after=after):
++                        c.receive({'id': str(index), 'chat_name': '정확한 제목', 'target': str(index),
++                                   'before': before, 'after': after})
++                        card = c.notice
++                        self.assertEqual(card.category.text(), '🔄 ' + category)
++                        self.assertIn(after['model'], card.after_value.text())
++                        self.assertIn(strength, card.after_value.text())
++                        self.assertIn('보통 (medium)', card.effort_previous.text())
++                        self.assertEqual(card.text.text(), '이유: 이유가 기록되지 않았습니다.')
++                        self.assertEqual(card.title.text(), '정확한 제목')
++                        self.assertTrue(card.testAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating))
++            finally:
++                c.close()
++
++  

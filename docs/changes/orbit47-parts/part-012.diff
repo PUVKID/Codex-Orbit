@@ -1,0 +1,1263 @@
+ recipe=='fanoos':
++        add(lathe([(0,-30),(18,-30),(18,-26),(12,-23),(12,13),(20,17),(13,24),(6,28),(0,32)],6),tint=(.055,.25,.24),metal=.35,rough=.25)
++        for j in range(6):
++            t=math.tau*j/6
++            x,z=13*math.cos(t),13*math.sin(t)
++            stroke([(x,-24,z),(x,15,z)],1.15,gold,.7)
++        for y,radius in [(-27,18),(-23,13),(16,20),(24,13)]:
++            points=[(radius*math.cos(t),y,radius*math.sin(t)) for t in np.linspace(0,math.tau,7)]
++            stroke(points,1.5,gold,.7)
++        stroke([(4*math.cos(t),34+4*math.sin(t),0) for t in np.linspace(0,math.tau,33)],.8,gold,.7)
++    elif recipe=='mooncake':
++        add(lathe([(0,-8),(22,-8),(25,-5),(25,4),(23,8),(0,8)],12),tint=(.47,.23,.065),rough=.8)
++        ring(20,8.5,(.67,.37,.12),1.3)
++        for j in range(12):
++            t=math.tau*j/12
++            ball((24*math.cos(t),0,24*math.sin(t)),(3,6,3),(.56,.27,.07))
++        for j in range(8):
++            t=math.tau*j/8
++            stroke([(5*math.cos(t),9,5*math.sin(t)),(15*math.cos(t+.25),9,15*math.sin(t+.25))],1.,(.72,.44,.18))
++        ring(5,9,(.72,.44,.18),1.)
++    elif recipe=='gingerbread':
++        block((40,29,32),(0,-10,0),brown)
++        for z,normal in [(16.,1.),(-16.,-1.)]:
++            verts=np.asarray([(-20,4,z,0,0,normal),(20,4,z,0,0,normal),(0,22,z,0,0,normal)],dtype='f4')
++            add((verts,np.asarray([0,1,2] if normal>0 else [2,1,0],dtype='u4')),tint=brown)
++        block((29,4,39),(-10,12,0),(.43,.20,.07),.62)
++        block((29,4,39),(10,12,0),(.43,.20,.07),-.62)
++        stroke([(-24,4,21),(0,23,21),(24,4,21)],2.3,cream)
++        stroke([(-24,4,-21),(0,23,-21),(24,4,-21)],2.3,cream)
++        for side in [-1,1]:
++            block((8,9,1),(side*12,-8,16.5),(.71,.49,.10))
++            stroke([(side*12,-13,18),(side*12,-3,18)],.6,cream)
++        block((9,17,2),(0,-16,17),(.25,.07,.028))
++        for y in [-22,-16,-10]:ball((3,y,18.5),(1.3,1.3,.6),red)
++        block((7,14,7),(10,22,-7),brown)
++    elif recipe=='snowglobe':
++        add(lathe([(0,-27),(23,-27),(25,-22),(24,-17),(20,-14),(0,-14)],48),tint=(.24,.095,.025),rough=.4)
++        ball((0,-9,0),(14,11,14),cream)
++        ball((0,7,0),(9,9,9),cream)
++        block((16,3,15),(0,14,0),dark);block((11,10,10),(0,20,0),dark)
++        for x in [-3,3]:ball((x,9,8),(1,1,.7),dark)
++        ball((0,5,9),(1.5,1.5,4),(.8,.3,.025))
++        # 유리 구를 불투명 덩어리로 채우지 않고 윤곽과 반사선으로 표현합니다.
++        for angle in [-.85,.65]:
++            points=[(25*math.sin(t)*math.cos(angle),6+27*math.cos(t),25*math.sin(t)*math.sin(angle)) for t in np.linspace(.15,2.25,60)]
++            stroke(points,.65,(.55,.77,.82))
++        for x,y,z in [(-16,8,4),(13,16,5),(-10,25,-4),(16,-4,4)]:ball((x,y,z),(1,1,1),cream)
++    elif recipe=='nutcracker':
++        for side in [-1,1]:
++            block((8,24,8),(side*6,-22,0),dark)
++            block((10,6,15),(side*6,-35,3),dark)
++            block((6,25,7),(side*17,-2,0),red)
++            ball((side*17,-15,0),(3,4,3),cream)
++        block((25,28,13),(0,-1,0),red)
++        block((26,4,14),(0,-11,0),dark)
++        ball((0,23,0),(11,12,9),(.71,.46,.27))
++        block((24,19,19),(0,41,0),dark)
++        block((27,3,20),(0,32,0),gold)
++        for x in [-4,4]:ball((x,25,8),(1,1.5,.7),dark)
++        for side in [-1,1]:block((9,3,2),(side*5,18,9),cream,side*.2)
++        block((8,8,3),(0,12,8),cream)
++        for y in [-4,3,10]:ball((0,y,7.5),(1.4,1.4,.8),gold,.5)
++    else:raise ValueError('45차 소재 미지원: '+recipe)
++    if recipe in ('soup','songpyeon','diya','mooncake'):
++        # 위에서 보여야 알아볼 수 있는 음식의 윗면을 회전 중에도 읽기 쉽게 기울입니다.
++        matrix=rotation((1,0,0),.65)
++        tilted=[]
++        for (vertices,indices),tint,metal,rough in parts:
++            vertices=vertices.copy()
++            vertices[:,:3]=vertices[:,:3]@matrix.T
++            vertices[:,3:]=vertices[:,3:]@matrix.T
++            tilted.append(((vertices,indices),tint,metal,rough))
++        parts=tilted
++    return parts
+diff --git "a/history/47\354\260\250/source/src/cereal_meals_followup46.py" "b/history/47\354\260\250/source/src/cereal_meals_followup46.py"
+new file mode 100644
+index 0000000..8ed48bd
+--- /dev/null
++++ "b/history/47\354\260\250/source/src/cereal_meals_followup46.py"
+@@ -0,0 +1,58 @@
++"""Three distinct cereal dishes used to replace off-topic December assignments."""
++import math,random
++from decade_objects_b02_46 import _Builder
++from decade_objects_b08_46 import _pose,_linear,_face
++COLORS={'congee':'#DFDBC8','polenta':'#D5AD43','biryani':'#CD9A48','udon':'#4D798D','jumeok_bap_cylinder':'#4A5E43'}
++FEATURES={'congee':'얕은 도자기 그릇의 부드럽게 풀어진 쌀죽과 남은 짧은 쌀알','polenta':'옥수수 알갱이 결이 보이는 두꺼운 폴렌타 조각의 절단면','biryani':'양손 냄비 안에 봉긋하게 쌓인 길쭉한 향신료 쌀알','udon':'깊은 그릇의 국물 안에 부드럽게 휜 굵고 둥근 밀가루 면과 파 고명','jumeok_bap_cylinder':'김으로 감싼 작고 가는 흰밥 말이와 매운 무·오징어 곁들임을 담은 충무김밥'}
++SOURCE_INFO={k:{'kind':'authored_food_interpretation','topic_fit':'쌀 또는 옥수수가 주재료인 곡물 식사. 콩 퓌레·콩 완자는 포함하지 않음.'} for k in COLORS}
++def geometry(spec,color,base_parts=None):
++    b=_Builder(_linear(COLORS[spec.key]));b.colors.update(a=_linear(COLORS[spec.key]),w=_linear('EFE9D5'),s=_linear('ADAFA0'),d=_linear('8A6B43'),g=_linear('608358'),r=_linear('C98238'),m=_linear('A87951'),t=_linear('E1C881'))
++    rng=random.Random({'congee':31,'polenta':47,'biryani':83,'udon':91,'jumeok_bap_cylinder':109}[spec.key])
++    if spec.key=='congee':
++        b.L((0,0,0),[(0,-19),(19,-19),(33,-8),(37,5),(35,7),(32,0),(26,-9),(0,-12)],'s')
++        b.E((0,-1,0),(32,4,32),'w');b.O((0,6,0),35,1,'s','xz')
++        for _ in range(65):
++            theta=rng.random()*math.tau;r=math.sqrt(rng.random())*29;start=len(b.parts)
++            b.E((r*math.cos(theta),2+rng.random(),r*math.sin(theta)),(1.9,.45,.6),'a');_pose(b,start,0,0,rng.uniform(-.5,.5))
++        for x,z in [(-9,3),(1,-7),(12,5),(0,11)]:b.O((x,4,z),1.8,.55,'g','xz')
++    elif spec.key=='polenta':
++        outline=[(-32,-19),(24,-23),(34,17),(-19,28)]
++        _face(b,[(x,8,z) for x,z in outline],'a');_face(b,[(x,-10,z) for x,z in reversed(outline)],'d')
++        for j,(x,z) in enumerate(outline):
++            u,v=outline[(j+1)%len(outline)];_face(b,[(x,-10,z),(x,8,z),(u,8,v),(u,-10,v)],'t')
++        for _ in range(85):
++            x=rng.uniform(-24,24);z=rng.uniform(-17,17);b.E((x,8.4,z),(.65,.38,.65),'t' if rng.random()<.7 else 'w')
++        for _ in range(26):b.E((rng.uniform(-29,21),rng.uniform(-7,5),-21.4),(.5,.5,.3),'a')
++    elif spec.key=='biryani':
++        b.L((0,0,0),[(0,-19),(23,-19),(36,-9),(38,0),(36,2),(33,-5),(0,-11)],'m')
++        b.O((0,1,0),36,1.1,'m','xz');b.E((0,1,0),(32,14,29),'t')
++        for side in (-1,1):b.add(b.tube([(side*34,-3,-9),(side*44,0,-8),(side*45,1,8),(side*34,-3,9)],1.5,False,10),c='m')
++        for _ in range(230):
++            theta=rng.random()*math.tau;rho=math.sqrt(rng.random())*.96;x=31*rho*math.cos(theta);z=28*rho*math.sin(theta);y=1+14*math.sqrt(1-rho*rho)
++            start=len(b.parts);b.E((0,0,0),(2.6,.6,.65),rng.choice(['w','a','t','r']));_pose(b,start,0,rng.uniform(-.18,.18),theta+rng.uniform(-.8,.8))
++            for mesh,*_ in b.parts[start:]:mesh[0][:,:3]+=(x,y,z)
++        for x,z in [(-8,-7),(10,2),(0,13)]:b.add(b.tube([(x,15,z),(x+4,16,z+1),(x+7,15,z+3)],.35,False,6),c='r')
++    elif spec.key=='udon':
++        b.L((0,0,0),[(0,-22),(18,-22),(32,-11),(38,9),(36,11),(32,1),(26,-10),(0,-15)],'a')
++        b.E((0,1,0),(33,1.5,31),'d');b.O((0,10,0),36,1,'s','xz')
++        for j in range(10):
++            angle=j*.68;radius=8+j*1.7;points=[]
++            for i in range(39):
++                u=-2.2+i*4.8/38;x=radius*math.cos(u);z=(6+j*1.4)*math.sin(u)
++                points.append((x*math.cos(angle)-z*math.sin(angle),4+1.1*math.sin(u*2+j),x*math.sin(angle)+z*math.cos(angle)))
++            b.add(b.tube(points,1.45,False,9),c='w')
++        for x,z in [(-9,12),(-1,16),(8,14),(14,8)]:b.O((x,7,z),2.1,.7,'g','xz')
++    else:
++        b.E((0,-13,0),(43,2,32),'s')
++        for x,z in [(-22,-12),(-6,-12),(-22,12),(-6,12)]:
++            start=len(b.parts);b.C((0,0,0),6.7,20,'a');_pose(b,start,0,math.pi/2,0)
++            for mesh,*_ in b.parts[start:]:mesh[0][:,:3]+=(x,-4,z)
++            for end in (-1,1):
++                b.E((x,-4,z+end*10.2),(5.8,5.8,.6),'w')
++                for j in range(7):
++                    u=j*math.tau/7;b.E((x+3.8*math.cos(u),-4+3.8*math.sin(u),z+end*10.8),(.5,.8,.25),'t')
++        for x,z in [(18,-15),(29,-10),(20,-4),(27,14)]:b.E((x,-7,z),(5,3,4),'r')
++        for j in range(4):
++            x=15+j*3;b.add(b.tube([(x,-7,6),(x+2,-5,13),(x-1,-6,20)],1.5,False,8),c='r')
++    _pose(b,0,.03,.43,-.23 if spec.key!='polenta' else .28)
++    return [(mesh,c,.32 if tuple(c)==b.colors['m'] else .02,.46 if tuple(c)==b.colors['m'] else .73) for mesh,c,_,__ in b.parts]
+diff --git "a/history/47\354\260\250/source/src/city_festival_geometry.py" "b/history/47\354\260\250/source/src/city_festival_geometry.py"
+new file mode 100644
+index 0000000..3bc644e
+--- /dev/null
++++ "b/history/47\354\260\250/source/src/city_festival_geometry.py"
+@@ -0,0 +1,96 @@
++"""도시 행사 종류를 구분하는 단일 입체 물체의 실제 메시를 구성합니다."""
++import math
++import numpy as np
++
++
++def city_festival_geometry(spec,color):
++    from calendar_renderer import sphere_mesh,box,lathe,_transformed
++    from fruit_surface import surface_tube
++    parts=[]
++    silver=(.48,.52,.58);dark=(.015,.02,.03);gold=(.65,.36,.07)
++    def add(mesh,pos=(0,0,0),tint=color,metal=0.,rough=.4,angle=0.):
++        parts.append((_transformed(mesh,pos,angle=angle),tint,metal,rough))
++    def block(size,pos,tint=color,metal=0.,angle=0.):
++        add(box(size,min(.7,min(size)/4),4),pos,tint,metal,angle=angle)
++    def ball(pos,scale,tint=color,metal=0.):
++        add(_transformed(sphere_mesh(1,40,24),scale=scale),pos,tint,metal)
++    def stroke(points,radius,tint=color,metal=0.):
++        add(surface_tube(points,radius,False,12),tint=tint,metal=metal)
++    kind=spec.recipe.removeprefix('city_')
++    if kind=='music':
++        # 마이크 헤드의 격자와 받침은 물체 자체의 구조입니다.
++        ball((0,17,0),(14,21,12),silver,.75)
++        block((9,31,9),(0,-12,0),dark,.25)
++        add(lathe([(0,-39),(21,-39),(21,-35),(0,-35)],48),tint=dark,metal=.4)
++        stroke([(0,-35,0),(0,-22,0)],3,silver,.7)
++        for y in range(3,34,5):
++            span=12*math.sqrt(max(.08,1-((y-17)/22)**2))
++            stroke([(-span,y,10),(span,y,10)],.65,dark,.3)
++    elif kind=='film':
++        block((59,35,12),(0,-9,0),dark,.2)
++        block((60,10,13),(0,16,0),silver,.4)
++        # 열려 있는 클래퍼의 대각 줄무늬와 경첩을 두께 있는 부품으로 만듭니다.
++        for i in range(6):block((7,9,13.6),(-25+i*10,16,0),dark,angle=-.35)
++        block((59,9,12),(-1,31,0),dark,.2,angle=.16)
++        for i in range(6):block((6,8,12.6),(-25+i*10,27+i*1.5,0),silver,.4,angle=-.2)
++        ball((-26,18,8),(3,3,2),gold,.6)
++        for y in (-4,-13):block((40,1.1,1),(-1,y,6.6),silver)
++    elif kind=='snow':
++        ice=(.35,.63,.78)
++        # 각진 얼음 탑과 중앙 아치가 있는 눈 축제 모형입니다.
++        block((65,8,30),(0,-30,0),(.65,.79,.86))
++        for x,height in ((-23,32),(0,49),(23,35)):
++            add(lathe([(0,-26),(9,-26),(9,height-22),(0,height-10)],6),pos=(x,0,0),tint=ice,rough=.18)
++            block((14,7,18),(x,height-24,0),(.7,.86,.91))
++        block((9,19,2),(0,-16,10),(.035,.1,.16))
++    elif kind=='lights':
++        # 종이등 하나에 세로 골과 위아래 금속 뚜껑을 구성합니다.
++        ball((0,0,0),(25,32,22),(.82,.25,.035))
++        for j in range(12):
++            angle=math.tau*j/12
++            points=[(25*math.sin(t)*math.cos(angle),32*math.cos(t),22*math.sin(t)*math.sin(angle)) for t in np.linspace(.15,math.pi-.15,32)]
++            stroke(points,.65,gold,.4)
++        for y in (-31,31):block((18,4,16),(0,y,0),dark,.3)
++        stroke([(-7,33,0),(-7,40,0),(7,40,0),(7,33,0)],1.2,gold,.6)
++        for x in (-4,0,4):stroke([(x,-33,0),(x,-44,0)],.8,gold)
++    elif kind=='carnival':
++        # 앞면의 눈 오목부와 굽은 코를 가진 무도회 가면입니다.
++        ball((0,1,0),(31,18,9),color,.4)
++        for x in (-14,14):
++            ball((x,3,7),(9,5,2.5),dark)
++            points=[(x+10*math.cos(t),3+6*math.sin(t),8) for t in np.linspace(0,math.tau,36)]
++            stroke(points,1.2,gold,.6)
++        ball((0,-3,9),(4,10,5),gold,.5)
++        for side in (-1,1):
++            for j in range(3):
++                stroke([(side*22,11,0),(side*(25+j*5),25+j*4,-3)],2,(.04,.2,.31))
++        stroke([(26,-8,0),(30,-40,0)],2,gold,.5)
++    elif kind=='flowers':
++        add(lathe([(0,-36),(13,-36),(18,-13),(0,-13)],48),tint=(.26,.12,.035),rough=.7)
++        for x,y in ((-15,9),(0,23),(15,7)):
++            stroke([(x*.3,-17,0),(x,y,0)],1.5,(.025,.16,.04))
++            for j in range(7):
++                t=j*math.tau/7
++                ball((x+9*math.cos(t),y+9*math.sin(t),1),(7,6,3),(.7,.19,.3))
++            ball((x,y,4),(4,4,3),gold)
++    elif kind=='balloon':
++        # 기낭 패널과 줄·바구니가 연결된 열기구 한 대입니다.
++        ball((0,13,0),(25,31,23),(.75,.23,.045))
++        for j in range(8):
++            angle=j*math.tau/8
++            points=[(25*math.sin(t)*math.cos(angle),13+31*math.cos(t),23*math.sin(t)*math.sin(angle)) for t in np.linspace(.12,math.pi-.25,40)]
++            stroke(points,.9,gold if j%2 else (.05,.2,.45))
++        for x,z in ((-7,-6),(-7,6),(7,-6),(7,6)):
++            stroke([(x,-12,z),(x,-28,z)],.8,(.22,.12,.055))
++        block((18,13,15),(0,-34,0),(.29,.12,.035))
++        for y in (-38,-35,-32,-29):block((18.5,.7,15.5),(0,y,0),gold)
++    elif kind=='culture':
++        # 가죽 면과 금속 조임쇠를 가진 축제 북 하나입니다.
++        add(lathe([(0,-23),(25,-23),(25,23),(0,23)],64),tint=(.35,.075,.025),rough=.5)
++        for y in (-24,24):
++            add(lathe([(0,-1),(25,-1),(25,1),(0,1)],64),pos=(0,y,0),tint=(.75,.66,.48),rough=.65)
++        for j in range(10):
++            t=j*math.tau/10;x,z=25*math.cos(t),25*math.sin(t)
++            stroke([(x,-22,z),(x,22,z)],1,silver,.7)
++    else:raise ValueError('지원하지 않는 도시 행사 형상')
++    return parts
+diff --git "a/history/47\354\260\250/source/src/city_festival_updates.py" "b/history/47\354\260\250/source/src/city_festival_updates.py"
+new file mode 100644
+index 0000000..07f99a4
+--- /dev/null
++++ "b/history/47\354\260\250/source/src/city_festival_updates.py"
+@@ -0,0 +1,141 @@
++"""명시적으로 요청한 국가의 안전한 JSON 자료만 비동기로 갱신합니다."""
++from datetime import datetime, timezone
++import hashlib
++import json
++from pathlib import Path
++import re
++import zlib
++from PySide6.QtCore import QObject, QTimer, QUrl, Signal
++from PySide6.QtNetwork import QNetworkAccessManager, QNetworkReply, QNetworkRequest
++from city_festivals import (FILE_LIMIT, activate_country_cache, configure_city_cache,
++                            get_city_catalog_revision, normalize_country, validate_country_file, validate_index)
++
++BASE_URL='https://raw.githubusercontent.com/PUVKID/Codex-Orbit/main/assets/city-festivals/'
++
++
++def allowed_url(url):
++    if not isinstance(url,str) or not url.startswith(BASE_URL):return False
++    relative=url[len(BASE_URL):]
++    return relative=='index.json' or re.fullmatch(r'(catalog|announced|odbl)/[A-Z]{2}\.json(?:\.gz)?',relative) is not None
++
++
++def validate_download(raw,meta,country):
++    if not isinstance(raw,bytes) or len(raw)>FILE_LIMIT or len(raw)!=meta.get('bytes'):
++        raise ValueError('다운로드 자료 크기가 다릅니다.')
++    if hashlib.sha256(raw).hexdigest()!=meta.get('sha256'):raise ValueError('다운로드 자료 해시가 다릅니다.')
++    path=meta.get('path','')
++    if not allowed_url(BASE_URL+path) or not path.split('/')[-1].startswith(country+'.json'):
++        raise ValueError('다운로드 국가·경로가 다릅니다.')
++    decoded=raw
++    if path.endswith('.gz'):
++        decoder=zlib.decompressobj(16+zlib.MAX_WBITS);decoded=decoder.decompress(raw,FILE_LIMIT+1)
++        if len(decoded)>FILE_LIMIT or not decoder.eof or decoder.unused_data or decoder.unconsumed_tail:
++            raise ValueError('다운로드 압축 자료 한도·형식')
++    if 'expanded_bytes' in meta and len(decoded)!=meta['expanded_bytes']:raise ValueError('압축 해제 크기가 다릅니다.')
++    try:value=json.loads(decoded.decode('utf-8'))
++    except (UnicodeError,json.JSONDecodeError) as exc:raise ValueError('다운로드 JSON 형식') from exc
++    return validate_country_file(value,country,path.split('/')[0])
++
++
++class CityFestivalUpdater(QObject):
++    changed=Signal(str)
++    updated=Signal(dict)
++    failed=Signal(str)
++
++    def __init__(self,data_dir,parent=None):
++        super().__init__(parent)
++        self.directory=Path(data_dir).resolve()/'city-festivals'
++        configure_city_cache(data_dir)
++        self.manager=QNetworkAccessManager(self)
++        self.reply=None;self.closed=False;self.busy=False;self.generation=0
++        self.country=None;self.buffer=bytearray();self.queue=[];self.payloads={};self.remote_index=None;self.index_bytes=None
++        self.deadline=QTimer(self);self.deadline.setSingleShot(True);self.deadline.timeout.connect(self._timeout)
++        self.last_status=dict(status='not_requested')
++
++    def refresh(self,country):
++        if self.closed or self.busy:return False
++        cc=normalize_country(country)
++        self.country=cc
++        attempt=self.directory/'attempts'/(cc+'.json')
++        try:
++            if attempt.is_file() and attempt.stat().st_size>4096:raise ValueError('갱신 기록 크기 한도')
++            saved=json.loads(attempt.read_text(encoding='utf-8')) if attempt.is_file() else {}
++            if saved.get('date')==datetime.now(timezone.utc).date().isoformat():
++                self.last_status=dict(status='daily_limit',country_code=cc);self.updated.emit(dict(self.last_status));return False
++            self.directory.mkdir(parents=True,exist_ok=True);attempt.parent.mkdir(exist_ok=True)
++            stamp=dict(date=datetime.now(timezone.utc).date().isoformat(),status='attempted')
++            temporary=attempt.with_suffix('.json.tmp');temporary.write_text(json.dumps(stamp),encoding='utf-8');temporary.replace(attempt)
++        except (OSError,ValueError):
++            self._fail('도시 행사 갱신 기록을 읽거나 저장하지 못했습니다. 이전 자료를 유지합니다.');return False
++        self.country=cc;self.busy=True;self.generation+=1;self.payloads={};self.queue=[];self.remote_index=None;self.index_bytes=None
++        self.last_status=dict(status='checking',country_code=cc);self._request('index.json',1024*1024)
++        return True
++
++    def _request(self,path,limit):
++        url=BASE_URL+path
++        if not allowed_url(url):self._fail('도시 행사 갱신 주소가 허용된 원천과 다릅니다.');return
++        token=self.generation
++        request=QNetworkRequest(QUrl(url))
++        request.setRawHeader(b'Accept',b'application/json')
++        request.setRawHeader(b'User-Agent',b'CodexOrbit-CityFestivals/1.0')
++        request.setAttribute(QNetworkRequest.Attribute.RedirectPolicyAttribute,QNetworkRequest.RedirectPolicy.ManualRedirectPolicy)
++        reply=self.manager.get(request);self.reply=reply;self.buffer=bytearray();self.current_path=path;self.current_limit=limit
++        reply.readyRead.connect(lambda:self._read(reply,token))
++        reply.finished.connect(lambda:self._finished(reply,token))
++        self.deadline.start(8000)
++
++    def _read(self,reply,token):
++        if self.closed or token!=self.generation or reply is not self.reply:return
++        self.buffer.extend(bytes(reply.readAll()))
++        if len(self.buffer)>self.current_limit:self._fail('도시 행사 응답이 크기 한도를 넘었습니다.')
++
++    def _finished(self,reply,token):
++        if self.closed or token!=self.generation or reply is not self.reply:
++            reply.deleteLater();return
++        self.deadline.stop();self._read(reply,token)
++        if reply is not self.reply:return
++        status=reply.attribute(QNetworkRequest.Attribute.HttpStatusCodeAttribute)
++        if reply.error()!=QNetworkReply.NetworkError.NoError or status!=200 or not allowed_url(reply.url().toString()):
++            self._fail('도시 행사 갱신에 실패했습니다. 마지막 검증 자료를 유지합니다.');return
++        payload=bytes(self.buffer);path=self.current_path;self.reply=None;reply.deleteLater()
++        try:
++            if path=='index.json':
++                self.remote_index=validate_index(json.loads(payload.decode('utf-8')));self.index_bytes=payload
++                country=next((row for row in self.remote_index['countries'] if row['code']==self.country),None)
++                if country is None:raise ValueError('선택 국가 자료가 새 색인에 없습니다.')
++                self.queue=list(country['files'])
++            else:
++                meta=next(item for item in self.remote_index['countries'] if item['code']==self.country)
++                entry=next(item for item in meta['files'] if item['path']==path)
++                validate_download(payload,entry,self.country);self.payloads[path]=payload
++            if self.queue:
++                entry=self.queue.pop(0);self._request(entry['path'],entry['bytes'])
++            else:self._commit()
++        except (OSError,ValueError,KeyError,StopIteration,zlib.error) as exc:
++            self._fail('도시 행사 자료 검증 실패: '+str(exc))
++
++    def _commit(self):
++        # 검증된 파일을 새 세대에 모두 둔 뒤 한 국가의 활성 포인터만 교체합니다.
++        ident=hashlib.sha256(self.index_bytes).hexdigest();root=self.directory/'generations'/ident
++        root.mkdir(parents=True,exist_ok=True)
++        for path,payload in self.payloads.items():
++            target=root/path;target.parent.mkdir(parents=True,exist_ok=True)
++            temporary=target.with_suffix(target.suffix+'.tmp');temporary.write_bytes(payload);temporary.replace(target)
++        index=root/'index.json';temporary=index.with_suffix('.json.tmp');temporary.write_bytes(self.index_bytes);temporary.replace(index)
++        revision=activate_country_cache(self.country,root)
++        self.busy=False;self.last_status=dict(status='updated',country_code=self.country,revision=revision,source='owner_github')
++        self.changed.emit(revision);self.updated.emit(dict(self.last_status))
++
++    def _timeout(self):
++        self._fail('도시 행사 갱신 시간이 초과됐습니다. 이전 자료를 유지합니다.')
++
++    def _fail(self,message):
++        self.generation+=1;self.deadline.stop();reply=self.reply;self.reply=None;self.busy=False
++        if reply is not None:reply.abort();reply.deleteLater()
++        self.last_status=dict(status='failed',country_code=self.country,error=message)
++        if not self.closed:self.failed.emit(message)
++
++    def close(self):
++        if self.closed:return
++        self.closed=True;self.generation+=1;self.deadline.stop();reply=self.reply;self.reply=None;self.busy=False
++        if reply is not None:reply.abort();reply.deleteLater()
+diff --git "a/history/47\354\260\250/source/src/city_festivals.py" "b/history/47\354\260\250/source/src/city_festivals.py"
+new file mode 100644
+index 0000000..32920f2
+--- /dev/null
++++ "b/history/47\354\260\250/source/src/city_festivals.py"
+@@ -0,0 +1,312 @@
++"""검증된 도시 신원과 발표된 개최일만 날짜별 행사에 연결합니다."""
++from copy import deepcopy
++from datetime import date
++from functools import lru_cache
++import hashlib
++import json
++from pathlib import Path
++import re
++import sys
++import zlib
++
++FIRST_YEAR = 2026
++LAST_YEAR = 2099
++FILE_LIMIT = 8 * 1024 * 1024
++KINDS = frozenset(('music', 'film', 'snow', 'lights', 'carnival', 'flowers', 'culture', 'balloon'))
++_LICENSES = {'catalog': 'CC0-1.0', 'announced': 'factual-schedule', 'odbl': 'ODbL-1.0'}
++_cache_directory = None
++_cache_errors = {}
++_revision = None
++
++
++def _root():
++    return Path(getattr(sys, '_MEIPASS', Path(__file__).resolve().parents[1])) / 'assets/city-festivals'
++
++
++def normalize_country(value):
++    if not isinstance(value, str): raise ValueError('국가 코드 형식')
++    code = value.strip().upper()
++    code = {'UK': 'GB'}.get(code, code)
++    if not re.fullmatch('[A-Z]{2}', code): raise ValueError('국가 코드 형식')
++    return code
++
++
++def _text(value, limit=320):
++    if not isinstance(value, str) or not value.strip() or len(value) > limit or any(not c.isprintable() for c in value):
++        raise ValueError('행사 문자열 형식')
++    return value.strip()
++
++
++def _qid(value):
++    return isinstance(value, str) and re.fullmatch('Q[1-9][0-9]{0,11}', value) is not None
++
++
++def _read(path, limit=FILE_LIMIT):
++    if path.is_symlink() or not path.is_file() or path.stat().st_size > limit:
++        raise ValueError('도시 행사 파일이 없거나 크기·경로 한도를 넘었습니다.')
++    raw = path.read_bytes()
++    if len(raw) > limit: raise ValueError('도시 행사 자료 크기')
++    decoded = raw
++    if path.name.endswith('.json.gz'):
++        decoder = zlib.decompressobj(16+zlib.MAX_WBITS)
++        decoded = decoder.decompress(raw, FILE_LIMIT+1)
++        if len(decoded)>FILE_LIMIT or not decoder.eof or decoder.unused_data or decoder.unconsumed_tail:
++            raise ValueError('도시 행사 압축 자료의 해제 한도·스트림 형식')
++    try: value = json.loads(decoded.decode('utf-8'))
++    except (UnicodeError, json.JSONDecodeError) as exc: raise ValueError('도시 행사 JSON 형식') from exc
++    if not isinstance(value, dict): raise ValueError('도시 행사 최상위 형식')
++    return raw, value
++
++
++def validate_index(value):
++    """네트워크 자료도 같은 국가별 경로·크기·해시 계약을 따릅니다."""
++    if not isinstance(value, dict) or type(value.get('schema_version')) is not int or value['schema_version'] != 1:
++        raise ValueError('도시 행사 색인 버전')
++    if value.get('first_year') != FIRST_YEAR or value.get('last_year') != LAST_YEAR:
++        raise ValueError('도시 행사 지원 연도')
++    if value.get('coverage_status') not in ('complete', 'partial'):
++        raise ValueError('도시 행사 수집 상태')
++    countries = value.get('countries')
++    if not isinstance(countries, list) or len(countries) > 300: raise ValueError('국가 목록 형식')
++    seen = set()
++    for row in countries:
++        if not isinstance(row, dict): raise ValueError('국가 메타 형식')
++        cc = normalize_country(row.get('code'))
++        if cc != row['code'] or cc in seen: raise ValueError('중복 국가 코드')
++        seen.add(cc)
++        files = row.get('files')
++        if not isinstance(files, list) or not 1 <= len(files) <= 3: raise ValueError('국가별 자료 목록')
++        used = set()
++        for item in files:
++            if not isinstance(item, dict): raise ValueError('자료 메타 형식')
++            path = item.get('path', '')
++            match = re.fullmatch(r'(catalog|announced|odbl)/([A-Z]{2})\.json(?:\.gz)?', path) if isinstance(path, str) else None
++            if not match or match[2] != cc or path in used: raise ValueError('국가 자료 경로')
++            used.add(path)
++            if type(item.get('bytes')) is not int or not 0 < item['bytes'] <= FILE_LIMIT: raise ValueError('자료 크기 메타')
++            if not isinstance(item.get('sha256'), str) or not re.fullmatch('[0-9a-f]{64}', item['sha256']): raise ValueError('자료 해시 메타')
++            if item.get('license') != _LICENSES[match[1]]: raise ValueError('자료 라이선스 분류')
++    return value
++
++
++def validate_country_file(value, cc, category):
++    """동봉·다운로드 자료의 도시 귀속·날짜 정밀도와 출처를 검사합니다."""
++    if category not in _LICENSES or not isinstance(value, dict): raise ValueError('행사 자료 분류')
++    if type(value.get('schema_version')) is not int or value['schema_version'] != 1 or value.get('country_code') != cc:
++        raise ValueError('국가 자료 식별자')
++    if value.get('license') != _LICENSES[category]: raise ValueError('국가 자료 라이선스')
++    key = 'series' if category == 'catalog' else 'occurrences'
++    rows = value.get(key)
++    if not isinstance(rows, list) or len(rows) > 100000: raise ValueError('도시 행사 목록 개수')
++    seen = set()
++    for row in rows:
++        if not isinstance(row, dict) or row.get('country_code') != cc: raise ValueError('행사 국가 불일치')
++        ident = _text(row.get('id'), 200)
++        if ident in seen: raise ValueError('행사 식별자 중복')
++        seen.add(ident)
++        _text(row.get('title')); _text(row.get('title_en'))
++        if row.get('kind') not in KINDS or row.get('license') != _LICENSES[category]: raise ValueError('행사 분류·라이선스')
++        source = _text(row.get('source_url'), 1200)
++        if not source.startswith('https://') or any(c in source for c in ('\r', '\n', '\\')): raise ValueError('행사 출처 URL')
++        refs = row.get('city_refs')
++        if not isinstance(refs, list) or len(refs) > 100: raise ValueError('행사 도시 목록')
++        for ref in refs:
++            if not isinstance(ref, dict) or not _qid(ref.get('wikidata_qid')): raise ValueError('도시 식별자')
++            gid = ref.get('geonames_id')
++            if gid is not None and (type(gid) is not int or not 0 < gid < 10**12): raise ValueError('도시 GeoNames 식별자')
++        if category == 'catalog':
++            if row.get('status') not in ('catalog_only', 'discontinued'): raise ValueError('시리즈 상태')
++        else:
++            if row.get('date_precision') != 'day' or row.get('status') not in ('announced', 'cancelled', 'postponed'):
++                raise ValueError('발표 일정 정밀도·상태')
++            if not refs or row.get('location_confidence') != 'city_verified': raise ValueError('일정 도시 귀속 미검증')
++            days = row.get('dates')
++            if not isinstance(days, list) or not 1 <= len(days) <= 3660 or len(set(days)) != len(days): raise ValueError('일정 날짜 집합')
++            for day in days:
++                if not isinstance(day, str): raise ValueError('일정 날짜 형식')
++                try: actual = date.fromisoformat(day)
++                except ValueError as exc: raise ValueError('일정 날짜 형식') from exc
++                if actual.isoformat() != day or not FIRST_YEAR <= actual.year <= LAST_YEAR: raise ValueError('일정 날짜 범위')
++            if type(row.get('time_conflict')) is not bool: raise ValueError('시각 충돌 표식')
++            _text(row.get('checked_at'), 80)
++    return value
++
++
++@lru_cache(maxsize=1)
++def _index():
++    return validate_index(_read(_root()/'index.json', 1024*1024)[1])
++
++
++@lru_cache(maxsize=6)
++def _country(cc):
++    cached = _cached_country(cc)
++    if cached is not None: return cached
++    return _load_country(_root(), _index(), cc)
++
++
++def _load_country(root, index, cc):
++    meta = next((r for r in index['countries'] if r['code'] == cc), None)
++    result = {'series': [], 'occurrences': [], 'source_checked_at':index.get('generated_at'),
++              'coverage_status':index['coverage_status']}
++    if meta is None:return result
++    for item in meta['files']:
++        raw, value = _read(root/item['path'])
++        if len(raw) != item['bytes'] or hashlib.sha256(raw).hexdigest() != item['sha256']:
++            raise ValueError('도시 행사 자료의 크기·해시가 색인과 다릅니다.')
++        category = item['path'].split('/')[0]
++        validate_country_file(value, cc, category)
++        key = 'series' if category == 'catalog' else 'occurrences'
++        result[key].extend(value[key])
++    return result
++
++
++def clear_cache():
++    """검증된 자료 갱신 뒤 이전 국가 자료 캐시를 비웁니다."""
++    global _revision
++    _index.cache_clear(); _country.cache_clear(); _revision = None
++
++
++def configure_city_cache(data_dir):
++    """호출 앱의 데이터 폴더 안에서만 읽기 전용 캐시 선택을 준비합니다."""
++    global _cache_directory
++    _cache_directory = Path(data_dir).resolve()/'city-festivals' if data_dir is not None else None
++    _cache_errors.clear(); clear_cache()
++
++
++def _cached_country(cc):
++    if _cache_directory is None: return None
++    pointer = _cache_directory/'active'/(cc+'.json')
++    if not pointer.is_file(): return None
++    try:
++        _, value = _read(pointer, 4096)
++        generation = value.get('generation')
++        if not isinstance(generation,str) or not re.fullmatch('[0-9a-f]{64}',generation): raise ValueError('캐시 세대 식별자')
++        root = _cache_directory/'generations'/generation
++        if root.is_symlink() or not root.resolve().is_relative_to(_cache_directory.resolve()): raise ValueError('캐시 경로 범위')
++        raw, index = _read(root/'index.json',1024*1024)
++        if hashlib.sha256(raw).hexdigest()!=value.get('index_sha256'): raise ValueError('캐시 색인 무결성')
++        validate_index(index)
++        result = _load_country(root,index,cc)
++        if not any(row['code']==cc for row in index['countries']): raise ValueError('캐시 국가 누락')
++        _cache_errors.pop(cc,None)
++        return result
++    except (OSError,ValueError,zlib.error) as exc:
++        _cache_errors[cc]=str(exc)
++        return None
++
++
++def activate_country_cache(country, generation_root):
++    """새 국가 자료를 전부 검증한 뒤 그 국가의 단일 포인터만 교체합니다."""
++    if _cache_directory is None: raise ValueError('도시 행사 캐시 위치가 설정되지 않았습니다.')
++    cc=normalize_country(country);root=Path(generation_root).resolve()
++    expected=_cache_directory/'generations'
++    if root.parent!=expected.resolve() or not re.fullmatch('[0-9a-f]{64}',root.name): raise ValueError('검증 캐시 세대 경로')
++    raw,index=_read(root/'index.json',1024*1024);validate_index(index)
++    if not any(row['code']==cc for row in index['countries']): raise ValueError('갱신 국가가 색인에 없습니다.')
++    _load_country(root,index,cc)
++    pointer=_cache_directory/'active'/(cc+'.json');pointer.parent.mkdir(parents=True,exist_ok=True)
++    temp=pointer.with_suffix('.json.tmp')
++    temp.write_text(json.dumps(dict(generation=root.name,index_sha256=hashlib.sha256(raw).hexdigest())),encoding='utf-8')
++    temp.replace(pointer);clear_cache()
++    return get_city_catalog_revision()
++
++
++def get_city_catalog_revision():
++    """동일 날짜·도시에서도 자료가 바뀌면 렌더 캐시키를 바꿉니다."""
++    global _revision
++    if _revision is None:
++        digest=hashlib.sha256()
++        index=_root()/'index.json'
++        digest.update(index.read_bytes() if index.is_file() else b'unavailable')
++        if _cache_directory is not None and (_cache_directory/'active').is_dir():
++            for pointer in sorted((_cache_directory/'active').glob('??.json')):
++                if pointer.is_file() and not pointer.is_symlink() and pointer.stat().st_size<=4096:
++                    digest.update(pointer.name.encode('ascii'));digest.update(pointer.read_bytes())
++        _revision=digest.hexdigest()
++    return _revision
++
++
++def _city_context(city_ref, country):
++    cc = normalize_country(country)
++    if city_ref is None: return cc, None
++    if not isinstance(city_ref, dict): raise ValueError('도시 참조 형식')
++    if normalize_country(city_ref.get('country_code')) != cc: raise ValueError('선택 도시와 국가가 다릅니다.')
++    qid = city_ref.get('wikidata_qid')
++    if qid is not None and not _qid(qid): raise ValueError('선택 도시 Wikidata 식별자')
++    gid = city_ref.get('geonames_id')
++    if gid is None and city_ref.get('provider') in ('geonames', 'open-meteo'):
++        gid = city_ref.get('id')
++    if gid is not None and (type(gid) is not int or not 0 < gid < 10**12): raise ValueError('선택 도시 GeoNames 식별자')
++    confidence = city_ref.get('confidence', 'unknown')
++    if confidence not in ('selected', 'estimated', 'unknown'): raise ValueError('도시 선택 확인 수준')
++    return cc, dict(wikidata_qid=qid, geonames_id=gid, confidence=confidence)
++
++
++def _matches(row, city):
++    if city is None or (city['wikidata_qid'] is None and city['geonames_id'] is None): return False
++    for ref in row['city_refs']:
++        if city['wikidata_qid'] is not None and ref.get('wikidata_qid') != city['wikidata_qid']: continue
++        if city['geonames_id'] is not None and ref.get('geonames_id') != city['geonames_id']: continue
++        return True
++    return False
++
++
++def series_for_city(city_ref, country, language='ko'):
++    if language not in ('ko', 'en'): raise ValueError('도시 행사 지원 언어')
++    cc, city = _city_context(city_ref, country)
++    # 함수 이름의 호환을 유지하며 개최분·미분류 항목도 목록에서 보존합니다.
++    rows = [deepcopy(row) for row in _country(cc)['series'] if _matches(row, city)]
++    for row in rows:
++        row['display_title'] = row['title_en'] if language == 'en' else row['title']
++    return sorted(rows, key=lambda row: row['id'])
++
++
++def city_events_for_date(local_date, city_ref, country):
++    if type(local_date) is not date or not FIRST_YEAR <= local_date.year <= LAST_YEAR:
++        raise ValueError('도시 행사 지원 날짜는 2026~2099년입니다.')
++    cc, city = _city_context(city_ref, country)
++    target = local_date.isoformat()
++    rows = []
++    for row in _country(cc)['occurrences']:
++        if row['status'] != 'announced' or target not in row['dates'] or not _matches(row, city): continue
++        event = deepcopy(row)
++        event.update(local_date=target, start_date=min(row['dates']), end_date=max(row['dates']),
++                     selection_confidence=city['confidence'], date_precision='day')
++        ref = next(ref for ref in row['city_refs'] if _matches({'city_refs': [ref]}, city))
++        event.update(city_qid=ref['wikidata_qid'], geonames_id=ref.get('geonames_id'))
++        rows.append(event)
++    return sorted(rows, key=lambda row: row['id'])
++
++
++def city_coverage(city_ref, country, year=FIRST_YEAR):
++    if type(year) is not int or not FIRST_YEAR <= year <= LAST_YEAR: raise ValueError('도시 행사 지원 연도')
++    cc, city = _city_context(city_ref, country)
++    bundle = _country(cc)
++    items = [row for row in bundle['series'] if _matches(row, city)]
++    series = [row for row in items if row.get('item_role','unclassified')=='series']
++    edition_count = sum(row.get('item_role')=='edition' for row in items)
++    events = [row for row in bundle['occurrences'] if row['status'] == 'announced' and _matches(row, city)
++              and any(day.startswith(str(year)+'-') for day in row['dates'])]
++    days = {day for row in events for day in row['dates'] if day.startswith(str(year)+'-')}
++    return dict(country_code=cc, year=year, catalog_items_count=len(items), series_count=len(series),
++                edition_count=edition_count, unclassified_count=len(items)-len(series)-edition_count,
++                catalog_series_count=len(series), announced_occurrences_count=len(events),
++                announced_dates_count=len(days), catalog_only=bool(items) and not events,
++                coverage_status=bundle['coverage_status'], first_year=FIRST_YEAR, last_year=LAST_YEAR,
++                source_checked_at=bundle['source_checked_at'],
++                selection_confidence=city['confidence'] if city else 'unknown',
++                supported=bool(series or events), all_city_events_included=False,
++                future_schedules_confirmed=False, update_status='cache_invalid_fallback' if cc in _cache_errors else 'available',
++                update_error=_cache_errors.get(cc))
++
++
++def announced_events_for_year(city_ref,country,year=FIRST_YEAR):
++    """공식 발표분의 날짜 집합을 연도로 한정하되 원본 날짜와 출처를 보존합니다."""
++    if type(year) is not int or not FIRST_YEAR<=year<=LAST_YEAR: raise ValueError('도시 행사 지원 연도')
++    cc,city=_city_context(city_ref,country);rows=[]
++    for row in _country(cc)['occurrences']:
++        days=[day for day in row['dates'] if day.startswith(str(year)+'-')]
++        if row['status']!='announced' or not days or not _matches(row,city): continue
++        result=deepcopy(row);result.update(all_dates=list(row['dates']),dates=days,selection_confidence=city['confidence'])
++        rows.append(result)
++    return sorted(rows,key=lambda row:row['id'])
+diff --git "a/history/47\354\260\250/source/src/city_ui33.py" "b/history/47\354\260\250/source/src/city_ui33.py"
+new file mode 100644
+index 0000000..74e5610
+--- /dev/null
++++ "b/history/47\354\260\250/source/src/city_ui33.py"
+@@ -0,0 +1,111 @@
++"""지역 설정에서 도시 행사 수록 범위와 발표 일정·출처를 읽습니다."""
++import html
++import json
++from datetime import date
++from urllib.parse import urlsplit
++from PySide6.QtWidgets import QDialog,QVBoxLayout,QHBoxLayout,QLabel,QComboBox,QListWidget,QListWidgetItem,QTextBrowser,QPushButton
++from emoji_widgets47 import EmojiLabel as QLabel
++from PySide6.QtCore import Qt,Slot
++from i18n import translate as t,get_language,remember_translations,retranslate_widgets
++
++
++def city_summary(city_ref,country,year):
++    if city_ref is None:return t('도시 행사: 식별자 미확인')
++    from city_festivals import city_coverage
++    try:coverage=city_coverage(city_ref,country,year)
++    except (ValueError,OSError):return t('도시 행사: 자료 미확인')
++    heading=t('도시 행사')
++    return heading+' · '+t('축제 목록 {items}개 항목 · 발표 일정 {events}개').format(items=coverage['catalog_items_count'],events=coverage['announced_occurrences_count'])
++
++
++class CityEventsDialog(QDialog):
++    def __init__(self,parent,city_ref,country,local_date,updater=None):
++        super().__init__(parent)
++        self.setWindowTitle(t('도시 축제·행사'))
++        self.resize(650,530)
++        self.city_ref=dict(city_ref) if city_ref else None
++        self.country=country;self.local_date=local_date;self.updater=updater
++        layout=QVBoxLayout(self)
++        top=QHBoxLayout();top.addWidget(QLabel(t('일정 기준 연도')))
++        self.year=QComboBox()
++        for year in range(2026,2100):self.year.addItem(str(year),year)
++        self.year.setCurrentIndex(max(0,min(73,local_date.year-2026)))
++        top.addWidget(self.year);top.addStretch()
++        self.refresh_button=QPushButton(t('일정 새로고침'));self.refresh_button.setEnabled(updater is not None)
++        self.refresh_button.clicked.connect(self.request_update);top.addWidget(self.refresh_button);layout.addLayout(top)
++        self.summary=QLabel();self.summary.setWordWrap(True);layout.addWidget(self.summary)
++        self.limits=QLabel(t('수록 목록과 발표된 날짜를 구분합니다. 미발표 일정과 전 세계 모든 도시 행사를 보장하지 않습니다.'))
++        self.limits.setWordWrap(True);layout.addWidget(self.limits)
++        self.rows=QListWidget();self.rows.setWordWrap(True);self.rows.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff);layout.addWidget(self.rows,1)
++        self.details=QTextBrowser();self.details.setOpenExternalLinks(True);self.details.setMinimumHeight(100);self.details.setMaximumHeight(170);layout.addWidget(self.details)
++        close=QPushButton(t('닫기'));close.clicked.connect(self.accept);layout.addWidget(close)
++        self.rows.currentRowChanged.connect(self.show_details);self.year.currentIndexChanged.connect(self.refresh)
++        if updater is not None:
++            updater.changed.connect(self.catalog_changed)
++            updater.failed.connect(self.update_failed)
++        self.refresh()
++        remember_translations(self)
++
++    def retranslate(self):
++        retranslate_widgets(self)
++        self.setWindowTitle(t('도시 축제·행사'))
++        self.refresh()
++
++    def request_update(self):
++        if self.updater is not None:self.updater.refresh(self.country)
++
++    @Slot(str)
++    def catalog_changed(self,revision):
++        self.refresh()
++
++    @Slot(str)
++    def update_failed(self,message):
++        self.summary.setText(t('일정 갱신 실패 · 기존 자료 유지'))
++        self.summary.setToolTip(message)
++
++    def refresh(self):
++        current=self.rows.currentItem()
++        selected_id=current.data(Qt.ItemDataRole.UserRole).get('id') if current is not None else None
++        self.rows.clear();self.details.clear()
++        year=self.year.currentData()
++        if self.city_ref is None:
++            self.summary.setText(t('도시 식별자가 없습니다. 도시 검색 결과를 적용하면 지원 범위를 확인할 수 있습니다.'))
++            return
++        from city_festivals import city_coverage,series_for_city,announced_events_for_year
++        try:
++            coverage=city_coverage(self.city_ref,self.country,year)
++            series=series_for_city(self.city_ref,self.country,get_language())
++            announced=announced_events_for_year(self.city_ref,self.country,year)
++        except (ValueError,OSError) as error:
++            self.summary.setText(t('도시 행사: 자료 미확인'));self.summary.setToolTip(str(error));return
++        self.summary.setText(city_summary(self.city_ref,self.country,year)+' · '+t('발표된 날짜 {days}일').format(days=coverage['announced_dates_count']))
++        self.summary.setToolTip(t('원본 수록 범위: ')+json.dumps(coverage,ensure_ascii=False,sort_keys=True))
++        for row in announced:
++            title=row.get('title_en') if get_language()=='en' else row['title']
++            item=QListWidgetItem(t('발표된 일정: ')+str(title or row['title']))
++            item.setData(Qt.ItemDataRole.UserRole,row);self.rows.addItem(item)
++        for row in series:
++            item=QListWidgetItem(str(row.get('display_title') or row['title'])+' · '+{'series':t('시리즈'),'edition':t('개최 회차'),'unclassified':t('미분류 항목')}.get(row.get('item_role','unclassified'),t('미분류 항목')))
++            item.setData(Qt.ItemDataRole.UserRole,row);self.rows.addItem(item)
++        if self.rows.count():
++            index=next((i for i in range(self.rows.count()) if self.rows.item(i).data(Qt.ItemDataRole.UserRole).get('id')==selected_id),0)
++            self.rows.setCurrentRow(index)
++
++    def show_details(self,index):
++        item=self.rows.item(index)
++        if item is None:self.details.clear();return
++        row=item.data(Qt.ItemDataRole.UserRole)
++        # 출처는 제공 원문을 유지하고 HTTPS 링크만 명시적으로 열 수 있습니다.
++        source=str(row.get('source_url') or '')
++        safe=html.escape(source,quote=True)
++        link=('<a href="'+safe+'">'+safe+'</a>') if urlsplit(source).scheme=='https' else safe
++        fields={key:row.get(key) for key in ('id','status','kind','item_role','local_date','dates','start_date','end_date','date_precision','date_evidence','time_conflict','location_confidence','selection_confidence','license') if key in row}
++        dates=row.get('dates') or []
++        period=' · '.join(str(value) for value in dates) if dates else t('행사 목록입니다. 개별 발표 일정은 위에서 확인합니다.')
++        warning=''
++        if row.get('time_conflict'):
++            message=('공식 페이지에서 날짜 확인 · 시간은 미확인' if row.get('date_evidence')=='official_page_crosschecked'
++                     else '시간 정보 충돌 · 날짜 조형 적용 제외')
++            warning='<p>'+html.escape(t(message))+'</p>'
++        self.details.setHtml('<p>'+html.escape(period)+'</p>'+warning+'<p>'+html.escape(t('라이선스: ')+str(row.get('license') or t('미확인')))+'</p><p>'+link+'</p>')
++        self.details.setToolTip(json.dumps(fields,ensure_ascii=False,indent=2))
+diff --git "a/history/47\354\260\250/source/src/climber_attachment_scene46.py" "b/history/47\354\260\250/source/src/climber_attachment_scene46.py"
+new file mode 100644
+index 0000000..fec75ff
+--- /dev/null
++++ "b/history/47\354\260\250/source/src/climber_attachment_scene46.py"
+@@ -0,0 +1,141 @@
++"""Individual climbing mechanisms in spatially curved plants. Existing 31 taxa only."""
++import math
++import numpy as np
++import decade_botanical_b08_46 as B
++from botanical_visual46 import _copy_pose
++from fern_reproductive_scene46 import organic_depth
++
++KEYS=tuple(B.GROUPS['botanical_b08_climbers'])
++COLORS={k:B.COLORS[k] for k in KEYS}
++FEATURES={k:B.FEATURES[k]+' · 감김·갈고리·부착 기관 중심 입체 구성' for k in KEYS}
++SOURCE_INFO={k:dict(B.SOURCE_INFO[k],display_scope='Authored pixel interpretation of attached climbing structures; not an engineering or botanical measurement') for k in KEYS}
++VIEWS={
++ 'ancistrocladus_heyneanus':((.28,.36,-.62),(.6,-.2,.35)),
++ 'artabotrys_hexapetalus':((.24,-.3,.60),(-.4,.25,.4)),
++ 'uncaria_guianensis':((.35,.3,-.14),(.55,.2,-.4)),
++ 'hugonia_mystax':((.30,-.35,.26),(-.6,.3,.35)),
++ 'gnetum_ula':((.35,.32,-.55),(.5,-.15,.4)),
++ 'entada_rheedii':((.28,-.35,.36),(-.45,.3,-.3)),
++ 'schnella_guianensis':((.42,.35,-.3),(.65,.15,.3)),
++ 'desmoncus_polyacanthos':((.35,-.3,.66),(-.5,.3,.35)),
++ 'calamus_rotang':((.25,.42,-.58),(.6,-.2,-.35)),
++ 'lygodium_japonicum':((.38,-.35,.21),(-.55,.3,.4)),
++ 'gloriosa_superba':((.30,.28,-.4),(.4,.2,-.35)),
++ 'cobaea_scandens':((.32,-.34,.56),(-.5,.2,.4)),
++ 'bignonia_capreolata':((.35,.3,-.6),(.6,-.15,.4)),
++ 'amphilophium_crucigerum':((.30,-.38,.47),(-.45,.2,-.3)),
++ 'dolichandra_unguis_cati':((.35,.32,-.45),(.5,.2,.45)),
++ 'mutisia_spinosa':((.30,-.3,.35),(-.5,.2,.4)),
++ 'smilax_aspera':((.40,.28,-.58),(.6,-.25,.35)),
++ 'cissus_sulcicaulis':((.32,-.4,.62),(-.6,.25,.4)),
++ 'serjania_caracasana':((.36,.35,-.48),(.5,.2,-.4)),
++ 'thinouia_scandens':((.28,-.32,.56),(-.45,.2,.35)),
++ 'hippocratea_volubilis':((.32,.40,-.35),(.6,-.2,.4)),
++ 'perianthomega_vellozoi':((.40,-.3,.44),(-.5,.2,-.4)),
++ 'omphalea_diandra':((.28,.35,-.6),(.6,.15,.4)),
++ 'mendoncia_coccinea':((.36,-.32,.55),(-.4,.2,.35)),
++ 'congea_tomentosa':((.32,.35,-.26),(.55,-.2,-.35)),
++ 'petrea_volubilis':((.38,-.4,.28),(-.55,.15,.4)),
++ 'bomarea_edulis':((.32,.38,-.54),(.5,.2,-.4)),
++ 'anredera_cordifolia':((.38,-.3,.57),(-.45,.3,.35)),
++ 'pereskia_aculeata':((.26,.40,-.48),(.6,-.15,.4)),
++ 'celastrus_scandens':((.32,-.35,.38),(-.5,.2,-.4)),
++ 'manettia_cordifolia':((.40,.35,-.57),(.55,.15,.4)),
++}
++
++def hook(b,points,color,radius=1):
++    p=np.asarray(points,dtype=float);smooth=[]
++    for j in range(len(p)-1):
++        p0,p1,p2,p3=p[max(0,j-1)],p[j],p[j+1],p[min(len(p)-1,j+2)]
++        for t in np.linspace(0,1,9,endpoint=False):
++            smooth.append(.5*((2*p1)+(-p0+p2)*t+(2*p0-5*p1+4*p2-p3)*t*t+(-p0+3*p1-3*p2+p3)*t*t*t))
++    smooth.append(p[-1]);b.tube(smooth,radius,color)
++
++def tendril(b,anchor,radius,color,turns=1.3,hand=1,thickness=.7):
++    x,y,z=anchor;points=[]
++    for u in np.linspace(0,1,90):
++        r=radius*(1-.76*u);angle=math.pi+hand*math.tau*turns*u
++        points.append((x+hand*radius+hand*r*math.cos(angle),y+r*math.sin(angle),z+3*u))
++    b.tube(points,thickness,color)
++
++def pads(b,origin,stem,disc,spread=15):
++    x,y,z=origin;joint=(x+8,y+4,z+2)
++    b.tube([origin,joint],.8,stem)
++    for offset in (-1,0,1):
++        tip=(x+spread,y+12+offset*7,z+4+abs(offset)*2)
++        b.tube([joint,((joint[0]+tip[0])*.5,tip[1]-5,tip[2]),tip],.50,stem)
++        b.ball(tip,(2.1,2.4,.7),disc)
++
++def details(b,k,a,organ,stem):
++    if k=='ancistrocladus_heyneanus':
++        hook(b,[(5,5,0),(15,10,2),(23,18,5),(22,28,6),(14,31,6),(9,26,6),(13,22,6)],organ,1.45)
++    elif k=='artabotrys_hexapetalus':
++        hook(b,[(2,2,0),(-3,10,1),(-12,14,3),(-22,12,4),(-23,4,5),(-18,0,5)],stem,1.7)
++    elif k=='uncaria_guianensis':
++        for side in (-1,1):hook(b,[(0,-10,0),(side*10,-15,3),(side*17,-12,5),(side*17,-4,6),(side*11,0,6),(side*8,-3,6)],stem,1.2)
++    elif k=='hugonia_mystax':
++        for side in (-1,1):
++            b.tube([(0,-4,0),(side*9,0,2),(side*12,3,4)],1.3,stem)
++            tendril(b,(side*12,3,4),6.2,organ,1.35,side,.95)
++    elif k=='desmoncus_polyacanthos':
++        hook(b,[(9,8,0),(20,15,3),(30,22,6),(34,30,8)],stem,.8)
++        for x,y,z in [(18,14,3),(24,19,5),(29,24,7)]:
++            for side in (-1,1):hook(b,[(x,y,z),(x+side*7,y-1,z+1),(x+side*8,y-6,z+2),(x+side*4,y-8,z+2)],organ,.75)
++    elif k=='calamus_rotang':
++        for y in (-20,-7,6,19):
++            x=-10 if y<0 else -8
++            for t in np.linspace(0,math.tau,7,endpoint=False):
++                p=(x+2*math.cos(t),y,2*math.sin(t))
++                hook(b,[p,(p[0]+5*math.cos(t),y-6,p[2]+5*math.sin(t))],organ,.45)
++    elif k=='lygodium_japonicum':
++        # A rachis, rather than an independent ornament, continues into the curl.
++        hook(b,[(0,20,0),(6,25,1),(11,28,4)],stem,.8)
++        tendril(b,(11,28,4),6,stem,1.1,1,.85)
++    elif k=='gloriosa_superba':
++        hook(b,[(19,-8,0),(23,-3,2),(24,5,4),(19,9,5),(15,6,5)],a,.8)
++    elif k=='cobaea_scandens':
++        for side in (-1,1):
++            hook(b,[(-5,18,0),(side*8,24,2),(side*14,27,4)],stem,.65)
++            tendril(b,(side*14,27,4),4,stem,1.2,side,.55)
++    elif k=='bignonia_capreolata':pads(b,(-8,-4,1),stem,a,19)
++    elif k=='amphilophium_crucigerum':pads(b,(2,22,0),stem,organ,14)
++    elif k=='dolichandra_unguis_cati':
++        joint=(2,0,4);b.tube([(-8,-3,1),joint],.85,stem)
++        for j in range(3):
++            x=8+j*6;y=7+j*3
++            hook(b,[joint,(x,y,5),(x+3,y+5,6),(x+7,y+3,7),(x+6,y-3,7)],stem,.9)
++    elif k=='mutisia_spinosa':
++        hook(b,[(-5,3,0),(-18,12,2),(-25,18,4),(-25,25,6),(-20,28,6)],stem,.8)
++    elif k=='smilax_aspera':
++        for side in (-1,1):
++            hook(b,[(3,7,0),(3+side*8,9,3)],stem,.55)
++            tendril(b,(3+side*8,9,3),4,stem,1.35,side,.65)
++    elif k=='cissus_sulcicaulis':
++        # Longitudinal ridges and divided adhesive tendril are spatially separated.
++        for offset in (-1.5,1.5):hook(b,[(-17+offset,-20,2.5),(-9+offset,0,2.5),(8+offset,23,2.5)],organ,.5)
++        pads(b,(-8,-4,0),organ,a,20)
++    elif k=='serjania_caracasana':
++        b.tube([(-8,-11,0),(-13,-7,3)],.65,stem)
++        tendril(b,(-13,-7,3),5,organ,1.6,-1,.6)
++    elif k=='thinouia_scandens':
++        for side in (-1,1):
++            b.tube([(0,6,0),(side*8,9,2)],.6,stem)
++            tendril(b,(side*8,9,2),4.8,organ,1.1,side,.65)
++    elif k=='hippocratea_volubilis':
++        hook(b,[(11,4,2),(22,8,3),(28,18,5),(24,28,8),(14,31,9),(8,25,9)],stem,1.8)
++    elif k=='perianthomega_vellozoi':
++        for side in (-1,1):
++            b.tube([(-3,-7,0),(side*8,-2,3)],1,stem)
++            tendril(b,(side*8,-2,3),5.3,stem,1.2,side,.9)
++    elif k=='pereskia_aculeata':
++        for x,y in [(-9,-4),(1,8),(10,16)]:
++            for side in (-1,1):hook(b,[(x,y,0),(x+side*5,y-2,3),(x+side*6,y-7,4),(x+side*3,y-9,4)],stem,.8)
++
++def geometry(spec,color,base_parts=None):
++    k=spec.key
++    if k not in COLORS:return base_parts
++    a,organ,stem=map(B.C,B.DATA[k][3:6]);b=B._Builder(color)
++    B._climber(b,k,a,organ,stem)
++    details(b,k,a,organ,stem)
++    angles,curvature=VIEWS[k]
++    return _copy_pose(organic_depth(b.finish(),curvature),angles)
+diff --git "a/history/47\354\260\250/source/src/core.py" "b/history/47\354\260\250/source/src/core.py"
+new file mode 100644
+index 0000000..d348451
+--- /dev/null
++++ "b/history/47\354\260\250/source/src/core.py"
+@@ -0,0 +1,264 @@
++"""외부 통신 없는 로컬 자료 읽기와 명시적 지침 적용."""
++from datetime import datetime, timezone
++import hashlib
++import json
++import os
++from pathlib import Path
++import sqlite3
++from contextlib import closing
++import stat
++import uuid
++
++MAX_TEXT_BYTES = 2 * 1024 * 1024
++BEGIN = b'<!-- CODEX-ORBIT:BEGIN -->'
++END = b'<!-- CODEX-ORBIT:END -->'
++
++
++def digest(raw):
++    return hashlib.sha256(raw).hexdigest()
++
++
++def read_jsonl_tail(path, max_bytes=MAX_TEXT_BYTES, max_records=500):
++    """물리적 LF만 나누며 잘린 앞/뒤 조각은 레코드로 해석하지 않습니다."""
++    path = Path(path)
++    if not path.exists():
++        return [], []
++    with path.open('rb') as handle:
++        size = handle.seek(0, os.SEEK_END)
++        start = max(0, size - max_bytes)
++        handle.seek(start)
++        raw = handle.read(max_bytes)
++    problems = []
++    if start:
++        problems.append(f'앞부분 생략: 전체 {size}바이트, 최대 {max_bytes}바이트 읽음')
++        prefix, separator, remainder = raw.partition(b'\n')
++        start += len(prefix) + len(separator)
++        raw = remainder
++    pieces = raw.split(b'\n')
++    pieces.pop()  # 마지막 LF 뒤 조각 또는 미완성 레코드는 기다립니다.
++    rows = []
++    offset = start
++    for number, piece in enumerate(pieces):
++        if not piece:
++            offset += 1
++            continue
++        try:
++            row = json.loads(piece.decode('utf-8'))
++            if not isinstance(row, dict):
++                raise ValueError('JSON 객체가 아닙니다.')
++            rows.append(row)
++        except (UnicodeError, ValueError) as error:
++            # 조회 범위가 달라져도 같은 손상인지 식별하며 원문은 기록하지 않습니다.
++            problems.append(f'읽은 범위의 레코드 {number + 1}: {error} '
++                            f'[byte={offset}; sha256={digest(piece)}]')
++        offset += len(piece) + 1
++    return rows[-max_records:], problems[:50]
++
++
++def session_titles(path):
++    rows, _ = read_jsonl_tail(path, max_records=10000)
++    return {r['id']: r['thread_name'][:500] for r in rows
++            if isinstance(r.get('id'), str) and isinstance(r.get('thread_name'), str)
++            and r['thread_name'].strip()}
++
++
++def title_catalog(index_path, cache_path):
++    """공식 앱에서 확인해 저장한 제목과 로컬 색인의 출처를 보존합니다."""
++    rows, _ = read_jsonl_tail(index_path, max_records=10000)
++    result = {r['id']: {'title': r['thread_name'], 'source': '로컬 session_index.jsonl',
++                       'checked_at': r.get('updated_at', '확인 시각 미기록')}
++              for r in rows if isinstance(r.get('id'), str) and isinstance(r.get('thread_name'), str)
++              and r['thread_name'].strip() and len(r['thread_name']) <= 2000}
++    if Path(cache_path).exists():
++        try:
++            cache = json.loads(read_text_strict(cache_path))
++        except (OSError, ValueError, UnicodeError):
++            cache = {'titles': {}}
++        if not isinstance(cache, dict) or not isinstance(cache.get('titles'), dict):
++            cache = {'titles': {}}
++        for sid, title in cache['titles'].items():
++            if isinstance(sid, str) and isinstance(title, str) and title.strip() and len(title) <= 2000:
++                checked_at = cache.get('checked_at') or cache.get('observed_at') or '확인 시각 미기록'
++                # 두 출처 모두 시각이 확인될 때만 최신 제목을 우선합니다.
++                def confirmed_time(value):
++                    try:
++                        parsed = datetime.fromisoformat(str(value).replace('Z', '+00:00'))
++                        return parsed if parsed.tzinfo is not None else None
++                    except ValueError:
++                        return None
++                cached_time = confirmed_time(checked_at)
++                indexed_time = confirmed_time(result.get(sid, {}).get('checked_at'))
++                if cached_time is not None and indexed_time is not None and indexed_time > cached_time:
++                    continue
++                result[sid] = {'title': title, 'source': str(cache.get('source', '출처 미기록')) + ' 확인 캐시',
++                               'checked_at': checked_at}
++    # Codex의 표시 이름은 JSONL 색인이 손상되거나 갱신되지 않아도 DB에 남습니다.
++    # 읽기 전용으로 현재 DB를 열며 사용자 첫 메시지를 제목으로 합성하지 않습니다.
++    databases = sorted(Path(index_path).parent.glob('state_*.sqlite'),
++                       key=lambda p: int(p.stem.split('_')[-1]) if p.stem.split('_')[-1].isdigit() else -1,
++                       reverse=True)
++    if databases:
++        try:
++            with closing(sqlite3.connect(databases[0].resolve().as_uri() + '?mode=ro', uri=True, timeout=.2)) as connection:
++                columns = {row[1] for row in connection.execute('PRAGMA table_info(threads)')}
++                label_columns = {'name'} if 'name' in columns else {'title'}
++                label_column = 'name' if 'name' in columns else 'title'
++                if {'name', 'title'} <= columns:
++                    label_columns = {'name', 'title'}
++                    label_column = "CASE WHEN trim(coalesce(name,'')) <> '' THEN name ELSE title END"
++                if {'id', 'updated_at'} | label_columns <= columns:
++                    for sid, name, updated in connection.execute(
++                            f"SELECT id,{label_column},updated_at FROM threads WHERE {label_column} IS NOT NULL AND trim({label_column}) <> ''"):
++                        if isinstance(sid, str) and isinstance(name, str) and len(name) <= 2000:
++                            result[sid] = {'title': name, 'source': '로컬 Codex DB 표시 이름',
++                                           'checked_at': datetime.fromtimestamp(updated, timezone.utc).isoformat()
++                                           if isinstance(updated, (int, float)) else '확인 시각 미기록'}
++        except (sqlite3.Error, OSError, ValueError, OverflowError):
++            pass  # 기존 색인·캐시가 있으면 그대로 사용하고 다음 주기에 다시 조회합니다.
++    return result
++
++
++def resolve_title(event, catalog):
++    """자식 작업은 실제 부모 채팅 제목과 작업명을 분리합니다."""
++    value = dict(event)
++    sid = event.get('parent') or event.get('target')
++    entry = catalog.get(sid)
++    if entry:
++        value.update(chat_name=entry['title'], title_target=sid,
++                     title_source=entry['source'], title_checked_at=entry['checked_at'])
++    elif not value.get('chat_name') or value.get('chat_name') == value.get('target'):
++        value.update(chat_name='채팅 제목 확인 불가', title_target=sid, title_source='확인 불가')
++    value['task_name'] = event.get('task_name') or str(event.get('agent_path') or '').rsplit('/', 1)[-1] or '현재 채팅'
++    return value
++
++
++def clamp_position(position, screens, size=140):
++    for x, y, width, height in screens:
++        if x <= position[0] and y <= position[1] and position[0] + size <= x + width and position[1] + size <= y + height:
++            return tuple(position)
++    if not screens:
++        return (24, 24)
++    x, y, _, _ = screens[0]
++    return (x + 24, y + 24)
++
++
++def safe_path(path):
++    """적용 파일과 모든 기존 조상 경로의 링크/재분석 지점을 거부합니다."""
++    path = Path(os.path.abspath(path))
++    for part in [path, *path.parents]:
++        try:
++            info = part.lstat()
++        except FileNotFoundError:
++            continue
++        if stat.S_ISLNK(info.st_mode) or getattr(info, 'st_file_attributes', 0) & 0x400:
++            raise ValueError('링크 또는 재분석 경로에는 적용할 수 없습니다: ' + str(part))
++    return path
++
++
++def read_text_strict(path):
++    path = Path(path)
++    if path.stat().st_size > MAX_TEXT_BYTES:
++        raise ValueError('문서가 2 MiB 상한을 초과했습니다.')
++    return path.read_bytes().decode('utf-8-sig')
++
++
++class InstructionStore:
++    def __init__(self, data_dir):
++        self.data_dir = Path(data_dir)
++
++    def _target(self, target):
++        target = safe_path(target)
++        if target.name.lower() != 'agents.md':
++            raise ValueError('적용 대상은 AGENTS.md 파일이어야 합니다.')
++        if not target.parent.is_dir():
++            raise ValueError('대상 폴더가 존재하지 않습니다.')
++        if target.exists() and (not target.is_file() or target.stat().st_size > MAX_TEXT_BYTES):
++            raise ValueError('대상은 2 MiB 이하의 일반 파일이어야 합니다.')
++        return target
++
++    def preview(self, target, content):
++        target = self._target(target)
++        added = content.encode('utf-8')
++        if not content.strip() or len(added) > MAX_TEXT_BYTES:
++            raise ValueError('빈 지침 또는 2 MiB 초과 지침은 적용할 수 없습니다.')
++        if BEGIN in added or END in added:
++            raise ValueError('지침 내용에 앱 관리구역 표식을 넣을 수 없습니다.')
++        existed = target.exists()
++        original = target.read_bytes() if existed else b''
++        original.decode('utf-8-sig')
++        block = BEGIN + b'\n' + added.rstrip(b'\r\n') + b'\n' + END
++        if BEGIN in original or END in original:
++            if original.count(BEGIN) != 1 or original.count(END) != 1 or original.index(BEGIN) >= original.index(END):
++                raise ValueError('기존 관리구역 표식이 손상되었거나 중복되었습니다.')
++            start = original.index(BEGIN)
++            finish = original.index(END) + len(END)
++            result = original[:start] + block + original[finish:]
++        else:
++            result = original + (b'\n' if original and not original.endswith(b'\n') else b'') + block + b'\n'
++        if len(result) > MAX_TEXT_BYTES:
++            raise ValueError('적용 결과가 2 MiB 상한을 초과합니다.')
++        return {'target': str(target), 'before_hash': digest(original), 'existed': existed,
++                'original': original, 'applied_bytes': result, 'after_hash': digest(result)}
++
++    def _unchanged(self, target, existed, expected):
++        target = self._target(target)
++        if target.exists() != existed or digest(target.read_bytes() if existed else b'') != expected:
++            raise ValueError('대상 파일이 미리보기/적용 이후 변경되었습니다. 새 미리보기가 필요합니다.')
++        return target
++
++    def _replace(self, target, raw, existed, expected):
++        temp = target.parent / ('.codex-orbit-' + uuid.uuid4().hex + '.tmp')
++        try:
++            with temp.open('xb') as handle:
++                handle.write(raw)
++                handle.flush()
++                os.fsync(handle.fileno())
++            self._unchanged(target, existed, expected)
++            if existed:
++                os.chmod(temp, stat.S_IMODE(target.stat().st_mode))
++            os.replace(temp, target)
++        finally:
++            temp.unlink(missing_ok=True)
++
++    def apply(self, plan):
++        target = self._unchanged(plan['target'], plan['existed'], plan['before_hash'])
++        if digest(plan['original']) != plan['before_hash'] or digest(plan['applied_bytes']) != plan['after_hash']:
++            raise ValueError('미리보기 데이터가 변경되었습니다.')
++        backup_dir = safe_path(self.data_dir / 'backups')
++        backup_dir.mkdir(parents=True, exist_ok=True)
++        backup = backup_dir / (uuid.uuid4().hex + '.bin')
++        with backup.open('xb') as handle:
++            handle.write(plan['original'])
++            handle.flush()
++            os.fsync(handle.fileno())
++        receipt = {key: value for key, value in plan.items() if key != 'original'}
++        receipt['backup'] = str(backup)
++        # 쓰기 실패 시에도 원문 백업은 남기며 적용 성공이라고 기록하지 않습니다.
++        self._replace(target, plan['applied_bytes'], plan['existed'], plan['before_hash'])
++        manifest = {key: value for key, value in receipt.items() if key != 'applied_bytes'}
++        (backup.with_suffix('.json')).write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding='utf-8')
++        return receipt
++
++    def restore(self, receipt):
++        target = self._unchanged(receipt['target'], True, receipt['after_hash'])
++        backup = safe_path(receipt['backup'])
++        if backup.parent != safe_path(self.data_dir / 'backups') or not backup.is_file() or backup.stat().st_size > MAX_TEXT_BYTES:
++            raise ValueError('유효한 앱 원문 백업이 아닙니다.')
++        raw = backup.read_bytes()
++        if digest(raw) != receipt['before_hash']:
++            raise ValueError('백업 해시가 일치하지 않습니다.')
++        if receipt['existed']:
++            self._replace(target, raw, True, receipt['after_hash'])
++        else:
++            self._unchanged(target, True, receipt['after_hash'])
++            target.unlink()
++
++    def receipts(self):
++        directory = self.data_dir / 'backups'
++        if not directory.is_dir():
++            return []
++        result = []
++        for path in sorted(directory.glob('*.json'), key=lambda p: p.stat().st_mtime, reverse=True)[:100]:
++            if path.stat().st_size <= 10000:
++                result.append(json.loads(path.read_text(encoding='utf-8')))
++        return result
+diff --git "a/history/47\354\260\250/source/src/culture_source46.py" "b/history/47\354\260\250/source/src/culture_source46.py"
+new file mode 100644
+index 0000000..aa4f5ca
+--- /dev/null
++++ "b/history/47\354\260\250/source/src/culture_source46.py"
+@@ -0,0 +1,20 @@
++"""Keep the depicted sculpture's authorship separate from authored pixel meshes."""
++import decade_objects_b07_46 as base
++
++COLORS={k:base.COLORS[k] for k,v in base.DATA.items() if v[1]=='sculptures'}
++SOURCE_INFO={k:{
++    'source':'원작 이름을 명시한 자체 저해상도 픽셀 해석',
++    'license':'자체 메시·렌더 코드: 프로젝트 라이선스. 묘사한 원작의 권리는 별도.',
++    'depicted_work':base.DATA[k][0],
++    'attribution':'Depicted work: '+base.DATA[k][0]+'; pixel interpretation: Codex Orbit.',
++    'geometry_origin':'Hand-authored simplified meshes; no museum scan imported.',
++    'original_work_rights':'Not represented as project-owned or uniformly public domain.'
++} for k in COLORS}
++
++def geometry(spec,color,base_parts=None):
++    return base.geometry(spec,color,base_parts) if spec.key in COLORS else base_parts
++
++# Original artwork reference inventory; geometry is unchanged.
++ORIGINAL_ATTRIBUTION={'willendorf_venus': {'original_title': 'Venus of Willendorf / Venus von Willendorf', 'original_artist': '작자 미상 (Unknown prehistoric maker)', 'source_url': 'https://objects.nhm.at/NHMW-PRAE-44686', 'source_authority': 'Naturhistorisches Museum Wien', 'interpretation_note': '프로젝트에서 직접 작성한 저해상도 절차형 3D 해석. 원작 사진·텍스처·3D 스캔·배포 메시를 다운로드하거나 삽입하지 않았으며, 박물관 또는 작가가 승인한 복제물이라는 뜻이 아님.', 'specific_scope_note': '현존 소형 석상의 신체 양감과 머리 표면을 축약. 박물관이 제공하는 3D 스캔을 사용하지 않음.', 'original_artwork_rights': {'status': 'not_cleared_by_this_record', 'public_domain_claim': False, 'redistribution_permission_claim': False, 'project_license_covers_original': False, 'note': '이 항목은 원작명·작가·참조 출처를 밝히는 기록이며 원작 이용 허가나 저작권 소멸의 확인이 아님. 프로젝트 코드·자체 메시의 라이선스 표시는 묘사한 원작의 권리까지 포함하거나 재허락하지 않음. 저해상도·자체 제작이라는 이유만으로 원작 권리 문제가 해소됐다고 주장하지 않음.'}}, 'venus_de_milo': {'original_title': 'Aphrodite, known as the Venus de Milo', 'original_artist': '작자 미상 (Unknown Hellenistic Greek sculptor; 이 기록에서 특정 작가 귀속을 확정하지 않음)', 'source_url': 'https://www.louvre.fr/en/explore/the-palace/ideal-greek-beauty', 'source_authority': 'Musée du Louvre', 'interpretation_note': '프로젝트에서 직접 작성한 저해상도 절차형 3D 해석. 원작 사진·텍스처·3D 스캔·배포 메시를 다운로드하거나 삽입하지 않았으며, 박물관 또는 작가가 승인한 복제물이라는 뜻이 아님.', 'specific_scope_note': '팔 없는 상체와 드레이퍼리의 대표 윤곽을 해석. 실물 복원·정밀 복제나 특정 작가 귀속의 확정이 아님.', 'original_artwork_rights': {'status': 'not_cleared_by_this_record', 'public_domain_claim': False, 'redistribution_permission_claim': False, 'project_license_covers_original': False, 'note': '이 항목은 원작명·작가·참조 출처를 밝히는 기록이며 원작 이용 허가나 저작권 소멸의 확인이 아님. 프로젝트 코드·자체 메시의 라이선스 표시는 묘사한 원작의 권리까지 포함하거나 재허락하지 않음. 저해상도·자체 제작이라는 이유만으로 원작 권리 문제가 해소됐다고 주장하지 않음.'}}, 'winged_victory_samothrace': {'original_title': 'Winged Victory of Samothrace / Niké de Samothrace', 'original_artist': '작자 미상 (Unknown Hellenistic Greek sculptor)', 'source_url': 'https://www.louvre.fr/en/explore/visitor-trails/the-louvre-s-masterpieces/an-uplifting-sight', 'source_authority': 'Musée du Louvre', 'interpretation_note': '프로젝트에서 직접 작성한 저해상도 절차형 3D 해석. 원작 사진·텍스처·3D 스캔·배포 메시를 다운로드하거나 삽입하지 않았으며, 박물관 또는 작가가 승인한 복제물이라는 뜻이 아님.', 'specific_scope_note': '날개·앞으로 기운 몸·배 선수의 관계를 축약. 전시용 복원부를 포함한 실물의 치수 복제가 아님.', 'original_artwork_rights': {'status': 'not_cleared_by_this_record', 'public_domain_claim': False, 'redistribution_permission_claim': False, 'project_license_covers_original': False, 'note': '이 항목은 원작명·작가·참조 출처를 밝히는 기록이며 원작 이용 허가나 저작권 소멸의 확인이 아님. 프로젝트 코드·자체 메시의 라이선스 표시는 묘사한 원작의 권리까지 포함하거나 재허락하지 않음. 저해상도·자체 제작이라는 이유만으로 원작 권리 문제가 해소됐다고 주장하지 않음.'}}, 'discobolus': {'original_title': 'Discobolus / Discus Thrower', 'original_artist': 'Myron (고대 그리스 원형); 현존 로마시대 사본의 제작자는 미상', 'source_url': 'https://www.classics.cam.ac.uk/museum/collections/collection-videos-1/discobolus', 'source_authority': 'University of Cambridge, Museum of Classical Archaeology', 'interpretation_note': '프로젝트에서 직접 작성한 저해상도 절차형 3D 해석. 원작 사진·텍스처·3D 스캔·배포 메시를 다운로드하거나 삽입하지 않았으며, 박물관 또는 작가가 승인한 복제물이라는 뜻이 아님.', 'specific_scope_note': '원반 투척 동작의 유형을 해석. 출처의 Townley Discobolus는 서기 2세기 사본이며, 특정 사본의 복원된 머리 방향이나 치수를 그대로 복제한 메시가 아님.', 'original_artwork_rights': {'status': 'not_cleared_by_this_record', 'public_domain_claim': False, 'redistribution_permission_claim': False, 'project_license_covers_original': False, 'note': '이 항목은 원작명·작가·참조 출처를 밝히는 기록이며 원작 이용 허가나 저작권 소멸의 확인이 아님. 프로젝트 코드·자체 메시의 라이선스 표시는 묘사한 원작의 권리까지 포함하거나 재허락하지 않음. 저해상도·자체 제작이라는 이유만으로 원작 권리 문제가 해소됐다고 주장하지 않음.'}}, 'rodin_thinker': {'original_title': 'Le Penseur / The Thinker', 'original_artist': 'Auguste Rodin', 'source_url': 'https://www.musee-rodin.fr/en/musee/collections/oeuvres/penseur-meudon', 'source_authority': 'Musée Rodin', 'interpretation_note': '프로젝트에서 직접 작성한 저해상도 절차형 3D 해석. 원작 사진·텍스처·3D 스캔·배포 메시를 다운로드하거나 삽입하지 않았으며, 박물관 또는 작가가 승인한 복제물이라는 뜻이 아님.', 'specific_scope_note': '여러 크기와 주조본이 있는 작품의 앉은 자세를 해석. 특정 주조본의 정밀 복제·인증본이 아님.', 'original_artwork_rights': {'status': 'not_cleared_by_this_record', 'public_domain_claim': False, 'redistribution_permission_claim': False, 'project_license_covers_original': False, 'note': '이 항목은 원작명·작가·참조 출처를 밝히는 기록이며 원작 이용 허가나 저작권 소멸의 확인이 아님. 프로젝트 코드·자체 메시의 라이선스 표시는 묘사한 원작의 권리까지 포함하거나 재허락하지 않음. 저해상도·자체 제작이라는 이유만으로 원작 권리 문제가 해소됐다고 주장하지 않음.'}}, 'boccioni_unique_forms': {'original_title': 'Forme uniche della continuità nello spazio / Unique Forms of Continuity in Space', 'original_artist': 'Umberto Boccioni', 'source_url': 'https://www.moma.org/collection/works/81179', 'source_authority': 'The Museum of Modern Art', 'interpretation_note': '프로젝트에서 직접 작성한 저해상도 절차형 3D 해석. 원작 사진·텍스처·3D 스캔·배포 메시를 다운로드하거나 삽입하지 않았으며, 박물관 또는 작가가 승인한 복제물이라는 뜻이 아님.', 'specific_scope_note': '1913년 작품과 후대 청동 주조본의 보행 양감·벌어진 면을 축약. 원형과 특정 주조본의 제작 시점을 동일시하지 않음.', 'original_artwork_rights': {'status': 'not_cleared_by_this_record', 'public_domain_claim': False, 'redistribution_permission_claim': False, 'project_license_covers_original': False, 'note': '이 항목은 원작명·작가·참조 출처를 밝히는 기록이며 원작 이용 허가나 저작권 소멸의 확인이 아님. 프로젝트 코드·자체 메시의 라이선스 표시는 묘사한 원작의 권리까지 포함하거나 재허락하지 않음. 저해상도·자체 제작이라는 이유만으로 원작 권리 문제가 해소됐다고 주장하지 않음.'}}, 'brancusi_bird_in_space': {'original_title': "L'Oiseau dans l'espace / Bird in Space", 'original_artist': 'Constantin Brâncuși', 'source_url': 'https://www.moma.org/collection/works/81503', 'source_authority': 'The Museum of Modern Art', 'interpretation_note': '프로젝트에서 직접 작성한 저해상도 절차형 3D 해석. 원작 사진·텍스처

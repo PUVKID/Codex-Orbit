@@ -1,0 +1,1001 @@
+e*j*3,-15+j*.6,0),(side*(j*3+4),-10+j*.6,(-1)**j*3),1.3,c,c)
++ else:
++  leaf(b,(0,-19,0),(-15,-9,2),4,c,c,lobes=3 if style=='lobed' else 0);leaf(b,(0,-11,0),(12,-4,-1),3,c,c,lobes=3 if style=='lobed' else 0)
++NOTES={}
++def funnel(b,r,h,a,i,n=5,flare=1):
++ vs=[];nu=65;ny=24
++ for j,t in enumerate(np.linspace(0,1,ny)):
++  rr=1+(r-1)*t**1.5
++  for ang in np.linspace(0,math.tau,nu):
++   rim=1+.08*t**5*math.cos(n*ang);y=h*t+flare*math.cos(n*ang)*t**8;vs.append((rr*rim*math.cos(ang),y,rr*rim*math.sin(ang)))
++ ix=[v for j in range(ny-1) for u in range(nu-1) for v in (j*nu+u,j*nu+u+1,(j+1)*nu+u,j*nu+u+1,(j+1)*nu+u+1,(j+1)*nu+u)];b.mesh(vs,ix,a)
++ for j in range(n):
++  ang=j*math.tau/n;b.tube([(0,0,0),((r*.35)*math.cos(ang),h*.6,(r*.35)*math.sin(ang)),(r*math.cos(ang),h+flare,r*math.sin(ang))],.22,i)
++ b.ball((0,1,0),(1.4,.6,1.4),i)
++def geometry(spec,color,base_parts=None):
++ k=spec.key
++ if k not in COLORS:return base_parts
++ b=_Builder(color);a,i,g=[C(q) for q in PALETTES[k]]
++ if k=='rose':
++  stalk(b,[(0,-25,0),(-2,-10,0),(0,3,0)],g,.8)
++  for y,side in [(-18,-1),(-8,1)]:
++   stalk(b,[(0,y,0),(side*7,y+2,0)],g,.35)
++   for j in range(3):leaf(b,(side*(2+j*2),y+j,0),(side*(7+j*3),y+5+j,(-1)**j*3),2,g,g,lobes=5)
++   b.mesh([(0,y,0),(4*side,y+1,0),(0,y+2,0)],[0,1,2],BARK)
++  q=_Builder(a);sepals(q,5,7,g)
++  for n,L,w,cup,r0,off in [(7,12,5,3,1,0),(9,8,4,7,1,.5),(7,5,2.6,9,1,1.1),(4,3,1.5,11,.3,1.8)]:
++   for j in range(n):petal(q,j*math.tau/n+off,L,w,a if L>5 else i,r0,cup,1.5,.3,0,False,rim=i if L>8 else None)
++  place(b,q,(0,4,0),(.65,0,.2))
++ elif k=='tulip':
++  stalk(b,[(0,-25,0),(3,-11,0),(0,2,0)],g,.85);leaf(b,(0,-24,0),(-17,6,2),5,g,W);leaf(b,(1,-17,0),(17,13,-5),4,g,W)
++  q=_Builder(a)
++  for j in range(3):petal(q,j*math.tau/3,14,5,a,.5,18,.5,0,0,False,rim=i)
++  for j in range(3):petal(q,j*math.tau/3+.8,12,4,i,.7,16,.7)
++  place(b,q,(0,1,0),(.2,0,-.2))
++ elif k=='daffodil':
++  stalk(b,[(-2,-25,0),(0,-5,0),(9,7,0)],g,.6)
++  for x in (-8,5):leaf(b,(0,-24,0),(x,10,-4),1,g,W)
++  q=_Builder(a)
++  for j in range(6):petal(q,j*math.tau/6,12,3.2,a,2,0,1,.3,0,True,rim=W)
++  q.profile([(0,0),(2,0),(3,3),(4,8),(6,10),(5,11),(3,7),(2,2),(0,2)],color=i)
++  q.tube([(6*math.cos(t),10.5+.5*math.cos(10*t),6*math.sin(t)) for t in np.linspace(0,math.tau,100)],.35,i,True);stamen(q,6,1.8,8,POLLEN,D)
++  place(b,q,(8,7,0),(1.05,0,-.25))
++ elif k=='lily':
++  stalk(b,[(0,-25,0),(0,-2,0),(-8,12,0)],g,.7)
++  for j in range(6):leaf(b,(0,-22+j*4,0),((-1)**j*11,-15+j*4,3),1.5,g,g)
++  q=_Builder(a)
++  for j in range(6):
++   petal(q,j*math.tau/6,18,4.2,a,1,-5,7,.3,0,True,rim=i)
++   for n in range(4):t=j*math.tau/6;x=(5+n*1.4)*math.sin(t);z=(5+n*1.4)*math.cos(t);q.ball((x,3,z),(.3,.15,.3),i)
++  for j in range(6):t=j*math.tau/6;q.tube([(0,1,0),(4*math.cos(t),7,4*math.sin(t)),(7*math.cos(t),12,7*math.sin(t))],.18,g);q.ball((7*math.cos(t),12,7*math.sin(t)),(.7,.4,1.6),C('A46B38'))
++  place(b,q,(-8,12,0),(.9,0,-.35));bud(b,(12,3,-3),(3,6,3),g,i)
++ elif k=='lotus':
++  stalk(b,[(0,-24,0),(0,-6,0),(0,7,0)],g,.8)
++  # Side view shows a broad tiered bowl and a flat perforated seed receptacle.
++  q=_Builder(a)
++  for n,L,w,cup,r0,off in [(10,17,5,-1,2,0),(9,13,4.5,3,2,.4),(7,8,3,7,2,.8)]:
++   for j in range(n):petal(q,j*math.tau/n+off,L,w,a if L>10 else i,r0,cup,3,.2,0,True,rim=i)
++  q.profile([(0,2),(3,2),(4,6),(4,7),(0,7)],color=POLLEN)
++  for j in range(7):t=j*2.4;q.ball((2.5*math.cos(t),7.2,2.5*math.sin(t)),(.45,.15,.45),D)
++  stamen(q,22,5,6,POLLEN,POLLEN);place(b,q,(0,7,0),(.3,0,.15))
++  stalk(b,[(0,-24,0),(-17,-5,-4)],g,.7);q=_Builder(g)
++  for j in range(9):petal(q,j*math.tau/9,12,4.8,g,0,-1,.2,0,0,True,rim=None)
++  place(b,q,(-17,-5,-4),(.8,0,-.2))
++ elif k=='cherry':
++  stalk(b,[(-28,-12,0),(-9,-2,0),(12,5,1),(27,9,0)],BARK,1)
++  for j in range(3):
++   x=-16+j*16
++   for n in range(2):
++    p=(x+n*6,4+j*3,5+n*5);stalk(b,[(x,-5+j*4,0),p],BARK,.3);q=_Builder(a)
++    for z in range(5):petal(q,z*math.tau/5,5.6,2.7,a,.5,.3,.5,.1,1.4,False,rim=i)
++    stamen(q,12,1.3,2,POLLEN,i);place(b,q,p,(.8,0,.2*n))
++  leaf(b,(19,6,0),(28,12,-2),2.7,C('AA826C'),g)
++ elif k=='plum':
++  stalk(b,[(-13,-27,0),(-7,-7,0),(2,10,0),(9,27,0)],BARK,1.1);stalk(b,[(-6,-7,0),(17,6,0),(25,15,0)],BARK,.65)
++  for p,sc in [((-9,-11,2),1.2),((1,8,2),1),((11,23,2),.7),((21,12,3),.8)]:
++   q=_Builder(a)
++   for j in range(5):petal(q,j*math.tau/5,6.5,3.4,a,.3,1.5,.5,.2,0,False,rim=i)
++   stamen(q,18,1.5,4,POLLEN,POLLEN);place(b,q,p,(.9,0,.25),sc)
++  bud(b,(-1,-1,2),(2,2,2),g,a);bud(b,(5,17,-1),(1.5,2,1.5),g,a)
++ elif k=='camellia':
++  stalk(b,[(-22,-22,0),(-3,-8,0),(12,13,0)],BARK,1.1)
++  for p,end,w in [((-8,-11,0),(-25,-4,3),5),((-4,-6,0),(16,-6,-4),5),((7,6,0),(23,18,-1),4)]:leaf(b,p,end,w,g,W,lobes=8)
++  q=_Builder(a)
++  for n,L,w,off,cup in [(8,13,5,0,1),(6,8,4,.5,3)]:
++   for j in range(n):petal(q,j*math.tau/n+off,L,w,a,1,cup,1.2,.3,0,False,rim=i if L<10 else None)
++  stamen(q,35,3.8,5.5,POLLEN,POLLEN);place(b,q,(-4,2,5),(.9,0,-.2));bud(b,(15,16,0),(4,4,4),g,a)
++ elif k=='magnolia':
++  stalk(b,[(-14,-25,0),(-2,-10,0),(3,2,0)],BARK,1.4);stalk(b,[(-6,-15,0),(15,-6,0),(21,2,0)],BARK,.7)
++  q=_Builder(a)
++  for j in range(9):petal(q,j*math.tau/9,18,5,a,.7,14-j%3*3,2,.2,0,False,rim=i)
++  q.profile([(0,0),(1.5,0),(2,6),(0,9)],color=C('B19A65'));place(b,q,(3,2,0),(.25,0,-.25))
++  bud(b,(21,3,0),(3,6,3),C('A29474'),a)
++ elif k=='hibiscus':
++  stalk(b,[(0,-24,0),(-2,-8,0),(0,4,0)],g,.7);stemleaves(b,g,'lobed')
++  q=_Builder(a)
++  for j in range(5):petal(q,j*math.tau/5,16,7,a,1,1.2,2.3,1.2,0,False,rim=i)
++  q.ball((0,1,0),(3,.6,3),C('8F3B74'));q.tube([(0,0,0),(2,9,1),(4,17,1)],.6,i)
++  for j in range(16):t=j*2.4;q.ball((3+1.8*math.cos(t),10+j%6,1+1.8*math.sin(t)),(.45,.35,.45),POLLEN)
++  for j in range(5):t=j*math.tau/5;q.ball((4+1.6*math.cos(t),18,1+1.6*math.sin(t)),(.65,.45,.65),C('C14E6B'))
++  place(b,q,(0,5,0),(.85,0,.25))
++ elif k=='sunflower':
++  stalk(b,[(0,-25,0),(1,-8,0),(0,6,0)],g,1.1);leaf(b,(0,-19,0),(-20,-8,0),6,g,W,lobes=6);leaf(b,(0,-11,0),(18,0,-3),5,g,W,lobes=6)
++  q=_Builder(a)
++  for j in range(26):petal(q,j*math.tau/26,10,2,a,8.5,-.8,1,.25,0,True,rim=i)
++  seeddisc(q,9.5,C('543B39'),C('A57440'),210);q.ring((0,1,0),8.5,.3,i);place(b,q,(0,7,0),(1.0,0,-.25))
++ elif k=='daisy':
++  stalk(b,[(0,-22,0),(0,-4,0),(0,7,0)],g,.6)
++  for j in range(6):t=j*2.4;leaf(b,(0,-22,0),(13*math.cos(t),-16,10*math.sin(t)),3.2,g,W,lobes=3)
++  q=_Builder(a);rayhead(q,18,12,1.8,a,a,POLLEN,3.4,0,.1,.2);q.ball((0,1,0),(3.2,1.6,3.2),i);place(b,q,(0,7,0),(.85,0,.25))
++  stalk(b,[(0,-20,0),(14,-10,0),(17,-3,0)],g,.4);bud(b,(17,-2,0),(2.3,3,2.3),g,a)
++ elif k=='cosmos':
++  stalk(b,[(-3,-25,0),(0,-7,0),(-6,9,0)],g,.45);stalk(b,[(0,-8,0),(19,8,0)],g,.4)
++  for j in range(5):
++   y=-22+j*4
++   for side in (-1,1):
++    stalk(b,[(0,y,0),(side*11,y+5,0)],g,.2)
++    for n in range(4):leaf(b,(side*n*2.5,y+n,0),(side*(n*2.5+5),y+n+4,(-1)**n*3),.25,g,g)
++  for p,sc,rot in [((-6,10,0),1,(.9,0,-.15)),((19,8,0),.55,(1.5,0,.3))]:
++   q=_Builder(a)
++   for j in range(8):petal(q,j*math.tau/8,12,4,a,1,0,1,.2,1.4,False,rim=i)
++   seeddisc(q,2,POLLEN,POLLEN,25);place(b,q,p,rot,sc)
++ elif k=='chrysanthemum':
++  stalk(b,[(0,-24,0),(0,-7,0),(1,7,0)],g,.7);stemleaves(b,g,'lobed')
++  q=_Builder(a)
++  # Long curling tubular florets give a spider-like chrysanthemum profile.
++  for j in range(95):
++   t=j*2.4;r=6+(j%5)*2.2;end=(r*math.cos(t),j%3*1.5,r*math.sin(t));q.tube([(0,2,0),(end[0]*.65,7,end[2]*.65),(end[0],2,end[2]),(end[0]*1.12,4,end[2]*1.12)],.38,a if j%3 else i)
++  place(b,q,(0,7,0),(.8,0,.3));bud(b,(15,-4,0),(3,3,3),g,a)
++ elif k=='gerbera':
++  stalk(b,[(0,-26,0),(1,-9,0),(2,8,0)],g,.75)
++  for j in range(4):t=j*2.4;leaf(b,(0,-25,0),(18*math.cos(t),-12,14*math.sin(t)),4,g,W,lobes=5)
++  q=_Builder(a)
++  for n,L,r,off in [(36,15,5.5,0),(30,9,5,.08)]:
++   for j in range(n):petal(q,j*math.tau/n+off,L,.85,a,r,-.2,1,.1,.3,False,rim=i)
++  seeddisc(q,5.8,C('59313F'),C('A96D4D'),95);q.ring((0,1,0),4.5,.3,POLLEN);place(b,q,(2,8,0),(.65,0,-.35))
++ elif k=='dahlia':
++  stalk(b,[(0,-25,0),(0,-7,0),(0,7,0)],g,.8);stemleaves(b,g,'pinnate')
++  q=_Builder(a)
++  for row,(n,L,r,cup) in enumerate([(24,14,3,-1),(22,11,2,2),(18,8,1.5,4),(14,5,1,6)]):
++   for j in range(n):petal(q,j*math.tau/n+row*.15,L,1.6,a if row%2==0 else i,r,cup,2,.15,0,True,rim=None)
++  place(b,q,(0,7,0),(.9,0,-.2))
++ elif k=='zinnia':
++  stalk(b,[(0,-24,0),(0,-8,0),(0,5,0)],g,.8);leaf(b,(0,-20,0),(-15,-8,0),5,g,W);leaf(b,(0,-12,0),(15,-1,0),4,g,W)
++  q=_Builder(a)
++  for row,(n,L,r,cup) in enumerate([(18,12,3,0),(16,9,2.5,3),(12,6,2,6)]):
++   for j in range(n):petal(q,j*math.tau/n+row*.2,L,2.3,a if row<2 else i,r,cup,.5,.1,.6,False,rim=i)
++  for j in range(9):t=j*math.tau/9;f=_Builder(i);rayhead(f,5,1.2,.3,i,i,POLLEN,.3);place(q,f,(2*math.cos(t),7,2*math.sin(t)),sc=.9)
++  place(b,q,(0,5,0),(.7,0,.25))
++ elif k=='marigold':
++  stalk(b,[(0,-23,0),(0,-7,0),(0,6,0)],g,.8);stemleaves(b,g,'pinnate')
++  for p,sc,rot in [((0,7,0),1,(.65,0,0)),((-16,-1,1),.55,(1.1,0,-.4)),((17,-1,0),.5,(.9,0,.4))]:
++   stalk(b,[(0,-10,0),p],g,.5);q=_Builder(a);sepals(q,7,6,g)
++   for row in range(5):
++    n=15-row*2;L=11-row*1.8
++    for j in range(n):petal(q,j*math.tau/n+row*.3,L,2.6,a if row%2==0 else i,1,row*1.4,2,1.6,.2,False,rim=i)
++   place(b,q,p,rot,sc)
++ elif k=='carnation':
++  # Thin branching stems and long cylindrical calyces, rather than a giant peony cup.
++  stalk(b,[(0,-27,0),(0,-7,0),(-11,12,0)],g,.55);stalk(b,[(0,-9,0),(16,8,0)],g,.45)
++  for j in range(4):leaf(b,(0,-24+j*5,0),((-1)**j*11,-18+j*5,0),.7,g,W)
++  for p,sc,rot in [((-11,12,0),1,(1.15,0,-.35)),((16,8,0),.65,(.85,0,.3))]:
++   q=_Builder(a);q.profile([(0,-9),(2,-9),(3,0),(0,0)],color=g)
++   for row in range(4):
++    n=9-row;L=12-row*2
++    for j in range(n):petal(q,j*math.tau/n+row*.35,L,4,a,1,1+row*1.8,2,3.5,.5,False,rim=i)
++   place(b,q,p,rot,sc)
++  bud(b,(12,-8,-4),(2,4,2),g,a)
++ elif k=='peony':
++  # A side-open main bloom hangs from an oblique leafy branch; no central dot.
++  stalk(b,[(-12,-24,0),(-6,-10,0),(2,4,0),(13,14,0)],g,.85)
++  for side in (-1,1):
++   stalk(b,[(-5,-12,0),(side*16,-6,0)],g,.4)
++   for j in range(3):leaf(b,(side*11,-8,0),(side*(17+j*3),-1+j*2,(-1)**j*6),2.6,g,W,lobes=3)
++  q=_Builder(a);sepals(q,5,9,g)
++  for row,(n,L,w,cup) in enumerate([(9,19,7,0),(11,14,5,3),(10,9,4,7),(8,5,2.8,10)]):
++   for j in range(n):petal(q,j*math.tau/n+row*.4,L,w,a if row<2 else i,.6,cup,3,1.4,.1,False,rim=i)
++  place(b,q,(7,8,0),(.45,0,-.55));bud(b,(-16,5,-2),(5,6,5),g,a)
++ elif k=='poppy':
++  stalk(b,[(0,-25,0),(-2,-6,0),(0,7,0)],g,.55);stemleaves(b,g,'lobed')
++  q=_Builder(a)
++  for j in range(4):petal(q,j*math.pi/2,17,9,a,.5,0,3,2,.3,False,rim=i)
++  for j in range(4):t=j*math.pi/2;q.ball((4*math.sin(t),1,4*math.cos(t)),(3,.4,3),C('6C374C'))
++  stamen(q,28,4,4,C('49374D'),C('49374D'));q.profile([(0,0),(2,0),(2.4,3),(0,3)],color=C('89996C'))
++  for j in range(9):t=j*math.tau/9;q.tube([(0,3.5,0),(2.5*math.cos(t),3.5,2.5*math.sin(t))],.18,C('C6BA8B'))
++  place(b,q,(0,7,0),(.9,0,-.35));stalk(b,[(0,-15,0),(14,-2,0),(17,5,0),(21,3,0)],g,.4);bud(b,(21,0,0),(3,4,3),g,g)
++  for j in range(6):b.tube([(20+math.cos(j)*2,1,math.sin(j)*2),(20+math.cos(j)*3,2,math.sin(j)*3)],.12,W)
++ elif k=='anemone':
++  stalk(b,[(0,-25,0),(0,-7,0),(0,7,0)],g,.55)
++  for side in (-1,1):
++   for j in range(3):leaf(b,(0,-14,0),(side*(10+j*3),-8+j*3,(-1)**j*4),2.3,g,W,lobes=5)
++  q=_Builder(a)
++  for j in range(7):petal(q,j*math.tau/7,14,5,a,1,3,1,.3,0,False,rim=i)
++  seeddisc(q,3.5,C('343650'),C('5E5376'),55);stamen(q,25,4.2,3.3,C('7771A8'),C('343650'));place(b,q,(0,8,0),(1,0,.25))
++ elif k=='ranunculus':
++  # Three different opening stages and axes; each head is many thin, soft petals.
++  stalk(b,[(0,-25,0),(-4,-7,0),(-12,10,0)],g,.6);stalk(b,[(-3,-9,0),(16,9,0)],g,.5);stemleaves(b,g,'lobed')
++  for p,sc,rot,rows in [((-12,10,0),1,(.85,0,-.35),6),((16,9,0),.55,(.2,0,.3),4)]:
++   q=_Builder(a)
++   for row in range(rows):
++    n=17-row;L=13-row*1.65
++    for j in range(n):petal(q,j*math.tau/n+row*.22,L,2.7,a if row%2==0 else i,.5,row*1.5,1,.35,0,False,rim=i)
++   place(b,q,p,rot,sc)
++  stalk(b,[(0,-15,0),(17,-9,0)],g,.35);bud(b,(18,-7,0),(3.5,5,3.5),g,a)
++ elif k=='bellflower':
++  stalk(b,[(0,-25,0),(0,-8,0),(-6,8,0)],g,.6);stemleaves(b,g,'oval')
++  q=_Builder(a);funnel(q,11,6,a,i,5,2.6)
++  for j in range(5):petal(q,j*math.tau/5,7,2.8,a,7,-1,1,.2,0,True,rim=i)
++  stamen(q,5,1.3,7,POLLEN,POLLEN);place(b,q,(-6,8,0),(1.1,0,-.2))
++  stalk(b,[(0,-9,0),(16,8,0)],g,.4);b.ball((17,12,0),(5,6,5),i)
++  for j in range(5):t=j*math.tau/5;b.tube([(17+5*math.cos(t),10,5*math.sin(t)),(17+2*math.cos(t),18,2*math.sin(t))],.25,a)
++ elif k=='morning_glory':
++  # Twining vine and two trumpets seen along very different axes.
++  b.tube([(5*math.cos(t),-28+t*2.4,5*math.sin(t)) for t in np.linspace(0,math.pi*6,150)],.45,g)
++  for p,end in [((0,-17,1),(-18,-10,3)),((1,-3,0),(17,5,-4))]:leaf(b,p,end,6,g,W)
++  q=_Builder(a);funnel(q,13,13,a,i,5,1);place(b,q,(-8,5,3),(1.1,0,-.35));q=_Builder(a);funnel(q,9,12,a,i,5,.5);place(b,q,(13,15,-3),(.25,0,.8))
++ elif k=='petunia':
++  # Low spreading sticky-stem habit, not a twining morning-glory stalk.
++  for p,end in [((-20,-16,0),(-7,1,0)),((0,-17,0),(10,7,0)),((14,-15,-3),(23,-2,-1))]:
++   stalk(b,[p,(p[0]+4,-8,0),end],g,.65)
++   for j in range(3):leaf(b,(p[0]+j*3,-15+j*4,0),(p[0]+(-1)**j*8,-10+j*4,3),2.7,g,W)
++   q=_Builder(a);funnel(q,10,7,a,i,5,1.5);place(b,q,end,(1.0,0,(p[0]/30)*.4))
++  for j in range(9):b.tube([(-14+j*4,-11+j%3,1),(-14+j*4,-10+j%3,2)],.12,W)
++ elif k=='foxglove':
++  stalk(b,[(0,-28,0),(0,-6,0),(0,30,0)],g,.7)
++  for j in range(5):t=j*2.4;leaf(b,(0,-25,0),(15*math.cos(t),-12,9*math.sin(t)),4,g,W,lobes=8)
++  for j in range(12):
++   y=-6+j*2.8;sc=1-j*.035;side=-1 if j%3==0 else 1;stalk(b,[(0,y,0),(side*4,y+1,0)],g,.3);q=_Builder(a)
++   q.profile([(0,-5),(1.3,-5),(2,-1),(3.5,3),(3,4),(2.2,2),(1,-2),(0,-2)],color=a)
++   for n in range(7):q.ball((1.7*math.cos(n*2.4),1+n%3*.6,2.3),(.3,.25,.15),C('824A73'))
++   q.ring((0,3.5,0),3,.2,i);place(b,q,(side*5,y+1,0),(2.15,0,side*.45),sc)
++ elif k=='lavender':
++  for j in range(5):
++   x=(j-2)*6;end=(x,15+j%2*7,0);stalk(b,[(0,-27,0),(x*.6,-8,0),end],g,.35)
++   for n in range(6):leaf(b,(x*.5,-25+n*3,0),(x*.5+(-1)**n*5,-22+n*3,1),.45,g,W)
++   for n in range(7):
++    y=end[1]-14+n*2
++    for z in range(3):t=z*math.tau/3+n*.3;b.ball((x+1.4*math.cos(t),y,1.4*math.sin(t)),(1.1,.75,1.1),a if n%2 else i)
++ elif k=='hydrangea':
++  stalk(b,[(-4,-25,0),(-1,-5,0),(0,5,0)],g,.85);leaf(b,(-2,-19,0),(-23,-6,2),7,g,W,lobes=12);leaf(b,(-1,-11,0),(22,0,-2),6,g,W,lobes=12)
++  q=_Builder(a)
++  # Flat lacecap center: tiny fertile florets, surrounded by a few large sterile flowers.
++  for j in range(42):
++   t=j*2.4;r=11*math.sqrt((j+.5)/42);x=r*math.cos(t);z=r*.7*math.sin(t);q.tube([(0,-2,0),(x,0,z)],.16,g);q.ball((x,1,z),(.8,.6,.8),a)
++  for j in range(8):
++   t=j*math.tau/8;x=16*math.cos(t);z=11*math.sin(t);f=_Builder(a)
++   for n in range(4):petal(f,n*math.pi/2,5,2.3,a if j%2 else i,.3,0,.4,0,0,False)
++   q.tube([(0,-2,0),(x,0,z)],.2,g);place(q,f,(x,1,z),(0,0,.1*j))
++  place(b,q,(0,5,0),(.55,0,.2))
++ elif k=='lilac':
++  stalk(b,[(-15,-26,0),(-2,-9,0),(3,11,0)],BARK,.9);stalk(b,[(-1,-7,0),(20,7,0)],BARK,.55)
++  leaf(b,(-9,-19,0),(-24,-7,0),6,g,W);leaf(b,(-3,-11,0),(15,-10,-3),5,g,W)
++  for p,sc,rot in [((1,4,0),1,(.25,0,-.15)),((18,2,-1),.65,(.2,0,-.8))]:
++   q=_Builder(a)
++   for j in range(65):
++    y=j%16*1.4;r=8*(1-y/25);t=j*2.4;x=r*math.cos(t);z=r*math.sin(t);q.tube([(0,0,0),(x,y,z)],.12,g);f=_Builder(a)
++    for n in range(4):petal(f,n*math.pi/2,1.7,.65,a if j%3 else i,.1,0,.2,0,0,False)
++    place(q,f,(x,y,z),(0,t,0))
++   place(b,q,p,rot,sc)
++ elif k=='gujeolcho':
++  stalk(b,[(-8,-26,0),(-4,-11,0),(0,8,0)],g,.5)
++  for j in range(5):
++   x=-23+j*11;y=6+8*math.sin(j*.8);stalk(b,[(-4,-11+j*2,0),(x,y,0)],g,.35);q=_Builder(a);rayhead(q,13,5.8,1,a,a,POLLEN,1.6,0,.1,.2);place(b,q,(x,y,0),(.9,0,(j-2)*.2))
++   leaf(b,(-4,-20+j*4,0),((-1)**j*14,-16+j*4,2),2,g,W,lobes=4)
++ parts=b.finish(.1);xyz=np.concatenate([v[:,:3] for (v,ix),co,m,r in parts]);lo=xyz.min(0);hi=xyz.max(0);center=(lo+hi)/2;scale=66/max(hi-lo);out=[]
++ for (v,ix),co,m,r in parts:
++  v=v.copy();v[:,:3]=(v[:,:3]-center)*scale;out.append(((v,ix),co,m,r))
++ return out
++NOTES={
++'rose':'Thorned branching stem and serrated leaflets; one tight spiraling flower with upright inner petals, no yellow central ball.',
++'tulip':'Tall closed six-tepal cup and two long broad leaves; seen from side and above.',
++'daffodil':'Side-facing projecting frilled trumpet surrounded by six pale tepals and strap leaves.',
++'lily':'Six recurved speckled tepals and long separate brown anthers, a side bud and lance leaves.',
++'lotus':'Low side-view tiered open bowl; flat perforated seed receptacle and broad foliar outline.',
++'cherry':'Horizontal woody spray with hanging flower pairs, five notched pale petals and fine filaments.',
++'plum':'Upright bare woody fork; directly attached red five-rounded-petal flowers and winter buds.',
++'camellia':'Leathery toothed leaves, woody branch, broad flat red petals and many prominent gold stamens.',
++'magnolia':'Large upright thick nine-tepal cup on a bare woody branch, with a separate furry bud.',
++'hibiscus':'Five broad rippled petals and a long projecting staminal column with five stigmas; lobed leaves.',
++'sunflower':'Broad dark flattened seed disc with dense seed spiral and narrow golden rays; large toothed leaves.',
++'daisy':'Single large flat white ray head above a basal leaf cushion; one low unopened bud.',
++'cosmos':'Airy forked stems, divided thread leaves and eight broad notched rays in two views.',
++'chrysanthemum':'Long individually curling tubular ray florets form a spider-like head rather than a cup.',
++'gerbera':'Two narrow long-ray rows around a dark compound center, oblique head and basal lobed foliage.',
++'dahlia':'Four sharply structured layers of pointed recurved purple petals without a common yellow dot.',
++'zinnia':'Three stepped layers of blunt notched petals and small five-rayed central florets.',
++'marigold':'Low multi-head bush, fine pinnate leaves and dense rounded frilled orange pompoms.',
++'carnation':'Long cylindrical calyces, narrow opposite leaves and two fan-like blooms with deeply serrated ruffled margins.',
++'peony':'Large side-open irregular pink bloom, spreading lobed foliage, oblique branch and large opening bud.',
++'poppy':'Four thin crinkled red petals, dark basal blotches, radiating stigma disc and drooping hairy bud.',
++'anemone':'Seven broad violet tepals, dark domed receptacle and separate blackish stamens over divided leaves.',
++'ranunculus':'Two concentric thin-petal heads at different opening stages and axes, plus a closed bud.',
++'bellflower':'Five-point balloon-flower funnel and a conspicuous inflated unopened bud with seam lines.',
++'morning_glory':'Twining vine, heart leaves and two deep trumpets seen frontally and in profile.',
++'petunia':'Low prostrate branched habit, oval sticky leaves and three broad rippled shallow trumpets.',
++'foxglove':'One-sided tier of hollow spotted hanging tubes above a basal wrinkled leaf rosette.',
++'lavender':'Five narrow gray-green stems and separated whorls of purple florets, with needle leaves.',
++'hydrangea':'Flat asymmetric lacecap with small fertile florets and eight large four-bract sterile flowers.',
++'lilac':'Two differently angled conical compound panicles of four-lobed florets on a woody fork with heart leaves.',
++'gujeolcho':'Wide wildflower spray with five small white ray heads on irregular branches and divided leaves.'}
+diff --git "a/history/47\354\260\250/source/src/frame_pacing.py" "b/history/47\354\260\250/source/src/frame_pacing.py"
+new file mode 100644
+index 0000000..318bb40
+--- /dev/null
++++ "b/history/47\354\260\250/source/src/frame_pacing.py"
+@@ -0,0 +1,86 @@
++"""프로세스 전용 고해상도 대기로 전역 타이머 설정 없이 프레임을 조율합니다."""
++import ctypes
++import math
++import os
++
++
++def validate_motion_speed(value):
++    """유한한 0.25~3배 숫자만 받아 bool과 잘못된 설정을 거부합니다."""
++    if type(value) not in (int, float):
++        raise ValueError('회전 속도는 0.25~3배의 유한한 숫자여야 합니다.')
++    try:
++        valid = math.isfinite(value) and .25 <= value <= 3.0
++    except OverflowError:
++        valid = False
++    if not valid:
++        raise ValueError('회전 속도는 0.25~3배의 유한한 숫자여야 합니다.')
++    return float(value)
++
++
++class MotionClock:
++    """실제 날짜·시계와 분리하여 배율별 경과 시간을 연속 적분합니다."""
++    def __init__(self, now):
++        self.speed = 1.0
++        self.elapsed = 0.0
++        self.updated_at = now
++
++    def sample(self, now):
++        self.elapsed += max(0.0, now - self.updated_at) * self.speed
++        self.updated_at = max(self.updated_at, now)
++        return self.elapsed
++
++    def set_speed(self, value, now):
++        speed = validate_motion_speed(value)
++        self.sample(now)
++        self.speed = speed
++
++
++class FrameWaiter:
++    def __init__(self):
++        self.handle = None
++        self.kernel = None
++        self.warning = ''
++        self.backend = '조건 변수 대기'
++        if os.name != 'nt':
++            return
++        from ctypes import wintypes
++        self.kernel = ctypes.WinDLL('kernel32', use_last_error=True)
++        self.kernel.CreateWaitableTimerExW.argtypes = [ctypes.c_void_p, wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD]
++        self.kernel.CreateWaitableTimerExW.restype = wintypes.HANDLE
++        self.kernel.SetWaitableTimer.argtypes = [wintypes.HANDLE, ctypes.POINTER(ctypes.c_longlong), wintypes.LONG,
++                                               ctypes.c_void_p, ctypes.c_void_p, wintypes.BOOL]
++        self.kernel.SetWaitableTimer.restype = wintypes.BOOL
++        self.kernel.WaitForSingleObject.argtypes = [wintypes.HANDLE, wintypes.DWORD]
++        self.kernel.WaitForSingleObject.restype = wintypes.DWORD
++        self.kernel.CloseHandle.argtypes = [wintypes.HANDLE]
++        self.kernel.CloseHandle.restype = wintypes.BOOL
++        # 익명·상속 불가 핸들 하나만 소유하며 전역 timeBeginPeriod는 호출하지 않습니다.
++        self.handle = self.kernel.CreateWaitableTimerExW(None, None, 2, 0x1F0003)
++        if self.handle:
++            self.backend = 'Windows 고해상도 대기 타이머'
++        else:
++            self.warning = 'Windows 정밀 타이머 미지원: ' + str(ctypes.WinError(ctypes.get_last_error()))
++            self.backend = '조건 변수 대기 · 정밀 타이머 미지원'
++
++    def wait(self, seconds, condition):
++        if seconds <= 0:
++            return
++        if self.handle is None:
++            with condition:
++                condition.wait(seconds)
++            return
++        due = ctypes.c_longlong(-max(1, round(seconds * 10_000_000)))
++        if not self.kernel.SetWaitableTimer(self.handle, ctypes.byref(due), 0, None, None, False):
++            raise ctypes.WinError(ctypes.get_last_error())
++        status = self.kernel.WaitForSingleObject(self.handle, 1000)
++        if status != 0:
++            if status == 0xFFFFFFFF:
++                raise ctypes.WinError(ctypes.get_last_error())
++            raise OSError(f'Windows 정밀 타이머 대기 실패: 반환값 {status}')
++
++    def close(self):
++        if self.handle is None:
++            return
++        handle, self.handle = self.handle, None
++        if not self.kernel.CloseHandle(handle):
++            raise ctypes.WinError(ctypes.get_last_error())
+diff --git "a/history/47\354\260\250/source/src/fruit_surface.py" "b/history/47\354\260\250/source/src/fruit_surface.py"
+new file mode 100644
+index 0000000..61d1db9
+--- /dev/null
++++ "b/history/47\354\260\250/source/src/fruit_surface.py"
+@@ -0,0 +1,238 @@
++"""자연물의 연속 표면과 실제 표면 재질을 구성합니다."""
++import math
++import numpy as np
++
++
++def surface_tube(points, radius=1., closed=False, sides=16):
++    """이전 단면을 다음 접선에 투영하여 축 선택 경계의 반전을 막습니다."""
++    points=np.asarray(points,dtype=float);count=len(points)
++    vertices=[];indices=[];side=None
++    for i,point in enumerate(points):
++        before=points[(i-1)%count] if closed or i else point
++        after=points[(i+1)%count] if closed or i<count-1 else point
++        tangent=after-before;tangent/=np.linalg.norm(tangent)
++        if side is None:
++            basis=np.eye(3)[np.argmin(np.abs(tangent))]
++            side=np.cross(tangent,basis)
++        else:side=side-tangent*np.dot(side,tangent)
++        length=np.linalg.norm(side)
++        if length<1e-8:
++            basis=np.eye(3)[np.argmin(np.abs(tangent))];side=np.cross(tangent,basis);length=np.linalg.norm(side)
++        side/=length;vertical=np.cross(tangent,side)
++        for j in range(sides):
++            normal=side*math.cos(math.tau*j/sides)+vertical*math.sin(math.tau*j/sides)
++            vertices.append((*list(point+radius*normal),*normal))
++    for i in range(count if closed else count-1):
++        for j in range(sides):
++            a=i*sides+j;b=((i+1)%count)*sides+j
++            c=((i+1)%count)*sides+(j+1)%sides;d=i*sides+(j+1)%sides
++            indices.extend((a,b,c,a,c,d))
++    vertices=np.asarray(vertices,dtype='f4');ix=np.asarray(indices,dtype='u4').reshape(-1,3)
++    p=vertices[ix,:3];normal=vertices[ix,3:].mean(axis=1)
++    flip=np.einsum('ij,ij->i',np.cross(p[:,1]-p[:,0],p[:,2]-p[:,0]),normal)<0
++    ix[flip]=ix[flip][:,[0,2,1]]
++    return vertices,ix.reshape(-1)
++
++
++def instrument_body(width, length, bowed=False, lute=False):
++    """현악기의 허리와 앞뒤 곡판을 하나의 닫힌 표면으로 연결합니다."""
++    phi,theta=np.meshgrid(np.linspace(0,math.pi,49),np.linspace(0,math.tau,81),indexing='ij')
++    y=np.cos(phi);s=np.sin(phi)
++    waist=np.ones_like(y) if lute else 1-(.48 if bowed else .34)*np.exp(-((y-.05)/.27)**2)
++    x=width*s*waist*np.cos(theta)*(1-.12*y)
++    z=(4.5 if bowed else 6)*s*np.sin(theta)
++    points=np.stack((x,length*y,z),axis=-1).reshape(-1,3)
++    ix=[]
++    for row in range(48):
++        for col in range(80):
++            a=row*81+col;b=a+81;ix.extend(((a,a+1,b),(a+1,b+1,b)))
++    ix=np.asarray(ix,dtype='u4');tri=points[ix]
++    normals=np.zeros_like(points);face=np.cross(tri[:,1]-tri[:,0],tri[:,2]-tri[:,0])
++    for c in range(3):np.add.at(normals,ix[:,c],face)
++    grid=normals.reshape(49,81,3);seam=grid[:,0]+grid[:,-1];grid[:,0]=seam;grid[:,-1]=seam
++    grid[0]=(0,1,0);grid[-1]=(0,-1,0)
++    normals/=np.maximum(np.linalg.norm(normals,axis=1)[:,None],1e-12)
++    return np.concatenate((points,normals),axis=1).astype('f4'),ix.reshape(-1)
++
++
++def petal_mesh(width, length, leaf=False, longitude=48, latitude=32):
++    """종이처럼 얇지만 앞뒤 두께와 휘어진 표면이 있는 꽃잎·잎을 만듭니다."""
++    phi,theta=np.meshgrid(np.linspace(0,math.pi,latitude+1),np.linspace(0,math.tau,longitude+1),indexing='ij')
++    s=np.sin(phi); y=np.cos(phi)
++    edge=1+.025*np.sin(phi*28) if leaf else 1+.045*np.sin(phi*8)
++    x=width*s**(1.5 if leaf else .85)*np.cos(theta)*edge
++    curve=length*((.13 if leaf else .30)*(1-y*y)-.055*y)
++    z=(.40 if leaf else .65)*s*np.sin(theta)+curve+(.20 if leaf else .34)*width*(x/width)**2
++    positions=np.stack((x,length*y,z),axis=-1).reshape(-1,3)
++    indices=[]
++    for row in range(latitude):
++        for col in range(longitude):
++            a=row*(longitude+1)+col;b=a+longitude+1
++            indices.extend(((a,a+1,b),(a+1,b+1,b)))
++    ix=np.asarray(indices,dtype='u4');tri=positions[ix]
++    face=np.cross(tri[:,1]-tri[:,0],tri[:,2]-tri[:,0]);normals=np.zeros_like(positions)
++    for column in range(3):np.add.at(normals,ix[:,column],face)
++    grid=normals.reshape(latitude+1,longitude+1,3);seam=grid[:,0]+grid[:,-1];grid[:,0]=seam;grid[:,-1]=seam
++    grid[0]=(0,1,0);grid[-1]=(0,-1,0)
++    normals/=np.maximum(np.linalg.norm(normals,axis=1)[:,None],1e-12)
++    return np.concatenate((positions,normals),axis=1).astype('f4'),ix.reshape(-1)
++
++
++def fruit_mesh(spec, longitude=80, latitude=48):
++    """과일 표면을 매끈한 연속 메시로 만들고 삼각형에서 법선을 계산합니다."""
++    phi, theta = np.meshgrid(np.linspace(0, math.pi, latitude + 1),
++                             np.linspace(0, math.tau, longitude + 1), indexing='ij')
++    s, y = np.sin(phi), np.cos(phi)
++    key = spec.key
++    radius = np.ones_like(phi)
++    if key == 'coconut':
++        radius += .035 * np.cos(3 * theta + .4) * s ** 2
++        radius += .012 * np.sin(11 * theta + 3 * phi) * s
++        radius += .005 * np.sin(39 * theta - 13 * phi) * s
++    elif key in ('apple', 'quince', 'persimmon'):
++        radius += .045 * np.cos(spec.count * theta) * s ** 2
++        y = y * (1 - .17 * np.abs(y) ** 10)
++    elif spec.recipe == 'lobed_fruit':
++        radius -= .085 * np.exp(-((np.cos(theta) / .13) ** 2)) * s
++    elif spec.recipe == 'pear':
++        radius *= .72 - .23 * y + .12 * s
++    elif spec.recipe == 'seeded_fruit':
++        radius *= .76 + .22 * y
++    elif spec.recipe == 'starfruit':
++        radius *= .57 + .43*((1+np.cos(5*theta))*.5)**2
++    elif spec.recipe == 'pineapple':
++        radius *= .90 + .10*s + .025*np.cos(12*theta+14*phi)*np.cos(12*theta-14*phi)*s
++    x, z = s * np.cos(theta) * radius, s * np.sin(theta) * radius
++    if key == 'mango':
++        x = x*(.83+.16*y) + .43*s**2*y + .18*(1-y)
++        z *= .74
++        y += .10*x*s
++    if key == 'coconut':
++        # 세 눈이 놓이는 곡면의 국소 함몰을 실제 정점에 만듭니다.
++        for ex, ey in ((-.24, .32), (.24, .32), (0., -.12)):
++            ez = math.sqrt(1 - ex * ex - ey * ey)
++            dent = .045 * np.exp(-((x-ex)**2 + (y-ey)**2 + (z-ez)**2) / .013)
++            x *= 1-dent; y *= 1-dent; z *= 1-dent
++    positions = np.stack((x * spec.width, y * spec.length, z * spec.width * .88), axis=-1).reshape(-1, 3)
++    ix = []
++    for row in range(latitude):
++        for col in range(longitude):
++            a = row * (longitude + 1) + col; b = a + longitude + 1
++            ix.extend(((a, a+1, b), (a+1, b+1, b)))
++    ix = np.asarray(ix, dtype='u4')
++    triangles = positions[ix]
++    normals = np.cross(triangles[:, 1]-triangles[:, 0], triangles[:, 2]-triangles[:, 0])
++    reverse = np.einsum('ij,ij->i', normals, triangles.mean(axis=1)) < 0
++    ix[reverse] = ix[reverse][:, [0, 2, 1]]; normals[reverse] *= -1
++    accumulated = np.zeros_like(positions)
++    for column in range(3): np.add.at(accumulated, ix[:, column], normals)
++    grid = accumulated.reshape(latitude+1, longitude+1, 3)
++    seam = grid[:, 0] + grid[:, -1]; grid[:, 0] = seam; grid[:, -1] = seam
++    grid[0] = (0, 1, 0); grid[-1] = (0, -1, 0)
++    accumulated /= np.maximum(np.linalg.norm(accumulated, axis=1)[:, None], 1e-12)
++    return np.concatenate((positions, accumulated), axis=1).astype('f4'), ix.reshape(-1)
++
++
++def organic_shaders(vertex, fragment):
++    """기존 금속 셰이더 경로를 유지하고 자연물에만 표면 결을 적용합니다."""
++    vertex = vertex.replace('out vec3 normal;', 'out vec3 normal;\nout vec3 surface_position;\nout vec3 surface_normal;')
++    vertex = vertex.replace('position = world.xyz;', 'position = world.xyz;\n    surface_position = in_position;\n    surface_normal = in_normal;')
++    declarations = '''
++in vec3 surface_position;
++in vec3 surface_normal;
++uniform int organic_kind;
++uniform sampler2D species_texture;
++uniform int species_enabled;
++uniform int species_projection;
++uniform mat4 species_mapping;
++vec3 species_albedo(vec3 p,vec3 normal_local) {
++    vec3 q=(species_mapping*vec4(p,1.)).xyz;
++    q=clamp(q,vec3(.002),vec3(.998));
++    if(species_projection==0) return pow(texture(species_texture,vec2(q.x,1.-q.y)).rgb,vec3(2.2));
++    vec3 n=normalize(transpose(inverse(mat3(species_mapping)))*normal_local);
++    vec3 weight=pow(abs(n),vec3(6));weight/=max(dot(weight,vec3(1)),.0001);
++    vec3 a=texture(species_texture,vec2(q.z,1.-q.y)).rgb;
++    vec3 b=texture(species_texture,q.xz).rgb;
++    vec3 c=texture(species_texture,vec2(q.x,1.-q.y)).rgb;
++    return pow(a*weight.x+b*weight.y+c*weight.z,vec3(2.2));
++}
++uniform int skin_kind;
++uniform sampler2D shell_texture;
++uniform sampler2D detail_texture;
++uniform float detail_strength;
++uniform float translucency;
++float surface_height(vec3 p,vec3 n) {
++    vec3 weight=pow(abs(n),vec3(6));weight/=max(dot(weight,vec3(1)),.0001);
++    return texture(detail_texture,p.yz*.018).r*weight.x
++         + texture(detail_texture,p.xz*.018).r*weight.y
++         + texture(detail_texture,p.xy*.018).r*weight.z;
++}
++float grain(vec3 p) {
++    vec3 cell=floor(p), f=fract(p); f=f*f*(3.-2.*f);
++    float v=0.;
++    for(int x=0;x<2;x++) for(int y=0;y<2;y++) for(int z=0;z<2;z++) {
++        vec3 offset=vec3(x,y,z), w=mix(1.-f,f,offset);
++        float h=fract(sin(dot(cell+offset,vec3(127.1,311.7,74.7)))*43758.5453);
++        v+=w.x*w.y*w.z*h;
++    }
++    return v*2.-1.;
++}
++vec3 shell(vec3 p, vec3 n) {
++    vec3 weight=pow(abs(n),vec3(6)); weight/=max(dot(weight,vec3(1)),.0001);
++    vec3 a=texture(shell_texture,p.yz*.012).rgb;
++    vec3 b=texture(shell_texture,p.xz*.012).rgb;
++    vec3 c=texture(shell_texture,p.xy*.012).rgb;
++    return pow(a*weight.x+b*weight.y+c*weight.z,vec3(2.2));
++}
++'''
++    fragment = fragment.replace('in vec3 normal;', 'in vec3 normal;\n'+declarations)
++    start = fragment.index('void main()')
++    head, body = fragment[:start], fragment[start:]
++    body = body.replace('base_color', 'albedo')
++    body = body.replace('vec3 n = normalize(normal);', '''vec3 albedo=base_color;
++    vec3 n = normalize(normal);
++    if (organic_kind > 0 && metallic < .5) {
++        float detail=surface_height(surface_position,normalize(surface_normal));
++        albedo *= .88+.22*detail;
++        if(skin_kind==1 && base_color.g>base_color.r) {
++            float stripe=sin(atan(surface_position.z,surface_position.x)*10.+grain(surface_position*.12)*.7);
++            albedo=mix(vec3(.018,.075,.009),vec3(.13,.30,.045),smoothstep(-.25,.25,stripe));
++        }
++        if(skin_kind==2 && base_color.g>base_color.r) {
++            vec3 p=surface_position*.48;
++            float net=min(abs(sin(p.x+p.y+grain(p*.3)*.4)),abs(sin(p.z-p.y+grain(p*.3)*.4)));
++            albedo=mix(vec3(.44,.34,.13),albedo,smoothstep(.06,.14,net));
++        }
++        if(skin_kind==3 && base_color.g>base_color.r) albedo=vec3(.18,.083,.025)*(.85+.15*detail);
++        if(skin_kind==4 && base_color.r>base_color.g) {
++            float a=atan(surface_position.z,surface_position.x)*8.;
++            float b=surface_position.y*.22;
++            float edge=min(abs(sin(a+b)),abs(sin(a-b)));
++            albedo=mix(vec3(.12,.065,.009),albedo,smoothstep(.05,.18,edge));
++        }
++        if(organic_kind==3 && base_color.r>base_color.b*1.3) {
++            float wood=sin(surface_position.y*.85+grain(surface_position*.13)*5.);
++            albedo*=.88+.12*wood;
++        }
++        if (organic_kind == 2 && base_color.r > base_color.g*1.15 && base_color.g > base_color.b*1.15) {
++            albedo=shell(surface_position,normalize(surface_normal));
++        }
++        if(species_enabled==1) {
++            vec3 surface_color=species_albedo(surface_position,normalize(surface_normal));
++            albedo=mix(base_color,surface_color,.88)*(.94+.10*detail);
++        }
++        // 화면 미분으로 실제 표면의 작은 요철에 따른 법선 변화를 계산합니다.
++        float height=(detail-.5)*detail_strength;
++        if (organic_kind == 2) height=dot(albedo,vec3(.3,.5,.2))*.06+(detail-.5)*.015;
++        vec3 q0=dFdx(position), q1=dFdy(position);
++        vec3 r0=cross(q1,n), r1=cross(n,q0);
++        float det=dot(q0,r0);
++        if (abs(det)>.000001) n=normalize(n-(r0*dFdx(height)+r1*dFdy(height))/det);
++    }''')
++    # 얇은 꽃잎의 뒷면 법선에서 nv가 0으로 잘리면 흰 프레넬 반사가 색을 덮습니다.
++    # 양면 자연물은 관찰 방향으로 법선을 정렬하고 비금속의 흰 반사를 낮춥니다.
++    body=body.replace('vec3 v = normalize(camera-position);',
++        'vec3 v = normalize(camera-position);\n    if(metallic<.5 && dot(n,v)<0.) n=-n;')
++    body=body.replace('vec3 radiance = reflected + diffuse + .25*specular*nl;',
++                      'vec3 radiance = reflected + diffuse + .25*specular*nl;\n    if(organic_kind>0 && metallic<.5) radiance=albedo*(.16+.72*nl+translucency*(.12*max(dot(-n,l),0.)+.04*pow(1.-nv,3.)))+reflected*.10+.035*specular*nl;')
++    return vertex, head+body
+diff --git "a/history/47\354\260\250/source/src/holiday_calendar.py" "b/history/47\354\260\250/source/src/holiday_calendar.py"
+new file mode 100644
+index 0000000..3e944c0
+--- /dev/null
++++ "b/history/47\354\260\250/source/src/holiday_calendar.py"
+@@ -0,0 +1,91 @@
++"""선택한 국가·지역의 검토된 행사 자료를 제한된 메모리로 조회합니다."""
++from datetime import date
++from functools import lru_cache
++from pathlib import Path
++import hashlib,json,re,sys,unicodedata
++
++FIRST_YEAR=2026
++LAST_YEAR=2099
++
++def _root():
++    return Path(getattr(sys,'_MEIPASS',Path(__file__).resolve().parents[1]))/'assets/holiday-calendar'
++
++def _read(path,limit):
++    if not path.is_file() or path.stat().st_size>limit:raise ValueError('국가 행사 자료가 없거나 크기 한도를 넘었습니다.')
++    raw=path.read_bytes();return raw,json.loads(raw.decode('utf-8'))
++
++@lru_cache(maxsize=1)
++def _index():
++    _,value=_read(_root()/'index.json',1024*1024)
++    if value.get('schema_version')!=1 or value.get('first_year')!=2026 or value.get('last_year')!=2099:
++        raise ValueError('행사 자료 형식 또는 지원 연도가 다릅니다.')
++    rows=value.get('countries')
++    if not isinstance(rows,list) or not 1<=len(rows)<=300:raise ValueError('국가 목록 형식')
++    result={}
++    for row in rows:
++        cc=row.get('code')
++        if not isinstance(cc,str) or not re.fullmatch('[A-Z]{2}',cc) or cc in result or row.get('file')!=cc+'.json':
++            raise ValueError('국가 코드 또는 경로 형식')
++        result[cc]=row
++    return value,result
++
++def normalize_country(value):
++    if not isinstance(value,str):raise ValueError('국가 코드 형식')
++    cc={'UK':'GB'}.get(value.strip().upper(),value.strip().upper())
++    if not re.fullmatch('[A-Z]{2}',cc):raise ValueError('국가 코드 형식')
++    return cc
++
++def available_countries(language='ko'):
++    if language not in ('ko','en'):raise ValueError('지원 언어')
++    return [dict(code=cc,name=row['name_'+language],name_ko=row['name_ko'],name_en=row['name_en'])
++            for cc,row in sorted(_index()[1].items(),key=lambda item:item[1]['name_'+language])]
++
++def find_countries(query,language='ko'):
++    if not isinstance(query,str) or len(query)>160:return []
++    key=unicodedata.normalize('NFKC',query).strip().casefold()
++    if not key:return available_countries(language)
++    aliases={'KR':('한국','남한','South Korea','Republic of Korea'),'KP':('북한','North Korea'),'US':('USA','미합중국'),'GB':('UK','United Kingdom'),'TW':('대만','타이완'),'AE':('UAE',)}
++    return [row for row in available_countries(language) if any(key in str(text).casefold() for text in
++            [row[field] for field in ('code','name_ko','name_en')]+list(aliases.get(row['code'],())))]
++
++@lru_cache(maxsize=6)
++def _country(cc):
++    metadata=_index()[1].get(cc)
++    if metadata is None:return None
++    raw,value=_read(_root()/metadata['file'],8*1024*1024)
++    if len(raw)!=metadata['bytes'] or hashlib.sha256(raw).hexdigest()!=metadata['sha256']:
++        raise ValueError('국가 행사 자료가 검증한 원문과 다릅니다.')
++    if value.get('country_code')!=cc or value.get('schema_version')!=1:raise ValueError('국가 자료 식별자')
++    return value
++
++def country_status(country='KR',year=2026):
++    cc=normalize_country(country);data=_country(cc)
++    if type(year) is not int or not FIRST_YEAR<=year<=LAST_YEAR:raise ValueError('지원 연도는 2026~2099년입니다.')
++    if data is None:return dict(country_code=cc,supported=False,status='unsupported',warnings=['이 국가·지역의 행사 자료가 없습니다.'])
++    entry=data['years'][str(year)]
++    return dict(country_code=cc,supported=True,status=entry['status'],warnings=list(entry['warnings']),
++                source='holidays 0.108',future_rules_may_change=True,scope='국가 단위 공휴일·지원되는 기념일')
++
++def _kind(text):
++    key=text.casefold()
++    for word,kind in (('christmas eve','christmas_eve'),('christmas','christmas'),('korean new year','lunar_new_year'),
++                      ('chinese new year','lunar_new_year'),('lunar new year','lunar_new_year'),('chuseok','harvest'),
++                      ('mid-autumn','harvest'),('thanksgiving','harvest'),('new year','new_year'),
++                      ('valentine','valentine'),('children','children'),('hangul','hangul'),('hangeul','hangul'),
++                      ('halloween','halloween'),('diwali','lights'),('deepavali','lights'),('hanukkah','lights'),
++                      ('eid','crescent'),('ramadan','crescent'),('independence','national_day'),('national day','national_day')):
++        if word in key:return kind
++    return 'public_holiday'
++
++def event_for_date(value,country='KR'):
++    if type(value) is not date or not FIRST_YEAR<=value.year<=LAST_YEAR:raise ValueError('행사 날짜 범위')
++    cc=normalize_country(country);data=_country(cc)
++    if data is None:return None
++    year=data['years'][str(value.year)];event=year['events'].get(value.isoformat())
++    if event is None:return None
++    names=event.get('names',[]);english=event.get('english_names',[])
++    if not isinstance(names,list) or not names or any(not isinstance(x,str) for x in names):raise ValueError('행사명 형식')
++    title=' · '.join(names)
++    return dict(key=cc+':'+value.isoformat(),title=title,kind=_kind(' '.join(english+names)),country_code=cc,
++                source='holidays 0.108',status=year['status'],categories=tuple(event['categories']),
++                warnings=tuple(year['warnings']),country_name=_index()[1][cc]['name_ko'])
+diff --git "a/history/47\354\260\250/source/src/i18n.py" "b/history/47\354\260\250/source/src/i18n.py"
+new file mode 100644
+index 0000000..bf5d678
+--- /dev/null
++++ "b/history/47\354\260\250/source/src/i18n.py"
+@@ -0,0 +1,193 @@
++"""앱이 소유한 문구만 번역하며 이벤트 원문은 호출자가 그대로 보존합니다."""
++import re
++
++_language = 'ko'
++
++# 이 사전의 키는 앱 표시 문구이며 사용자 기록을 검색·치환하지 않습니다.
++_EN = {
++'기존 작업자에게 작업을 이어 달라고 요청했어요.':'The existing worker was asked to continue.',
++'새 작업자에게 작업을 맡겼어요.':'A task was assigned to a new worker.',
++'모델을 바꿨어요.':'The model was changed.',
++'생각하는 깊이를 바꿨어요.':'The reasoning effort was changed.',
++'현재 모델과 생각하는 깊이를 확인했어요.':'The current model and reasoning effort were observed.',
++'기존 작업을 이어 달라는 요청':'Request to continue the existing task',
++'새 작업자에게 작업을 맡기는 요청':'Request to assign a task to a new worker',
++'이 채팅의 모델과 생각하는 깊이 설정 확인':'Checking this chat’s model and reasoning effort',
++'변경 내용: ':'Observed change: ',
++'확인된 동작에 대한 설명입니다. 모델을 선택한 사람의 의도를 추측하지 않습니다.':'This describes the recorded action, without guessing the intent behind the model selection.',
++'특집 그림은 행사 날짜·국가와 맞고 실제 제작된 경우에만 표시합니다. 도시 전용 그림이 없으면 월별 주제를 표시합니다.':'A special illustration appears only when its event date, country and prepared artwork match. Without city-specific artwork, the monthly theme is shown.',
++'특집 표시':'Special editions','기념일 우선 · 자동':'Holidays first · automatic','일반 월별 주제 확인':'Inspect ordinary monthly artwork','기념일을 먼저 표시합니다. 새 특집 그림이 아직 없으면 기념일 이름과 제작 상태를 표시합니다.':'Holidays appear first. If a new holiday illustration is not ready, its name and preparation status are shown.','국가·도시 특집 자동':'Country and city editions automatically','국가 특집만':'Country editions only','도시 특집만':'City editions only','월별 주제만':'Monthly theme only',
++'작업 설명이 비공개로 저장되어 읽을 수 없습니다.':'The task description is stored privately and cannot be read.',
++'작업 설명이 기록되지 않았습니다.':'No task description was recorded.',
++'이전 진단 기록이 있습니다. 자세히 보기를 눌러 확인할 수 있습니다.':'Earlier diagnostics are available. Open details to review them.',
++'진단 접기':'Hide diagnostics',
++'진단 자세히 보기':'View diagnostics',
++'확인이 필요한 문제가 있습니다. 자세한 진단을 확인해 주세요.':'An issue needs attention. Open diagnostics for details.',
++'이전 기록을 읽지 못한 내역이 있습니다. 현재 변경 감시는 계속됩니다.':'Some earlier records could not be read. Change monitoring is still running.',
++'기록 열기':'Open record','변경 이유':'Why this changed','작업 설명':'Task description','⭐ 보관':'⭐ Save',
++'고정':'Pin', '기록 보관':'Save record', '자세히 보기':'View details',
++'축제 목록 {items}개 항목 · 발표 일정 {events}개':'Festival catalog: {items} items · {events} announced schedules',
++'시리즈':'Series',
++'개최 회차':'Edition',
++'미분류 항목':'Unclassified item',
++
++'행사 목록입니다. 개별 발표 일정은 위에서 확인합니다.':'This is a catalog series. Check the announced schedules above for exact dates.',
++'수동':'Manual',
++'자동':'Automatic',
++'약 {value}':'About {value}',
++'{percent} 남음':'{percent} remaining',
++'백분율은 소수 첫째 자리 반올림 · 원값: ':'Percentages rounded to 1 decimal place · Original value: ',
++'원비율: ':'Original fraction: ',
++'기온·강수량은 소수 둘째 자리 아래 버림 · 백분율은 소수 첫째 자리 반올림 · 원값: ':'Temperature and rain truncated after 2 decimal places · Percentages rounded to 1 decimal place · Original values: ',
++'현재 모드: 자동':'Current mode: Automatic',
++'현재 모드: 수동':'Current mode: Manual',
++'지역: ':'Location: ',
++'도시 행사':'City events',
++'도시·장소를 고르면 행사와 날씨를 함께 바꿉니다.':'Choose a city or place to update events and weather together.',
++'자동 추정':'Automatic estimate',
++'축제 목록·출처':'Festivals and sources',
++'도시 행사: 식별자 미확인':'City events: city identity unavailable',
++'도시 행사: 자료 미확인':'City events: data unavailable',
++'추정 지역의 행사':'Events for the estimated city',
++'선택 도시의 행사':'Events for the selected city',
++'목록 {series}개 · 발표 일정 {events}개':'{series} series · {events} announced schedules',
++'도시 축제·행사':'City festivals and events',
++'일정 기준 연도':'Schedule year',
++'수록 목록과 발표된 날짜를 구분합니다. 미발표 일정과 전 세계 모든 도시 행사를 보장하지 않습니다.':'The catalog and announced dates are separate. Unannounced schedules and all events in every city are not guaranteed.',
++'도시 식별자가 없습니다. 도시 검색 결과를 적용하면 지원 범위를 확인할 수 있습니다.':'City identity is unavailable. Apply a city search result to check coverage.',
++'발표된 날짜 {days}일':'{days} announced dates',
++'원본 수록 범위: ':'Original coverage: ',
++'발표된 일정: ':'Announced schedule: ',
++'행사 목록 · 개별 날짜 확인 필요':'Catalog series · exact dates need confirmation',
++'원본 자료 · 출처와 라이선스':'Original data, sources and licenses',
++'개별 날짜 미발표·미수록':'Exact dates not announced or not included',
++'라이선스: ':'License: ',
++'일정 새로고침':'Refresh schedules',
++'일정 갱신 실패 · 기존 자료 유지':'Schedule update failed · previous data kept',
++
++'표시: 소수 둘째 자리 아래 버림 · 원값: ':'Display: truncated after 2 decimal places · Original values: ',
++'위치 모드':'Location mode',
++'자동 · 네트워크 추정':'Automatic · network estimate',
++'수동 · 직접 선택':'Manual · choose a location',
++'현재 날씨 모드: 수동 · 직접 선택':'Current weather mode: Manual · selected location',
++'현재 날씨 모드: 자동 · 네트워크 추정':'Current weather mode: Automatic · network estimate',
++'자동 모드 적용':'Use automatic mode',
++'강수 ':'Rain ',
++'이전 강수 ':'Earlier rain ',
++'직전 {minutes:g}분':'last {minutes:g} min',
++'직전 {seconds}초':'last {seconds} sec',
++
++'회전 속도':'Rotation speed','{speed:g}배':'{speed:g}×','기본 1배 복원':'Reset to 1×',
++'회전 속도 변경 실패: {error}':'Unable to change rotation speed: {error}',
++'회전 속도만 변경합니다. 날짜와 시각은 그대로입니다.':'Changes rotation speed only. Date and time stay unchanged.',
++'회전 속도는 GUI 메인 스레드에서만 변경할 수 있습니다.':'Rotation speed can only be changed on the GUI main thread.',
++'회전 속도는 0.25~3배의 유한한 숫자여야 합니다.':'Rotation speed must be a finite number between 0.25× and 3×.',
++'확인 불가':'Unavailable','미확인':'Unknown','없음':'None','최소':'Minimal','낮음':'Low','보통':'Medium','높음':'High','매우 높음':'Very high','최고':'Maximum',
++'이전 기록 없음':'No previous record','기록 없음':'Not recorded','해당 없음':'Not applicable','모델·추론 확인 불가':'Model / reasoning unavailable','모델 확인 불가':'Model unavailable',
++'모델':'Model','추론':'Reasoning','추론 강도':'Reasoning effort','이전 모델':'Previous model','이전 추론 강도':'Previous reasoning effort','이전':'Previous','새':'New','현재':'Current','변경 전':'Before','변경 후':'After',
++'부모 조율':'Parent coordination','작업 분류':'Task triage','간단한 수정':'Quick changes','구현':'Implementation','심층 검토·구현':'In-depth implementation','독립 검증':'Independent verification','판단 재검토·수리':'Reassessment and repair','담당':'Assigned',
++'새 작업 배정':'New task assigned','작업 재개':'Task resumed','작업 활동 관측':'Task activity observed','자식 작업자 첫 선택 설정 관측':'Initial child selection observed','채팅 선택 설정 첫 관측':'Initial chat selection observed','선택 설정':'Selected settings','새 작업자 배정 · 이전 작업자 교체':'New worker assigned · previous worker replaced','자식 작업자 첫 관측':'Initial child observation','첫 관측':'Initial observation','설정 관측 · 현재 값 확인 불가':'Settings observed · current value unavailable','모델 · 추론 강도 변경':'Model / reasoning effort changed','모델·추론 변경':'Model / reasoning changed','모델 변경':'Model changed','추론 강도 변경':'Reasoning effort changed','설정 유지':'Settings unchanged','설정 관측':'Settings observed',
++'공개된 설명이 기록되지 않았습니다.':'No public explanation recorded.','공개된 작업 설명이 기록되지 않았습니다.':'No public task description recorded.','모델·추론 강도 선택 이유는 공개되지 않았습니다.':'No public model / reasoning selection rationale.','선택 이유: ':'Selection rationale: ',
++'채팅 제목 확인 불가':'Chat title unavailable','채팅':'Chat','채팅 ID':'Chat ID','작업자 ID':'Worker ID','구분':'Type','자식 작업':'Child task','main 또는 부모 정보 미기록':'main / parent not recorded','역할':'Role','작업 이름':'Task name','부모 ID':'Parent ID','작업 경로':'Task path','제목 출처':'Title source','제목 확인 시각':'Title checked','호출 ID':'Call ID','활동 종류':'Activity type','맡긴 일':'Assigned task','작업 설명 출처':'Task source','활동 근거':'Activity evidence','요청 설정':'Requested settings','이유 호출 ID':'Rationale call ID','감지 시각':'Detected','원본 기록 시각':'Original record time','기록 종류':'Record type','공개 이유 원문':'Original public rationale','모델·추론 강도 선택 이유':'Model / reasoning selection rationale','근거 수준':'Evidence level','선택 설정 관측 근거':'Selection evidence','표시 기록':'Presentation record','앱 표시 요청; 사용자 수신 미확인':'Presentation requested; user receipt unconfirmed','로컬 기록과 공개 이유의 연결 근거입니다. 서버 모델 신원이나 비공개 추론을 증명하지 않습니다.':'Links local records to public explanations. Does not verify server model identity or private reasoning.',
++'상세 이력 열기':'Open change history','종료':'Quit','언어':'Language','닫기':'Close','알림 닫기 · 이력은 유지됩니다':'Dismiss notification · history is preserved','이 변경 자세히 보기  ›':'View this change  ›','현재 설정 · ':'Current settings · ','→ 변경 후 · ':'→ After · ','확인되지 않음':'Unconfirmed','공개 설명: ':'Public explanation: ','변경 이유: ':'Change rationale: ','기록 다시 보기 · ':'History replay · ',
++'Codex Orbit · 로컬 모델 변경 기록':'Codex Orbit · Local model change history','사용 한도 미확인':'Usage limit unknown','사용 한도':'Usage limits','계정 사용 한도':'Account usage limits','새로고침':'Refresh','계정 사용 한도 새로고침':'Refresh account usage limits','잔량 조회 준비 · 30초마다 자동 갱신':'Preparing usage lookup · refreshes every 30 seconds','계정 한도 미확인':'Account limit unknown','아직 조회하지 않음':'Not checked yet','조회 지연 · 이전 조회 값 · ':'Delayed lookup · previous value · ','  ·  최종 조회: ':'  ·  Last checked: ','  ·  30초 자동 갱신':'  ·  Refreshes every 30 seconds','잔량 미확인':'Usage unknown','초기화: ':'Resets: ',' · 이전 조회 값':' · Previous value','  ·  이전 조회 값':'  ·  Previous value',' · 이전 조회':' · Previous lookup','이전 조회 · ':'Previous lookup · ','계정 한도 미확인 · 남은 토큰 개수가 아닌 사용 한도 비율입니다.':'Account limit unknown · percentage of usage allowance, not a token count.',
++'감시 준비 중':'Preparing monitor','알림 대기 0건':'No pending notifications','변경을 기다리고 있습니다':'Waiting for changes','변경 전  ·  —':'Before  ·  —','변경 후  ·  —':'After  ·  —','공개된 작업 설명을 기다립니다.':'Waiting for a public task description.','왜 맡겼나요? · 공개 설명':'Why this assignment? · Public explanation','첫 실행은 과거 기록을 기준선으로 읽으며 과거 알림을 만들지 않습니다.':'On first launch, existing records form the baseline without historical notifications.','변경 기록':'Change history','▸ 원문 · ID · 근거 펼치기':'▸ Expand original / IDs / evidence','▾ 원문 · ID · 근거 접기':'▾ Collapse original / IDs / evidence','변경을 감지하면 이곳에서 전후 값과 공개 이유를 확인할 수 있습니다.\n첫 실행은 과거 기록을 기준선으로 읽으며 과거 알림을 만들지 않습니다.':'Changes show before / after values and public explanations here.\nExisting records form the initial baseline without historical notifications.','모델·추론 강도가 바뀌었습니다':'Model and reasoning effort changed','모델이 바뀌었습니다':'Model changed','추론 강도가 바뀌었습니다':'Reasoning effort changed','감시 진단\n':'Monitor diagnostics\n',
++'새 변경':'New change','감시 중':'Monitoring','확인 필요':'Check needed','잔량 ':'Remaining ','잔량 지연':'Usage delayed','위치 정보 없음':'Location unavailable','기온 미확인':'Temperature unknown','기온 조회 중':'Loading temperature','이전 {temperature:g}℃':'Previous {temperature:g}℃','네트워크 추정 지역: ':'Network-estimated region: ','\n지역 원문: ':'\nOriginal region: ','\n기온 출처: Open-Meteo · 위치: ipwho.is':'\nTemperature: Open-Meteo · Location: ipwho.is','\n제공 시각: ':'\nObservation time: ','\n조회 시각: ':'\nChecked: ','\n지명 출처: ':'\nPlace names: ','\n감시 상태: ':'\nMonitor status: ','Codex Orbit · 계정 한도 ':'Codex Orbit · Account allowance ','\n클릭: 기간별 잔량과 변경 이력 · 드래그: 이동':'\nClick: usage and history · Drag: move','Codex Orbit · 클릭: 상세 · 드래그: 이동 · 오른쪽/아래 가장자리: 크기 조절 · 우클릭: 기록/종료':'Codex Orbit · Click: details · Drag: move · Right/bottom edge: resize · Right-click: menu',
++'조회 완료':'Lookup complete','잔량 조회 준비':'Preparing usage lookup','잔량 연결 중':'Connecting usage lookup','잔량 조회 중':'Loading usage','조회 지연 · 이전 조회 값':'Delayed lookup · previous value','초기화 미확인':'Reset time unknown','주간':'Weekly','5시간':'5 hours','기간 미확인':'Period unknown','제공된 계정 한도가 없습니다.':'No account limits provided.','계정 정보 갱신 · 잔량 다시 조회 중':'Account updated · reloading usage','기온 조회 준비':'Preparing weather lookup','기온 조회 완료':'Temperature updated','기온 정보 없음':'Temperature unavailable','위치 조회 중':'Loading location','위치 조회 실패':'Location lookup failed','네트워크 오류':'Network error','입체 이미지 준비 중':'Preparing 3D image','입체 이미지 표시 오류: ':'3D image display error: ','Codex Orbit 로고':'Codex Orbit logo','Codex Orbit · 실제3D 모션':'Codex Orbit · Real 3D motion','시각':'Time','공개 근거':'Public evidence',
++'위치:':'Location:','파일 이름:':'File name:','파일 형식:':'File type:','취소':'Cancel','선택':'Choose','저장':'Save','열기':'Open','폴더:':'Folder:',
++'감시 재시작 대기 · 이전 작업자 종료 후 최종 설정으로 자동 시작합니다.':'Monitor restart pending · starts after the previous worker stops.','감시 지연 · 이전 작업자가 종료 중입니다. 종료 후 다시 시작하세요.':'Monitor delayed · previous worker is stopping. Restart after it stops.','감시 준비 중 · 첫 진행 확인 대기':'Preparing monitor · waiting for first progress','감시 시작 실패 · 변경 기록의 진단을 확인하세요.':'Monitor startup failed · see history diagnostics.','감시 중단 · ':'Monitor stopped · ','자동 재시도 대기':'Waiting to retry','앱 다시 실행 필요':'Restart the app','감시 지연 · 20초 이상 진행 확인 없음. 작업자는 실행 중이며 강제 재시작하지 않습니다.':'Monitor delayed · no progress for over 20 seconds; worker remains running.','종료 중 · 감시 작업자의 안전한 종료를 기다리고 있습니다.':'Quitting · waiting for monitor worker to stop safely.',
++'잔량 {percent}% ':'Remaining {percent}% ','{percent:g}% 남음':'{percent:g}% remaining','알림 표시 {count}건 · 새 변경은 즉시 표시':'{count} notifications · new changes appear immediately',' · 표시 상한으로 숨긴 {count}건은 변경 이력에서 확인하세요.':' · See history for {count} notifications hidden by the display limit.',
++'기존 {role} 작업자에게 다시 맡겼어요.':'Resumed work with the existing {role} worker.','{role} 작업자에게 새 작업을 맡겼어요.':'Assigned new work to the {role} worker.'
++}
++
++
++# 기존 날짜 카탈로그의 124개 대상명에 대응하는 영어 표시입니다.
++_EN.update({'장미': 'Rose', '튤립': 'Tulip', '수선화': 'Daffodil', '백합': 'Lily', '연꽃': 'Lotus', '벚꽃': 'Cherry blossom', '매화': 'Plum blossom', '동백꽃': 'Camellia', '목련': 'Magnolia', '무궁화': 'Hibiscus', '해바라기': 'Sunflower', '데이지': 'Daisy', '코스모스': 'Cosmos', '국화': 'Chrysanthemum', '거베라': 'Gerbera', '달리아': 'Dahlia', '백일홍': 'Zinnia', '금잔화': 'Marigold', '카네이션': 'Carnation', '모란': 'Peony', '양귀비': 'Poppy', '아네모네': 'Anemone', '라넌큘러스': 'Ranunculus', '도라지꽃': 'Bellflower', '나팔꽃': 'Morning glory', '페튜니아': 'Petunia', '디기탈리스': 'Foxglove', '라벤더': 'Lavender', '수국': 'Hydrangea', '라일락': 'Lilac', '구절초': 'Gujeolcho', '사과': 'Apple', '배': 'Pear', '모과': 'Quince', '복숭아': 'Peach', '살구': 'Apricot', '자두': 'Plum', '체리': 'Cherry', '포도': 'Grape', '청포도': 'Green grapes', '오렌지': 'Orange', '귤': 'Mandarin', '레몬': 'Lemon', '라임': 'Lime', '자몽': 'Grapefruit', '딸기': 'Strawberry', '라즈베리': 'Raspberry', '블랙베리': 'Blackberry', '블루베리': 'Blueberry', '바나나': 'Banana', '파인애플': 'Pineapple', '망고': 'Mango', '파파야': 'Papaya', '키위': 'Kiwi', '수박': 'Watermelon', '멜론': 'Melon', '감': 'Persimmon', '석류': 'Pomegranate', '무화과': 'Fig', '스타프루트': 'Starfruit', '용과': 'Dragonfruit', '코코넛': 'Coconut', '단풍나무 잎': 'Maple leaf', '은행나무 잎': 'Ginkgo leaf', '참나무 잎': 'Oak leaf', '자작나무 잎': 'Birch leaf', '너도밤나무 잎': 'Beech leaf', '느릅나무 잎': 'Elm leaf', '버드나무 잎': 'Willow leaf', '올리브 잎': 'Olive leaf', '유칼립투스 잎': 'Eucalyptus leaf', '포플러 잎': 'Poplar leaf', '보리수 잎': 'Linden leaf', '담쟁이 잎': 'Ivy leaf', '포도나무 잎': 'Grape leaf', '무화과 잎': 'Fig leaf', '몬스테라 잎': 'Monstera leaf', '필로덴드론 잎': 'Philodendron leaf', '연잎': 'Lotus leaf', '한련화 잎': 'Nasturtium leaf', '클로버': 'Clover', '괭이밥': 'Oxalis', '칠엽수 잎': 'Horse chestnut leaf', '물푸레나무 잎': 'Ash leaf', '마가목 잎': 'Rowan leaf', '고사리 잎': 'Fern leaf', '야자수 잎': 'Palm leaf', '대나무 잎': 'Bamboo leaf', '소나무 바늘잎': 'Pine needles', '전나무 가지': 'Fir branch', '로즈메리 가지': 'Rosemary sprig', '민트 잎': 'Mint leaf', '세이지 잎': 'Sage leaf', '바이올린': 'Violin', '비올라': 'Viola', '첼로': 'Cello', '콘트라베이스': 'Double bass', '기타': 'Guitar', '우쿨렐레': 'Ukulele', '만돌린': 'Mandolin', '류트': 'Lute', '하프': 'Harp', '리라': 'Lyre', '그랜드 피아노': 'Grand piano', '아코디언': 'Accordion', '실로폰': 'Xylophone', '마림바': 'Marimba', '칼림바': 'Kalimba', '플루트': 'Flute', '리코더': 'Recorder', '클라리넷': 'Clarinet', '오보에': 'Oboe', '바순': 'Bassoon', '색소폰': 'Saxophone', '트럼펫': 'Trumpet', '트롬본': 'Trombone', '호른': 'Horn', '튜바': 'Tuba', '스네어 드럼': 'Snare drum', '봉고': 'Bongo', '팀파니': 'Timpani', '탬버린': 'Tambourine', '트라이앵글': 'Triangle', '핸드벨': 'Handbell'})
++_EN.update({'이전 모델': 'Previous model', '새 모델': 'New model', '이전 추론 강도': 'Previous reasoning effort', '새 추론 강도': 'New reasoning effort', ' (시간대 미기록)': ' (time zone not recorded)', 'Codex EXE를 찾지 못했습니다. 설정에서 설치된 codex.exe를 선택하세요.': 'Codex executable not found. Select the installed codex.exe in settings.', '잔량 요청을 전달하지 못했습니다.': 'Unable to send usage request.', '잔량 응답이 허용 크기를 넘었습니다.': 'Usage response exceeds the size limit.', '잔량 서버 진단이 허용 크기를 넘었습니다.': 'Usage server diagnostics exceed the size limit.', '잔량 응답 형식을 확인할 수 없습니다.': 'Unrecognized usage response format.', '설치된 Codex의 ChatGPT 로그인을 확인하세요.': 'Check the ChatGPT login in the installed Codex app.', '계정 한도 조회가 거부됐습니다. Codex 연결을 확인하세요.': 'Account limit lookup denied. Check the Codex connection.', '잔량 응답 결과를 확인할 수 없습니다.': 'Unrecognized usage result.', '잔량 조회 응답 시간이 초과됐습니다.': 'Usage lookup timed out.', 'Codex 잔량 연결을 실행할 수 없습니다. 설정의 EXE와 설치 상태를 확인하세요.': 'Unable to start the Codex usage connection. Check the executable and installation.', 'Codex 잔량 연결이 종료됐습니다.': 'Codex usage connection closed.', '위치 또는 기온 네트워크 조회 실패': 'Location / temperature network request failed', '기온 조회 응답이 너무 큽니다': 'Weather response exceeds the size limit', '위치 또는 기온 응답을 확인할 수 없습니다': 'Unrecognized location / weather response', '네트워크 위치를 확인할 수 없습니다': 'Network location unavailable', '기온 제공 자료 지연 · 이전 값': 'Weather data delayed · previous value', '기온 조회 지연 · 이전 값': 'Weather lookup delayed · previous value', '지역명 번역 조회 중': 'Looking up localized place name', '지역명 번역 실패 · 원문 표시': 'Place-name translation unavailable · original name shown', '앱 표시 요청; 사용자 수신 미확인': 'Presentation requested; user receipt unconfirmed', '감시 실패': 'Monitor failed', '감시 중단': 'Monitor stopped', '감시 지연': 'Monitor delayed', '과거 기록 읽는 중': 'Reading existing records', '감시 준비': 'Preparing monitor'})
++
++_EN.update({'기준선 준비 중': 'Preparing baseline', '오류 · 진단 기록 실패 · 다음 주기 재시도': 'Error · diagnostics failed · retrying next cycle', '감시 중단 · 상태 점검 필요': 'Monitor stopped · check status', '오류 · 다음 주기 재시도': 'Error · retrying next cycle', '감시 중단 · 상태 점검 필요 · 진단 기록 실패': 'Monitor stopped · check status · diagnostics failed', '오류 · 다음 주기 재시도 · 진단 기록 실패': 'Error · retrying next cycle · diagnostics failed', 'ipwho.is · 원문': 'ipwho.is · original name', 'ipwho.is · 원문 또는 국내 사전': 'ipwho.is · original name / Korean fallback dictionary', 'ipwho.is · 지명 검색 미일치 · 원문 보존': 'ipwho.is · no matching place name · original retained', 'ipwho.is · 지역 번역 실패 · 원문 보존': 'ipwho.is · translation unavailable · original retained'})
++
++_EN.update({'수소': 'Hydrogen', '헬륨': 'Helium', '리튬': 'Lithium', '베릴륨': 'Beryllium', '붕소': 'Boron', '탄소': 'Carbon', '질소': 'Nitrogen', '산소': 'Oxygen', '플루오린': 'Fluorine', '네온': 'Neon', '나트륨': 'Sodium', '마그네슘': 'Magnesium', '알루미늄': 'Aluminium', '규소': 'Silicon', '인': 'Phosphorus', '황': 'Sulfur', '염소': 'Chlorine', '아르곤': 'Argon', '칼륨': 'Potassium', '칼슘': 'Calcium', '스칸듐': 'Scandium', '타이타늄': 'Titanium', '바나듐': 'Vanadium', '크로뮴': 'Chromium', '망가니즈': 'Manganese', '철': 'Iron', '코발트': 'Cobalt', '니켈': 'Nickel', '구리': 'Copper', '아연': 'Zinc', '갈륨': 'Gallium'})
++
++
++_EN.update({'현재 모델': 'Current model', '현재 추론 강도': 'Current reasoning effort', '💬 이유: ': '💬 Reason: ', '💬 이유': '💬 Reason', '이유가 기록되지 않았습니다.': 'No reason was recorded.', '맡긴 일: ': 'Assigned task: ', '✕ 닫기': '✕ Close', '🔎 자세히 보기': '🔎 View details', '채팅 제목': 'Chat title'})
++
++
++# 이모지를 포함한 고정 헤더도 열린 창의 양방향 재번역 대상으로 등록합니다.
++_EN.update({'⬅️ 이전': '⬅️ Previous', '이전 추론 강도 🧠': 'Previous reasoning effort 🧠'})
++
++
++def get_language():
++    return _language
++
++
++def set_language(language):
++    global _language
++    _language = language if language in ('ko', 'en') else 'ko'
++    return _language
++
++
++def translate(text, **values):
++    """명시한 앱 문구만 번역하고 전달된 값은 번역하지 않습니다."""
++    result = _EN.get(text, text) if _language == 'en' else text
++    if _language == 'en' and result == text and isinstance(text, str):
++        minutes = re.fullmatch(r'([0-9]+(?:\.[0-9]+)?)분', text)
++        if minutes:
++            result = minutes.group(1) + ' minutes'
++    if values:
++        return result.format(**values)
++    return result
++
++
++def remember_translations(root):
++    """생성 당시 정적인 앱 문구만 기록하여 사용자 원문과 구분합니다."""
++    from PySide6.QtWidgets import QWidget
++    reverse = {value: key for key, value in _EN.items()}
++    for widget in [root, *root.findChildren(QWidget)]:
++        for getter in ('text', 'toolTip', 'accessibleName', 'windowTitle'):
++            method = getattr(widget, getter, None)
++            if not callable(method):
++                continue
++            value = method()
++            source = value if value in _EN else reverse.get(value)
++            if source is not None:
++                widget.setProperty('orbit_i18n_' + getter, source)
++
++
++def retranslate_widgets(root):
++    from PySide6.QtWidgets import QWidget
++    for widget in [root, *root.findChildren(QWidget)]:
++        for getter, setter in (('text','setText'), ('toolTip','setToolTip'),
++                               ('accessibleName','setAccessibleName'), ('windowTitle','setWindowTitle')):
++            source = widget.property('orbit_i18n_' + getter)
++            if source is not None:
++                getattr(widget, setter)(translate(source))
++
++# 29차 알림 조작의 번역입니다.
++_EN.update({'📌 고정':'📌 Pin','☆ 기록 보관':'☆ Bookmark','기록 보관':'Bookmark','화면 설정':'Display settings','진단 ZIP 저장':'Save diagnostics ZIP','프라이버시 모드':'Privacy mode','모션 축소':'Reduce motion','가장자리 도킹':'Edge docking','업데이트 확인':'Check for updates','입체 관측소':'3D observatory','날짜별 조형':'Daily sculpture'})
++
++# 32차 짧은 알림과 원문 접근 문구입니다.
++_EN.update({'공개된 선택 이유를 확인할 수 없습니다.':'The public reason for this choice is unavailable.', '이유 원문 펼치기':'Show original explanation', '이유 원문 접기':'Hide original explanation', '이유: ':'Reason: '})
++
++_EN.update({'기온을 표시할 지역':'Weather location', '도시를 검색해 선택하거나 네트워크 추정으로 돌아갈 수 있습니다.':'Choose a city or return to the network estimate.', '도시 이름 · 예: 수원, Paris':'City name · e.g. Suwon, Paris', '도시 이름':'City name', '검색':'Search', '검색어는 검색 버튼을 누를 때 Open-Meteo로 전송됩니다.':'Your search is sent to Open-Meteo only when you press Search.', '네트워크 추정으로 복귀':'Use network estimate', '선택한 지역 적용':'Use selected city', '도시를 찾는 중입니다.':'Searching for cities…', '도시와 나라를 확인한 뒤 선택해 주세요.':'Check the city and country before choosing.', '검색 결과가 없습니다. 도시 이름을 바꿔 보세요.':'No cities found. Try another city name.', '지역을 저장하지 못했습니다. 다시 시도해 주세요.':'Could not save the location. Please try again.', '지정한 지역':'Selected city', '지정한 지역: ':'Selected city: ', '네트워크 추정':'Network estimate', '지정한 도시 좌표':'Selected city coordinates', '\n기온 출처: Open-Meteo · 위치: ':'\nWeather source: Open-Meteo · Location: '})
++
++_EN.update({'설명이 길어 원문에서 전체 내용을 확인해 주세요.':'The explanation is long. Open the original to read it in full.', '작업 설명: ':'Task description: '})
++
++_EN.update({'날씨 미확인':'Weather unavailable', '이전 정보: ':'Earlier: ', '습도 ':'Humidity ', '이전 습도 ':'Earlier humidity ', '현지 시각':'Local time', '일출 ':'Sunrise ', '일몰 ':'Sunset '})
++
++_EN.update({'도시 이름을 두 글자 이상 입력해 주세요.':'Enter at least two characters for the city.', '도시 검색 응답이 너무 큽니다.':'The city search response is too large.', '도시를 찾지 못했습니다. 인터넷 연결과 이름을 확인해 주세요.':'Could not find cities. Check the connection and city name.', '도시 검색 시간이 초과됐습니다.':'City search timed out.'})
++
++# 통합 지역 선택은 실제 검색 서비스와 행사 기준을 구분합니다.
++_EN.update({'지역 선택':'Choose region', '도시·장소를 고르면 행사와 날씨를 함께 바꿉니다. 네트워크 추정은 실제 주소가 아닙니다.':'Choose a city or place to update events and weather together. A network estimate is not your actual address.', '도시·지역':'City / region', '주소·장소':'Address / place', '국가':'Country', '국가 이름 · 예: 대한민국, Japan':'Country name · e.g. Korea, Japan', '주소나 장소 이름':'Address or place name', '국가만 고르면 행사 기준만 바뀌고 날씨 지역은 유지됩니다.':'Choosing a country changes events only. Your weather location stays unchanged.', '검색할 때만 Photon / OpenStreetMap으로 장소 이름을 보냅니다.':'Place names are sent to Photon / OpenStreetMap only when you search.', '검색할 때만 Open-Meteo로 도시 이름을 보냅니다.':'City names are sent to Open-Meteo only when you search.', '나라를 고르면 그 나라의 행사 기준을 적용합니다. 날씨는 도시·장소를 따로 골라 주세요.':'Choose a country for its events. Choose a city or place separately for weather.', '지역을 찾는 중입니다.':'Searching for locations…', '국가 목록에서 선택해 주세요.':'Choose a country from the list.', '선택 지역의 날짜별 조형':'Daily sculpture for the selected region', '직접 선택':'Selected', '자동 추정 대기':'Waiting for network estimate', '날씨: ':'Weather: ', '행사: ':'Events: ', '행사는 국가 단위 자료이며 규칙과 법이 바뀔 수 있습니다.':'Events use country-level records. Rules and laws may change.', '일부 행사 자료는 지원되지 않거나 확인이 필요합니다.':'Some event records are unavailable or need confirmation.', '날짜·시각: 선택한 지역의 현지 기준':'Date and time: local to the selected location', '날짜·시각: 기본 한국 시각 · 도시나 장소를 고르면 현지 기준을 적용합니다.':'Date and time: default Korea time. Choose a city or place to use its local time.'})
++
++_EN.update({'도시 검색이 늦어지고 있습니다. 다시 검색해 주세요.':'City search is taking longer than expected. Please search again.', '검색은 1초 뒤에 다시 해 주세요.':'Please wait one second before searching again.'})
++
++_EN.update({'동명 지역이 있으니 도시·행정구역·나라를 확인한 뒤 골라 주세요.':'Places can share a name. Check the city, administrative region and country before choosing.', '검색 결과가 없습니다. 영문 도시 이름이나 주소·장소 검색을 이용해 보세요.':'No results found. Try the city name in English, or use address / place search.'})
++
++# 날씨 시간 초과와 선택 지역의 고정 출처 안내만 번역합니다.
++_EN.update({'위치 또는 기온 조회 시간 초과':'Location or temperature lookup timed out', '사용자 선택 지점 · Photon / OpenStreetMap':'Selected place · Photon / OpenStreetMap', '사용자 지정 도시 · Open-Meteo / GeoNames':'Selected city · Open-Meteo / GeoNames'})
++
++_EN.update({'설명 더 보기':'Read full explanation','설명 접기':'Hide explanation'})
++
++_EN.update({'시간 정보 충돌 · 날짜 조형 적용 제외':'Conflicting time information · excluded from the daily sculpture',
++            '공식 페이지에서 날짜 확인 · 시간은 미확인':'Date checked on the official page · time remains unconfirmed'})
+diff --git "a/history/47\354\260\250/source/src/instrument_scenes46.py" "b/history/47\354\260\250/source/src/instrument_scenes46.py"
+new file mode 100644
+index 0000000..370817e
+--- /dev/null
++++ "b/history/47\354\260\250/source/src/instrument_scenes46.py"
+@@ -0,0 +1,221 @@
++"""나머지 기존 악기도 실제 연주부·공명통·지지 구조가 읽히는 입체 구도로 교체합니다."""
++import math
++import numpy as np
++from types import MappingProxyType
++from decade_botanical_b02_46 import _Builder
++from botanical_visual46 import _copy_pose
++from paleo_visual46 import rgb
++_DATA='''
++flute|85ACBF|DCE7DF
++recorder|D3AF69|77543B
++clarinet|233C42|B6C9C5
++oboe|68432F|D1B078
++bassoon|A0522E|D7B47B
++saxophone|C59A37|E6CF79
++trumpet|CDA83D|EBD997
++trombone|B9874D|D5D6BD
++horn|BFA045|E4CE85
++tuba|AA713C|D9B36C
++harp|C9A33E|3B827E
++lyre|B5754E|D9B67A
++piano|203044|EDE5D2
++accordion|B13D64|D8AF6D
++xylophone|3F99AE|CD7853
++marimba|A65333|CF9B51
++kalimba|4776A5|D0B47F
++snare|277BA8|D8DCCF
++bongo|BB773B|66A79D
++timpani|A46E44|E5C996
++tambourine|C54B6E|E0C88D
++triangle|9AACD0|DCD9B6
++handbell|CDAE4F|55556A
++'''
++PALETTES={k:(a,b) for k,a,b in (line.split('|') for line in _DATA.strip().splitlines())}
++COLORS=MappingProxyType({k:'#'+p[0] for k,p in PALETTES.items()})
++
++def _bell(b,pos,r,l,c,angle=0):
++    q=_Builder(c);q.profile([(r*.23,0),(r*.29,l*.35),(r*.5,l*.72),(r,l),(r*.83,l),(r*.39,l*.71),(r*.16,0)],color=c)
++    b.parts+=_copy_pose(q.finish(),(0,0,angle),pos=pos)
++
++def _button(b,pos,r,c):
++    b.ball(pos,(r,r,.6),c)
++
++def _keys(b,x,y,length,n,c,wide=3):
++    for j in range(n):
++        yy=y+j*length/max(1,n-1);b.tube([(x-1,yy,2),(x+wide,yy,3)],.25,c);_button(b,(x+wide,yy,3.7),1.3,c)
++
++def _woodwind(b,k,c,a,dark,silver):
++    if k=='flute':
++        b.tube([(-38,0,0),(37,0,0)],2.2,c)
++        for j in range(15):
++            x=-24+j*3.6;_button(b,(x,1,2.4),1.35,silver)
++            if j%3==0:b.tube([(x,0,0),(x,5,2)],.3,silver)
++        b.ball((-30,0,2),(3,1.6,.3),dark);b.tube([(29,0,0),(29,-7,0)],.5,silver)
++        b.tube([(-27,-6,1),(13,-6,1)],.45,silver)
++    elif k=='recorder':
++        b.profile([(0,-34),(3,-34),(4,-30),(3,-23),(2.8,17),(4,23),(3,30),(1.8,37),(0,37)],color=c)
++        for y in (-20,-13,-6,1,8,15):_button(b,(0,y,3),1.1,dark)
++        b.box((0,25,3),(2,3,1),dark)
++        for y in (-23,19):b.ring((0,y,0),3.1,.45,a)
++    elif k in {'clarinet','oboe'}:
++        b.tube([(0,-28,0),(0,28,0)],2.7,c)
++        _bell(b,(0,-28,0),7 if k=='clarinet' else 4,12,c,math.pi)
++        for y in (-18,1,21):b.ring((0,y,0),3,.5,silver if k=='clarinet' else a)
++        _keys(b,0,-21,41,12,silver,3.8)

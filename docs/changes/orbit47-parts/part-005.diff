@@ -1,0 +1,1325 @@
+_smoke37 import check_workspace
++                    report['workspace37'] = check_workspace(controller, args.smoke_report.parent)
++                except Exception as error:
++                    report['ok'] = False
++                    report['workspace_error'] = str(error)
++            if args.smoke_report:
++                args.smoke_report.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf-8')
++            if sys.stdout:
++                print(json.dumps(report, ensure_ascii=False))
++            app.exit(0 if report['ok'] else 1)
++        smoke_timer.timeout.connect(finish)
++        smoke_timer.start()
++    return app.exec()
++
++
++if __name__ == '__main__':
++    sys.exit(main())
+diff --git "a/history/47\354\260\250/source/src/app_version.py" "b/history/47\354\260\250/source/src/app_version.py"
+new file mode 100644
+index 0000000..ede73fc
+--- /dev/null
++++ "b/history/47\354\260\250/source/src/app_version.py"
+@@ -0,0 +1,3 @@
++"""차수와 프로그램·설치본 버전의 공통 기준입니다."""
++REVISION = 47
++VERSION = '4.7.0'
+diff --git "a/history/47\354\260\250/source/src/appearance35.py" "b/history/47\354\260\250/source/src/appearance35.py"
+new file mode 100644
+index 0000000..62bba4a
+--- /dev/null
++++ "b/history/47\354\260\250/source/src/appearance35.py"
+@@ -0,0 +1,401 @@
++"""사용자 색상 원값과 읽기용 의미색, 저장과 분리한 미리보기를 제공합니다.
++
++색상 설정 내부의 알 수 없는 키는 거절합니다. 전체 앱 설정의 다른 키와
++원자 저장·실제 화면 복원은 적용 콜백을 제공하는 호출자가 책임집니다.
++"""
++import re
++
++from PySide6.QtCore import Qt, QRectF
++from PySide6.QtGui import QColor, QFont, QPainter, QPainterPath, QPen
++from PySide6.QtWidgets import (
++    QDialog, QFormLayout, QFrame,
++    QHBoxLayout, QLabel, QLineEdit, QPushButton, QScrollArea, QSlider,
++    QVBoxLayout, QWidget, QColorDialog,
++)
++from emoji_widgets47 import EmojiLabel as QLabel
++from ui_layout import OrbitComboBox as QComboBox
++
++
++_DEFAULT_VALUES = (
++    ('accent', '#73F936'), ('dark_bg', '#0B0D0C'),
++    ('light_bg', '#F7F8F7'), ('glow', 25),
++)
++DEFAULTS = dict(_DEFAULT_VALUES)
++
++
++def _preset(ko, en, accent, dark, light):
++    return dict(name_ko=ko, name_en=en,
++                values=dict(accent=accent, dark_bg=dark, light_bg=light, glow=25))
++
++
++PRESETS = (
++    _preset('레이저 그린', 'Laser green', '#73F936', '#0B0D0C', '#F7F8F7'),
++    _preset('에메랄드', 'Emerald', '#19E68C', '#0C1010', '#F5F9F7'),
++    _preset('시안', 'Cyan', '#38D9FF', '#0B1014', '#F5F9FC'),
++    _preset('바이올렛', 'Violet', '#BA8AFF', '#100D16', '#F9F6FC'),
++    _preset('앰버', 'Amber', '#FFBF47', '#141008', '#FCF9F3'),
++    _preset('무채색', 'Monochrome', '#A9B5BE', '#0D1012', '#F7F8FA'),
++)
++
++
++def _hex(value):
++    if not isinstance(value, str):
++        raise ValueError('색상은 6자리 HEX 문자열이어야 합니다.')
++    value = value.strip()
++    if not re.fullmatch(r'#?[0-9a-fA-F]{6}', value):
++        raise ValueError('색상은 #RRGGBB 형식의 6자리 HEX여야 합니다.')
++    result = '#' + value.lstrip('#').upper()
++    if not QColor(result).isValid():
++        raise ValueError('사용할 수 없는 색상입니다.')
++    return result
++
++
++def normalize_config(value):
++    """부분 설정을 기본값과 합치며 항상 독립된 정규화 사본을 반환합니다."""
++    if value is None:
++        value = {}
++    if not isinstance(value, dict):
++        raise ValueError('색상 설정은 객체여야 합니다.')
++    if set(value).difference(dict(_DEFAULT_VALUES)):
++        raise ValueError('지원하지 않는 색상 설정 키가 있습니다.')
++    result = dict(_DEFAULT_VALUES)
++    result.update(value)
++    for key in ('accent', 'dark_bg', 'light_bg'):
++        result[key] = _hex(result[key])
++    if type(result['glow']) is not int or not 0 <= result['glow'] <= 100:
++        raise ValueError('조명 강도는 0부터 100까지의 정수여야 합니다.')
++    return result
++
++
++def _rgb(color):
++    value = _hex(color)
++    return tuple(int(value[index:index + 2], 16) for index in (1, 3, 5))
++
++
++def _luminance(color):
++    values = []
++    for component in _rgb(color):
++        value = component / 255
++        values.append(value / 12.92 if value <= .04045 else ((value + .055) / 1.055) ** 2.4)
++    return sum(a * b for a, b in zip(values, (.2126, .7152, .0722)))
++
++
++def contrast_ratio(foreground, background):
++    """sRGB 상대 휘도로 WCAG 명암비를 계산합니다."""
++    light, dark = sorted((_luminance(foreground), _luminance(background)), reverse=True)
++    return (light + .05) / (dark + .05)
++
++
++def _mix(first, second, amount):
++    channels = [round(a * (1 - amount) + b * amount) for a, b in zip(_rgb(first), _rgb(second))]
++    return '#' + ''.join(f'{value:02X}' for value in channels)
++
++
++def _best_text(background):
++    return max(('#000000', '#FFFFFF'), key=lambda value: contrast_ratio(value, background))
++
++
++def _safe_surface(background, proposed, text):
++    # 배경 계층을 만들되 본문 대비를 잃으면 변화량을 줄입니다.
++    for step in range(11):
++        candidate = _mix(background, proposed, .5 ** step)
++        if contrast_ratio(text, candidate) >= 4.5:
++            return candidate
++    return background
++
++
++def _readable(seed, backgrounds, fallback):
++    # 저장 원색은 건드리지 않고 읽기용 색만 공통 본문 방향으로 보정합니다.
++    for step in range(256):
++        candidate = _mix(seed, fallback, step / 255)
++        if all(contrast_ratio(candidate, background) >= 4.5 for background in backgrounds):
++            return candidate
++    return fallback
++
++
++def palette_for(mode, config):
++    """해석된 라이트·다크 모드의 의미색을 반환하며 입력 원값은 유지합니다."""
++    if mode not in ('light', 'dark'):
++        raise ValueError('팔레트 모드는 light 또는 dark여야 합니다.')
++    value = normalize_config(config)
++    background = value['dark_bg' if mode == 'dark' else 'light_bg']
++    text = _best_text(background)
++    surface = _safe_surface(background, _mix(background, text, .045), text)
++    raised = _safe_surface(background, _mix(background, text, .085), text)
++    selected = _safe_surface(background, _mix(background, value['accent'], .18), text)
++    surfaces = (background, surface, raised, selected)
++    accent = _readable(value['accent'], surfaces, text)
++    return dict(
++        bg=background, surface=surface, raised=raised, text=text,
++        muted=_readable(_mix(background, text, .70), surfaces, text),
++        disabled=_readable(_mix(background, text, .58), surfaces, text),
++        border=_mix(background, text, .32), accent=accent,
++        selected=selected, focus=accent, track=raised,
++        accent_raw=value['accent'], accent_text=_best_text(accent),
++        glow=value['glow'],
++        error=_readable('#D93C4B', surfaces, text),
++        warning=_readable('#B66A00', surfaces, text),
++    )
++
++
++class AmbientPreviewCard(QFrame):
++    """자식 위젯 전체를 오프스크린 합성하지 않고 카드 안쪽에 조명을 그립니다."""
++
++    def __init__(self, parent=None):
++        super().__init__(parent)
++        self._ambient_color = QColor('#000000')
++        self._ambient_strength = 0
++
++    def set_ambient(self, color, strength):
++        self._ambient_color = QColor(color)
++        self._ambient_strength = strength
++        self.update()
++
++    def paintEvent(self, event):
++        super().paintEvent(event)
++        if not self._ambient_strength:
++            return
++        painter = QPainter(self)
++        try:
++            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
++            boundary = QRectF(self.rect()).adjusted(1, 1, -1, -1)
++            clip = QPainterPath()
++            clip.addRoundedRect(boundary, 8, 8)
++            painter.setClipPath(clip)
++            # 레이아웃 여백 안의 7개 선만 그려 글자·본문 배경은 유지합니다.
++            for step in range(7):
++                color = QColor(self._ambient_color)
++                color.setAlpha(round(42 * self._ambient_strength / 100 * (1 - step / 7) ** 2))
++                painter.setPen(QPen(color, 1.6))
++                inset = 1.5 + step
++                area = QRectF(self.rect()).adjusted(inset, inset, -inset, -inset)
++                radius = max(1, 9 - inset)
++                painter.drawRoundedRect(area, radius, radius)
++        finally:
++            painter.end()
++
++
++class AppearanceDialog(QDialog):
++    """전역 테마를 변경하지 않고 독립 미리보기와 적용 콜백을 제공합니다."""
++
++    def __init__(self, config, on_apply, parent=None, language='ko'):
++        super().__init__(parent)
++        if not callable(on_apply):
++            raise ValueError('적용 콜백이 필요합니다.')
++        self.language = 'en' if language == 'en' else 'ko'
++        self.original_config = normalize_config(config)
++        self.applied_config = None
++        self.on_apply = on_apply
++        self._loading = False
++        font = self.font()
++        font.setWeight(QFont.Weight.Bold)
++        self.setFont(font)
++        self.setWindowTitle(self.tr_text('색상 꾸미기', 'Customize colors'))
++        self.resize(680, 580)
++        self.setMinimumSize(380, 360)
++        outer = QVBoxLayout(self)
++        outer.setContentsMargins(16, 16, 16, 16)
++        self.scroll = QScrollArea()
++        self.scroll.setWidgetResizable(True)
++        self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
++        outer.addWidget(self.scroll, 1)
++        page = QWidget()
++        page.setMinimumWidth(0)
++        self.scroll.setWidget(page)
++        body = QVBoxLayout(page)
++        body.setSpacing(12)
++        description = QLabel(self.tr_text(
++            '원하는 색을 입력하거나 색 조합을 고르세요. 미리보기는 이 창에만 적용됩니다.',
++            'Enter colors or choose a palette. The preview changes only this dialog.'))
++        description.setWordWrap(True)
++        body.addWidget(description)
++        self.preset_combo = QComboBox()
++        for row in PRESETS:
++            self.preset_combo.addItem(row['name_en' if self.language == 'en' else 'name_ko'])
++        self.preset_combo.setAccessibleName(self.tr_text('색 조합', 'Color palette'))
++        body.addWidget(QLabel(self.tr_text('색 조합', 'Color palette')))
++        body.addWidget(self.preset_combo)
++        form = QFormLayout()
++        form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
++        form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
++        self.fields = {}
++        self.field_errors = {}
++        self.color_buttons = {}
++        self._labels = dict(accent=self.tr_text('포인트색', 'Accent'),
++                            dark_bg=self.tr_text('다크 배경', 'Dark background'),
++                            light_bg=self.tr_text('라이트 배경', 'Light background'))
++        for key, title in self._labels.items():
++            field_group = QWidget()
++            column = QVBoxLayout(field_group)
++            column.setContentsMargins(0, 0, 0, 0)
++            row = QHBoxLayout()
++            field = QLineEdit()
++            field.setMaxLength(32)
++            field.setAccessibleName(title + ' HEX')
++            field.setPlaceholderText('#RRGGBB')
++            field.setMinimumWidth(100)
++            row.addWidget(field, 1)
++            button = QPushButton(self.tr_text('색 선택', 'Choose'))
++            button.setAccessibleName(title + ' ' + self.tr_text('선택', 'picker'))
++            button.clicked.connect(lambda checked=False, name=key: self.choose_color(name))
++            row.addWidget(button)
++            column.addLayout(row)
++            error = QLabel()
++            error.setWordWrap(True)
++            column.addWidget(error)
++            self.fields[key], self.field_errors[key], self.color_buttons[key] = field, error, button
++            field.textChanged.connect(self.update_preview)
++            label = QLabel(title)
++            label.setWordWrap(True)
++            label.setBuddy(field)
++            form.addRow(label, field_group)
++        body.addLayout(form)
++        self.glow_slider = QSlider(Qt.Orientation.Horizontal)
++        self.glow_slider.setRange(0, 100)
++        self.glow_slider.setAccessibleName(self.tr_text('조명 강도', 'Ambient light strength'))
++        self.glow_value = QLabel()
++        body.addWidget(self.glow_value)
++        body.addWidget(self.glow_slider)
++        self.glow_slider.valueChanged.connect(self.update_preview)
++        self.preview_mode = QComboBox()
++        self.preview_mode.addItem(self.tr_text('다크 미리보기', 'Dark preview'), 'dark')
++        self.preview_mode.addItem(self.tr_text('라이트 미리보기', 'Light preview'), 'light')
++        self.preview_mode.setAccessibleName(self.tr_text('미리보기 모드', 'Preview mode'))
++        body.addWidget(self.preview_mode)
++        self.preview_mode.currentIndexChanged.connect(self.update_preview)
++        self.preview = QFrame()
++        self.preview.setObjectName('appearancePreview')
++        preview_layout = QVBoxLayout(self.preview)
++        preview_layout.setContentsMargins(18, 18, 18, 18)
++        self.preview_card = AmbientPreviewCard()
++        self.preview_card.setObjectName('appearanceCard')
++        card = QVBoxLayout(self.preview_card)
++        self.preview_title = QLabel(self.tr_text('오늘의 작업', 'Today’s work'))
++        self.preview_title.setObjectName('previewTitle')
++        self.preview_description = QLabel(self.tr_text('선택한 색상으로 읽기 편한 화면을 만듭니다.',
++                                                       'Reading colors adapt while the original accent is kept.'))
++        self.preview_description.setObjectName('previewMuted')
++        self.preview_description.setWordWrap(True)
++        card.addWidget(self.preview_title)
++        card.addWidget(self.preview_description)
++        selected = QPushButton(self.tr_text('선택됨', 'Selected'))
++        selected.setObjectName('previewSelected')
++        selected.setCheckable(True)
++        selected.setChecked(True)
++        card.addWidget(selected)
++        disabled = QPushButton(self.tr_text('사용할 수 없음', 'Unavailable'))
++        disabled.setObjectName('previewDisabled')
++        disabled.setEnabled(False)
++        card.addWidget(disabled)
++        self.preview_error = QLabel(self.tr_text('오류 예시 · 다시 확인해 주세요.',
++                                                'Error example · Please check again.'))
++        self.preview_error.setObjectName('previewError')
++        self.preview_error.setWordWrap(True)
++        card.addWidget(self.preview_error)
++        preview_layout.addWidget(self.preview_card)
++        body.addWidget(self.preview)
++        note = QLabel(self.tr_text(
++            '입력한 원색은 그대로 저장합니다. 읽기용 색은 대비에 맞춰 보정합니다. 날짜 조형의 색은 바꾸지 않습니다.',
++            'Your original colors are saved. Reading colors are adjusted for contrast. Daily sculpture colors stay unchanged.'))
++        note.setWordWrap(True)
++        body.addWidget(note)
++        self.error_label = QLabel()
++        self.error_label.setWordWrap(True)
++        outer.addWidget(self.error_label)
++        self.footer = QWidget()
++        footer = QHBoxLayout(self.footer)
++        footer.setContentsMargins(0, 0, 0, 0)
++        self.reset_button = QPushButton(self.tr_text('기본값 복원', 'Restore defaults'))
++        self.cancel_button = QPushButton(self.tr_text('취소', 'Cancel'))
++        self.apply_button = QPushButton(self.tr_text('적용', 'Apply'))
++        footer.addWidget(self.reset_button)
++        footer.addStretch(1)
++        footer.addWidget(self.cancel_button)
++        footer.addWidget(self.apply_button)
++        outer.addWidget(self.footer)
++        self.reset_button.clicked.connect(lambda: self.load_values(normalize_config(None)))
++        self.cancel_button.clicked.connect(self.reject)
++        self.apply_button.clicked.connect(self.apply_candidate)
++        self.preset_combo.currentIndexChanged.connect(self.select_preset)
++        self.load_values(self.original_config)
++
++    def tr_text(self, ko, en):
++        return en if self.language == 'en' else ko
++
++    def load_values(self, value):
++        value = normalize_config(value)
++        self._loading = True
++        try:
++            for key, field in self.fields.items():
++                field.setText(value[key])
++            self.glow_slider.setValue(value['glow'])
++            matching = next((i for i, row in enumerate(PRESETS) if normalize_config(row['values']) == value), -1)
++            self.preset_combo.blockSignals(True)
++            self.preset_combo.setCurrentIndex(matching)
++            self.preset_combo.blockSignals(False)
++        finally:
++            self._loading = False
++        self.error_label.clear()
++        self.update_preview()
++
++    def select_preset(self, index):
++        if 0 <= index < len(PRESETS):
++            self.load_values(PRESETS[index]['values'])
++
++    def candidate(self):
++        return normalize_config(dict({key: field.text() for key, field in self.fields.items()},
++                                     glow=self.glow_slider.value()))
++
++    def choose_color(self, key):
++        if key not in self.fields:
++            raise ValueError('지원하지 않는 색상 필드입니다.')
++        try:
++            initial = _hex(self.fields[key].text())
++        except ValueError:
++            initial = dict(_DEFAULT_VALUES)[key]
++        chosen = QColorDialog.getColor(QColor(initial), self, self._labels[key],
++                                       QColorDialog.ColorDialogOption.DontUseNativeDialog)
++        if chosen.isValid():
++            self.fields[key].setText(chosen.name().upper())
++
++    def update_preview(self, *_):
++        if self._loading:
++            return
++        valid = True
++        for key, field in self.fields.items():
++            try:
++                _hex(field.text())
++                self.field_errors[key].clear()
++                field.setProperty('appearanceInvalid', False)
++            except ValueError:
++                valid = False
++                self.field_errors[key].setText(self.tr_text('6자리 HEX를 입력해 주세요.', 'Enter a six-digit HEX color.'))
++                field.setProperty('appearanceInvalid', True)
++        self.apply_button.setEnabled(valid)
++        self.glow_value.setText(self.tr_text('조명 강도', 'Ambient light strength') + f' · {self.glow_slider.value()} / 100')
++        if not valid:
++            return
++        colors = palette_for(self.preview_mode.currentData(), self.candidate())
++        self.preview.setStyleSheet(
++            '#appearancePreview {background:' + colors['bg'] + ';border:1px solid ' + colors['border'] + ';border-radius:12px;}'
++            '#appearanceCard {background:' + colors['surface'] + ';border:1px solid ' + colors['focus'] + ';border-radius:9px;}'
++            '#appearancePreview QLabel {background:transparent;color:' + colors['text'] + ';}'
++            '#appearancePreview #previewMuted {color:' + colors['muted'] + ';}'
++            '#appearancePreview #previewError {color:' + colors['error'] + ';}'
++            '#appearancePreview QPushButton {padding:7px;border:1px solid ' + colors['border'] + ';border-radius:6px;}'
++            '#appearancePreview #previewSelected {background:' + colors['selected'] + ';color:' + colors['text'] + ';}'
++            '#appearancePreview #previewDisabled {background:' + colors['raised'] + ';color:' + colors['disabled'] + ';}'
++        )
++        self.preview_card.set_ambient(colors['accent_raw'], colors['glow'])
++
++    def apply_candidate(self):
++        try:
++            candidate = self.candidate()
++            result = self.on_apply(dict(candidate))
++            if result is False:
++                raise ValueError(self.tr_text('설정을 적용하지 못했습니다.', 'Could not apply these settings.'))
++        except Exception as error:
++            self.error_label.setText(self.tr_text('적용 실패: ', 'Apply failed: ') + str(error))
++            return
++        self.applied_config = dict(candidate)
++        self.accept()
+diff --git "a/history/47\354\260\250/source/src/art_direction46.py" "b/history/47\354\260\250/source/src/art_direction46.py"
+new file mode 100644
+index 0000000..3de0f11
+--- /dev/null
++++ "b/history/47\354\260\250/source/src/art_direction46.py"
+@@ -0,0 +1,35 @@
++"""소재 정체성은 유지하고 개별 시각 설계를 적용합니다."""
++from dataclasses import replace
++from functools import lru_cache
++import importlib
++
++REVISION='46.visual.2'
++MODULES=('spice_husks47','topic_fit_followup47','cereal_meals_followup46','survey_functional_sections46','waterworks_cutaways46','climber_attachment_scene46','fern_reproductive_scene46','mammal_january_actions46','nature_b06_readability46','culture_source46','vegetable_root_readability46','spacecraft_focal_followup46','bread_focal_followup46','seed_readability46','spacecraft_readability46','bread_month_scene46','botanical_b07_readable46','mammal_january_scene46','objects_furniture_scene46','flowers_month_scene46','nature_b05_visual46','objects_b05_visual46','nature_fish_followup46','dessert_structure46','ray_silhouette46','botanical_b06_silhouette46','botanical_b05_ingredient_silhouette46','mathematical_space_visual46','nature_b04_visual46','pastry_scenes46','botanical_b05_finalcontrast46','botanical_b05_scenes46','instrument_scenes46','string_instruments46','leaf_scenes46','paleo_inventory46','botanical_durian_material46','botanical_drink_scenes46','botanical_inventory_shape46','decade_botanical_b04_46','paleo_visual46','pasta_visual46','legacy_visual46','botanical_festive46','botanical_food_identity46','botanical_fruits46','botanical_flowers46','botanical_organs_meals46','botanical_remaining46','botanical_parts46','botanical_color46','botanical_visual46','nature_visual46','objects_visual46')
++
++@lru_cache(maxsize=1)
++def modules():
++    result=[]
++    # A reviewed new production batch can own its authored appearance without
++    # editing this dispatcher for every future month. Existing overrides win.
++    from decade_registry46 import batch_manifest
++    names=dict.fromkeys((*MODULES,*(row['module'] for row in batch_manifest())))
++    for name in names:
++        try:result.append(importlib.import_module(name))
++        except ModuleNotFoundError as error:
++            if error.name!=name:raise
++    return tuple(result)
++
++def owner(key):
++    for module in modules():
++        if key in getattr(module,'COLORS',{}):return module
++    return None
++
++def apply_spec(spec):
++    module=owner(spec.key)
++    if module is None:return spec
++    return replace(spec,color=module.COLORS[spec.key],
++        feature=getattr(module,'FEATURES',{}).get(spec.key,spec.feature))
++
++def geometry(spec,color,parts):
++    module=owner(spec.key)
++    return module.geometry(spec,color,parts) if module is not None else parts
+diff --git "a/history/47\354\260\250/source/src/astryx_theme.py" "b/history/47\354\260\250/source/src/astryx_theme.py"
+new file mode 100644
+index 0000000..8fd38f9
+--- /dev/null
++++ "b/history/47\354\260\250/source/src/astryx_theme.py"
+@@ -0,0 +1,26 @@
++from pathlib import Path
++from functools import lru_cache
++import subprocess
++import os
++import sys
++
++ENGINE = Path(getattr(sys, '_MEIPASS', Path(__file__).resolve().parents[1])) / 'assets' / 'astryx-theme.exe'
++
++@lru_cache(maxsize=24)
++def compile_qss(mode, accent, background, surface, text, muted, border):
++    """Rust에서 현재 팔레트의 실제 Qt 테마를 생성하며 실패를 숨기지 않습니다."""
++    argv = [str(ENGINE), '--format', 'qss', '--mode', mode]
++    for name, value in (('accent', accent), ('background', background), ('surface', surface),
++                        ('text', text), ('muted', muted), ('border', border)):
++        argv.extend(['--' + name, value])
++    try:
++        result = subprocess.run(argv, capture_output=True, text=True, encoding='utf-8',
++                                errors='strict', timeout=10, check=False,
++                                creationflags=subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0)
++    except (OSError, subprocess.TimeoutExpired, UnicodeError) as error:
++        raise RuntimeError('Astryx 테마 엔진 실행을 확인해 주세요: ' + str(ENGINE)) from error
++    if result.returncode:
++        raise RuntimeError('Astryx 테마 생성 실패: ' + result.stderr.strip())
++    if not result.stdout.strip():
++        raise RuntimeError('Astryx 테마 생성 결과가 비어 있습니다.')
++    return result.stdout
+diff --git "a/history/47\354\260\250/source/src/atom_frames.py" "b/history/47\354\260\250/source/src/atom_frames.py"
+new file mode 100644
+index 0000000..6a436c8
+--- /dev/null
++++ "b/history/47\354\260\250/source/src/atom_frames.py"
+@@ -0,0 +1,190 @@
++"""검증된 금속 원자 프레임을 추출 없이 읽는 제한 메모리 재생기입니다."""
++from collections import OrderedDict
++import atexit
++import hashlib
++import json
++import math
++from pathlib import Path
++import re
++import struct
++import sys
++import zipfile
++
++from PySide6.QtGui import QImage
++
++
++FRAME_COUNT = 540
++FRAME_SIZE = 296
++FPS = 30
++PERIOD_SECONDS = 18
++CACHE_LIMIT = 24
++MAX_ARCHIVE_BYTES = 128 * 1024 * 1024
++MAX_FRAME_BYTES = 1024 * 1024
++MAX_TOTAL_BYTES = 256 * 1024 * 1024
++MAX_MANIFEST_BYTES = 64 * 1024
++
++
++class AtomAssetError(RuntimeError):
++    """필수 시각 자산 오류를 시작 실패 경로에 전달합니다."""
++
++
++def asset_directory():
++    root = Path(getattr(sys, '_MEIPASS', Path(__file__).resolve().parents[1]))
++    return root / 'assets' / 'atom3d'
++
++
++def _identity(path):
++    value = path.stat()
++    return value.st_dev, value.st_ino, value.st_size, value.st_mtime_ns
++
++
++def _json_object(pairs):
++    value = {}
++    for key, item in pairs:
++        if key in value:
++            raise AtomAssetError('원자 자산 매니페스트에 중복 필드가 있습니다.')
++        value[key] = item
++    return value
++
++
++class AtomFrames:
++    """시작 시 전체 무결성을 검사하고 해제된 QImage는 최대24장만 보존합니다."""
++    def __init__(self, directory):
++        # 제품 호출은 asset_directory만 사용하며 별도 경로는 고립 fixture용입니다.
++        self.directory = Path(directory)
++        self.cache = OrderedDict()
++        self.archive = None
++        self._stream = None
++        try:
++            self._prepare()
++        except Exception as error:
++            self.close()
++            if isinstance(error, AtomAssetError):
++                raise
++            raise AtomAssetError('필수 금속 원자 자산을 읽을 수 없습니다: ' + str(error)) from error
++
++    def _prepare(self):
++        manifest_path = self.directory / 'manifest.json'
++        archive_path = self.directory / 'frames.zip'
++        if not 0 < manifest_path.stat().st_size <= MAX_MANIFEST_BYTES:
++            raise AtomAssetError('원자 자산 매니페스트 크기가 허용 범위를 벗어났습니다.')
++        self.manifest = json.loads(manifest_path.read_text(encoding='utf-8'), object_pairs_hook=_json_object)
++        expected = {'schema_version': 1, 'width': FRAME_SIZE, 'height': FRAME_SIZE,
++                    'fps': FPS, 'period_seconds': PERIOD_SECONDS, 'frame_count': FRAME_COUNT,
++                    'frame_pattern': 'frame_{:04d}.png', 'archive': 'frames.zip'}
++        if not isinstance(self.manifest, dict):
++            raise AtomAssetError('원자 자산 매니페스트는 객체여야 합니다.')
++        for key, value in expected.items():
++            actual = self.manifest.get(key)
++            if type(actual) is not type(value) or actual != value:
++                raise AtomAssetError('원자 자산 계약 불일치: ' + key)
++        for key in ('geometry', 'lighting', 'source'):
++            if not isinstance(self.manifest.get(key), (dict, str)) or not self.manifest[key]:
++                raise AtomAssetError('원자 자산 제작 근거 누락: ' + key)
++        digest = self.manifest.get('archive_sha256')
++        if not isinstance(digest, str) or re.fullmatch('[0-9a-f]{64}', digest) is None:
++            raise AtomAssetError('원자 프레임 ZIP의 SHA256 형식이 잘못됐습니다.')
++        if not 0 < archive_path.stat().st_size <= MAX_ARCHIVE_BYTES:
++            raise AtomAssetError('원자 프레임 ZIP 크기가 허용 범위를 벗어났습니다.')
++        self.identities = (_identity(manifest_path), _identity(archive_path))
++        self._stream = archive_path.open('rb')
++        hasher = hashlib.sha256()
++        while chunk := self._stream.read(1024 * 1024):
++            hasher.update(chunk)
++        if hasher.hexdigest() != digest:
++            raise AtomAssetError('원자 프레임 ZIP의 SHA256이 일치하지 않습니다.')
++        self._stream.seek(0)
++        self.archive = zipfile.ZipFile(self._stream)
++        members = self.archive.infolist()
++        names = {f'frame_{index:04d}.png' for index in range(FRAME_COUNT)}
++        if len(members) != FRAME_COUNT or {item.filename for item in members} != names:
++            raise AtomAssetError('원자 프레임 ZIP의 정확한540개 이름·목록이 일치하지 않습니다.')
++        if sum(item.file_size for item in members) > MAX_TOTAL_BYTES:
++            raise AtomAssetError('원자 프레임 전체 읽기 상한을 초과했습니다.')
++        for item in members:
++            if (item.is_dir() or item.flag_bits & 1 or item.compress_type not in
++                    (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED) or
++                    not 0 < item.file_size <= MAX_FRAME_BYTES):
++                raise AtomAssetError('원자 프레임 멤버의 형식·크기가 허용 범위를 벗어났습니다.')
++            # read는 각 멤버의 CRC도 검사합니다. 이미지는 한 장씩 검사하고 버립니다.
++            image = self._decode(item.filename)
++            if item.filename == 'frame_0000.png':
++                self.cache[0] = image
++        self._check_unchanged()
++
++    def _decode(self, name):
++        with self.archive.open(name) as stream:
++            data = stream.read(MAX_FRAME_BYTES + 1)
++        if len(data) > MAX_FRAME_BYTES or len(data) < 33 or data[:8] != b'\x89PNG\r\n\x1a\n':
++            raise AtomAssetError('원자 프레임 PNG 서명·크기가 잘못됐습니다: ' + name)
++        if (data[12:16] != b'IHDR' or struct.unpack('>II', data[16:24]) != (FRAME_SIZE, FRAME_SIZE)
++                or data[24:26] != bytes((8, 6))):
++            raise AtomAssetError('원자 프레임은296x296의8비트RGBA PNG여야 합니다: ' + name)
++        image = QImage.fromData(data, 'PNG')
++        if (image.isNull() or image.width() != FRAME_SIZE or image.height() != FRAME_SIZE
++                or not image.hasAlphaChannel() or not image.allGray()):
++            raise AtomAssetError('원자 프레임의 디코딩·무채색·알파 계약이 잘못됐습니다: ' + name)
++        if any(image.pixelColor(x, y).alpha() for x, y in ((0, 0), (295, 0), (0, 295), (295, 295))):
++            raise AtomAssetError('원자 프레임의 모서리는 투명해야 합니다: ' + name)
++        return image.convertToFormat(QImage.Format.Format_ARGB32_Premultiplied)
++
++    def _check_unchanged(self):
++        actual = (_identity(self.directory / 'manifest.json'), _identity(self.directory / 'frames.zip'))
++        if actual != self.identities:
++            raise AtomAssetError('검증 뒤 원자 자산이 변경됐습니다. 앱을 다시 실행해 주세요.')
++
++    @staticmethod
++    def frame_index(elapsed):
++        if isinstance(elapsed, bool) or not isinstance(elapsed, (int, float)) or not math.isfinite(elapsed):
++            raise AtomAssetError('원자 프레임의 재생 시각이 유한한 숫자가 아닙니다.')
++        return int((elapsed % PERIOD_SECONDS) * FPS) % FRAME_COUNT
++
++    def frame(self, elapsed):
++        self._check_unchanged()
++        index = self.frame_index(elapsed)
++        if index not in self.cache:
++            try:
++                self.cache[index] = self._decode(f'frame_{index:04d}.png')
++            except Exception as error:
++                raise AtomAssetError('원자 프레임 재생 실패: ' + str(error)) from error
++            while len(self.cache) > CACHE_LIMIT:
++                self.cache.popitem(last=False)
++        self.cache.move_to_end(index)
++        return self.cache[index]
++
++    @property
++    def cache_bytes(self):
++        return sum(image.sizeInBytes() for image in self.cache.values())
++
++    def close(self):
++        if self.archive is not None:
++            self.archive.close()
++            self.archive = None
++        if self._stream is not None:
++            self._stream.close()
++            self._stream = None
++        self.cache.clear()
++
++
++_runtime_frames = None
++
++
++def close_runtime_frames():
++    """프로세스 공유 ZIP을 한 번 닫으며 중복 종료 호출도 안전하게 처리합니다."""
++    global _runtime_frames
++    value, _runtime_frames = _runtime_frames, None
++    if value is not None:
++        value.close()
++
++
++atexit.register(close_runtime_frames)
++
++
++def get_atom_frames():
++    """제품의 고정 경로는 프로세스에서 한 번 검증하고 모든 창이 공유합니다."""
++    global _runtime_frames
++    if _runtime_frames is None:
++        _runtime_frames = AtomFrames(asset_directory())
++    else:
++        _runtime_frames._check_unchanged()
++    return _runtime_frames
+diff --git "a/history/47\354\260\250/source/src/botanical_b05_finalcontrast46.py" "b/history/47\354\260\250/source/src/botanical_b05_finalcontrast46.py"
+new file mode 100644
+index 0000000..45db94e
+--- /dev/null
++++ "b/history/47\354\260\250/source/src/botanical_b05_finalcontrast46.py"
+@@ -0,0 +1,84 @@
++"""Five contrasting scenes after actual eight-view b05 review; existing materials only."""
++import math
++import numpy as np
++import decade_botanical_b05_46 as s
++import botanical_b05_scenes46 as previous
++from decade_botanical_b02_46 import _Builder
++KEYS=['teriyaki_sauce','caramel_sauce','minestrone','harira','chocolate_sauce']
++COLORS={k:s.COLORS[k] for k in KEYS}
++REVISION='b05.finalcontrast.1'
++C=s._rgb
++W=C('EBDAB3');D=C('422D33');G=C('498153');Y=C('DCAC44');R=C('D94B35')
++NOTES={
++ 'teriyaki_sauce':'Tilted narrow-spout bottle pours a single dark glossy arc onto a fanned grilled fillet; no brush, no multiple hanging drips.',
++ 'caramel_sauce':'Wide amber continuous ribbon curls into a spiral beside large jagged sugar-glass shards; no brush or straight finger-like streams.',
++ 'minestrone':'Open rectangular terracotta casserole with hinged upright lid; large red tomato halves, green zucchini wheels, beans, and orange carrots dominate.',
++ 'harira':'Low hand-painted earthenware bowl without handles with chickpeas, green herbs, and lentils, paired with a tall chebakia lattice and split lemon.',
++ 'chocolate_sauce':'Slanted white marble slab carries a wide dark chocolate pool pushed by a broad scraper; large scored melting chocolate bar and ivory jug at one side.'}
++def _finish(b):
++ parts=b.finish(.48);xyz=np.concatenate([v[:,:3] for (v,ix),c,m,r in parts]);lo=xyz.min(0);hi=xyz.max(0);center=(lo+hi)/2;sc=66/max(hi-lo);out=[]
++ for (v,ix),c,m,r in parts:
++  v=v.copy();v[:,:3]=(v[:,:3]-center)*sc;out.append(((v,ix),c,m,r))
++ return out
++def geometry(spec,color,base_parts=None):
++ k=spec.key
++ if k not in COLORS:return previous.geometry(spec,color,base_parts)
++ b=_Builder(color);a,i,c=s._p(k)
++ if k=='teriyaki_sauce':
++  # One broad tapered fillet; its lacquer is a continuous material surface.
++  b.box((0,-20,5),(52,2,33),C('557E8A'))
++  for j in range(5):
++   q=_Builder(C('CA835A'));q.wedge([(-5,-13),(5,-13),(4,12),(-3,16)],5,C('CA835A'),-15);q.wedge([(-5,-13),(5,-13),(4,12),(-3,16)],.8,C('6B3028'),-9.5)
++   for z in (-7,0,7):q.tube([(-4,-8.4,z),(4,-8.4,z+1)],.45,D)
++   s._place(b,q.finish(),(-17+j*8,0,2+j*.5),1,(0,(j-2)*.13,0))
++  q=_Builder(C('446969'));q.profile([(0,-12),(6,-12),(7,3),(3,10),(2,19),(0,19)],color=C('446969'));q.profile([(0,17),(2.5,17),(2.5,21),(0,21)],color=D)
++  s._place(b,q.finish(),(-15,22,-8),1,(0,0,-.9));s._stream(b,(1,33,-8),(14,-7,5),1.25,C('672C25'),7)
++  for j in range(14):b.ball((-15+j*2.3,-7,3+math.sin(j)*5),(.6,.25,.8),W)
++ elif k=='caramel_sauce':
++  b.box((0,-21,0),(52,2,36),C('566C8E'))
++  # Large recognizable brittle triangular planes contrast with fluid folded ribbons.
++  for j,(x,z,h) in enumerate([(-21,-8,26),(-11,-6,20),(0,-9,15)]):
++   pts=[(x-4,-19,z),(x+7,-19,z+2),(x+1,h-19,z-1)]
++   b.mesh(pts+[ (px,py,pz+.9) for px,py,pz in pts ],[0,1,2,5,4,3,0,3,4,0,4,1,1,4,5,1,5,2,2,5,3,2,3,0],C('C58124') if j%2 else C('E2AC35'))
++  # Swept flat band; its width reads as flowing caramel rather than thin strings.
++  pts=[]
++  for j,t in enumerate(np.linspace(0,1,60)):
++   x=17-13*t+7*math.sin(t*math.tau);y=29-45*t;z=6+7*math.sin(t*math.pi)
++   pts.extend([(x-2.6,y,z),(x+2.6,y,z)])
++  ix=[]
++  for j in range(59):q=j*2;ix += [q,q+1,q+2,q+1,q+3,q+2]
++  b.mesh(pts,ix,C('DA972A'))
++  b.tube([(10+8*t*math.cos(t*math.pi*4),-17,7+6*t*math.sin(t*math.pi*4)) for t in np.linspace(0,1,100)],1.3,C('C58124'))
++  b.ball((17,30,6),(8,1,7),C('A87846'));b.tube([(21,30,5),(31,33,1)],1.2,C('A87846'))
++ elif k=='minestrone':
++  terracotta=C('AD593D');y=s._vessel(b,23,12,-16,terracotta,a,square=True)
++  # Rectangular upright lid becomes the dominant silhouette, without pot handles.
++  q=_Builder(terracotta);q.box((0,0,0),(45,3,37),terracotta);q.box((0,3,0),(11,3,5),C('6D3B40'));s._place(b,q.finish(),(0,6,-18),1,(1.1,0,0))
++  for j in range(5):
++   x=-17+j*8;z=(-1)**j*8;s._disc(b,(x,-8,z),5,G,2);s._disc(b,(x,-6.7,z),3.8,C('C9D17B'),.5)
++  for j in range(3):s._disc(b,(-14+j*14,-7,5),5,R,2)
++  for j in range(14):b.box((-19+j%5*9,-7,j//5*8-9),(3.5,4,4),C('E99A39'),angle=j*.4)
++  s._beans(b,(0,-4,0),20,W,18,11,1.7)
++ elif k=='harira':
++  terracotta=C('B36B42');y=s._vessel(b,21,9,-19,terracotta,a)
++  for j in range(18):
++   t=j*math.tau/18;b.ball((20*math.cos(t),-16,20*math.sin(t)),(.8,1.6,.8),C('3E8B8D'))
++  s._beans(b,(0,y+1,0),28,C('E2C27C'),16,15,2)
++  for j in range(13):s._leaf(b,(12*math.cos(j),y+3,10*math.sin(j)),j,1.8,7,G,3)
++  # Chebakia has interwoven fried dough loops, an independent tall side silhouette.
++  for j in range(4):
++   b.tube([(22+5*math.cos(t),-12+5*j+4*math.sin(t),-5+3*math.sin(t*2)) for t in np.linspace(0,math.tau,60)],1.1,C('B47832'),closed=True)
++  q=_Builder(Y);s._disc(q,(0,0,0),8,Y,3);s._disc(q,(0,2,0),6.8,W,.7)
++  for j in range(7):t=j*math.tau/7;q.tube([(0,2.5,0),(6*math.cos(t),2.5,6*math.sin(t))],.35,Y)
++  s._place(b,q.finish(),(-24,-11,7),1,(.85,0,0))
++ elif k=='chocolate_sauce':
++  # Wide rectangular marble slab and scraper: no round handled cooking silhouette.
++  b.box((0,-18,0),(55,4,37),C('CAD1CF'));b.ball((-3,-14,1),(22,.9,13),D)
++  for j in range(4):
++   x=-20+j*8;b.box((x,-10,-7),(7,5,10),C('583238'))
++   b.tube([(x-3,-7,-7),(x+3,-7,-7)],.3,C('9A6250'))
++  q=_Builder(C('9EAAA9'));q.box((0,0,0),(25,1,12),C('9EAAA9'));q.tube([(-10,1,-4),(10,1,-4)],1.5,C('8D5B41'));s._place(b,q.finish(),(5,4,2),1,(.8,0,.3))
++  # Small cream jug tips diagonally, producing a single contrasting cream swirl.
++  q=_Builder(W);q.profile([(0,-7),(6,-7),(7,5),(5,7),(4,5),(4,-4),(0,-4)],color=W);s._place(b,q.finish(),(22,15,-9),1,(0,0,-.65));s._stream(b,(27,21,-9),(7,-12,2),.6,W,-4)
++  b.tube([(4+5*t*math.cos(t*math.tau*2),-12,3+4*t*math.sin(t*math.tau*2)) for t in np.linspace(0,1,70)],.55,W)
++ return _finish(b)
+diff --git "a/history/47\354\260\250/source/src/botanical_b05_ingredient_silhouette46.py" "b/history/47\354\260\250/source/src/botanical_b05_ingredient_silhouette46.py"
+new file mode 100644
+index 0000000..c2113f3
+--- /dev/null
++++ "b/history/47\354\260\250/source/src/botanical_b05_ingredient_silhouette46.py"
+@@ -0,0 +1,65 @@
++"""Remove only explicitly authored board parts; rebuild the two leaf-cluster lookalikes.
++No broad flat-mesh heuristic: board provenance is captured at the actual board() call.
++"""
++import math
++import types
++import numpy as np
++import botanical_b05_scenes46 as old
++import decade_botanical_b05_46 as food
++from decade_botanical_b02_46 import _Builder
++BOARD_KEYS='caesar_salad caprese_salad greek_salad nicoise_salad waldorf_salad panzanella coleslaw gado_gado sunomono palmito_salad salpicon_salad wurstsalat lentil_salad laphet_thoke rujak_salad'.split()
++KEYS=BOARD_KEYS+['larb_salad']
++COLORS={k:old.COLORS[k] for k in KEYS}
++REVISION='b05.ingredient_silhouette.1'
++W=food._rgb('EEE1BC');G=food._rgb('4E9559');D=food._rgb('725043');Y=food._rgb('DDBE5C')
++def _parts(spec,color):
++ b=_Builder(color);k=spec.key;palette=food._p(k)
++ removed=[]
++ if k=='caesar_salad':
++  # One long horizontal split romaine heart, open as a boat. No vertical triplet.
++  for side in (-1,1):
++   positions=[]
++   for j,z in enumerate(np.linspace(-26,26,40)):
++    width=11*math.sin((j+.5)/40*math.pi)**.6
++    positions += [(0,-13,z),(side*width,-10+5*abs(z/26),z)]
++   ix=[]
++   for j in range(39):q=j*2;ix += [q,q+1,q+2,q+1,q+3,q+2]
++   b.mesh(positions,ix,G if side<0 else food._rgb('7CA64F'))
++  b.tube([(0,-11,z) for z in np.linspace(-25,25,60)],1.1,W)
++  for j in range(8):
++   z=-21+j*6;b.tube([(0,-10,z),((-1)**j*8,-7,z+4)],.45,W)
++  for j in range(6):
++   x=(-1)**j*3;z=-17+j*7;b.box((x,-7,z),(5,4,5),food._rgb('AF743C'),angle=j*.45)
++   b.box((-x,-3,z+2),(3,.4,8),W,angle=j*.3)
++  b.tube([(-4,-6,-18),(3,-5,-8),(-3,-5,4),(4,-5,18)],.55,Y)
++ elif k=='larb_salad':
++  # Low loose mince and herb mound, no repeated large lettuce leaf silhouettes.
++  a,i,c=palette
++  for j in range(95):
++   t=j*2.4;r=20*math.sqrt((j+.5)/95);x=r*math.cos(t);z=r*.7*math.sin(t);y=-12+(1-r/21)*6
++   b.ball((x,y,z),(1.8,1,2.4),a if j%3 else i)
++  for j in range(5):
++   x=-17+j*8;z=(-1)**j*7;b.ring((x,-4,z),3.8,.45,food._rgb('B96C9D'))
++  for j in range(9):
++   t=j*2.4;x=15*math.cos(t);z=10*math.sin(t)
++   # Small flattened mint leaves are a real ingredient, not a structural background.
++   b.ball((x,-3,z),(3.5,.4,1.7),G);b.tube([(x-3,-2.4,z),(x+3,-2.4,z)],.16,W)
++  b.wedge([(17,-17),(25,-13),(18,-7)],3,food._rgb('9EB951'),-12)
++ else:
++  def tracked_board(builder,*args,**kwargs):
++   start=len(builder.parts);old.board(builder,*args,**kwargs);removed.extend(range(start,len(builder.parts)))
++  namespace=dict(old.salad.__globals__);namespace['board']=tracked_board
++  authored=types.FunctionType(old.salad.__code__,namespace,old.salad.__name__,old.salad.__defaults__,old.salad.__closure__)
++  authored(b,k,*palette)
++  # These indices come only from board(), never from geometric flatness or color.
++  assert len(removed)==1,(k,removed)
++  b.parts=[part for index,part in enumerate(b.parts) if index not in set(removed)]
++ return b,removed
++
++def geometry(spec,color,base_parts=None):
++ if spec.key not in COLORS:return base_parts
++ b,removed=_parts(spec,color);parts=b.finish(.60)
++ xyz=np.concatenate([v[:,:3] for (v,ix),c,m,r in parts]);lo=xyz.min(0);hi=xyz.max(0);center=(lo+hi)/2;scale=66/max(hi-lo);out=[]
++ for (v,ix),c,m,r in parts:
++  v=v.copy();v[:,:3]=(v[:,:3]-center)*scale;out.append(((v,ix),c,m,r))
++ return out
+diff --git "a/history/47\354\260\250/source/src/botanical_b05_scenes46.py" "b/history/47\354\260\250/source/src/botanical_b05_scenes46.py"
+new file mode 100644
+index 0000000..dba03f0
+--- /dev/null
++++ "b/history/47\354\260\250/source/src/botanical_b05_scenes46.py"
+@@ -0,0 +1,219 @@
++"""Scene replacements from the four actual 2030 Jan-Apr sheets. Existing keys only."""
++import math
++import numpy as np
++import decade_botanical_b05_46 as s
++from decade_botanical_b02_46 import _Builder
++KEYS='caesar_salad caprese_salad greek_salad nicoise_salad waldorf_salad panzanella fattoush coleslaw gado_gado larb_salad ceviche sunomono palmito_salad salpicon_salad lyonnaise_salad wurstsalat lentil_salad bhel_puri laphet_thoke rujak_salad tom_yum minestrone clam_chowder harira espagnole_sauce marinara_sauce teriyaki_sauce satay_peanut_sauce caramel_sauce chocolate_sauce creme_anglaise_sauce'.split()
++COLORS={k:s.COLORS[k] for k in KEYS}
++REVISION='b05.scene.1'
++NOTES={}
++def C(h):return s._rgb(h)
++W=C('F0DFBC');G=C('438B57');R=C('D74538');D=C('453339');Y=C('E8B841');B=C('A56A3D')
++def leaf(b,p,w,l,ang=0,c=G):s._leaf(b,p,ang,w,l,c,5)
++def disk(b,p,r,c,h=1):s._disc(b,p,r,c,h)
++def board(b,c=B):b.box((0,-18,0),(55,2,37),c)
++def ring(b,p,r,c):b.ring(p,r,.65,c)
++def strands(b,p,count,c,length=20,spread=15):
++ for j in range(count):
++  x=p[0]+spread*math.cos(j*2.4)*math.sqrt((j+.5)/count);z=p[2]+spread*.6*math.sin(j*2.4)
++  b.tube([(x,p[1],z),(x+2,p[1]+3,z+length*.4),(x-2,p[1]+1,z+length)],.45,c)
++def tomato(b,p,r=7):
++ disk(b,p,r,R,1.4)
++ for j in range(5):
++  a=j*math.tau/5;b.ball((p[0]+r*.6*math.cos(a),p[1]+1,p[2]+r*.6*math.sin(a)),(1.2,.25,1.7),Y)
++def beans(b,p,n=24,c=W,rx=16,rz=10,size=2):s._beans(b,p,n,c,rx,rz,size)
++def pot(b,liquid,r=23,y=-15):return s._vessel(b,r,20,y,C('416473'),liquid,True)
++def salad(b,k,a,i,c):
++ if k=='caesar_salad':
++  board(b,C('594C70'))
++  for j in range(3):
++   x=(j-1)*15;leaf(b,(x,-13,-12),8,36,.12*(j-1));b.tube([(x,-12,-10),(x,-8,18)],.8,W)
++   for q in range(3):b.box((x+(-1)**q*3,-7, q*9-6),(5,4,5),B,angle=q*.6)
++   b.box((x,-4,7),(3,.5,19),W,angle=.3)
++ elif k=='caprese_salad':
++  board(b,C('3A6F79'))
++  for j in range(5):
++   p=(-20+j*10,-13,(-1)**j*6);tomato(b,p,7);disk(b,(p[0]+3,-10,p[2]+2),5.5,W,2);leaf(b,(p[0],-8,p[2]),3,10,j*.8)
++ elif k=='greek_salad':
++  board(b,C('73476A'));b.box((2,-5,0),(24,15,21),W,angle=.15)
++  for j in range(15):b.ball((j%5*10-22,-10,j//5*12-11),(4,3,4),R if j%2 else G)
++  for j in range(7):b.ball((12*math.cos(j),5,8*math.sin(j)),(1,.4,1),G)
++  for j in range(5):b.ball((-16+j*8,-5,15),(2,2,3),D)
++ elif k=='nicoise_salad':
++  board(b,C('637F93'));b.ball((-9,-6,0),(13,7,10),C('BB8A77'))
++  for j in range(5):b.tube([(-19+j*4,0,-7),(-14+j*4,2,6)],.5,W)
++  for j in range(2):s._egg(b,(15,-8,j*15-7),1.3)
++  for j in range(6):b.tube([(-20+j*3,-13,-16),(-12+j*3,-8,15)],.9,G)
++ elif k=='waldorf_salad':
++  board(b,C('7E5274'))
++  for x,z in [(-15,0),(0,9),(14,-6)]:
++   b.wedge([(x-6,z-9),(x+7,z-4),(x+4,z+9)],7,R,-12);b.wedge([(x-4,z-7),(x+5,z-3),(x+3,z+7)],6,W,-10)
++  for j in range(5):b.box((-18+j*8,-2,-11),(3,4,20),C('87AB64'),angle=.2)
++  for j in range(4):b.ball((-14+j*9,2,10),(3,2,4),B);b.tube([(-15+j*9,4,8),(-13+j*9,4,12)],.4,D)
++ elif k=='panzanella':
++  board(b,C('5C8797'))
++  for j in range(5):
++   x=-18+j*9;z=(-1)**j*7;b.box((x,-8,z),(10,12,11),B,angle=j*.6);b.box((x,-1,z),(8,1,9),W,angle=j*.6)
++   for q in range(3):b.ball((x+q-2,0,z+q),(1,.6,1),D)
++  for x,z in [(-19,-9),(0,14),(20,-10)]:tomato(b,(x,-10,z),6)
++  ring(b,(2,6,0),8,C('C57D9D'))
++ elif k=='fattoush':
++  for j in range(6):leaf(b,(0,-15,0),7,25,j*math.tau/6)
++  for j in range(3):
++   x=(j-1)*15;q=_Builder(B);q.wedge([(-8,-8),(8,-8),(0,12)],1.3,B);s._place(b,q.finish(),(x,0,0),1,(.4+j*.3,0,.2*(j-1)))
++  for j in range(4):tomato(b,(-15+j*10,-7,12),4)
++ elif k=='coleslaw':
++  board(b,C('644B7D'));strands(b,(0,-9,-14),65,W,25,20);strands(b,(0,-5,-10),22,C('DC7E39'),25,17);strands(b,(0,-3,-10),18,C('9A4D85'),24,16)
++  # Serving tongs lift a distinct tall bundle of cabbage ribbons.
++  for x in (-6,6):b.tube([(x,27,-3),(x,5,3),(x,-1,8)],.9,C('7D9DA5'))
++  for j in range(9):b.tube([(-4+j,24,-3),(-5+j,10,3),(-8+j,-1,9)],.5,W)
++ elif k=='gado_gado':
++  board(b,C('895A4B'))
++  for j in range(3):b.box((-16+j*15,-9,0),(11,13,12),W,angle=.1);b.ball((-16+j*15,-1,0),(7,1,8),B)
++  for j in range(4):leaf(b,(-21+j*14,-13,-13),5,17,.2)
++  s._egg(b,(0,-9,17),1.5);b.tube([(-21,9,0),(-10,5,2),(0,0,3),(20,0,1)],1.5,B)
++ elif k=='larb_salad':
++  for j in range(3):
++   x=(j-1)*19;leaf(b,(x,-13,-10),10,28,0,C('65A85E'));s._dice(b,(x,-5,3),17,a,6,8,(2.7,2,2.7));leaf(b,(x,-1,6),2.5,8,.4)
++  for j in range(3):ring(b,((j-1)*18,1,2),4,C('C97AA8'))
++ elif k=='ceviche':
++  # Broad scallop serving shell rather than another round plate.
++  for j in range(9):
++   ang=(j-4)*.21;b.tube([(0,-16,-15),(20*math.sin(ang),-11,7),(28*math.sin(ang),-6,20)],2,W)
++  for j in range(7):b.box((-15+(j%4)*10,-4,-3+j//4*12),(8,5,7),C('EFE1D4'),angle=j*.45)
++  for j in range(3):ring(b,(-10+j*11,2,3),6,C('B75691'))
++  disk(b,(20,-6,-9),6,G,2);disk(b,(20,-4,-9),5,Y)
++ elif k=='sunomono':
++  board(b,C('4A7891'))
++  for j in range(14):
++   x=-23+j*3.4;z=8*math.sin(j*.4);disk(b,(x,-10+j*.35,z),7,G,1);disk(b,(x,-9.3+j*.35,z),5.7,C('C8DE8A'),.4)
++  for j in range(18):b.ball((-20+j*2.2,-4,7*math.sin(j*.4)),(.5,.3,.7),W)
++ elif k=='palmito_salad':
++  board(b,C('3D7E75'))
++  for j in range(3):
++   x=-16+j*16;b.profile([(0,0),(6,0),(6,14-j*3),(0,14-j*3)],(x,-13,0),W)
++   for rr in (2,4):ring(b,(x,1-j*3,0),rr,C('BEBD83'))
++  for j in range(3):leaf(b,(-17+j*17,-12,12),5,16,.7,C('98AD50'))
++ elif k=='salpicon_salad':
++  board(b,C('3A7985'));strands(b,(0,-12,-10),48,a,25,20)
++  for j in range(8):b.tube([(-22+j*6,-3,0),(-19+j*6,1,10),(-21+j*6,3,17)],.8,R if j%2 else G)
++  b.tube([(-3,26,3),(-2,5,4)],.8,C('B5C3BC'))
++  for j in range(7):b.tube([(-4+j,22,3),(-6+j,10,5),(-13+j,2,10)],.55,a)
++ elif k=='lyonnaise_salad':
++  for j in range(18):leaf(b,(0,-12,0),2,26,j*2.4,C('739745'))
++  b.ball((0,0,1),(12,4,12),W);b.ball((5,2,4),(6,1,6),Y);b.tube([(5,2,4),(10,1,6),(13,-4,9)],1.3,Y)
++  for j in range(7):b.box((19*math.cos(j),-4,16*math.sin(j)),(6,4,4),C('B65D49'),angle=j)
++ elif k=='wurstsalat':
++  board(b,C('496C83'))
++  for j in range(18):b.tube([(-20+j*2.4,-11,-10),(-15+j*2.3,-6,9),(-18+j*2.2,-4,14)],1.25,C('C57685'))
++  for j in range(4):ring(b,(-15+j*10,1,0),7,C('C77EAE'))
++  for j in range(3):b.box((-16+j*16,3,10),(4,3,17),G,angle=.4)
++ elif k=='lentil_salad':
++  # Lentils cascade out of a broad serving scoop, exposing individual flattened seeds.
++  board(b,C('714F72'));beans(b,(0,-12,3),95,a,22,13,1.35)
++  q=_Builder(C('749FA2'));q.ball((0,0,0),(10,1,13),C('749FA2'));q.tube([(0,0,-9),(0,0,-28)],1,C('749FA2'));beans(q,(0,2,0),25,a,7,10,1.5);s._place(b,q.finish(),(0,14,-6),1,(.9,0,.3))
++  for j in range(12):b.ball((5*math.cos(j),10-j*1.5,4+4*math.sin(j)),(1.5,.7,2),a)
++ elif k=='bhel_puri':
++  # Open folded paper cone filled with puffed rice and sev, not a shallow dish.
++  b.profile([(0,-22),(3,-19),(17,8),(16,9),(2,-18),(0,-22)],color=C('BA9470'))
++  for j in range(65):
++   t=j*2.4;r=14*math.sqrt((j+.5)/65);b.ball((r*math.cos(t),9+(1-r/15)*7,r*math.sin(t)),(1,.7,2.8),W)
++  strands(b,(0,15,-4),15,Y,8,9)
++  for j in range(7):b.box((9*math.cos(j),15,8*math.sin(j)),(2.5,2,2.5),R)
++ elif k=='laphet_thoke':
++  board(b,C('9A6845'))
++  # Clearly separated ingredient heaps flank the large folded fermented tea leaves.
++  for j in range(9):leaf(b,(-4,-6,-4),4,16,j*2.4,C('344F39'))
++  beans(b,(-19,-12,8),17,W,5,8,1.6);beans(b,(18,-12,8),17,B,5,8,2);strands(b,(0,-12,-15),16,Y,6,9)
++ elif k=='rujak_salad':
++  board(b,C('6E5175'))
++  for j in range(5):
++   x=(j-2)*10;b.wedge([(x-4,-13),(x+4,-13),(x+3,16)],8,[Y,W,C('ED9B57'),G,C('DBB6A7')][j],-13)
++   b.tube([(x,-3,-6),(x+2,-2,4),(x,-2,11)],1.1,B)
++  b.tube([(-20,22,-4),(15,22,-4)],.5,B)
++  for x in (-20,15):b.wedge([(x-3,-3),(x+3,-3),(x+2,8)],8,Y,15)
++
++def soups(b,k,a,i,c):
++ if k=='tom_yum':
++  y=pot(b,a,21,-19)
++  # One large curled prawn rises out of the broth on a ladle.
++  pts=[(7+12*math.cos(t),10,7+12*math.sin(t)) for t in np.linspace(.1,5.1,32)];b.tube(pts,3.4,C('E47A47'))
++  for j in range(9):
++   t=.3+j*.5;x=7+12*math.cos(t);z=7+12*math.sin(t);b.tube([(x,13,z-2),(x,14,z+2)],.4,W)
++  b.ball((-12,y+3,0),(7,2,6),W);b.tube([(-17,y,-12),(-5,y+12,-4)],1.3,G)
++ elif k=='minestrone':
++  y=pot(b,a,23,-18)
++  # Raised perforated skimmer displays big cut vegetables above a deep pot.
++  b.ball((5,16,0),(14,1,11),C('839B99'));b.tube([(16,16,0),(30,31,0)],1,C('839B99'))
++  for j in range(12):b.box((-5+j%4*6,18,j//4*6-6),(4,5,4),[G,R,Y][j%3],angle=j*.2)
++  beans(b,(2,20,0),8,W,10,7,1.8);beans(b,(0,y+2,0),22,W)
++ elif k=='clam_chowder':
++  # Hollowed crusty bread bowl with torn lid and conspicuous open clams.
++  b.profile([(0,-22),(13,-22),(23,-10),(24,3),(20,7),(18,4),(17,-6),(0,-7)],color=B);disk(b,(0,-4,0),17,i,1)
++  for j in range(3):
++   x=-13+j*13;q=_Builder(C('A4A3AB'));q.ball((0,0,0),(6,1,9),C('A4A3AB'));q.tube([(0,1,-7),(0,1,8)],.3,D);s._place(b,q.finish(),(x,9,0),1,(.85,0,0));b.ball((x,1,4),(3,2,4),W)
++  b.ball((-22,-15,12),(10,3,11),B)
++ elif k=='harira':
++  y=pot(b,a,19,-20);beans(b,(0,y+2,0),24,W,15,14,2)
++  b.ball((0,19,0),(11,1,10),C('96804E'));b.tube([(8,19,0),(24,30,-4)],1,B)
++  for j in range(12):b.ball((7*math.cos(j),20,6*math.sin(j)),(2,1.5,2.4),W)
++  for j in range(15):b.ball((5*math.cos(j),16-j*1.8,4*math.sin(j)),(1.4,1,1.8),W if j%2 else a)
++
++def sauces(b,k,a,i,c):
++ if k=='espagnole_sauce':
++  # Roasted bones and mirepoix in a rectangular reduction pan, straining into jug.
++  b.box((-9,-13,-3),(35,8,26),C('667A87'));b.box((-9,-8,-3),(31,1,23),a)
++  for j in range(3):
++   x=-20+j*11;b.tube([(x,-5,-10),(x+3,2,7)],1.7,W)
++   for z in (-10,7):b.ball((x+(3 if z==7 else 0),-5 if z==-10 else 2,z),(3,2,2.7),W)
++  s._dice(b,(-9,-3,-2),14,R,12,9,(3,3,3));b.profile([(0,-18),(7,-18),(8,-1),(0,-1)],(22,0,8),c);s._stream(b,(5,0,5),(22,-2,8),1,a,2)
++ elif k=='marinara_sauce':
++  # Tilted sauce-filled pan pours a wide ribbon, with large crushed tomatoes.
++  q=_Builder(c);y=s._vessel(q,18,8,-3,c,a,True)
++  for j in range(3):tomato(q,(-10+j*10,y+1,0),6)
++  s._place(b,q.finish(),(-9,13,0),1,(0,0,-.6));b.profile([(0,-22),(12,-22),(16,-8),(0,-8)],(16,0,4),W);s._stream(b,(7,7,4),(16,-8,4),2,a,2);leaf(b,(-15,24,0),5,15,.5)
++ elif k=='teriyaki_sauce':
++  # Brush and glossy lacquer test on three large grilled strips beside reduction tray.
++  board(b,C('4E7781'))
++  for j in range(3):
++   x=-15+j*14;b.box((x,-10,4),(10,8,23),B);b.box((x,-5,4),(10,1,23),a)
++   for z in (-3,4,11):b.tube([(x-5,-3,z),(x+5,-3,z)],.55,D)
++  b.box((0,14,3),(13,5,5),B)
++  for j in range(9):b.tube([(-5+j*1.3,12,3),(-5+j*1.3,2,5)],.45,a)
++  b.tube([(0,16,3),(0,32,3)],1.7,B)
++ elif k=='satay_peanut_sauce':
++  # Thick sauce coating a raised skewered morsel, with broken peanuts large enough to read.
++  y=s._vessel(b,17,12,-17,c,a);b.tube([(-10,0,0),(17,29,0)],.5,B)
++  for j in range(3):
++   x=-3+j*6;b.box((x,7+j*7,0),(9,8,8),B,angle=.1);b.ball((x,12+j*7,0),(5,1,5),a)
++  s._stream(b,(7,13,0),(0,y+1,0),1.2,a,2)
++  for j in range(7):b.ball((-21+j*2,-14,14),(2.5,1.5,4),W);b.tube([(-22+j*2,-12,12),(-20+j*2,-12,16)],.3,B)
++ elif k=='caramel_sauce':
++  # Amber ribbons stretch between elevated spatula and irregular sugar shard.
++  b.box((0,-18,0),(48,2,33),C('507583'))
++  for j in range(5):b.wedge([(-22+j*8,-9),(-12+j*7,-6),(-18+j*8,12)],2,a,-15+j*.8)
++  b.box((0,23,0),(19,3,8),B);b.tube([(0,24,-3),(0,36,-9)],1,B)
++  for j in range(5):s._stream(b,(-7+j*3.5,21,1),(-15+j*7,-10,6),.7,a,3)
++ elif k=='chocolate_sauce':
++  # Melting chopped chocolate over a water bath, a coated spatula raised sideways.
++  y=pot(b,C('668894'),20,-21);b.profile([(0,-8),(16,-8),(20,6),(18,7),(15,-4),(0,-4)],color=C('AB9E94'));disk(b,(0,-2,0),15,a)
++  for j in range(4):b.box((-8+j*5,1,-3),(5,4,7),D,angle=.2*j)
++  b.box((15,19,0),(10,16,4),a);b.tube([(15,26,0),(15,39,0)],1.1,B);s._stream(b,(14,11,2),(4,-1,2),1,a,2)
++ elif k=='creme_anglaise_sauce':
++  # Custard coats the back of a large upright spoon with finger-drawn clearance line.
++  y=s._vessel(b,18,11,-19,c,a);q=_Builder(C('81969C'));q.ball((0,0,0),(8,1.4,12),C('81969C'));q.ball((0,1.4,0),(7,.5,11),a);q.tube([(-5,2,0),(5,2,0)],.9,C('81969C'));q.tube([(0,0,-10),(0,0,-30)],1,C('81969C'));s._place(b,q.finish(),(0,17,0),1,(1.1,0,.3))
++  b.tube([(-23,-15,8),(-20,-2,1),(-16,7,-6)],.8,D);b.tube([(-20,-15,8),(-17,-2,1),(-13,7,-6)],.5,D)
++
++def geometry(spec,color,base_parts=None):
++ k=spec.key
++ if k not in COLORS:return base_parts
++ b=_Builder(color);a,i,c=s._p(k)
++ if k in s._GROUPS['botanical_b05_salads']:salad(b,k,a,i,c)
++ elif k in s._GROUPS['botanical_b05_soups']:soups(b,k,a,i,c)
++ else:sauces(b,k,a,i,c)
++ parts=b.finish(.60 if k in s._GROUPS['botanical_b05_salads'] else .4)
++ xyz=np.concatenate([v[:,:3] for (v,ix),co,m,r in parts]);lo=xyz.min(0);hi=xyz.max(0);center=(lo+hi)/2;scale=66/max(hi-lo)
++ out=[]
++ for (v,ix),co,m,r in parts:
++  v=v.copy();v[:,:3]=(v[:,:3]-center)*scale;out.append(((v,ix),co,m,r))
++ return out
+diff --git "a/history/47\354\260\250/source/src/botanical_b06_silhouette46.py" "b/history/47\354\260\250/source/src/botanical_b06_silhouette46.py"
+new file mode 100644
+index 0000000..b78a57d
+--- /dev/null
++++ "b/history/47\354\260\250/source/src/botanical_b06_silhouette46.py"
+@@ -0,0 +1,115 @@
++"""Eight b06 silhouette rebuilds after actual 2030 Oct/Nov GPU sheets. Existing keys only."""
++import math
++import numpy as np
++import decade_botanical_b06_46 as s
++from decade_botanical_b02_46 import _Builder
++KEYS=['roast_chicken','chicken_tandoori','lechon','meatloaf','pate_en_croute','meat_terrine','beef_wellington','turducken']
++COLORS={k:s.COLORS[k] for k in KEYS}
++REVISION='b06.silhouette.1'
++C=s.C;W=s.W;D=s.D;G=s.G;Y=s.Y
++NOTES={
++'roast_chicken':'Pear-shaped upright breast, folded triangular wings, two tied drumsticks and projecting white bone ends; no shared bird helper.',
++'chicken_tandoori':'One opened half chicken as a broad thin red irregular plane with exposed ivory backbone, curved ribs, one splayed leg and charred cuts.',
++'lechon':'Long horizontal pig with separate broad head, projecting two-nostril snout, pointed ears, four long legs with split hooves, curled tail and lifted crackling.',
++'meatloaf':'Long irregular loaf broken obliquely at one end, contiguous coarse mince fragments and crimson glaze flowing over the tear; no separate intact slice.',
++'pate_en_croute':'Tall flat-bottom pastry arch with a single exposed vertical minced-pate cross-section and crimped edges; no detached rectangular slice.',
++'meat_terrine':'Uncovered open metal mold, high folded bacon lining and three broad stepped meat layers with gelatin edge; no loaf-plus-slice composition.',
++'beef_wellington':'Low long flat-bottom arched pastry log with crossing lattice, pink oval beef and dark mushroom ring at one carved end; no round detached slice.',
++ 'turducken':'Rear turkey half-body and two projecting turkey legs, front nested irregular turkey/duck/chicken breast cross-sections; no cylindrical roll or detached disc.'}
++def cross_arch(b,cx,y0,z,rx,height,c):
++ pts=[(cx-rx,y0,z),(cx+rx,y0,z)]+[(cx+rx*math.cos(t),y0+height*math.sin(t),z) for t in np.linspace(0,math.pi,36)]
++ b.mesh(pts,[v for j in range(1,len(pts)-1) for v in (0,j,j+1)],c)
++def loaf_arch(b,rx,height,length,c,y0=-17):
++ # Long arched shell with truly flat bottom and explicit end faces.
++ verts=[]
++ for z in (-length/2,length/2):
++  verts.extend([(rx*math.cos(t),y0+height*math.sin(t),z) for t in np.linspace(0,math.pi,40)])
++ n=40;ix=[]
++ for j in range(n-1):ix += [j,j+1,n+j,j+1,n+j+1,n+j]
++ verts += [(-rx,y0,-length/2),(rx,y0,-length/2),(-rx,y0,length/2),(rx,y0,length/2)]
++ ix += [80,81,82,81,83,82];b.mesh(verts,ix,c)
++ cross_arch(b,0,y0,length/2,rx,height,c);cross_arch(b,0,y0,-length/2,rx,height,c)
++def back_half(b,pos,sc,c):
++ vs=[];ix=[]
++ for j,theta in enumerate(np.linspace(.015,math.pi-.015,30)):
++  for phi in np.linspace(-math.pi,0,40):vs.append((pos[0]+sc[0]*math.sin(theta)*math.cos(phi),pos[1]+sc[1]*math.cos(theta),pos[2]+sc[2]*math.sin(theta)*math.sin(phi)))
++ for j in range(29):
++  for n in range(39):q=j*40+n;ix += [q,q+1,q+40,q+1,q+41,q+40]
++ b.mesh(vs,ix,c)
++def geometry(spec,color,base_parts=None):
++ k=spec.key
++ if k not in COLORS:return base_parts
++ b=_Builder(color);_,aa,ii,cc,_=s.DATA[k];a,i,c=C(aa),C(ii),C(cc)
++ if k=='roast_chicken':
++  # Characteristic high breast and very compact tucked wings.
++  b.ball((0,-2,-3),(13,14,19),a);b.ball((0,5,-6),(10,10,14),a)
++  for side in (-1,1):
++   b.ball((side*11,-10,12),(7,5,10),a);b.tube([(side*12,-8,17),(side*6,-7,26)],2.6,i);b.ball((side*5,-6,27),(2.6,2,2.8),W)
++   b.wedge([(side*11,-15),(side*17,-5),(side*10,5)],4,a,-3)
++  b.tube([(-7,-5,24),(0,-2,23),(7,-5,24)],.65,W);b.tube([(0,10,-15),(0,12,5)],.4,i)
++ elif k=='chicken_tandoori':
++  # Flat half bird: actual rib cut plane, one leg, one wing, broad charred red skin.
++  red=C('C94B33');ivory=C('E5C792');char=C('54363A')
++  b.mesh([(-22,-12,-20),(-6,-10,-24),(10,-11,-13),(13,-10,7),(3,-12,20),(-16,-11,14),(-23,-11,-3)],[0,1,6,1,2,6,2,3,6,3,4,5,3,5,6],red)
++  b.tube([(-18,-9,-21),(-14,-7,-6),(-9,-8,12)],1.1,ivory)
++  for j in range(5):
++   z=-16+j*6;b.tube([(-16+j,-7,z),(-7,-6,z-1),(4,-8,z+3)],.65,ivory)
++  b.ball((13,-10,16),(7,3.5,11),red);b.tube([(15,-9,22),(26,-10,29)],2.5,red);b.tube([(25,-10,28),(30,-10,31)],1.3,ivory)
++  b.wedge([(3,-18),(19,-26),(17,-11)],3,red,-11)
++  for j in range(6):b.tube([(-5+j*2,-8,-18+j*6),(7+j,-8,-15+j*6)],.75,char)
++  for j in range(8):b.ball((-17+j*4,-8,6*math.sin(j)),(.9,.3,1.4),char)
++ elif k=='lechon':
++  copper=C('AE6736');skin=C('C88842');snout=C('D5A16C')
++  b.ball((-3,-1,0),(27,10,12),copper);b.ball((27,-3,0),(11,8,9),skin);b.ball((37,-4,0),(6,4,6),snout)
++  for z in (-2.5,2.5):b.ball((42,-3,z),(.8,1.2,1),D)
++  for z in (-7,7):
++   b.wedge([(25,z-3),(32,z),(23,z+3)],10,skin,3);b.ball((31,1,z),(.7,.7,.7),D)
++   for x in (-20,15):
++    b.tube([(x,-4,z),(x+3,-18,z*1.6)],2.7,copper);b.box((x+3,-19,z*1.6),(5,3,4),D);b.tube([(x+3,-21,z*1.6-2),(x+3,-18,z*1.6+2)],.3,snout)
++  b.tube([(-29,0,0),(-35,3,0),(-37,7,1),(-34,9,2),(-31,6,2)],.9,skin)
++  for j in range(7):x=-24+j*7;b.tube([(x,6,-8),(x+3,9,0),(x,6,8)],.35,D)
++  # A small lifted crackling flap remains attached along the side of the pig.
++  b.mesh([(-16,5,9),(-4,8,10),(5,5,10),(-16,11,16),(-4,13,15),(5,8,13)],[0,1,3,1,4,3,1,2,4,2,5,4],skin)
++ elif k=='meatloaf':
++  # Soft irregular loaf whose ripped end exposes mince instead of a detached slice.
++  verts=[(-15,-17,-25),(13,-17,-23),(15,-15,17),(-11,-16,25),(-13,0,-22),(10,3,-20),(13,-2,15),(-9,1,20)]
++  b.mesh(verts,[0,1,4,1,5,4,1,2,5,2,6,5,2,3,6,3,7,6,3,0,7,0,4,7,4,5,6,4,6,7,0,3,2,0,2,1],a)
++  b.mesh([(-12,1,-21),(9,4,-19),(12,-1,15),(-8,2,19)],[0,1,2,0,2,3],C('A4324D'))
++  for j in range(35):
++   t=j*2.4;r=9*math.sqrt((j+.5)/35);b.ball((r*math.cos(t),-10+r*.4*math.sin(t),21+j%4*.8),(2,1.2,1.8),i if j%3 else D)
++  b.tube([(-7,0,17),(-6,-5,23),(-2,-9,25)],1.2,C('A4324D'));b.ball((9,-14,24),(5,2.5,4),i)
++ elif k=='pate_en_croute':
++  # Tall upright pie arch, much higher than the low Wellington log.
++  loaf_arch(b,15,33,23,a,-17);cross_arch(b,0,-14,12.2,12,27,i)
++  for j in range(25):
++   x=-10+j%5*5;y=-11+j//5*4.5
++   if x*x/144+(y+14)**2/729<1:b.box((x,y,12.6),(2,2,1),W if j%3 else c)
++  for j in range(11):t=j*math.pi/10;b.ball((15*math.cos(t),-17+33*math.sin(t),12),(1.5,1.2,1.7),W)
++  for j in range(3):b.profile([(0,0),(2,0),(2,3),(0,3)],(0,15,-8+j*8),D)
++ elif k=='meat_terrine':
++  # Real open metal mold has three narrow walls; it is not an unrelated platform.
++  steel=C('7B9BA4');b.box((0,-18,0),(38,2,33),steel);b.box((-19,-7,0),(1,23,33),steel);b.box((0,-7,-17),(38,23,1),steel)
++  for j,(col,y) in enumerate([(C('996173'),-14),(W,-7),(C('B8896D'),0)]):
++   b.box((-1+j*1.5,y,1),(33-j*3,5,28-j*2),col)
++   for n in range(5):b.tube([(-14+n*6,y+3,-11),(-12+n*5,y+4,0),(-14+n*6,y+3,13)],.45,c if j==1 else i)
++  # Bacon lining peels up from the high side rather than a rectangular detached slice.
++  for j in range(3):b.tube([(-16,-12,-10+j*10),(-17,9,-10+j*10),(-10,13,-10+j*10),(-6,8,-10+j*10)],1.2,a)
++  b.box((24,-14,0),(1,18,32),steel)
++ elif k=='beef_wellington':
++  loaf_arch(b,13,21,48,a,-17);cross_arch(b,0,-14,24.3,10,15,D);b.ball((0,-6,25),(7,6,.5),C('D78486'))
++  # Lattice belongs to the pastry surface. It follows the arch, not a round tube.
++  for j in range(9):
++   z=-21+j*5;b.tube([(-11,-7,z-3),(0,4,z+2),(11,-7,z+7)],.65,W);b.tube([(-11,-7,z+7),(0,4,z+2),(11,-7,z-3)],.65,i)
++  b.tube([(-8,-13,25),(-7,-8,25),(0,0,25),(7,-8,25),(8,-13,25)],.4,C('E6B3A0'))
++ elif k=='turducken':
++  turkey=C('D1A263');turkeymeat=C('E4C9A6');duck=C('A76775');chicken=C('EFE0BC')
++  back_half(b,(0,-1,-2),(22,17,23),turkey)
++  # The opened face is irregular and nested, with flat but unequal breast contours.
++  b.ball((0,-1,0),(20,15,.8),turkeymeat);b.ball((-2,-1,1),(14,12,.7),C('657A52'));b.ball((-2,0,2),(12,10,.6),duck);b.ball((-3,0,3),(7,7,.5),C('9A784D'));b.ball((-3,1,4),(5,5,.5),chicken)
++  for side in (-1,1):
++   b.ball((side*19,-10,-9),(7,5,11),turkey);b.tube([(side*20,-9,-2),(side*27,-8,11)],2.6,turkeymeat);b.ball((side*28,-8,13),(3,2,3),W)
++  for j in range(5):b.tube([(-16+j*8,-10,-17),(-13+j*6,12,-15)],.5,W)
++ parts=b.finish(.52);xyz=np.concatenate([v[:,:3] for (v,ix),c,m,r in parts]);lo=xyz.min(0);hi=xyz.max(0);center=(lo+hi)/2;sc=66/max(hi-lo);out=[]
++ for (v,ix),co,m,r in parts:
++  v=v.copy();v[:,:3]=(v[:,:3]-center)*sc;out.append(((v,ix),co,m,r))
++ return out
+diff --git "a/history/47\354\260\250/source/src/botanical_b07_readable46.py" "b/history/47\354\260\250/source/src/botanical_b07_readable46.py"
+new file mode 100644
+index 0000000..4e80ae6
+--- /dev/null
++++ "b/history/47\354\260\250/source/src/botanical_b07_readable46.py"
+@@ -0,0 +1,1323 @@
++"""b07 ecology plants: whole organisms, distinct taxa, no cultivar/color variants.
++Work candidate only. Actual capture and visual approval are not CPU completion.
++"""
++import math
++from types import MappingProxyType
++import numpy as np
++from calendar_catalog import ObjectSpec
++from decade_botanical_b02_46 import _Builder
++from botanical_visual46 import _copy_pose
++_AQUATIC='''
++riccia_fluitans|리치아 플루이탄스|72A98C|C8D1A3|9A806A|뿌리 없이 두 갈래씩 갈라지는 납작한 리본 몸체가 수면에 뜬 간이끼
++pistia_stratiotes|물상추|79AF6B|B5D293|8D7763|두꺼운 주름진 부채 잎의 떠 있는 로제트와 긴 깃털 뿌리
++pontederia_crassipes|부레옥잠|4B9B7A|A67DB2|B9976C|부푼 공기주머니 잎자루와 둥근 잎 및 늘어진 검은 뿌리
++pontederia_cordata|폰테데리아 코르다타|547F86|B47FB8|C2AA73|크게 솟은 심장형 잎과 곧은 보라 꽃이삭을 단 한 포기
++hydrocharis_dubia|자라풀|6C9D60|E2DDB6|9C7A62|물 위에 낮게 뜬 둥근 하트 잎과 잎 아랫면의 두꺼운 통기조직
++limnobium_laevigatum|아마존 프로그비트|4D9D8E|C4D787|AE8C69|부드러운 타원 부엽과 두툼한 흰 아랫면 및 매우 긴 단일 뿌리 다발
++stratiotes_aloides|물알로에|729C81|D0DDB1|A47F67|날카로운 톱니를 가진 긴 칼잎이 별처럼 퍼진 수중 로제트
++lemna_minor|좀개구리밥|A6BE51|DADE90|9B896B|작은 타원 잎마다 한 가닥 뿌리가 매달린 세대 연결 군집
++spirodela_polyrhiza|개구리밥|70965F|A55C7D|D3BC87|납작한 넓은 원반의 붉은 아랫면과 한 잎에서 나오는 여러 뿌리
++wolffia_arrhiza|분개구리밥|B4BC43|E6D77C|789C8C|뿌리 없이 떠 있는 작은 볼록한 낱알 몸체가 느슨하게 모인 군락
++azolla_filiculoides|붉은물개구리밥|AA5266|72985C|D2B48C|작은 겹비늘 잎이 양쪽으로 나뉜 붉은 삼각 고사리 군락
++salvinia_natans|생이가래|8CAD57|D0D98E|A77C63|두 장씩 짝지은 털 난 타원 잎과 아래로 갈라진 뿌리 모양의 잠긴 잎
++marsilea_quadrifolia|네가래|4D9C82|A8C87B|B28D71|가는 긴 잎자루 끝 네 장의 부채 잎과 옆으로 뻗는 포복줄기
++nymphaea_alba|흰수련|548A79|F0DEBF|B57888|깊은 갈라짐이 있는 넓은 부엽과 물 위의 흰 꽃 및 굵은 근경
++victoria_amazonica|아마존빅토리아수련|6A9C5E|B35469|DBC597|높은 테두리가 선 거대한 둥근 잎과 붉은 아랫면 격자 맥
++nuphar_lutea|노랑개연|568F6A|E4BF44|A98B64|큰 타원 부엽 사이 둥근 잔 모양 노란 꽃과 굵은 가지근경
++nymphoides_peltata|노랑어리연꽃|779F55|E6C84C|B59670|작고 갈라진 부엽을 잇는 가는 포복줄기와 가장자리가 술진 노란 별꽃
++aponogeton_madagascariensis|마다가스카르 레이스플랜트|5D9B8D|B8C7A1|9D7569|잎몸 대신 촘촘한 사각 맥 격자로 이루어진 길고 넓은 레이스 잎
++vallisneria_spiralis|나사말|519471|ABC47A|C49C7C|뿌리에서 길게 뻗은 물결 리본 잎과 나선형 꽃자루
++elodea_canadensis|엘로데아 카나덴시스|5D9C65|B9D590|C3A58B|가는 줄기의 각 마디에 세 장씩 붙는 작은 잎과 꺾인 수중 가지
++ceratophyllum_demersum|붕어마름|50877D|99B892|BC9C74|뿌리 없이 떠 있고 마디마다 두 번 갈라진 바늘 잎이 빽빽한 줄기
++myriophyllum_spicatum|이삭물수세미|7B8F58|B7677F|CFB68C|길고 가는 줄기의 네 방향에 정교한 깃털 잎이 돌아나는 형태
++cabomba_caroliniana|카봄바|64987B|B0C891|B58273|가느다란 줄기 양쪽에 대칭으로 펼쳐진 반원 부채 맥 잎
++ludwigia_sedoides|모자이크플랜트|8E9E4A|C56360|DEC792|길쭉한 줄기 끝 마름모 잎들이 방사형 모자이크를 이루는 부엽
++ludwigia_repens|루드위지아 레펜스|A35E72|CF9D88|779B82|붉은 수중 줄기와 마디마다 마주난 타원 잎 및 짧은 뿌리
++rotala_rotundifolia|로탈라 로툰디폴리아|BD7E84|D8B295|689D8B|긴 분홍 줄기에 작은 가는 잎들이 여러 층으로 촘촘히 붙는 군락
++hygrophila_difformis|워터위스테리아|5C9D77|BDD39B|9E836D|큰 잎의 양쪽 가장자리가 깊게 깃털처럼 갈라진 수중 포기
++ottelia_alismoides|물질경이|7A9E61|E4DAB6|B59A70|넓게 주름진 타원 잎과 뿌리에서 홀로 솟은 세 장 흰 꽃
++sagittaria_sagittifolia|벗풀|548B80|E7D9B5|C79C76|끝과 양쪽 밑부분이 날카로운 화살촉 잎 및 층층이 달린 작은 꽃
++alisma_plantago_aquatica|큰택사|709262|D5B6D0|BEA07C|뿌리 로제트의 긴 타원 잎 위 매우 성긴 세 갈래 꽃차례
++hydrocleys_nymphoides|워터포피|5E9B85|E8C75C|C5A081|긴 잎자루와 두꺼운 둥근 잎 및 세 장의 큰 노란 꽃잎
++'''
++_EPIPHYTES='''
++asplenium_nidus|새둥지고사리|3E9875|ABC582|977861|긴 통잎이 중앙 깔때기를 둘러선 큰 둥지와 갈색 중앙 뿌리
++davallia_fejeensis|토끼발고사리|9AAB52|C6D2A0|AE8C70|털로 덮인 굵은 기는 근경 위 잘게 갈라진 삼각 잎
++phlebodium_aureum|블루스타고사리|538BAF|B5CEC0|B89066|푸른빛 납작한 손가락 갈래 잎과 황금빛 비늘 근경
++microsorum_diversifolium|캥거루고사리|7D9A61|BDCB89|A47967|가는 근경에서 솟은 비대칭 세 갈래부터 다섯 갈래의 잎
++lecanopteris_carnosa|개미고사리|8F8C9B|C3C89D|9C8269|개미가 사는 부푼 속 빈 근경과 구멍 및 긴 갈래 잎
++aglaomorpha_coronans|아글라오모르파 코로난스|438F90|C6CF92|9E715C|높게 선 긴 깃꼴 포자엽과 밑부분을 감싼 갈색 받침잎
++drynaria_quercifolia|참나무잎고사리|B37D4D|64976F|D2C092|참나무 모양 갈색 둥지잎과 길게 뻗는 녹색 갈래잎의 대비
++pyrrosia_lingua|석위|8CA889|D1B783|A47663|가는 기는 근경 위 두꺼운 타원 잎과 갈색 포자낭이 깔린 뒷면
++vittaria_lineata|슈스트링고사리|3A7D8B|B3C6A0|A48B72|가늘고 긴 녹색 끈 잎들이 나무껍질에서 폭포처럼 늘어짐
++pleopeltis_polypodioides|부활고사리|A09A50|C2BA89|8E6C5C|짧은 둥근 잎조각이 붙은 마른 말림 잎과 펼친 잎의 한 포기
++elaphoglossum_crinitum|털혀고사리|B49C64|D3CBA1|A77E68|긴 단순한 타원 잎의 가장자리와 잎자루를 덮는 긴 갈색 털
++ophioderma_pendulum|리본고사리|78A99C|BBD095|B18D70|크게 늘어진 굵은 리본 잎이 끝에서 둘로 갈라지는 착생 포기
++psilotum_nudum|솔잎란|A7B653|D8B75B|A78266|잎 없이 두 갈래로 거듭 갈라진 녹색 가지와 작은 노란 세 갈래 포자낭
++phlegmariurus_phlegmaria|플레그마리우루스 플레그마리아|609380|C9C894|B18C73|매달린 긴 줄기에 작은 좁은 잎들이 촘촘히 돌려붙는 가지
++myrmecodia_tuberosa|미르메코디아 투베로사|AD7862|698E79|C7B18A|가시와 입구 구멍이 있는 큰 부푼 개미집 줄기 및 짧은 잎 가지
++hydnophytum_formicarum|히드노피툼 포르미카룸|C19A70|5F9C7B|DAC39B|매끈한 둥근 개미집 줄기의 열린 내부 방과 여러 굵은 가지
++dischidia_major|디스키디아 마요르|B0B95E|D7C894|709C8C|작은 잎이 달린 덩굴과 부푼 주머니잎 안쪽으로 뻗는 뿌리
++marcgravia_umbellata|마르크그라비아 움벨라타|36856F|B56973|C7A67D|나무를 타고 붙는 둥근 어린 잎과 방사형으로 달린 주머니 모양 꿀샘
++rhaphidophora_cryptantha|라피도포라 크립탄타|388D87|BCC9A0|A48267|목질 지지면에 바짝 겹쳐 붙는 타원 잎 두 줄과 흰 잎맥
++scindapsus_pictus|스킨답서스 픽투스|8BACB4|CCD4BD|9E806A|굽은 덩굴의 두꺼운 은빛 심장 잎과 짧은 기근 마디
++aechmea_fasciata|에크메아 파시아타|A1A5BB|C986A4|B4A66D|회청색 띠무늬 넓은 잎이 만든 물저장 탱크와 분홍 가시 포엽
++neoregelia_ampullacea|네오레겔리아 암풀라케아|A78C56|BC5269|DAC991|작은 병 모양 탱크들이 짧은 기는 줄기로 연결된 군락
++billbergia_nutans|빌베르기아 누탄스|438C91|D16F91|DBBF6D|매우 가는 길쭉한 잎통과 옆으로 늘어진 분홍 포엽 꽃대
++ catopsis_berteroniana|카톱시스 베르테로니아나|CBD198|E9D9AD|799D8F|왁스 가루가 덮인 창백한 잎과 넓고 얕은 물저장 깔때기
++ brocchinia_reducta|브로키니아 레둑타|A8B66A|DCD5A1|8C9B7D|거의 평행하게 선 세 장의 긴 잎이 만든 높은 관 모양 탱크
++ hymenophyllum_tunbrigense|필미고사리|5C968B|BDD0BB|9D7A68|매우 얇고 반투명한 작은 갈래 잎들이 모인 이끼 같은 착생 군락
++ lepismium_cruciforme|레피스미움 크루키포르메|A66C85|6C9F83|C8A47A|모서리가 굵고 삼각 단면인 긴 분절 줄기가 십자 모양으로 뻗음
++ hatiora_salicornioides|하티오라 살리코르니오이데스|7DA05A|CFBC77|9E7C65|작은 병 모양 마디들이 가지 끝마다 연속으로 갈라진 선인장
++ schlumbergera_truncata|게발선인장|589880|C5678D|D6BA8C|납작하고 끝이 톱니진 마디들이 연속으로 이어진 늘어진 줄기
++ peperomia_prostrata|페페로미아 프로스트라타|7DA57D|C9CE96|A08069|아주 가는 포복줄기의 둥근 작은 잎과 거북등처럼 갈라진 맥
++ clusia_rosea|클루시아 로세아|598E6B|D7BB94|AB8070|굵은 가죽질 잎과 나무를 감싸며 아래로 내리는 굵은 기근
++'''
++_PARASITES='''
++hydnora_africana|히드노라 아프리카나|A65B51|D7A982|8D7760|땅속 혹진 줄기와 세 갈래 두꺼운 턱 및 입 안쪽의 강한 털
++prosopanche_americana|프로소판케 아메리카나|BC9A73|E2D0A1|8D725F|땅속 갈라진 줄기 위 세 장의 긴 살색 꽃덮이와 깊은 꽃통
++cynomorium_coccineum|시노모리움 코키네움|9D3D59|C98B82|8F785D|뿌리에서 솟은 짙은 적갈색 곤봉과 조밀한 미세 꽃 표면
++balanophora_fungosa|발라노포라 풍고사|B7854D|DDC48C|A35D70|혹진 덩이 위 여러 가는 줄기 끝 둥근 황갈색 꽃머리
++thonningia_sanguinea|토닝기아 상귀네아|B73F59|E28A87|8F725D|나무뿌리의 덩이에서 밀려 나온 진홍색 비늘 포엽 머리 군집
++lophophytum_mirabile|로포피툼 미라빌레|9D704A|C6A16B|8B6574|큰 혹진 지하 덩이 위 파인애플처럼 조밀한 길쭉한 꽃이삭
++helosis_cayennensis|헬로시스 카예넨시스|B5A078|E1D4B2|92745C|가는 무엽 줄기 끝 타원 머리와 촘촘한 연한 꽃 실
++scybalium_fungiforme|스키발리움 풍기포르메|AD5E76|DAADB4|8C735F|낮게 퍼진 기생 덩이 위 넓고 납작한 버섯 모양 꽃머리
++langsdorffia_hypogaea|랑스도르피아 히포가이아|BD4C51|DEAA60|92765E|지하 갈래 줄기에서 솟은 붉은 비늘 줄기와 노란 꽃 표면
++ dactylanthus_taylorii|닥틸란투스 타일로리|9E8063|D0B792|8B6C58|나무장미처럼 방사상 골이 생긴 숙주뿌리 위 낮은 둥근 꽃머리
++ mitrastemon_yamamotoi|미트라스테몬 야마모토이|B4A45E|E6D293|8A735A|나무뿌리에서 바로 솟은 짧은 잔 모양 몸체와 중앙 기둥
++ pilostyles_thurberi|필로스틸레스 투르베리|B3516C|E1B6BB|93745B|목질 숙주 줄기 껍질에 직접 점점이 붙은 작은 붉은 별꽃
++ apodanthes_caseariae|아포단테스 카세아리아이|D9C79F|EFE2BF|886D5D|숙주 가지 껍질의 틈을 뚫고 나온 작은 창백한 통꽃
++ sapria_himalayana|사프리아 히말라야나|BB4258|E4B65B|8B705B|숙주덩굴 뿌리 위 열 장의 두꺼운 붉은 꽃덮이와 노란 점
++ rhizanthes_lowii|리잔테스 로위이|D3B99F|9B5F57|88725F|중앙 꽃통에서 매우 길고 가는 열여섯 갈래 꽃덮이가 퍼지는 형태
++ cytinus_hypocistis|시티누스 히포키스티스|C76A4A|E7CC62|8D765E|숙주뿌리 위 붉은 포엽 안에 모인 낮고 살진 노란 꽃
++ bdallophytum_americanum|브달로피툼 아메리카눔|C38A9E|E6C2C8|8D755E|잎 없이 선 긴 창백한 꽃대에 붙은 작은 분홍 꽃 다발
++ lennoa_madreporoides|렌노아 마드레포로이데스|A77A9E|D3ADC8|937660|짧게 갈라진 살진 줄기와 빽빽한 보라색 작은 관꽃 머리
++ pholisma_sonorae|폴리스마 소노라이|B69B73|B59ABB|92765F|모래 속 큰 지하 덩이와 납작한 우산 모양의 작은 연보라 꽃머리
++ orobanche_rapum_genistae|오로반케 라품 게니스테|A27961|D8BD9A|947C6A|갈색 무엽 줄기의 비늘과 한쪽으로 굽은 여러 통꽃
++ cistanche_tubulosa|시스탄케 투불로사|C5A35B|A2749A|92765B|두꺼운 노란 비늘 줄기 위 빽빽한 연보라 관꽃 기둥
++ boschniakia_rossica|곱새더부살이|9B605C|CB9E8D|8E765F|짧고 굵은 적갈색 이삭과 겹치는 넓은 비늘 및 작은 꽃입
++ conopholis_americana|코노폴리스 아메리카나|AE8752|DBBC8A|89745F|여러 곧은 황갈색 솔방울형 무엽 이삭과 촘촘한 삼각 비늘
++ epifagus_virginiana|에피파구스 비르기니아나|9D7B67|D0AE9B|86705C|가늘고 거듭 갈라진 갈색 가지의 마디마다 작은 잔과 통꽃
++ lathraea_squamaria|라트라이아 스콰마리아|C78EAB|E8C9D6|957861|땅속 흰 비늘덩이에서 나와 한쪽으로 휘어 늘어진 분홍 관꽃
++ striga_hermonthica|스트리가 헤르몬티카|6E9675|BD7FA6|B19571|가는 녹색 줄기와 좁은 마주난 잎 및 큰 분홍 다섯 갈래 꽃
++ cuscuta_campestris|미국실새삼|D4A14D|E7C88E|6E9777|숙주 줄기를 빽빽하게 감아 오르는 노란 실 같은 무엽 덩굴
++ viscum_album|겨우살이|759A63|E7DFC1|A18467|두 갈래씩 갈라지는 초록 가지의 두꺼운 마주난 잎과 흰 열매
++ nuytsia_floribunda|누이치아 플로리분다|71955E|E09735|A58163|굵게 갈라진 작은 나무의 긴 잎과 끝마다 핀 주황 꽃 다발 및 흡기뿌리
++ arceuthobium_pusillum|아르케우토비움 푸실룸|B89B60|D5BD88|6D917C|숙주 가지 한쪽에서 무더기로 돋은 매우 짧은 마디형 무엽 가지
++ santalum_album|백단향나무|5D946F|D3C18E|A48365|마주난 둥근 잎의 작은 나무와 다른 뿌리에 접속한 지하 흡기
++'''
++_HALOPHYTES='''
++sa

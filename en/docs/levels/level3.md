@@ -1,5 +1,9 @@
 # LEVEL 3 - Practitioner
 
+| Round | Same-level details |
+|---|---|
+| 47차 | [LEVEL 3](../orbit47.md#reading-level-3) |
+
 [Project home](../../README.md) · [한국어](../../../docs/읽기안내/레벨3.md)
 
 [LEVEL 1](level1.md) · [LEVEL 2](level2.md) · [LEVEL 4](level4.md) · [LEVEL 5](level5.md)

@@ -1,0 +1,1114 @@
+,0)],2.2)
++        elif f=='spit':s.rod([(-25,4,-17),(-9,4,-12),(12,4,-10),(21,4,-4),(18,4,4)],2.2)
++        elif f=='lagoon':
++            ring(s,(0,3,0),22,18,2.4,'xz');s.ell((0,3,0),(16,.6,12),WATER)
++        else:
++            s.ell((-24,4,0),(5,4,28));s.rod([(8,3,-24),(12,4,-10),(10,4,8),(7,3,24)],2.2)
++
++def volcanic(s,r):
++    f=r[2]
++    if f in ('shield','strato','cinder','maar','tuff','caldera','dome','spatter','lake'):
++        heights={'shield':10,'strato':30,'cinder':19,'maar':4,'tuff':7,'caldera':16,'dome':22,'spatter':15,'lake':10}
++        h=heights[f]
++        def height(x,z):
++            q=math.hypot(x,z)
++            if f=='dome':return 2+math.sqrt(max(0,1-(q/16)**2))*h
++            radius=23 if f in ('maar','caldera','lake') else (17 if f=='tuff' else 25)
++            profile=h*max(0,1-q/radius)**(.65 if f=='shield' else 1.1)
++            hole=17*math.exp(-(q/13)**6) if f=='caldera' else h*.7*math.exp(-(q/(12 if f in ('maar','lake','tuff') else 4))**4)
++            return 3+profile-hole
++        terrain(s,height)
++        if f in ('maar','lake'):s.ell((0,0,0),(12,.7,12),WATER if f=='maar' else LAVA)
++        if f=='strato':
++            for j in range(4):ring(s,(0,5+j*4,0),21-j*4,21-j*4,.6,'xz',ROCK)
++        if f=='spatter':
++            for i in range(18):s.ell((math.cos(i*2.4)*6,7+i%6,math.sin(i*2.4)*6),(3,2,3))
++        return
++    if f in ('fissure','fountain','fumarole','geyser','spring','mud','terrace'):
++        terrain(s,lambda x,z:2+.7*math.sin(x*.15)*math.cos(z*.2))
++        if f=='fissure':
++            s.rod([(-24,4,-14),(-9,4,-6),(3,4,1),(24,4,14)],1.8,LAVA)
++            for x in range(-20,21,8):s.rod([(x,4,x*.6),(x,16+(x%7),x*.6)],1,LAVA)
++        elif f in ('fountain','geyser','fumarole'):
++            tint=LAVA if f=='fountain' else (.72,.77,.70)
++            ring(s,(0,3,0),5,5,1,'xz',ROCK)
++            for i in range(11):
++                a=i*2.4;h=22+i%4*3
++                pts=[(0,4,0),(math.cos(a)*3,h,math.sin(a)*3),(math.cos(a)*12,8,math.sin(a)*12)] if f!='fumarole' else [(0,4,0),(math.sin(i)*3,14,0),(math.sin(i+1)*6,25,i%3)]
++                s.rod(pts,.9 if f=='fumarole' else .65,tint)
++        elif f in ('spring','mud'):
++            ring(s,(0,3,0),20,15,2,'xz');s.ell((0,3,0),(18,.7,13),WATER if f=='spring' else (.60,.54,.42))
++            if f=='mud':
++                for x,z in ((-8,-3),(4,5),(9,-6)):s.ell((x,5,z),(3,3,3));ring(s,(x,4,z),5,5,.4,'xz')
++        else:
++            for j in range(7):
++                s.ell((j*3-8,3+j*3,0),(24-j*2,2,18-j*1.3));s.ell((j*3-8,5+j*3,0),(22-j*2,.5,16-j*1.3),WATER)
++        return
++    if f in ('tube','skylight'):
++        for j in range(10):
++            y=0 if f=='tube' else -6
++            pts=[(14*math.cos(a),y+14*math.sin(a),j*4-18) for a in np.linspace(0,math.pi,25)]
++            if f=='skylight' and 3<=j<=5:continue
++            s.rod(pts,2.5)
++        s.add(_transformed(box((30,3,42),1,3),(0,-2 if f=='tube' else -8,0)))
++        return
++    if f in ('rope','aa','pillow','columns','neck','bomb','lapilli','ignimbrite','breccia'):
++        if f=='bomb':
++            s.ell((0,0,0),(22,9,12),angle=.4)
++            for i in range(9):s.rod([(-18+i*4,5,-7),(-15+i*4,8,0),(-18+i*4,5,7)],.5,ROCK)
++            return
++        terrain(s,lambda x,z:1)
++        if f=='rope':
++            for j in range(12):s.rod([(x,4+math.sin(x*.13+j)*.7,j*4-22+math.sin(x*.1)*3) for x in range(-25,26,2)],1.4)
++        elif f in ('aa','breccia','lapilli'):
++            for i in range(65):
++                a=i*2.399;rr=25*math.sqrt((i+.5)/65);q=1.5 if f=='lapilli' else 2+i%4
++                s.cone((rr*math.cos(a),2,rr*math.sin(a)),q,q*2,ROCK,sides=5,angle=i*.5)
++        elif f=='pillow':
++            for j in range(4):
++                for i in range(5):s.ell(((i-2)*10+(j%2)*4,4+j*3,(j-1.5)*10),(7,4,5))
++        elif f in ('columns','neck'):
++            for i in range(19):
++                a=i*2.4;rr=4*math.sqrt(i);h=(23+i%6) if f=='columns' else (34-rr)
++                s.add(_transformed(lathe([(0,0),(3,0),(3,h),(0,h)],6,False),(rr*math.cos(a),2,rr*math.sin(a))))
++        else:
++            for j in range(5):
++                s.add(_transformed(box((48,3,30),.4,2),(0,4+j*3,0)))
++                for i in range(12):s.ell(((i%6-2.5)*7,5+j*3,(i//6-.5)*12),(3,.7,1),ROCK)
++        return
++    if f in ('dike','sill','laccolith','batholith'):
++        # Geological cutaways show the intrusive body and surrounding beds.
++        for j in range(5):s.add(_transformed(box((48,2,25),.3,2),(0,j*5,0)),(.61+j*.02,.57+j*.02,.45+j*.02))
++        if f=='dike':s.add(_transformed(box((5,36,30),.5,2),(0,14,0),angle=-.3),ROCK)
++        elif f=='sill':s.add(_transformed(box((52,4,30),.5,2),(0,12,0)),ROCK)
++        elif f=='laccolith':s.ell((0,13,0),(20,8,16),ROCK);s.rod([(0,-6,0),(0,12,0)],2.5,ROCK)
++        else:
++            for x,y,z,rx,ry,rz in ((-9,7,0,17,17,15),(10,9,0,15,20,13),(2,-7,0,20,13,16)):s.ell((x,y,z),(rx,ry,rz),ROCK)
++
++def star(s,p,r=1,tint=LIGHT):s.ell(p,(r,r,r),tint)
++def spiral(s,center=(0,0,0),arms=2,size=24,bar=False):
++    c=np.asarray(center);s.ell(center,(5,4,4),LIGHT)
++    if bar:s.ell(center,(12,2,2),LIGHT)
++    for j in range(arms):
++        pts=[]
++        for i in range(55):
++            a=i*.075+j*math.tau/arms;rr=4+i/54*size
++            pts.append(tuple(c+np.array([rr*math.cos(a),rr*.58*math.sin(a),math.sin(i*.4)*.6])))
++        s.rod(pts,1.3)
++        for i in range(0,55,5):star(s,pts[i],.7)
++
++def astronomy(s,r):
++    f=r[2];gas=(.56,.68,.66);dust=(.40,.46,.39)
++    if f in ('spiral','barred','interacting'):
++        if f=='interacting':
++            spiral(s,(-13,5,0),2,14);spiral(s,(17,-5,0),2,11)
++            s.rod([(-22,8,0),(-30,20,0),(-19,32,0)],1.2)
++        else:spiral(s,arms=2 if f=='barred' else 3,bar=f=='barred')
++        return
++    if f in ('elliptical','lenticular','irregular','ringgalaxy','globular','open','web'):
++        if f in ('elliptical','lenticular'):s.ell((0,0,0),(21,12 if f=='elliptical' else 3,9),gas)
++        if f=='lenticular':s.ell((0,0,0),(7,8,7),LIGHT);ring(s,(0,0,0),25,6,1)
++        if f=='ringgalaxy':
++            ring(s,(0,0,0),24,17,2);star(s,(7,1,0),3)
++            for j in range(12):
++                a=j*math.tau/12;s.rod([(7,1,0),(24*math.cos(a),17*math.sin(a),0)],.45,gas)
++                star(s,(24*math.cos(a),17*math.sin(a),0),1.5)
++        if f=='web':
++            nodes=[(-25,-15,0),(-8,8,2),(13,-11,-3),(27,19,0),(-19,25,3),(0,-26,4)]
++            for a,b in ((0,1),(1,2),(2,3),(1,4),(2,5),(0,5),(4,3)):
++                s.rod([nodes[a],nodes[b]],.7,gas)
++            for p in nodes:
++                for i in range(8):star(s,tuple(np.array(p)+np.array([math.sin(i)*2,math.cos(i)*2,math.sin(i*2)])),.7)
++            return
++        count=125 if f=='globular' else (45 if f in ('open','irregular') else 65)
++        for i in range(count):
++            a=i*2.399;rr=23*((i+.5)/count)**(.9 if f=='globular' else .5)
++            p=(rr*math.cos(a),rr*math.sin(a)*(1 if f in ('globular','open') else .55),math.sin(i*.7)*rr*.25)
++            if f=='irregular':p=(p[0]+math.sin(i*.31)*8,p[1]+math.cos(i*.17)*7,p[2]);s.ell(p,(3,2,2),gas)
++            else:star(s,p,.6)
++        return
++    if f in ('binary','contact','protoplanetary','blackhole','saturn'):
++        if f in ('binary','contact'):
++            star(s,(-12 if f=='binary' else -7,0,0),9)
++            star(s,(14 if f=='binary' else 7,0,0),8)
++            if f=='binary':ring(s,(0,0,0),27,13,.45,tint=dust)
++            else:s.ell((0,0,0),(8,4,4),LIGHT)
++        elif f=='saturn':
++            star(s,(0,0,0),12,gas)
++            for j in range(7):ring(s,(0,0,0),17+j*1.6,6+j*.6,.7,tint=(.72,.68,.51))
++        else:
++            if f=='blackhole':
++                star(s,(0,0,0),7,(.10,.17,.18))
++                ring(s,(0,0,0),10,10,1.8,tint=LIGHT)
++            else:star(s,(0,0,0),4,LIGHT)
++            for j in range(8):
++                if f=='protoplanetary' and j in (2,5):continue
++                ring(s,(0,0,0),12+j*2,4+j*.8,.9,tint=gas)
++        return
++    if f in ('crab','butterfly','ringnebula','horsehead','pillars','orion','bowshock','sn1987a'):
++        if f=='crab':
++            for j in range(16):
++                a=j*math.tau/16;s.rod([(0,0,0),(15*math.cos(a),12*math.sin(a),math.sin(j)*5),(26*math.cos(a+.14),21*math.sin(a+.14),0)],.9,gas)
++                s.rod([(15*math.cos(a),12*math.sin(a),0),(23*math.cos(a-.2),22*math.sin(a-.2),3)],.5,LIGHT)
++            star(s,(0,0,0),2)
++        elif f=='butterfly':
++            for sign in (-1,1):
++                for j in range(7):s.ell((sign*(9+j*2),j%3-1,0),(8,4+j,3+j*.5),gas,angle=sign*.4)
++            s.ell((0,0,0),(2,7,3),dust)
++        elif f=='ringnebula':
++            for z in (-3,0,3):ring(s,(0,0,z),22,16,2.2,tint=gas)
++            star(s,(0,0,0),.8)
++        elif f=='horsehead':
++            s.rod([(-5,-25,0),(-3,-5,0),(-8,9,0),(-1,19,0),(12,17,0),(15,10,0),(5,8,0)],5,dust)
++            s.cone((-2,18,0),2,8,dust,angle=.2)
++        elif f=='pillars':
++            for x,h,w in ((-17,27,5),(0,37,6),(17,20,4)):
++                s.rod([(x,-22,0),(x-3,h-23,0),(x+2,h-16,0)],w,dust);s.ell((x+2,h-16,0),(w+3,5,4),gas)
++        elif f=='orion':
++            for i in range(20):
++                a=i*2.399;rr=22*math.sqrt((i+.5)/20);s.ell((rr*math.cos(a),rr*.6*math.sin(a),math.sin(i)*3),(7,4,3),gas)
++            for x,y in ((-3,-1),(2,0),(0,4),(5,5)):star(s,(x,y,5),1.2)
++        elif f=='bowshock':
++            star(s,(0,0,0),3)
++            for j in range(4):
++                pts=[(18*math.cos(a)+j*2,24*math.sin(a),0) for a in np.linspace(-1.2,1.2,40)];s.rod(pts,.8,gas)
++        else:
++            ring(s,(0,0,0),18,9,1,tint=LIGHT)
++            for sign in (-1,1):ring(s,(0,sign*15,0),25,8,.8,tint=gas)
++            star(s,(0,0,0),1.5)
++        return
++    if f in ('comet','asteroid','impact'):
++        if f=='comet':
++            star(s,(15,2,0),5,dust);s.ell((15,2,0),(7,6,5),gas)
++            for j in range(9):s.rod([(12,2,0),(-8,j-4,0),(-32,8+j*.6,j*.5)],.7,gas)
++            s.rod([(15,2,0),(-34,1,0)],1.1,LIGHT)
++        elif f=='asteroid':
++            for p,size in (((-10,0,0),(12,9,8)),((6,2,0),(10,13,9)),((14,-3,0),(7,7,6))):s.ell(p,size,dust)
++            for j in range(8):ring(s,(j*4-14,3+math.sin(j)*3,7),2+j%2,2,.6,tint=gas)
++        else:
++            terrain(s,lambda x,z:2+8*math.exp(-((math.hypot(x,z)-16)/3)**2)-5*math.exp(-(math.hypot(x,z)/12)**6),tint=dust)
++            s.cone((0,-2,0),3,7,gas)
++        return
++    if f in ('prominence','sunspot','corona'):
++        if f=='sunspot':
++            s.ell((0,0,0),(26,7,23),LIGHT);s.ell((0,7,0),(12,1.5,9),dust);s.ell((0,8,0),(6,1,5),(.19,.27,.26))
++            for i in range(30):
++                a=i*math.tau/30;s.rod([(8*math.cos(a),8,6*math.sin(a)),(15*math.cos(a),7,12*math.sin(a))],.5,gas)
++        else:
++            star(s,(0,-9,0),17,LIGHT)
++            if f=='prominence':
++                for j in range(7):s.rod([(-13+j*.8,2,0),(-19+j,17,0),(-7+j,27,0),(8+j*.5,19,0),(12+j*.3,3,0)],.75,(.74,.45,.30))
++            else:
++                for i in range(32):
++                    a=i*math.tau/32;r=27+5*math.cos(a*2);s.rod([(17*math.cos(a),-9+17*math.sin(a),0),(r*math.cos(a),-9+r*math.sin(a),0)],.7,gas)
++        return
++    if f in ('einstein_ring','einstein_cross'):
++        s.ell((0,0,0),(5,7,4),gas)
++        if f=='einstein_ring':ring(s,(0,0,0),21,21,1.1,tint=LIGHT)
++        else:
++            for a in (0,math.pi/2,math.pi,math.pi*1.5):star(s,(18*math.cos(a),18*math.sin(a),0),2.3)
++
++def cilia(s,pos,size,n=35):
++    x,y,z=pos;rx,ry,rz=size
++    for i in range(n):
++        a=i*2.399;p=(x+rx*math.cos(a),y+ry*math.sin(a),z+rz*.7)
++        s.rod([p,(p[0]+math.cos(a)*2.7,p[1]+math.sin(a)*2.7,p[2]+1)],.3)
++
++def microbe(s,r):
++    f=r[2];dark=(.40,.48,.34);pale=(.78,.79,.61)
++    if f in ('amoeba','actinophrys','radiolarian','foraminifer'):
++        if f=='amoeba':
++            s.ell((0,0,0),(12,10,7))
++            for i in range(7):
++                a=i*math.tau/7;h=15+i%3*3;s.rod([(4*math.cos(a),4*math.sin(a),0),(h*math.cos(a),h*math.sin(a),math.sin(i)*3)],3)
++            s.ell((1,1,5),(4,4,2),dark)
++        elif f=='foraminifer':
++            for i in range(13):
++                a=i*.68;rr=2+i*1.25;q=2+i*.32;s.ell((rr*math.cos(a),rr*math.sin(a),0),(q,q,q*.7));ring(s,(rr*math.cos(a),rr*math.sin(a),q*.65),q*.5,q*.5,.35,tint=dark)
++        elif f=='radiolarian':
++            for i in range(9):
++                a=i*math.pi/9;pts=[(15*math.sin(t)*math.cos(a),15*math.cos(t),15*math.sin(t)*math.sin(a)) for t in np.linspace(0,math.tau,48)];s.rod(pts,.55)
++            for y in (-10,-5,0,5,10):ring(s,(0,y,0),math.sqrt(225-y*y),math.sqrt(225-y*y),.5,'xz')
++            for i in range(12):
++                a=i*2.399;s.rod([(12*math.cos(a),12*math.sin(a),0),(26*math.cos(a),26*math.sin(a),0)],.65)
++        else:
++            s.ell((0,0,0),(9,9,9))
++            for i in range(38):
++                a=i*2.399;phi=math.acos(1-2*(i+.5)/38);p=np.array([math.sin(phi)*math.cos(a),math.cos(phi),math.sin(phi)*math.sin(a)])
++                s.rod([p*8,p*24],.4)
++        return
++    if f in ('paramecium','didinium','euplotes','lacrymaria','stentor','vorticella','suctorian','choano'):
++        if f in ('stentor','vorticella','choano'):
++            if f=='stentor':s.add(lathe([(0,-25),(2,-22),(3,-10),(9,12),(13,19),(11,20),(8,11),(0,-19)],28))
++            elif f=='vorticella':
++                pts=[(math.cos(i*.5)*3,i*.7-26,math.sin(i*.5)*3) for i in range(32)];s.rod(pts,.7)
++                s.add(_transformed(lathe([(0,0),(3,1),(8,10),(10,14),(8,15),(4,4),(0,2)],28),(0,-4,0)))
++            else:
++                s.ell((0,-4,0),(6,8,5))
++                for i in range(17):
++                    a=i*math.tau/17;s.rod([(5*math.cos(a),1,5*math.sin(a)),(10*math.cos(a),14,10*math.sin(a))],.4)
++                s.rod([(0,3,0),(1,18,0),(-3,29,0)],.5)
++            if f!='choano':
++                for i in range(30):
++                    a=i*math.tau/30;y=20 if f=='stentor' else 11;s.rod([(10*math.cos(a),y,10*math.sin(a)),(13*math.cos(a),y+3,13*math.sin(a))],.35)
++        elif f=='suctorian':
++            s.rod([(0,-23,0),(0,-4,0)],1.3);s.ell((0,3,0),(9,10,7))
++            for i in range(18):
++                a=i*2.399;p=(22*math.cos(a),3+22*math.sin(a),math.sin(i)*5);s.rod([(0,3,0),p],.65);s.ell(p,(1.4,1.4,1.4),pale)
++        elif f=='lacrymaria':
++            s.ell((0,-13,0),(9,12,6));s.rod([(0,-6,0),(2,8,0),(-4,22,0),(1,32,0)],1.5);s.ell((1,32,0),(3,4,3));cilia(s,(0,-13,0),(9,12,6),20)
++        else:
++            size=(11,23,6) if f=='paramecium' else ((12,12,9) if f=='didinium' else (17,11,5))
++            s.ell((0,0,0),size);s.ell((2,3,size[2]*.8),(4,7,1.5),dark)
++            if f=='didinium':
++                for y in (-6,6):
++                    for i in range(24):
++                        a=i*math.tau/24;s.rod([(10*math.cos(a),y,8*math.sin(a)),(15*math.cos(a),y+1,12*math.sin(a))],.4)
++                s.cone((0,10,0),4,9)
++            elif f=='euplotes':
++                for i in range(10):s.rod([(-13+i*3,-5,3),(-15+i*3,-14,4)],.7)
++            else:cilia(s,(0,0,0),size,60);s.rod([(6,-10,5),(4,0,6),(7,8,5)],1,dark)
++        return
++    if f in ('giardia','trichomonas','trypanosoma','leishmania'):
++        if f=='trypanosoma':
++            pts=[(math.sin(i*.35)*5,i*3-24,0) for i in range(17)];s.rod(pts,3);s.rod([(p[0]+3,p[1],2+math.sin(i)*2) for i,p in enumerate(pts)],.65,dark)
++        else:
++            s.ell((0,0,0),(11 if f=='giardia' else 7,18 if f=='giardia' else 12,5))
++            if f=='giardia':
++                for x in (-4,4):s.ell((x,4,4),(2.5,3,1),dark)
++                ring(s,(0,-4,4),7,8,.55,tint=dark)
++        n=8 if f=='giardia' else (4 if f=='trichomonas' else 1)
++        for i in range(n):
++            x=(i-(n-1)*.5)*2;s.rod([(x,-8,0),(x+math.sin(i)*5,-21,0),(x-4,-31,2)],.45)
++        if f=='trichomonas':s.rod([(5,9,0),(10,0,2),(5,-13,0)],1)
++        return
++    if f in ('phage','tmv','adeno','corona','ebola','rabies','pox'):
++        if f=='phage':
++            s.add(_transformed(lathe([(0,0),(9,4),(9,13),(0,18)],5,False),(0,5,0)))
++            s.rod([(0,5,0),(0,-15,0)],2)
++            for i in range(6):
++                a=i*math.tau/6;s.rod([(0,-12,0),(12*math.cos(a),-18,12*math.sin(a)),(18*math.cos(a),-28,18*math.sin(a))],.65)
++        elif f in ('tmv','ebola'):
++            pts=[(0,i*2-28,0) for i in range(29)] if f=='tmv' else [(math.sin(i*.18)*10,i*1.5-30,math.cos(i*.18)*3) for i in range(42)]
++            if f=='tmv':s.add(lathe([(4,-28),(4,28),(1.5,28),(1.5,-28),(4,-28)],28))
++            else:s.rod(pts,2)
++            if f=='tmv':
++                helix=[(4.5*math.cos(i*.35),i*.2-28,4.5*math.sin(i*.35)) for i in range(280)];s.rod(helix,.45,dark)
++            else:s.rod([(10,25,0),(7,32,0),(-1,32,0),(-4,25,0),(2,21,0)],2)
++        elif f=='rabies':
++            s.add(lathe([(0,-25),(9,-25),(9,8),(7,16),(3,20),(0,21)],24))
++            for j in range(7):ring(s,(0,j*5-21,0),9.3,9.3,.45,'xz',dark)
++        elif f=='pox':
++            s.add(box((25,36,18),5,5))
++            for i in range(30):s.ell(((i%6-2.5)*4,(i//6-2)*6,9),(1.4,2,.8),dark)
++        else:
++            if f=='adeno':
++                phi=(1+math.sqrt(5))/2;points=[]
++                for a in (-1,1):
++                    for b in (-phi,phi):points.extend(((0,a,b),(a,b,0),(b,0,a)))
++                p=np.array(points,float);vertices=[];indices=[]
++                for a in range(12):
++                    for b in range(a+1,12):
++                        for c in range(b+1,12):
++                            q=p[[a,b,c]]
++                            if not all(abs(np.linalg.norm(q[j]-q[(j+1)%3])-2)<1e-7 for j in range(3)):continue
++                            normal=np.cross(q[1]-q[0],q[2]-q[0]);normal/=np.linalg.norm(normal)
++                            if np.dot(normal,q.mean(0))<0:q=q[[0,2,1]];normal=-normal
++                            start=len(vertices);vertices.extend([(*list(t*7),*list(normal)) for t in q]);indices.extend((start,start+1,start+2))
++                s.add((np.asarray(vertices,'f4'),np.asarray(indices,'u4')))
++            else:s.ell((0,0,0),(13,13,13))
++            for i in range(30 if f=='corona' else 12):
++                a=i*2.399;phi=math.acos(1-2*(i+.5)/(30 if f=='corona' else 12));p=np.array([math.sin(phi)*math.cos(a),math.cos(phi),math.sin(phi)*math.sin(a)])
++                s.rod([p*12,p*(18 if f=='corona' else 23)],.6)
++                if f=='corona':s.ell(p*19,(2,2,2),dark)
++        return
++    if f in ('spirillum','tetrad','strepto','staph','bacillus','vibrio','caulo','myxo'):
++        if f=='spirillum':s.rod([(math.cos(i*.2)*6,i*.7-28,math.sin(i*.2)*6) for i in range(80)],2)
++        elif f=='tetrad':
++            for x in (-6,6):
++                for y in (-6,6):s.ell((x,y,0),(6,6,6))
++        elif f=='strepto':
++            for i in range(11):s.ell((math.sin(i*.45)*7,i*5-25,0),(3.5,3.5,3.5))
++        elif f=='staph':
++            for i in range(25):
++                a=i*2.399;rr=14*math.sqrt((i+.5)/25);s.ell((rr*math.cos(a),rr*math.sin(a),math.sin(i*1.6)*6),(4,4,4))
++        elif f=='bacillus':
++            for i in range(4):s.ell((math.sin(i)*3,i*13-20,0),(5,7,5));s.ell((math.sin(i)*3,i*13-20,4),(2,3,1),dark)
++        elif f=='vibrio':
++            s.rod([(7*math.cos(a),12*math.sin(a),0) for a in np.linspace(-1.1,1.1,25)],3)
++            s.rod([(3,-11,0),(-5,-23,0),(2,-32,0),(-2,-39,0)],.5)
++        elif f=='caulo':
++            s.ell((0,8,0),(6,12,5));s.rod([(0,-3,0),(1,-24,0)],.8);s.ell((1,-25,0),(5,1.5,3),dark)
++            s.rod([(0,19,0),(5,28,0),(0,35,0)],.4)
++        else:
++            for x,h in ((-15,16),(0,28),(15,20)):
++                s.rod([(x,-12,0),(x,-12+h,0)],2);s.ell((x,-12+h,0),(7,6,6))
++
++def geometry(spec,color):
++    family,r=RECIPES[spec.key];s=_Sculpt(color)
++    {'landforms':landform,'volcanic':volcanic,'astronomy':astronomy,'microscopy':microbe}[family](s,r)
++    if not s.parts:raise ValueError('Missing structure: '+spec.key)
++    xyz=np.concatenate([p[0][0][:,:3] for p in s.parts]);lo=xyz.min(0);hi=xyz.max(0)
++    center=(lo+hi)*.5;factor=62/max(hi-lo)
++    for (v,ix),t,m,r in s.parts:v[:,:3]=(v[:,:3]-center)*factor
++    return s.parts
+diff --git "a/history/47\354\260\250/source/src/decade_nature_b04_46.py" "b/history/47\354\260\250/source/src/decade_nature_b04_46.py"
+new file mode 100644
+index 0000000..5d0efbe
+--- /dev/null
++++ "b/history/47\354\260\250/source/src/decade_nature_b04_46.py"
+@@ -0,0 +1,691 @@
++"""Candidate only: 124 natural structures, with explicit subject-level geometry.
++
++Colours are illustrative; dynamic atmospheric events are frozen spatial studies.
++No dates, registry changes or production claims are made by this module.
++"""
++import math
++import numpy as np
++from calendar_catalog import ObjectSpec
++from calendar_renderer import box, _transformed
++from decade_nature46 import _Sculpt
++
++ATMOSPHERE=[
++('weather_rainbow','무지개','rainbow'),('weather_sundogs','환일','sundogs'),
++('weather_sun_pillar','태양기둥','pillar'),('weather_glory','브로켄 광륜','glory'),
++('weather_circumzenithal_arc','천정호','zenith'),('weather_lightning','가지 번개','lightning'),
++('weather_sprite','스프라이트 방전','sprite'),('weather_blue_jet','블루 제트 방전','jet'),
++('weather_elves','엘브스 방전 고리','elves'),('weather_st_elmo_fire','세인트엘모의 불','elmo'),
++('weather_aurora','오로라 커튼','aurora'),('weather_crepuscular_rays','박명광선','rays'),
++('weather_green_flash','녹색 섬광','flash'),('weather_superior_mirage','상층 신기루','mirage'),
++('weather_fogbow','안개무지개','fogbow'),('weather_belt_venus','비너스의 띠','venus'),
++('weather_tornado','토네이도','tornado'),('weather_waterspout','용오름','waterspout'),
++('weather_dust_devil','먼지 회오리','dustdevil'),('weather_microburst','마이크로버스트','microburst'),
++('weather_gust_front','돌풍 전선','gust'),('weather_shelf_cloud','선반구름','shelf'),
++('weather_mammatus','유방구름','mammatus'),('weather_lenticular','렌즈구름','lenticular'),
++('weather_kelvin_helmholtz','켈빈 헬름홀츠 구름','kelvin'),('weather_fallstreak_hole','낙하줄무늬 구멍','fallstreak'),
++('weather_virga','미류','virga'),('weather_diamond_dust','다이아몬드 더스트','diamond'),
++('weather_hailstone','우박의 동심층','hail'),('weather_rain_splash','빗방울 충돌 왕관','splash'),
++('weather_snow_squall','스노 스콜','squall'),
++]
++ICE=[
++('ice_icicle','고드름','icicle'),('ice_hoarfrost','서리의 깃털','hoar'),
++('ice_rime','착빙의 바람맞이 돌기','rime'),('ice_glaze','투명한 우빙 껍질','glaze'),
++('ice_needle','서릿발','needle'),('ice_hair','머리카락 얼음','hair'),
++('ice_frost_flower','해빙 서리꽃','flower'),('ice_brinicle','브리니클','brinicle'),
++('ice_pancake','팬케이크 해빙','pancake'),('ice_frazil','프레이질 빙정','frazil'),
++('ice_nilas','닐라스 판빙','nilas'),('ice_rafting','겹쳐 밀린 해빙','rafting'),
++('ice_pressure_ridge','해빙 압력 능선','ridge'),('ice_hummock','빙구','hummock'),
++('ice_circle','회전 얼음 원반','circle'),('ice_shove','호숫가 빙압 더미','shove'),
++('ice_bubble_column','동결 기포 기둥','bubbles'),('ice_candle','촛대 얼음','candle'),
++('ice_glacier_crevasse','빙하 크레바스','crevasse'),('ice_serac','빙탑 세락','serac'),
++('ice_moulin','빙하 물구멍','moulin'),('ice_ogives','빙하 오자이브 띠','ogives'),
++('ice_cryoconite','크라이오코나이트 구멍','cryoconite'),('ice_iceberg','빙산','iceberg'),
++('ice_basal_icings','오페이스 얼음층','aufeis'),('ice_pingo','핑고','pingo'),
++('ice_wedge_polygon','얼음쐐기 다각형','wedge'),('ice_palsa','팔사 동토 둔덕','palsa'),
++('ice_penitentes','페니텐테스','penitentes'),('ice_sastrugi','사스트루기','sastrugi'),
++('ice_snow_roller','눈 두루마리','roller'),
++]
++SEDIMENT=[
++('sed_planar_crossbeds','평면 사층리','planar'),('sed_trough_crossbeds','곡상 사층리','trough'),
++('sed_herringbone','청어뼈 사층리','herringbone'),('sed_graded_bedding','점이층리','graded'),
++('sed_varves','연층','varves'),('sed_flaser','플레이저 층리','flaser'),
++('sed_lenticular_bedding','렌즈상 층리','lenses'),('sed_wavy_bedding','파상 층리','wavy'),
++('sed_current_ripples','유수 연흔','current'),('sed_wave_ripples','파랑 연흔','wave'),
++('sed_interference_ripples','간섭 연흔','interference'),('sed_mudcracks','건열','mudcracks'),
++('sed_syneresis','이액 균열','syneresis'),('sed_raindrop_impressions','빗방울 자국','raindrops'),
++('sed_flute_cast','플루트 캐스트','flute'),('sed_groove_cast','그루브 캐스트','groove'),
++('sed_tool_bounce','도구 도약 흔적','bounce'),('sed_load_cast','하중 구조','load'),
++('sed_flame_structure','불꽃 구조','flame'),('sed_ball_pillow','볼 앤드 필로 구조','ballpillow'),
++('sed_convolute','습곡엽층리','convolute'),('sed_slump_fold','슬럼프 습곡','slump'),
++('sed_dish_structure','접시 구조','dish'),('sed_pillar_escape','유체 탈출 기둥','escape'),
++('sed_sand_volcano','모래 화산','sandvolcano'),('sed_imbrication','자갈 와상구조','imbrication'),
++('sed_ripup_clasts','뜯김 역편','ripup'),('sed_oolitic','어란상 조직','ooids'),
++('sed_stromatolite','스트로마톨라이트','stromatolite'),('sed_stylolite','봉합선 구조','stylolite'),
++('sed_liesegang','리제강 띠','liesegang'),
++]
++ARCHITECTURE=[
++('home_weaver_nest','베짜는새의 매달린 둥지','weaver'),('home_oriole_nest','꾀꼬리의 주머니 둥지','oriole'),
++('home_penduline_nest','스윈호오목눈이의 병 둥지','penduline'),('home_sociable_weaver','사회베짜는새의 공동 둥지','communal'),
++('home_ovenbird','붉은가마새의 진흙 둥지','oven'),('home_cliff_swallow','벼랑제비의 진흙 단지','swallow'),
++('home_swiftlet','금사연의 타액 둥지','swiftlet'),('home_hummingbird','벌새의 거미줄 컵 둥지','hummingbird'),
++('home_grebe','논병아리의 부유 둥지','grebe'),('home_flamingo','플라밍고의 진흙탑 둥지','flamingo'),
++('home_brush_turkey','덤불칠면조의 발효 둔덕','mound'),('home_bowerbird','바우어새의 구애 정원','bower'),
++('home_woodpecker','딱따구리의 나무 굴','woodpecker'),('home_kingfisher','물총새의 둑 굴','kingfisher'),
++('home_beaver_lodge','비버의 오두막','lodge'),('home_beaver_dam','비버의 둑','dam'),
++('home_prairie_dog','프레리도그의 지하망','prairie'),('home_mole_tunnel','두더지의 터널','mole'),
++('home_termite_mound','흰개미의 환기탑','termite'),('home_leafcutter_chambers','잎꾼개미의 버섯방','leafcutter'),
++('home_honeycomb','꿀벌의 육각 밀랍집','honeycomb'),('home_paper_wasp','종이말벌의 노출 벌집','paperwasp'),
++('home_hornet_envelope','말벌집의 종이 외피','hornet'),('home_mud_dauber','진흙벌의 관형 집','dauber'),
++('home_potter_wasp','호리병벌의 흙 단지','potter'),('home_trapdoor','덫문거미의 경첩 굴','trapdoor'),
++('home_orb_web','왕거미의 원형 그물','orb'),('home_funnel_web','깔때기거미의 그물','funnel'),
++('home_bolas_web','볼라스거미의 점액 추','bolas'),('home_caddisfly_case','날도래 유충의 돌집','caddis'),
++('home_pufferfish_circle','복어의 모래 구애 원','puffer'),
++]
++TABLES=[('atmosphere',ATMOSPHERE,'대기의 빛과 움직임'),('ice',ICE,'눈과 얼음이 만드는 구조'),('sediment',SEDIMENT,'퇴적층에 새겨진 흔적'),('architecture',ARCHITECTURE,'동물이 짓는 집과 구조물')]
++RECIPES={r[0]:(fam,r[2]) for fam,rows,title in TABLES for r in rows}
++PALETTE={'atmosphere':'#4874C5','ice':'#16AFC1','sediment':'#B65C31','architecture':'#BC793A'}
++SUBJECTS={r[0]:ObjectSpec(r[0],r[1],'특집','decade_nature_b04_'+r[0],PALETTE[fam],1,1,28,35,'실제 '+r[1]+'의 관찰 구조를 축약한 입체 조형') for fam,rows,title in TABLES for r in rows}
++
++def rgb(h):return tuple((int(h[i:i+2],16)/255)**2.2 for i in (1,3,5))
++NAVY=rgb('#153047');BLUE=rgb('#197FB4');CYAN=rgb('#31C9DA');WHITE=rgb('#D7F0EE');SNOW=rgb('#E9F0DD');ORANGE=rgb('#EC7427');RED=rgb('#B02B38');GOLD=rgb('#E1AE39');BROWN=rgb('#74452B');SAND=rgb('#D9AD69');DARK=rgb('#263032');GREEN=rgb('#45795E');PURPLE=rgb('#8E47AB')
++
++class S(_Sculpt):
++    def block(self,p,size,c):self.add(_transformed(box(size,bevel=min(size)*.12,steps=3),p),c)
++
++def loop(s,c,rx,ry,r=.7,col=None,plane='xy',start=0,end=math.tau):
++    pts=[]
++    for a in np.linspace(start,end,61):
++        v=(rx*math.cos(a),ry*math.sin(a),0) if plane=='xy' else (rx*math.cos(a),0,ry*math.sin(a))
++        pts.append(tuple(np.array(c)+v))
++    s.rod(pts,r,col)
++
++def surface(s,fn,nx=25,nz=25,col=None):
++    # A genuine height field with face-derived smooth normals.
++    pts=np.array([fn(i/(nx-1),j/(nz-1)) for i in range(nx) for j in range(nz)],float)
++    ids=[]
++    for i in range(nx-1):
++        for j in range(nz-1):
++            a=i*nz+j;ids.extend((a,a+1,a+nz,a+1,a+nz+1,a+nz))
++    ids=np.array(ids,'u4');norm=np.zeros_like(pts)
++    for a,b,c in ids.reshape(-1,3):
++        n=np.cross(pts[b]-pts[a],pts[c]-pts[a]);norm[a]+=n;norm[b]+=n;norm[c]+=n
++    norm/=np.maximum(np.linalg.norm(norm,axis=1)[:,None],1e-12)
++    s.add((np.column_stack((pts,norm)).astype('f4'),ids),col)
++
++def ringwall(s,c,rx,rz,h,col,n=36):
++    for a in np.linspace(0,math.tau,n,endpoint=False):
++        x,y,z=c;s.rod([(x+rx*math.cos(a),y,z+rz*math.sin(a)),(x+rx*.96*math.cos(a+.04),y+h,z+rz*.96*math.sin(a+.04))],1,col)
++
++def layer(s,y,w=48,d=32,h=3,col=SAND):s.block((0,y,0),(w,h,d),col)
++
++def tilt(s,a=.50):
++    ca,sa=math.cos(a),math.sin(a)
++    for (v,ix),t,m,r in s.parts:
++        for start in (0,3):
++            yy=v[:,start+1].copy();zz=v[:,start+2].copy();v[:,start+1]=ca*yy-sa*zz;v[:,start+2]=sa*yy+ca*zz
++
++def atmosphere(s,f):
++    if f=='rainbow':
++        for i,h in enumerate(['#E94542','#F39C32','#F4D84C','#42AD73','#369BD1','#7A52B8']):loop(s,(0,-9,0),29-i*1.8,29-i*1.8,1.05,rgb(h),start=.12,end=math.pi-.12)
++        s.ell((-25,-10,0),(7,3,4),NAVY);s.ell((25,-10,0),(7,3,4),BLUE)
++    elif f=='sundogs':
++        s.ell((0,4,0),(4,4,2),GOLD)
++        loop(s,(0,4,-1),24,24,.55,WHITE)
++        for q in (-1,1):
++            for j,c in enumerate((RED,GOLD,CYAN)):s.block((q*(22+j),4,1),(1.3,9-j*2,2),c)
++        s.rod([(-31,4,0),(31,4,0)],.35,WHITE)
++    elif f=='pillar':
++        s.ell((0,-23,1),(6,3,3),ORANGE)
++        for j in range(19):s.block((math.sin(j)*.6,-21+j*2.6,0),(max(1,8-j*.35),1.4,2),GOLD if j<9 else RED)
++        s.rod([(-22,-25,0),(22,-25,0)],1,NAVY)
++    elif f=='glory':
++        for i,c in enumerate((RED,GOLD,GREEN,BLUE,PURPLE)):loop(s,(0,6,0),9+i*1.7,9+i*1.7,.6,c)
++        s.ell((0,6,2),(2.3,2.3,1),NAVY);s.rod([(0,3,2),(0,-8,2)],1.5,NAVY)
++        for q in (-1,1):s.rod([(0,-2,2),(q*7,-5,2)],.8,NAVY);s.rod([(0,-8,2),(q*4,-17,2)],.9,NAVY)
++    elif f=='zenith':
++        for j,c in enumerate((RED,ORANGE,GOLD,GREEN,BLUE)):loop(s,(0,30,0),29-j*1.4,29-j*1.4,.8,c,start=math.pi*1.17,end=math.pi*1.83)
++        s.ell((0,-24,0),(2.4,2.4,2),GOLD)
++    elif f=='lightning':
++        pts=[(-2,29,0),(3,19,1),(-5,11,0),(4,6,0),(-3,-6,0),(1,-14,0),(-5,-29,0)];s.rod(pts,1.3,CYAN);s.rod(pts,.45,WHITE)
++        for p,tip in [(pts[2],(-20,-1,2)),(pts[3],(22,-8,-2)),(pts[4],(-18,-22,0))]:s.rod([p,((p[0]+tip[0])/2,p[1]-3,1),tip],.55,BLUE)
++    elif f=='sprite':
++        for j in range(11):
++            x=(j-5)*3.1;s.rod([(x*.3,29,0),(x,13,math.sin(j)*2),(x*.9,2,0),(x*1.4,-16-j%3*3,2)],.6,RED)
++            s.rod([(x,13,0),(x-3,24,0)],.4,ORANGE)
++        s.ell((0,9,-1),(20,4,3),PURPLE)
++    elif f=='jet':
++        s.ell((0,-25,0),(17,4,10),NAVY)
++        for j in range(13):
++            x=(j-6)*2.4;s.rod([(0,-22,0),(x*.25,-6,1),(x,25-abs(j-6),math.sin(j)*4)],.6,BLUE if j%2 else CYAN)
++    elif f=='elves':
++        for j,c in enumerate((RED,ORANGE,PURPLE)):loop(s,(0,15+j*.7,0),29-j*2,15-j,1,c,plane='xz')
++        s.rod([(0,-27,0),(-3,-14,0),(2,-6,0),(0,4,0)],.65,CYAN)
++    elif f=='elmo':
++        for x,h in [(-19,2),(0,16),(19,8)]:
++            s.rod([(x,-25,0),(x,h,0)],.7,NAVY)
++            for j in range(7):s.rod([(x,h,0),(x+(j-3)*1.6,h+6,0),(x+(j-3)*2.1,h+11-abs(j-3),1)],.4,CYAN if j%2 else PURPLE)
++    elif f=='aurora':
++        for j in range(47):
++            x=-30+j*1.3;z=7*math.sin(j*.21);h=14+8*math.sin(j*.30)
++            s.rod([(x,-11+3*math.cos(j*.3),z),(x,4,z),(x,4+h,z)],.72,GREEN if j%4 else PURPLE)
++            s.rod([(x,-11,z),(x,-15,z)],.6,CYAN)
++    elif f=='rays':
++        s.ell((-18,19,0),(6,4,3),ORANGE)
++        for j in range(7):
++            x=-30+j*10;s.fin([(-17,17,0),(x,-27,2),(x+4,-27,2)],.4,GOLD if j%2 else ORANGE)
++        for x,y in [(-25,14),(-8,18),(7,12),(24,14)]:s.ell((x,y,-3),(12,4,5),NAVY)
++    elif f=='flash':
++        s.ell((0,-5,0),(15,5,4),ORANGE);s.rod([(-13,-1,3),(-5,1,3),(5,1,3),(13,-1,3)],1.3,rgb('#57E989'));layer(s,-13,54,16,3,NAVY)
++    elif f=='mirage':
++        for y,scale,c in [(0,1,BROWN),(14,.8,ORANGE),(-9,.55,BLUE)]:
++            s.block((-11,y,0),(8,13*scale,4),c);s.block((5,y+4*scale,0),(12,20*scale,5),c);s.block((18,y-2,0),(5,9*scale,4),c)
++        for y in [-16,-19]:s.rod([(-29,y,0),(29,y,0)],.7,CYAN)
++    elif f=='fogbow':
++        for k in range(5):loop(s,(0,-18,-k),29-k*.8,29-k*.8,1.3,WHITE,start=.07,end=math.pi-.07)
++        for x in [-24,-13,0,14,25]:s.ell((x,-20,1),(9,3.5,4),BLUE)
++    elif f=='venus':
++        for j,c in enumerate([NAVY,BLUE,PURPLE,RED,ORANGE]):
++            surface(s,lambda u,v,j=j:(-30+u*60,-15+j*3+5*math.sin(u*math.pi),-5+v*10),17,3,c)
++    elif f in ('tornado','waterspout','dustdevil'):
++        if f=='tornado':
++            for j in range(27):
++                y=-28+j*2;r=2+j*.38;loop(s,(math.sin(j*.09)*6,y,0),r,r,.95,NAVY if j%3 else BLUE,plane='xz')
++            for x in [-15,0,16]:s.ell((x,28,0),(17,5,9),NAVY)
++        elif f=='waterspout':
++            for j in range(30):
++                a=j*.44;r=3+j*.08;s.rod([(r*math.cos(a),-22+j*1.6,r*math.sin(a)),(r*math.cos(a+.5),-20+j*1.6,r*math.sin(a+.5))],1.2,CYAN)
++            for r in [7,13,20,28]:loop(s,(0,-25,0),r,r*.55,.65,BLUE,plane='xz')
++            s.ell((2,27,0),(21,4,9),WHITE)
++        else:
++            for j in range(76):
++                a=j*.42;y=-27+j*.72;r=4+8*j/76;s.ell((r*math.cos(a)+j*.08,y,r*math.sin(a)),(1.8,1.2,1.2),SAND if j%3 else ORANGE)
++            loop(s,(0,-28,0),24,13,1.5,BROWN,plane='xz')
++    elif f=='microburst':
++        s.ell((0,24,0),(24,5,12),NAVY)
++        for a in np.linspace(0,math.tau,15,endpoint=False):
++            s.rod([(0,20,0),(4*math.cos(a),0,4*math.sin(a)),(17*math.cos(a),-21,17*math.sin(a)),(29*math.cos(a),-23,29*math.sin(a))],.7,CYAN)
++    elif f=='gust':
++        for z in range(-12,15,4):s.rod([(-28,-17,z),(-17,-10,z),(-11,1,z),(-3,7,z),(7,7,z),(14,1,z)],1.5,SAND)
++        for x in range(-28,26,8):s.rod([(x,-19,14),(x+13,-19,14)],.6,ORANGE)
++    elif f=='shelf':
++        for j in range(5):
++            surface(s,lambda u,v,j=j:(-31+62*u,12-j*4-5*math.sin(math.pi*u),-16+32*v+j*.5),25,7,NAVY if j%2 else BLUE)
++        for j in range(13):s.rod([(-27+j*4,1,-2),(-32+j*4,-20,1)],.4,CYAN)
++    elif f=='mammatus':
++        s.ell((0,18,0),(30,5,18),NAVY)
++        for ix in range(5):
++            for iz in range(3):s.ell((-24+ix*12,8-(ix+iz)%3*3,-12+iz*12),(6,8+(ix+iz)%3*2,6),ORANGE if (ix+iz)%3==0 else PURPLE)
++    elif f=='lenticular':
++        for y,r in [(-13,20),(-5,28),(3,25),(10,18),(16,10)]:s.ell((0,y,0),(r,3.7,r*.55),WHITE if y>0 else BLUE)
++        s.fin([(-25,-24,0),(-8,-6,0),(10,-24,0)],3,NAVY)
++    elif f=='kelvin':
++        for j in range(5):
++            x=-26+j*12;s.rod([(x,-10,0),(x+3,0,0),(x+10,8,0),(x+14,7,0),(x+15,2,0),(x+11,0,0)],2.7,CYAN if j%2 else WHITE)
++        s.rod([(-30,-12,0),(31,-12,0)],3,BLUE)
++    elif f=='fallstreak':
++        for j in range(45):
++            a=j*math.tau/45;s.ell((25*math.cos(a),8,17*math.sin(a)),(4,2,3),WHITE)
++        for j in range(15):
++            a=j*math.tau/15;s.rod([(14*math.cos(a),6,9*math.sin(a)),(7*math.cos(a),-9,5*math.sin(a)),(-3,-26,0)],.4,CYAN)
++    elif f=='virga':
++        for x,y in [(-19,16),(0,23),(20,17)]:s.ell((x,y,0),(12,5,7),NAVY)
++        for j in range(17):
++            x=-29+j*3.5;s.rod([(x,12,1),(x+3,-1,1),(x+9,-12-(j%4)*2,1)],.6,BLUE)
++    elif f=='diamond':
++        for j in range(37):
++            x=math.sin(j*2.4)*25;y=math.cos(j*1.4)*26;z=math.sin(j*.6)*13
++            s.fin([(x-1.4,y,z),(x,y+2.4,z),(x+1.4,y,z),(x,y-2.4,z)],.45,CYAN if j%3 else GOLD)
++    elif f=='hail':
++        s.ell((0,0,-3),(24,23,16),WHITE)
++        for j,c in enumerate([BLUE,WHITE,CYAN,WHITE,BLUE,WHITE]):
++            rr=22-j*3;s.ell((0,0,9+j*.3),(rr,rr,1),c)
++        for a in np.linspace(0,math.pi*1.7,9):s.ell((23*math.cos(a),23*math.sin(a),-3),(4,4,4),WHITE)
++    elif f=='splash':
++        for r in [14,22,29]:loop(s,(0,-13,0),r,r*.7,.65,BLUE,plane='xz')
++        for a in np.linspace(0,math.tau,13,endpoint=False):
++            x,z=13*math.cos(a),13*math.sin(a);s.fin([(x*.7,-13,z*.7),(x*1.05,3+3*math.sin(a*3),z*1.05),(x*1.24,-13,z*1.24)],.8,CYAN)
++            s.ell((x*1.18,10+4*math.sin(a*2),z*1.18),(1.2,1.8,1.2),BLUE)
++        s.ell((0,25,0),(2.5,3.5,2.5),CYAN)
++    elif f=='squall':
++        for j in range(30):
++            x=-29+(j*11)%59;y=22-(j%8)*6;z=math.sin(j)*10;s.rod([(x,y,z),(x+6,y-4,z)],.7,WHITE)
++        s.ell((-9,25,-6),(23,4,10),NAVY);s.rod([(-30,-27,0),(30,-27,0)],2,SNOW)
++    else:raise KeyError(f)
++
++def ice(s,f):
++    if f=='icicle':
++        layer(s,24,48,16,5,SNOW)
++        for x,h,r in [(-19,20,3),(-8,40,5),(6,31,4),(19,17,3)]:
++            s.cone((x,23,0),r,h,CYAN,7,angle=math.pi);s.rod([(x-r*.3,23-h*.8,2),(x-r*.3,21,2)],.35,WHITE)
++    elif f=='hoar':
++        s.rod([(-23,-19,0),(23,20,0)],1,BROWN)
++        for j in range(13):
++            x=-19+j*3;y=-16+j*2.6
++            for q in (-1,1):
++                s.rod([(x,y,0),(x+q*8,y+7,1),(x+q*11,y+13,1)],.6,WHITE)
++                for k in range(3):s.rod([(x+q*(4+k*2),y+4+k*2,1),(x+q*(9+k*2),y+6+k*3,1)],.3,CYAN)
++    elif f=='rime':
++        s.rod([(-21,-21,0),(20,18,0)],2,BROWN)
++        for j in range(19):
++            x=-19+j*2;y=-18+j*1.9;s.cone((x-9,y,0),2+(.5*j)%2,8,WHITE,7,angle=-1.1);s.ell((x-2,y,0),(3,3,3),CYAN)
++    elif f=='glaze':
++        for a,b in [((-25,-19,0),(19,20,0)),((-4,0,0),(-21,19,0)),((5,7,0),(27,14,0))]:
++            s.rod([a,b],3,CYAN);s.rod([(a[0],a[1],2.7),(b[0],b[1],2.7)],1,BROWN)
++        for x,y in [(-20,-13),(-7,0),(8,9),(22,14)]:s.ell((x,y-4,0),(3,5,3),BLUE)
++    elif f=='needle':
++        layer(s,-23,43,28,6,BROWN)
++        for j in range(40):
++            x=math.sin(j*2.1)*19;z=math.cos(j*1.7)*11;h=23+(j%7)*3
++            s.rod([(x,-20,z),(x+.6,-20+h,z)],.8,WHITE if j%2 else CYAN)
++        layer(s,19,32,19,2,BROWN)
++    elif f=='hair':
++        s.rod([(-25,-14,0),(23,-14,0)],5,BROWN)
++        for j in range(45):
++            x=-22+j;s.rod([(x,-10,math.sin(j)*3),(x,-1,math.sin(j)*6),(x-3,10,8),(x-10,20+math.sin(j)*4,7)],.32,WHITE)
++    elif f=='flower':
++        layer(s,-22,40,29,3,BLUE)
++        for cx,cz,h in [(-12,-5,27),(8,4,37),(16,-9,18)]:
++            s.rod([(cx,-20,cz),(cx,-20+h,cz)],.8,CYAN)
++            for j in range(6):
++                y=-16+j*h/7
++                for q in (-1,1):s.fin([(cx,y,cz),(cx+q*(7-j*.5),y+7,cz),(cx,y+3,cz+1)],.5,WHITE)
++    elif f=='brinicle':
++        layer(s,25,45,27,3,WHITE)
++        for j in range(36):
++            a=j*math.tau/36;s.rod([(5*math.cos(a),25,5*math.sin(a)),(4*math.cos(a)+2,0,4*math.sin(a)),(3*math.cos(a)+4,-24,3*math.sin(a))],.9,CYAN)
++        for j in range(7):s.rod([(4,-24,0),(-20+j*7,-25,math.sin(j)*16)],1.2,WHITE)
++    elif f=='pancake':
++        for x,z,r in [(-15,-10,12),(13,-10,15),(-12,14,14),(17,17,11)]:
++            s.ell((x,0,z),(r,1.6,r*.85),CYAN);loop(s,(x,1,z),r,r*.85,1.5,WHITE,plane='xz')
++        tilt(s,.6)
++    elif f=='frazil':
++        for j in range(39):
++            x=math.sin(j*2.4)*25;y=math.cos(j*1.6)*19;z=math.sin(j*.9)*16
++            s.fin([(x-3,y,z),(x,y+2,z),(x+3,y,z),(x,y-2,z)],.35,WHITE if j%2 else CYAN)
++    elif f=='nilas':
++        for j in range(6):
++            s.fin([(-28,-4+j*.5,-20+j*6),(23,-4+j*.5,-18+j*6),(27,-4+j*.5,-12+j*6),(-27,-4+j*.5,-14+j*6)],.35,CYAN if j%2 else BLUE)
++            s.rod([(-28,-3+j*.5,-20+j*6),(23,-3+j*.5,-18+j*6)],.5,WHITE)
++        tilt(s,.65)
++    elif f=='rafting':
++        for j in range(5):
++            s.block((-12+j*6,-8+j*3,0),(29,2,31),CYAN if j%2 else WHITE)
++        tilt(s,.38)
++    elif f=='ridge':
++        layer(s,-12,57,35,3,BLUE)
++        for j in range(13):
++            x=-28+j*4.5;s.fin([(x,-11,-5),(x+2,8+j%3*4,0),(x+5,-11,10)],3,WHITE if j%2 else CYAN)
++        tilt(s,.4)
++    elif f=='hummock':
++        for x,y,z,r in [(-16,-12,5,12),(0,0,0,18),(16,-10,2,11),(-5,-12,-12,13)]:
++            s.cone((x,y,z),r,r*1.1,CYAN if y==0 else WHITE,5)
++        for z in [-11,11]:s.rod([(-27,-15,z),(28,-15,z)],2,BLUE)
++    elif f=='circle':
++        s.ell((0,0,0),(25,2.3,25),CYAN);loop(s,(0,.7,0),25,25,1,WHITE,plane='xz')
++        for j in range(4):loop(s,(0,-1,0),28+j*2,28+j*2,.4,BLUE,plane='xz',start=j*.7,end=j*.7+math.pi*1.3)
++        tilt(s,.6)
++    elif f=='shove':
++        for j in range(17):
++            x=-27+(j*11)%55;z=-10+(j*7)%24;y=-14+j%5*3
++            s.fin([(x,y,z),(x+7,y+12+j%3*3,z),(x+13,y,z+3)],1.5,CYAN if j%2 else WHITE)
++    elif f=='bubbles':
++        for x,z in [(-14,0),(1,-6),(16,6)]:
++            s.rod([(x,-27,z),(x,27,z)],.45,BLUE)
++            for j in range(7):s.ell((x,-22+j*7,z),(2+j*.25,.8,2+j*.25),WHITE)
++        for x in [-23,24]:s.rod([(x,-29,-12),(x,29,-12)],.8,CYAN)
++    elif f=='candle':
++        for j in range(23):
++            x=-22+(j*8)%45;z=-12+(j*11)%26;h=23+j%7*3
++            s.cone((x,-24,z),2.5,h,CYAN if j%3 else WHITE,6)
++    elif f=='crevasse':
++        for q in (-1,1):
++            for j in range(4):s.block((q*(12+j*4),-8+j*4,0),(7,29-j*5,38),WHITE if j%2 else CYAN)
++        s.rod([(-3,-21,-19),(2,-25,0),(-2,-22,19)],1,NAVY);tilt(s,.5)
++    elif f=='serac':
++        for x,z,h in [(-17,-8,32),(-4,8,48),(11,-9,39),(22,9,26)]:
++            s.block((x,-22+h/2,z),(9,h,10),CYAN);s.fin([(x-5,-22+h,z-5),(x+4,-16+h,z),(x+4,-22+h,z+5)],2,WHITE)
++    elif f=='moulin':
++        for r in [12,17,23,28]:loop(s,(0,13-(r-12)*.5,0),r,r,2,CYAN if r%2 else WHITE,plane='xz')
++        for a in np.linspace(0,math.tau,18):s.rod([(10*math.cos(a),13,10*math.sin(a)),(8*math.cos(a),-26,8*math.sin(a))],.7,BLUE)
++        s.rod([(-29,18,0),(-18,18,0),(-9,13,0),(-5,-23,0)],1.5,CYAN);tilt(s,.5)
++    elif f=='ogives':
++        for j in range(11):
++            s.rod([(-26,-9+j*.5,-25+j*4.8),(0,-7+j*.5,-31+j*4.8),(26,-9+j*.5,-25+j*4.8)],1.5,BLUE if j%2 else WHITE)
++        tilt(s,.7)
++    elif f=='cryoconite':
++        layer(s,-8,51,36,4,CYAN)
++        for x,z,r in [(-15,-8,5),(8,-4,7),(16,12,4),(-10,12,6)]:
++            s.ell((x,-5,z),(r,1,r),NAVY);loop(s,(x,-4,z),r,r,.7,WHITE,plane='xz');s.ell((x,-3,z),(r*.35,.7,r*.35),BROWN)
++        tilt(s,.65)
++    elif f=='iceberg':
++        s.fin([(-29,-7,-7),(-18,14,-4),(-4,11,2),(6,27,0),(17,9,5),(29,-7,8)],11,WHITE)
++        s.fin([(-29,-9,-7),(-9,-31,0),(8,-24,0),(29,-9,8)],12,BLUE)
++        for x in [-18,-5,10,21]:s.rod([(x,0,13),(x+2,-6,14)],.5,CYAN)
++    elif f=='aufeis':
++        for j in range(8):
++            w=54-j*3;s.block((j*.7,-18+j*4,0),(w,2.7,33-j*2),WHITE if j%2 else CYAN)
++            s.rod([(-w/2,-16+j*4,15-j),(w/2,-16+j*4,15-j)],.5,BLUE)
++    elif f=='pingo':
++        s.ell((0,-12,0),(29,17,23),BROWN);s.ell((0,-9,3),(21,16,14),CYAN)
++        s.fin([(-25,-10,11),(-10,4,9),(0,11,6),(8,2,9),(25,-10,12)],2,GREEN)
++        s.rod([(-4,7,7),(0,0,12),(3,-9,15)],.8,NAVY)
++    elif f=='wedge':
++        layer(s,-12,53,35,16,BROWN)
++        for x,z in [(-15,-9),(9,-7),(-5,11)]:
++            loop(s,(x,-3,z),12,9,1,CYAN,plane='xz')
++            s.fin([(x-2,-3,z),(x+2,-3,z),(x,-25,z)],2,BLUE)
++        tilt(s,.6)
++    elif f=='palsa':
++        for x,z,r in [(-14,1,13),(12,-3,17),(1,15,9)]:
++            s.ell((x,-7,z),(r,9,r*.7),BROWN);s.ell((x,-3,z+1),(r*.85,5,r*.61),GREEN)
++        s.fin([(-11,-10,14),(10,-10,14),(8,-17,14),(-8,-17,14)],2,CYAN)
++    elif f=='penitentes':
++        for j in range(21):
++            x=-26+(j%7)*8.5;z=-12+j//7*11;h=15+(j*7)%28
++            s.fin([(x-3,-23,z),(x+1,-23+h,z),(x+4,-23,z)],2,WHITE if j%2 else CYAN)
++    elif f=='sastrugi':
++        for j in range(7):
++            x=-25+j*8;s.fin([(x,-10,-24),(x+2,3+j%3*3,-9),(x+5,7,4),(x+4,-10,26)],2,WHITE if j%2 else CYAN)
++        tilt(s,.3)
++    elif f=='roller':
++        pts=[]
++        for a in np.linspace(0,math.pi*5,180):
++            r=2+a*.9;pts.append((r*math.cos(a),r*math.sin(a),0))
++        s.rod(pts,1.5,WHITE)
++        for z in [-9,9]:s.rod([(x,y,z) for x,y,_ in pts],1.2,CYAN)
++        s.fin([(-27,-16,-10),(1,-16,-10),(1,-16,10),(-27,-16,10)],1,WHITE)
++    else:raise KeyError(f)
++
++def sediment(s,f):
++    if f in ('planar','trough','herringbone','graded','varves','flaser','lenses','wavy','convolute','slump','dish','escape','stylolite'):
++        if f=='planar':
++            for j in range(8):s.fin([(-27,-23+j*6,8),(27,-8+j*6,8),(27,-12+j*6,8),(-27,-27+j*6,8)],11,SAND if j%2 else RED)
++        elif f=='trough':
++            for j in range(8):s.rod([(-26,18-j*5,5),(-14,5-j*4,8),(0,-1-j*3,9),(14,5-j*4,8),(26,18-j*5,5)],1.6,ORANGE if j%2 else BROWN)
++            layer(s,-27,56,26,4,BROWN)
++        elif f=='herringbone':
++            for j in range(6):
++                y=-23+j*8;layer(s,y,54,27,2,BROWN)
++                for x in range(-25,25,8):s.rod([(x,y+1,15),(x+(7 if j%2 else -7),y+7,15)],.8,SAND)
++        elif f=='graded':
++            for j in range(8):
++                y=-24+j*6;r=3.5-j*.38
++                for k in range(12+j*2):s.ell((-25+(k*7) %51,y,math.sin(k)*8),(r,r,r),BROWN if j%2 else SAND)
++        elif f=='varves':
++            for j in range(28):layer(s,-25+j*1.8,50,26,.9 if j%2 else 1.7,BROWN if j%2 else SAND)
++        elif f=='flaser':
++            for j in range(6):
++                layer(s,-23+j*8,53,23,6,SAND)
++                for k in range(3):s.ell((-19+k*19,-19+j*8,13),(8,1.2,1),BROWN)
++        elif f=='lenses':
++            for j in range(8):
++                layer(s,-25+j*6,53,22,5,BROWN)
++                for k in range(2):s.ell((-13+k*26+3*math.sin(j),-23+j*6,12),(10,2,2),GOLD)
++        elif f=='wavy':
++            for j in range(12):s.rod([(x,-24+j*4+2*math.sin(x*.22+j*.3),7) for x in np.linspace(-27,27,48)],1.3,SAND if j%2 else BROWN)
++        elif f=='convolute':
++            for j in range(8):s.rod([(x,-20+j*5+7*math.sin(x*.18)*math.exp(-x*x/700),5+j*.3) for x in np.linspace(-26,26,75)],1.2,ORANGE if j%2 else SAND)
++        elif f=='slump':
++            for j in range(8):
++                s.rod([(x,-17+j*4+10*math.sin(x*.1+j*.08),0) for x in np.linspace(-28,28,55)],1.3,BROWN if j%2 else GOLD)
++                loop(s,(17,0+j*2,0),8-j*.6,9-j*.6,1,SAND,start=-math.pi*.5,end=math.pi*.6)
++        elif f=='dish':
++            for j in range(6):
++                y=-25+j*8;s.rod([(-26,y+5,0),(-14,y+1,0),(0,y,0),(15,y+1,0),(26,y+5,0)],1.7,SAND);s.rod([(-12,y+2,2),(0,y+1,2),(12,y+2,2)],.6,BROWN)
++        elif f=='escape':
++            for j in range(8):layer(s,-25+j*7,50,20,4,SAND if j%2 else BROWN)
++            for x in [-13,7]:s.rod([(x,-27,13),(x+2,-5,13),(x-2,20,13),(x+1,29,13)],2.3,BLUE)
++        else:
++            for y in [-17,17]:layer(s,y,54,24,24,SAND if y>0 else BROWN)
++            pts=[(-28+j,2+math.sin(j*1.2)*4+math.sin(j*2.7)*2,14) for j in range(57)];s.rod(pts,.7,DARK)
++        return
++    if f in ('current','wave','interference'):
++        def fn(u,v):
++            x=-28+56*u;z=-20+40*v
++            if f=='current':y=3*(2*((x+4*math.sin(z*.12))/9 %1)-1)
++            elif f=='wave':y=3*math.sin(x*.65)
++            else:y=2.5*math.sin(x*.55)+2.5*math.sin(z*.6)
++            return x,y,z
++        surface(s,fn,65,33,SAND);tilt(s,.65)
++    elif f=='mudcracks':
++        for x,z,r in [(-17,-10,9),(2,-12,10),(20,-8,9),(-20,10,8),(-3,9,11),(19,12,10)]:
++            pts=[(x+r*math.cos(a),0+math.sin(a)*1.5,z+r*math.sin(a)) for a in np.linspace(0,math.tau,6,endpoint=False)];s.fin(pts,2,BROWN)
++            loop(s,(x,1,z),r*.85,r*.85,.4,SAND,plane='xz')
++        tilt(s,.7)
++    elif f=='syneresis':
++        layer(s,-2,55,36,3,BROWN)
++        for x,z,a in [(-19,-8,.5),(-2,8,-.7),(16,-5,1),(22,13,.3),(-22,13,-1)]:
++            s.rod([(x-5,0,z),(x,0,z+2),(x+6,0,z+1)],.7,SAND);s.rod([(x,0,z+2),(x+2,0,z+6)],.55,SAND)
++        tilt(s,.7)
++    elif f=='raindrops':
++        layer(s,-3,54,36,4,BROWN)
++        for j in range(23):
++            x=-24+(j*13)%49;z=-15+(j*11)%31;r=1.4+(j%4)*.4;loop(s,(x,0,z),r,r,.5,SAND,plane='xz');s.ell((x,-.5,z),(r*.7,.3,r*.7),DARK)
++        tilt(s,.65)
++    elif f=='flute':
++        for j in range(5):
++            x=-22+j*11;s.ell((x,0,-11),(4,3.5,7),SAND);s.fin([(x-4,0,-9),(x,1,24),(x+4,0,-9)],1.5,BROWN)
++        tilt(s,.65)
++    elif f=='groove':
++        layer(s,-3,52,38,4,BROWN)
++        for x in [-22,-16,-3,2,13,21]:s.rod([(x,0,-19),(x+1,0,19)],1,SAND)
++        tilt(s,.7)
++    elif f=='bounce':
++        layer(s,-4,53,35,4,SAND)
++        for j in range(8):
++            z=-16+j*4.7;s.rod([(-24+j*6,-1,z),(-21+j*6,-1,z+3)],1,BROWN)
++        s.ell((25,1,20),(4,3,2),DARK);tilt(s,.7)
++    elif f=='load':
++        layer(s,15,54,23,18,SAND)
++        for x,r in [(-20,7),(-5,11),(15,9)]:s.ell((x,0,0),(r,12,r*.7),SAND)
++        layer(s,-19,54,22,12,BROWN)
++    elif f=='flame':
++        layer(s,-19,53,24,13,BROWN);layer(s,17,53,22,18,SAND)
++        for x,h in [(-20,24),(-4,34),(16,28)]:s.fin([(x-6,-12,13),(x-2,1,13),(x+3,-12+h,13),(x+1,-2,13),(x+6,-12,13)],2,BROWN)
++    elif f=='ballpillow':
++        layer(s,-22,55,29,8,BROWN)
++        for x,y,r in [(-18,-10,9),(5,-6,13),(22,7,8)]:
++            s.ell((x,y,0),(r,r*.8,9),SAND)
++            for a in [-.9,-.3,.3,.9]:s.rod([(x-r*.7,y+a*r*.6,8),(x,y+a*r*.5-2,10),(x+r*.7,y+a*r*.6,8)],.45,BROWN)
++    elif f=='sandvolcano':
++        for r,h in [(25,0),(20,3),(14,7),(7,11)]:loop(s,(0,h,0),r,r*.8,2,SAND,plane='xz')
++        s.ell((0,11,0),(5,1.2,4),DARK)
++        for a in [-2,-.4,1.2]:s.rod([(5*math.cos(a),10,5*math.sin(a)),(16*math.cos(a),3,16*math.sin(a)),(27*math.cos(a),0,27*math.sin(a))],1.4,ORANGE)
++        tilt(s,.6)
++    elif f=='imbrication':
++        for j in range(12):
++            x=-25+(j%6)*9;z=-7+(j//6)*15;s.ell((x,0,z),(6,2.4,8),BROWN if j%2 else SAND,angle=.5)
++        tilt(s,.4)
++    elif f=='ripup':
++        layer(s,-15,54,30,7,SAND)
++        for x,y,z,a in [(-18,-4,0,.3),(0,1,4,-.7),(20,-4,0,.7),(-7,12,-3,-.2)]:
++            s.add(_transformed(box((17,2,11),bevel=.2,steps=3),(x,y,z),angle=a),BROWN)
++    elif f=='ooids':
++        for j in range(17):
++            x=-23+(j*13)%48;y=-18+(j*7)%37;z=math.sin(j)*5;r=4+j%3
++            s.ell((x,y,z),(r,r,r),GOLD)
++            if j%3==0:
++                for k,c in enumerate((WHITE,BROWN,SAND)):s.ell((x,y,z+r*.88+k*.15),(r-1-k,r-1-k,.5),c)
++    elif f=='stromatolite':
++        for cx,r,h in [(-17,10,21),(0,14,35),(19,9,26)]:
++            for j in range(8):
++                rr=r*(1-j*.07);s.ell((cx,-20+j*h/8,0),(rr,2.4,rr*.75),GREEN if j%2 else SAND)
++    elif f=='liesegang':
++        layer(s,-1,52,28,4,SAND)
++        for j in range(10):loop(s,(3,2,2),3+j*2.5,2+j*1.6,.6,RED if j%2 else BROWN,plane='xz',start=.1,end=math.tau-.2)
++        tilt(s,.6)
++    else:raise KeyError(f)
++
++def branch(s):s.rod([(-29,22,-3),(27,26,0)],1.7,BROWN)
++def eggs(s,positions):
++    for p in positions:s.ell(p,(2.4,3.2,2.4),CYAN)
++def twigs(s,c,rx,rz,count=35,h=8):
++    x,y,z=c
++    for j in range(count):
++        a=j*2.4;b=a+2.1
++        s.rod([(x+rx*math.cos(a),y+(j%3),z+rz*math.sin(a)),(x+rx*math.cos(b),y+h*(j%5)/5,z+rz*math.sin(b))],.65,SAND if j%3 else BROWN)
++def pot(s,c,r,h,col,opening=.4):
++    x,y,z=c
++    for j in range(17):
++        yy=y+j*h/17;rr=r*math.sin(math.pi*(.12+j/21))
++        loop(s,(x,yy,z),rr,rr,.8,col,plane='xz')
++    loop(s,(x,y+h,z),r*opening,r*opening,1,col,plane='xz')
++
++def architecture(s,f):
++    if f=='weaver':
++        branch(s)
++        for j in range(23):
++            a=j*math.tau/23;s.rod([(10*math.cos(a),21,8*math.sin(a)),(17*math.cos(a),-1,13*math.sin(a)),(10*math.cos(a),-15,8*math.sin(a))],.6,GOLD)
++        for y,r in [(12,11),(4,16),(-4,17),(-11,13)]:loop(s,(0,y,0),r,r*.8,.75,SAND,plane='xz')
++        ringwall(s,(8,-26,6),4,4,17,BROWN);loop(s,(8,-26,6),4,4,.9,GOLD,plane='xz')
++    elif f=='oriole':
++        for q in (-1,1):s.rod([(q*22,25,0),(q*9,17,0)],1.4,BROWN)
++        for j in range(31):
++            a=j*math.tau/31;s.rod([(17*math.cos(a),20,10*math.sin(a)),(12*math.cos(a),-9,8*math.sin(a)),(2*math.cos(a),-23,2*math.sin(a))],.65,SAND)
++        for y,r in [(14,16),(7,15),(0,14),(-8,12),(-16,8)]:loop(s,(0,y,0),r,r*.65,.55,BROWN,plane='xz')
++    elif f=='penduline':
++        branch(s)
++        for j in range(28):
++            a=j*math.tau/28;s.rod([(0,24,0),(13*math.cos(a),10,10*math.sin(a)),(16*math.cos(a),-8,12*math.sin(a)),(5*math.cos(a),-23,4*math.sin(a))],1,WHITE)
++        loop(s,(10,6,14),5,6,2,BROWN);ringwall(s,(10,4,14),5,5,9,SAND)
++    elif f=='communal':
++        s.rod([(0,-29,-4),(0,14,-4),(-25,22,-4)],3,BROWN);s.rod([(0,14,-4),(26,20,-4)],2.5,BROWN)
++        s.ell((0,3,0),(30,13,20),SAND)
++        for x,z in [(-20,-8),(0,-10),(20,-7),(-12,10),(12,11)]:
++            s.ell((x,-8,z),(4,1,4),DARK);loop(s,(x,-8,z),5,4,.8,BROWN,plane='xz')
++        for j in range(40):s.rod([(-29+j*1.5,4,17),(-25+j*1.3,-10,18)],.35,BROWN)
++    elif f=='oven':
++        layer(s,-22,46,28,3,BROWN)
++        for j in range(19):
++            y=-20+j*2.4;rr=22*math.sqrt(max(.01,1-((y+1)/25)**2))
++            loop(s,(0,y,0),rr,rr*.75,1.5,ORANGE,plane='xz',start=.25,end=math.tau-.25)
++        loop(s,(14,-9,14),5,8,1.6,BROWN);s.ell((14,-9,13),(4,7,1),DARK)
++    elif f=='swallow':
++        s.block((0,8,-14),(55,38,5),BROWN)
++        for x,y in [(-17,-8),(0,8),(18,-2)]:
++            for j in range(12):loop(s,(x,y-8+j*1.4,-4),9*math.sin(.3+j*.19),6*math.sin(.3+j*.19),1,ORANGE,plane='xz')
++            s.rod([(x,y+3,0),(x,y+4,10)],3,SAND);s.ell((x,y+4,12),(2.2,2.2,1),DARK)
++    elif f=='swiftlet':
++        s.block((0,4,-8),(44,39,5),DARK)
++        for j in range(12):loop(s,(0,-13+j*.8,1),19-j*.7,9-j*.25,.65,WHITE,plane='xz',start=0,end=math.pi)
++        eggs(s,[(-4,-3,4),(4,-4,5)])
++    elif f=='hummingbird':
++        s.rod([(-28,-12,-5),(2,-4,0),(25,17,0)],2,BROWN);s.rod([(0,-4,0),(-14,15,0)],1,BROWN)
++        for j in range(12):loop(s,(0,-5+j*.9,2),8+j*.4,7+j*.3,.7,GREEN if j%3 else WHITE,plane='xz')
++        eggs(s,[(-3,7,2),(3,7,3)]);tilt(s,.25)
++    elif f=='grebe':
++        for r in [20,26,31]:loop(s,(0,-11,0),r,r*.66,.5,BLUE,plane='xz')
++        twigs(s,(0,-10,0),18,13,55,6);eggs(s,[(-5,-2,0),(2,-2,4),(7,-2,-3)]);tilt(s,.4)
++    elif f=='flamingo':
++        for j in range(15):loop(s,(0,-25+j*2.8,0),25-j*.9,21-j*.75,1.3,BROWN if j%3 else ORANGE,plane='xz')
++        loop(s,(0,17,0),10,8,2,SAND,plane='xz');eggs(s,[(0,19,0)])
++    elif f=='mound':
++        s.ell((0,-11,0),(30,18,24),BROWN)
++        for j in range(40):
++            a=j*2.4;r=5+j%6*4;x=r*math.cos(a);z=r*.75*math.sin(a);s.rod([(x,-1+j%5,z),(x+6,1+j%5,z+3)],.8,SAND if j%3 else GREEN)
++        s.fin([(-8,-13,23),(8,-13,23),(7,5,18),(-5,5,18)],2,ORANGE);eggs(s,[(0,-5,23)])
++    elif f=='bower':
++        for q in (-1,1):
++            for j in range(22):s.rod([(q*12,-21,-19+j*1.8),(q*(10+math.sin(j)),13+j%4*2,-16+j*1.6)],.6,BROWN)
++        for j in range(22):s.ell((-22+(j*7)%44,-22,12+(j%4)*3),(1.8,1.2,1.8),BLUE if j%2 else CYAN)
++        tilt(s,.2)
++    elif f=='woodpecker':
++        s.rod([(0,-29,0),(0,29,0)],12,BROWN)
++        s.ell((0,9,11),(5,7,1.5),DARK);loop(s,(0,9,13),5.5,7.5,.7,SAND)
++        s.fin([(-8,-15,12),(8,-15,12),(8,2,12),(-8,2,12)],1,SAND);eggs(s,[(0,-9,14)])
++    elif f=='kingfisher':
++        s.block((0,-4,-2),(53,43,22),ORANGE)
++        s.ell((-17,11,11),(5,5,1),DARK);s.rod([(-17,11,14),(-9,10,14),(4,9,14),(15,4,14)],2.6,BROWN)
++        loop(s,(17,1,14),8,7,1.5,SAND);eggs(s,[(16,-2,15),(21,0,15)])
++    elif f=='lodge':
++        for j in range(60):
++            a=j*2.4;r=24-(j%8)*2.2;y=-16+(j%8)*3;s.rod([(r*math.cos(a),y,r*.8*math.sin(a)),(r*math.cos(a+2),y+4,r*.8*math.sin(a+2))],1,BROWN if j%3 else SAND)
++        s.rod([(-25,-24,0),(-12,-17,0),(0,-12,0)],3,NAVY);loop(s,(0,-21,0),30,22,.7,BLUE,plane='xz')
++    elif f=='dam':
++        for j in range(34):
++            z=-18+j*1.1;s.rod([(-28,-10,z),(0,-3+j%4,z),(27,-11,z)],1.1,BROWN if j%3 else SAND)
++        for x in [-20,-7,9,22]:s.rod([(x,-18,-22),(x,2,3),(x,-10,23)],1.2,BROWN)
++        for x in [-16,0,15]:s.rod([(x,0,-19),(x,0,-5),(x,-19,10)],1.3,CYAN)
++    elif f=='prairie':
++        layer(s,20,55,23,5,SAND)
++        for x,y,r in [(-18,0,6),(4,-12,9),(21,4,7)]:
++            s.ell((x,y,6),(r,r*.7,2),DARK);loop(s,(x,y,9),r+1,r*.7+1,.8,ORANGE)
++        for pts in [[(-20,22,9),(-21,6,9),(-18,0,9),(4,-12,9)],[(4,-12,9),(12,-2,9),(21,4,9),(24,22,9)]]:s.rod(pts,2,BROWN)
++    elif f=='mole':
++        for x,z in [(-21,0),(-2,12),(20,-6)]:s.cone((x,2,z),9,8,BROWN,10)
++        s.rod([(-27,-11,0),(-13,-11,5),(0,-11,-1),(24,-11,-6)],3,ORANGE);s.rod([(-3,-11,1),(-3,-11,20)],2.5,ORANGE)
++        tilt(s,.3)
++    elif f=='termite':
++        for x,z,h,r in [(-17,0,30,8),(0,0,55,12),(17,2,35,7),(-8,11,24,7)]:
++            s.cone((x,-27,z),r,h,ORANGE if x==0 else BROWN,7)
++            for j in range(4):s.rod([(x-r*.6,-23+j*h/5,z+r*.7),(x-r*.2,-20+j*h/5,z+r)],.6,DARK)
++    elif f=='leafcutter':
++        for x,y,r in [(-18,14,8),(5,2,10),(-10,-18,9),(21,-17,7)]:
++            loop(s,(x,y,0),r,r*.8,1.6,BROWN);s.ell((x,y,0),(r*.7,r*.5,3),WHITE)
++            for j in range(6):s.ell((x+math.sin(j*2)*r*.6,y+math.cos(j)*r*.4,3),(2,1.5,1),GREEN)
++        s.rod([(-18,14,0),(-4,10,0),(5,2,0),(-10,-18,0),(21,-17,0)],1,ORANGE)
++    elif f in ('honeycomb','paperwasp'):
++        cells=[]
++        for i in range(-3,4):
++            for j in range(-2,3):
++                if (abs(i)+abs(j)<5 if f=='honeycomb' else i*i+j*j<8):cells.append((i*6.6,j*7.6+(i%2)*3.8))
++        for x,y in cells:
++            pts=[(x+4.3*math.cos(a),y+4.3*math.sin(a),0) for a in np.linspace(0,math.tau,7)]
++            s.rod(pts,.55,GOLD if f=='honeycomb' else BROWN)
++            s.rod([(a,b,6) for a,b,_ in pts],.5,SAND)
++            for a,b,_ in pts[:-1]:s.rod([(a,b,0),(a,b,6)],.4,SAND)
++            if (int(x)+int(y))%3==0:s.ell((x,y,1),(2,2,.6),ORANGE if f=='honeycomb' else WHITE)
++        if f=='paperwasp':
++            tilt(s,1.25);s.rod([(0,0,-2),(0,24,-3)],1.3,BROWN)
++    elif f=='hornet':
++        for j in range(27):
++            y=-27+j*2;r=math.sqrt(max(.01,1-((y-1)/30)**2))*22
++            loop(s,(0,y,0),r,r*.7,1.4,BROWN if j%3 else SAND,plane='xz')
++        s.ell((4,-19,11),(4.5,5,1),DARK);s.rod([(0,27,0),(2,33,0)],1.8,BROWN)
++    elif f=='dauber':
++        for j in range(6):
++            x=-20+j*8;s.rod([(x,-22,0),(x+1,20-j%3*4,0)],3.8,ORANGE)
++            loop(s,(x,-22,0),2.7,2.7,.8,SAND,plane='xz');s.ell((x,-22,0),(2,.5,2),DARK)
++    elif f=='potter':
++        s.rod([(-26,-13,-5),(25,16,-5)],2,BROWN);pot(s,(0,-17,0),15,25,ORANGE,.35)
++        for j in range(4):loop(s,(0,8+j*1.5,0),5.4,5.4,.75,SAND,plane='xz')
++        tilt(s,.3)
++    elif f=='trapdoor':
++        ringwall(s,(0,-26,0),9,9,43,BROWN);loop(s,(0,18,0),10,10,1.6,SAND,plane='xz')
++        s.ell((-8,23,-5),(12,2,11),BROWN);s.rod([(-9,18,-8),(-11,23,-8)],1,SAND)
++        for j in range(15):s.rod([(8*math.cos(j),-23,8*math.sin(j)),(8*math.cos(j),15,8*math.sin(j))],.25,WHITE)
++        tilt(s,.25)
++    elif f=='orb':
++        for a in np.linspace(0,math.tau,18,endpoint=False):s.rod([(0,0,0),(29*math.cos(a),27*math.sin(a),0)],.25,WHITE)
++        pts=[]
++        for a in np.linspace(0,math.tau*13,650):
++            r=2+a*.31;pts.append((r*math.cos(a),r*.93*math.sin(a),.5))
++        s.rod(pts,.22,CYAN);s.ell((3,-2,1),(2.5,3.2,1.5),BROWN)
++    elif f=='funnel':
++        for j in range(28):
++            a=j*math.tau/28;s.rod([(27*math.cos(a),12,20*math.sin(a)),(13*math.cos(a),5,10*math.sin(a)),(5*math.cos(a),-6,4*math.sin(a)),(4*math.cos(a),-26,3*math.sin(a))],.3,WHITE)
++        for y,r in [(12,27),(9,20),(5,13),(-3,7),(-12,5),(-23,4)]:loop(s,(0,y,0),r,r*.75,.3,CYAN,plane='xz')
++    elif f=='bolas':
++        branch(s);s.rod([(-16,23,0),(0,8,0),(19,-9,0),(15,-22,0)],.35,WHITE)
++        s.ell((15,-23,0),(4.5,5,4),CYAN);s.ell((0,8,0),(3,4,2),BROWN)
++        for q in (-1,1):
++            for j in range(3):s.rod([(q*2,8,0),(q*(7+j*2),13-j*5,0),(q*(12+j*2),10-j*5,0)],.5,BROWN)
++    elif f=='caddis':
++        for j in range(11):
++            y=-24+j*4.4;r=5+j*.45
++            for a in np.linspace(0,math.tau,8,endpoint=False):s.ell((r*math.cos(a),y,r*math.sin(a)),(2.6,2,2.2),BROWN if j%3 else SAND)
++        loop(s,(0,25,0),9.8,9.8,.9,DARK,plane='xz');s.ell((0,27,0),(4,4,4),BROWN)
++    elif f=='puffer':
++        for j in range(35):
++            a=j*math.tau/35;s.rod([(10*math.cos(a),0,10*math.sin(a)),(18*math.cos(a+.08),3,18*math.sin(a+.08)),(29*math.cos(a),0,29*math.sin(a))],1,SAND)
++        for r in [4,7,10]:loop(s,(0,0,0),r,r,.6,BROWN,plane='xz')
++        tilt(s,.7)
++    else:raise KeyError(f)
++
++def geometry(spec,color):
++    fam,f=RECIPES[spec.key];s=S(color)
++    {'atmosphere':atmosphere,'ice':ice,'sediment':sediment,'architecture':architecture}[fam](s,f)
++    if not s.parts:raise ValueError('Missing geometry: '+spec.key)
++    v=np.concatenate([p[0][0][:,:3] for p in s.parts]);lo=v.min(0);hi=v.max(0);fac=62/max(hi-lo);center=(hi+lo)*.5
++    for (v,ix),c,m,r in s.parts:v[:,:3]=(v[:,:3]-center)*fac
++    return s.parts
+diff --git "a/history/47\354\260\250/source/src/decade_nature_b05_46.py" "b/history/47\354\260\250/source/src/decade_nature_b05_46.py"
+new file mode 100644
+index 0000000..5a4f4eb
+--- /dev/null
++++ "b/history/47\354\260\250/source/src/decade_nature_b05_46.py"
+@@ -0,0 +1,617 @@
++"""Work candidate: distinct anatomical and molecular natural structures.
++
++Scientific observations are compressed into friendly faceted educational art.
++No dates or registry entries are changed. Molecule coordinates are PubChem3D
++conformers; bonds and atom identities are preserved, not invented diagrams.
++"""
++import math
++from types import MappingProxyType
++import numpy as np
++from calendar_catalog import ObjectSpec
++from calendar_renderer import box,_transformed
++from fruit_surface import surface_tube
++from decade_nature46 import _Sculpt
++import decade_nature_b04_46 as H
++
++BONES=[
++('bone_mandible','아래턱뼈','mandible'),('bone_hyoid','목뿔뼈','hyoid'),('bone_clavicle','빗장뼈','clavicle'),
++('bone_scapula','어깨뼈','scapula'),('bone_sternum','복장뼈','sternum'),('bone_rib','갈비뼈','rib'),
++('bone_humerus','위팔뼈','humerus'),('bone_radius','노뼈','radius'),('bone_ulna','자뼈','ulna'),
++('bone_sacrum','엉치뼈','sacrum'),('bone_coccyx','꼬리뼈','coccyx'),('bone_femur','넙다리뼈','femur'),
++('bone_patella','무릎뼈','patella'),('bone_tibia','정강뼈','tibia'),('bone_fibula','종아리뼈','fibula'),
++('bone_talus','목말뼈','talus'),('bone_calcaneus','발꿈치뼈','calcaneus'),('bone_navicular','발배뼈','navicular'),
++('bone_cuboid','입방뼈','cuboid'),('bone_scaphoid','손배뼈','scaphoid'),('bone_lunate','반달뼈','lunate'),
++('bone_triquetrum','세모뼈','triquetrum'),('bone_pisiform','콩알뼈','pisiform'),('bone_trapezium','큰마름뼈','trapezium'),
++('bone_trapezoid','작은마름뼈','trapezoid'),('bone_capitate','알머리뼈','capitate'),('bone_hamate','갈고리뼈','hamate'),
++('bone_atlas','고리뼈','atlas'),('bone_axis','중쇠뼈','axis'),('bone_sphenoid','나비뼈','sphenoid'),
++('bone_ethmoid','벌집뼈','ethmoid'),
++]
++ORGANS=[
++('organ_brain','뇌','brain'),('organ_heart','심장','heart'),('organ_lung','폐','lung'),
++('organ_liver','간','liver'),('organ_kidney','콩팥','kidney'),('organ_stomach','위','stomach'),
++('organ_pancreas','췌장','pancreas'),('organ_spleen','지라','spleen'),('organ_gallbladder','쓸개','gallbladder'),
++('organ_small_intestine','작은창자','smallintestine'),('organ_colon','큰창자','colon'),('organ_appendix','충수','appendix'),
++('organ_esophagus','식도','esophagus'),('organ_trachea','기관','trachea'),('organ_diaphragm','가로막','diaphragm'),
++('organ_bladder','방광','bladder'),('organ_thyroid','갑상샘','thyroid'),('organ_thymus','가슴샘','thymus'),
++('organ_adrenal','부신','adrenal'),('organ_pituitary','뇌하수체','pituitary'),('organ_salivary','침샘','salivary'),
++('organ_tonsil','편도','tonsil'),('organ_lymph_node','림프절','lymphnode'),('organ_eye','눈','eye'),
++('organ_cochlea','달팽이관','cochlea'),('organ_tongue','혀','tongue'),('organ_tooth','치아','tooth'),
++('organ_skin','피부','skin'),('organ_hair_follicle','모낭','hairfollicle'),('organ_uterus','자궁','uterus'),
++('organ_placenta','태반','placenta'),
++]
++ROCKS=[
++('rock_granite','화강암','granite'),('rock_diorite','섬록암','diorite'),('rock_gabbro','반려암','gabbro'),
++('rock_peridotite','감람암','peridotite'),('rock_syenite','섬장암','syenite'),('rock_anorthosite','회장암','anorthosite'),
++('rock_pegmatite','페그마타이트','pegmatite'),('rock_aplite','반화강암','aplite'),('rock_obsidian','흑요암','obsidian'),
++('rock_pumice','부석','pumice'),('rock_gneiss','편마암','gneiss'),('rock_mica_schist','운모편암','schist'),
++('rock_phyllite','천매암','phyllite'),('rock_slate','점판암','slate'),('rock_quartzite','규암','quartzite'),
++('rock_marble','대리암','marble'),('rock_amphibolite','각섬암','amphibolite'),('rock_eclogite','에클로자이트','eclogite'),
++('rock_serpentinite','사문암','serpentinite'),('rock_hornfels','혼펠스','hornfels'),('rock_migmatite','미그마타이트','migmatite'),
++('rock_mylonite','압쇄암','mylonite'),('rock_conglomerate','역암','conglomerate'),('rock_arkose','장석질사암','arkose'),
++('rock_greywacke','잡사암','greywacke'),('rock_chert','처트','chert'),('rock_tillite','빙력암','tillite'),
++('rock_coal','석탄','coal'),('rock_coquina','패각암','coquina'),('rock_diatomite','규조토','diatomite'),
++('rock_bauxite','보크사이트','bauxite'),
++]
++# MOLECULES and MOLECULE_DATA are inserted below from recorded official data.
++MOLECULES=[('mol_water', '물', 962), ('mol_oxygen', '산소', 977), ('mol_carbon_dioxide', '이산화탄소', 280), ('mol_ammonia', '암모니아', 222), ('mol_ethanol', '에탄올', 702), ('mol_acetone', '아세톤', 180), ('mol_acetic_acid', '아세트산', 176), ('mol_oxalic_acid', '옥살산', 971), ('mol_citric_acid', '구연산', 311), ('mol_lactic_acid', '젖산', 612), ('mol_glucose', '포도당', 5793), ('mol_sucrose', '자당', 5988), ('mol_ascorbic_acid', '아스코르브산', 54670067), ('mol_caffeine', '카페인', 2519), ('mol_dopamine', '도파민', 681), ('mol_serotonin', '세로토닌', 5202), ('mol_melatonin', '멜라토닌', 896), ('mol_salicylic_acid', '살리실산', 338), ('mol_menthol', '멘톨', 1254), ('mol_camphor', '캠퍼', 2537), ('mol_limonene', '리모넨', 22311), ('mol_vanillin', '바닐린', 1183), ('mol_cinnamaldehyde', '신남알데하이드', 637511), ('mol_geraniol', '게라니올', 637566), ('mol_eugenol', '유제놀', 3314), ('mol_capsaicin', '캡사이신', 1548943), ('mol_cholesterol', '콜레스테롤', 5997), ('mol_beta_carotene', '베타카로틴', 5280489), ('mol_adenosine_triphosphate', '아데노신 삼인산', 5957), ('mol_glutathione', '글루타티온', 124886), ('mol_biotin', '비오틴', 171548)]
++MOLECULE_DATA={'962': {'elements': [8, 1, 1], 'xyz': [[0, 0, 0], [0.2774, 0.8929, 0.2544], [0.6068, -0.2383, -0.7169]], 'bonds': [[0, 1, 1], [0, 2, 1]]}, '977': {'elements': [8, 8], 'xyz': [[-0.616, 0, 0], [0.616, 0, 0]], 'bonds': [[0, 1, 2]]}, '280': {'elements': [8, 8, 6], 'xyz': [[-1.197, 0, 0], [1.197, 0, 0], [0, 0, 0]], 'bonds': [[0, 2, 2], [1, 2, 2]]}, '222': {'elements': [7, 1, 1, 1], 'xyz': [[0, 0, 0], [-0.4417, 0.2906, 0.8711], [0.7256, 0.6896, -0.1907], [0.4875, -0.8701, 0.2089]], 'bonds': [[0, 1, 1], [0, 2, 1], [0, 3, 1]]}, '702': {'elements': [8, 6, 6, 1, 1, 1, 1, 1, 1], 'xyz': [[-1.1712, 0.2997, 0], [-0.0463, -0.5665, 0], [1.2175, 0.2668, 0], [-0.0958, -1.212, 0.8819], [-0.0952, -1.1938, -0.8946], [2.105, -0.372, -0.0177], [1.2426, 0.9307, -0.8704], [1.2616, 0.9052, 0.8886], [-1.1291, 0.8364, 0.8099]], 'bonds': [[0, 1, 1], [0, 8, 1], [1, 2, 1], [1, 3, 1], [1, 4, 1], [2, 5, 1], [2, 6, 1], [2, 7, 1]]}, '180': {'elements': [8, 6, 6, 6, 1, 1, 1, 1, 1, 1], 'xyz': [[0.0003, -1.3171, -0.0002], [0, -0.0872, 0.0006], [1.281, 0.7024, -0.0002], [-1.2813, 0.7019, -0.0002], [1.3279, 1.3235, -0.898], [1.326, 1.3282, 0.8945], [2.1351, 0.0196, 0.0027], [-2.1352, 0.0187, 0.0027], [-1.3284, 1.323, -0.898], [-1.3266, 1.3278, 0.8945]], 'bonds': [[0, 1, 2], [1, 2, 1], [1, 3, 1], [2, 4, 1], [2, 5, 1], [2, 6, 1], [3, 7, 1], [3, 8, 1], [3, 9, 1]]}, '176': {'elements': [8, 8, 6, 6, 1, 1, 1, 1], 'xyz': [[-0.3035, 1.289, -0.0002], [-0.98, -0.8878, -0.0002], [1.3743, -0.3516, -0.0002], [-0.0907, -0.0496, 0.0006], [1.8368, 0.057, -0.9021], [1.84, 0.0676, 0.8952], [1.5207, -1.4356, 0.0064], [-1.2598, 1.5081, -0.0008]], 'bonds': [[0, 3, 1], [0, 7, 1], [1, 3, 2], [2, 3, 1], [2, 4, 1], [2, 5, 1], [2, 6, 1]]}, '971': {'elements': [8, 8, 8, 8, 6, 6, 1, 1], 'xyz': [[1.2736, -1.1946, 0.0001], [-1.2736, 1.1946, 0.0001], [1.3636, 1.0924, -0.0001], [-1.3636, -1.0924, -0.0002], [0.7541, 0.0422, 0], [-0.7541, -0.0421, 0.0001], [2.2545, -1.1852, 0], [-2.2545, 1.1852, -0.0001]], 'bonds': [[0, 4, 1], [0, 6, 1], [1, 5, 1], [1, 7, 1], [2, 4, 2], [3, 5, 2], [4, 5, 1]]}, '311': {'elements': [8, 8, 8, 8, 8, 8, 8, 6, 6, 6, 6, 6, 6, 1, 1, 1, 1, 1, 1, 1, 1], 'xyz': [[0.0296, 0.2095, 1.6069], [-0.8558, 1.7979, -1.4962], [-1.3554, 2.2689, 0.6622], [-2.3908, -2.3046, -0.7871], [3.5351, -0.4033, -0.9273], [-2.5559, -0.6265, 0.7317], [2.5438, -1.1245, 0.9835], [0.1007, 0.362, 0.1941], [-0.4905, -0.8791, -0.4971], [1.5374, 0.7096, -0.2266], [-0.765, 1.5773, -0.1587], [-1.9098, -1.2305, -0.1154], [2.5767, -0.3568, 0.03], [0.112, -1.7555, -0.2286], [-0.4574, -0.7614, -1.5866], [1.8842, 1.608, 0.3], [1.5589, 0.9361, -1.3004], [0.462, 0.9771, 2.0186], [-1.4293, 2.5669, -1.7015], [-3.3078, -2.5252, -0.5172], [4.1914, -1.1116, -0.7546]], 'bonds': [[0, 7, 1], [0, 17, 1], [1, 10, 1], [1, 18, 1], [2, 10, 2], [3, 11, 1], [3, 19, 1], [4, 12, 1], [4, 20, 1], [5, 11, 2], [6, 12, 2], [7, 8, 1], [7, 9, 1], [7, 10, 1], [8, 11, 1], [8, 13, 1], [8, 14, 1], [9, 12, 1], [9, 15, 1], [9, 16, 1]]}, '612': {'elements': [8, 8, 8, 6, 6, 6, 1, 1, 1, 1, 1, 1], 'xyz': [[-1.3875, 1.1182, 0.1968], [1.4877, -1.0368, 0.2617], [1.2263, 1.1148, -0.4123], [-0.7078, -0.1118, 0.4002], [-1.3669, -1.1626, -0.4759], [0.7481, 0.0781, 0.0295], [-0.7822, -0.3748, 1.4601], [-1.2848, -0.8968, -1.536], [-2.4357, -1.2376, -0.2485], [-0.91, -2.1472, -0.3365], [-1.0263, 1.7604, 0.8318], [2.4313, -0.9049, 0.0279]], 'bonds': [[0, 3, 1], [0, 10, 1], [1, 5, 1], [1, 11, 1], [2, 5, 2], [3, 4, 1], [3, 5, 1], [3, 6, 1], [4, 7, 1], [4, 8, 1], [4, 9, 1]]}, '5793': {'elements': [8, 8, 8, 8, 8, 8, 6, 6, 6, 6, 6, 6, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 'xyz': [[-0.6679, 1.1587, 0.257], [-0.887, -2.4483, -0.3388], [1.8623, -2.0693, 0.4696], [2.8609, 0.5414, -0.4619], [1.1222, 2.6552, 0.2574], [-3.3742, 0.9717, -0.1865], [-0.3727, -1.247, 0.23], [1.0856, -1.0709, -0.194], [-1.2211, -0.0621, -0.2375], [1.6082, 0.3151, 0.1839], [0.6388, 1.4132, -0.2534], [-2.655, -0.1577, 0.274], [-0.4248, -1.3522, 1.3206], [1.2066, -1.2487, -1.2697], [-1.2548, -0.0098, -1.3343], [1.7952, 0.3598, 1.2636], [0.5967, 1.5141, -1.344], [-2.6916, -0.1535, 1.3685], [-3.1564, -1.0581, -0.0922], [-0.8514, -2.3615, -1.3066], [1.4973, -2.9356, 0.22], [2.7165, 0.4989, -1.4227], [1.4876, 2.5033, 1.1448], [-2.9192, 1.7652, 0.144]], 'bonds': [[0, 8, 1], [0, 10, 1], [1, 6, 1], [1, 19, 1], [2, 7, 1], [2, 20, 1], [3, 9, 1], [3, 21, 1], [4, 10, 1], [4, 22, 1], [5, 11, 1], [5, 23, 1], [6, 7, 1], [6, 8, 1], [6, 12, 1], [7, 9, 1], [7, 13, 1], [8, 11, 1], [8, 14, 1], [9, 10, 1], [9, 15, 1], [10, 16, 1], [11, 17, 1], [11, 18, 1]]}, '5988': {'elements': [8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 'xyz': [[-1.468, 0.4385, -0.9184], [-0.6033, -0.8919, 0.8122], [0.9285, 0.4834, -0.3053], [-3.0702, -2.0054, 1.1933], [-4.62, 0.6319, 0.7326], [1.2231, 0.2156, 2.5658], [3.6108, -1.7286, 0.6379], [3.15, 1.8347, 1.1537], [-1.9582, -1.848, -2.43], [-1.3845, 3.245, -0.8933], [3.8369, 0.2057, -2.5044], [-1.4947, -0.8632, -0.3037], [-2.9301, -1.0229, 0.1866], [-3.229, 0.3737, 0.6887], [-2.5505, 1.2243, -0.3791], [0.7534, -0.7453, 0.3971], [1.6462, -0.7853, 1.639], [3.1147, -0.5553, 1.2746], [3.2915, 0.6577, 0.3521], [2.2579, 0.7203, -0.7858], [-1.0903, -1.9271, -1.3122], [-2.0027, 2.5323, 0.1653], [2.5886, -0.1903, -1.9666], [-3.6217, -1.2732, -0.6273], [-2.8148, 0.5301, 1.6917], [-3.2289, 1.4361, -1.215], [1.0588, -1.5992, -0.2109], [1.5257, -1.753, 2.1409], [3.6908, -0.4029, 2.1956], [4.31, 0.675, -0.0511], [2.2441, 1.7505, -1.1644], [-1.1311, -2.9324, -0.8803], [-0.0995, -1.7686, -1.74], [-1.2448, 2.3605, 0.9369], [-2.799, 3.1543, 0.5841], [1.821, -0.1132, -2.7443], [2.6532, -1.2446, -1.6891], [-3.98, -1.9485, 1.5318], [-4.7364, 1.5664, 0.9746], [0.2787, 0.0666, 2.7433], [4.549, -1.5769, 0.4327], [3.3427, 2.6011, 0.5871], [-1.6962, -2.5508, -3.0488], [-0.679, 2.6806, -1.2535], [3.7489, 1.1234, -2.8135]], 'bonds': [[0, 11, 1], [0, 14, 1], [1, 11, 1], [1, 15, 1], [2, 15, 1], [2, 19, 1], [3, 12, 1], [3, 37, 1], [4, 13, 1], [4, 38, 1], [5, 16, 1], [5, 39, 1], [6, 17, 1], [6, 40, 1], [7, 18, 1], [7, 41, 1], [8, 20, 1], [8, 42, 1], [9, 21, 1], [9, 43, 1], [10, 22, 1], [10, 44, 1], [11, 12, 1], [11, 20, 1], [12, 13, 1], [12, 23, 1], [13, 14, 1], [13, 24, 1], [14, 21, 1], [14, 25, 1], [15, 16, 1], [15, 26, 1], [16, 17, 1], [16, 27, 1], [17, 18, 1], [17, 28, 1], [18, 19, 1], [18, 29, 1], [19, 22, 1], [19, 30, 1], [20, 31, 1], [20, 32, 1], [21, 33, 1], [21, 34, 1], [22, 35, 1], [22, 36, 1]]}, '54670067': {'elements': [8, 8, 8, 8, 8, 8, 6, 6, 6, 6, 6, 6, 1, 1, 1, 1, 1, 1, 1, 1], 'xyz': [[0.0932, -1.1066, 0.6445], [-1.3436, 0.0892, -1.3863], [0.8392, 2.3901, 0.2844], [-3.8929, -0.204, -0.3326], [3.022, 0.5695, -0.6056], [1.9915, -2.156, -0.1376], [-0.3397, 0.2618, 0.7853], [-1.6059, 0.4585, -0.033], [0.8212, 1.0265, 0.2887], [-2.7464, -0.4082, 0.4863], [1.8077, 0.2273, -0.1049], [1.3536, -1.1481, 0.1108], [-0.5154, 0.4609, 1.8484], [-1.9162, 1.5092, -0.0432], [-2.4989, -1.4735, 0.4351], [-3.0013, -0.1462, 1.5179], [-1.0999, -0.8522, -1.3986], [0.0039, 2.6957, 0.678], [-4.6023, -0.7644, 0.0257], [3.5024, -0.2572, -0.7856]], 'bonds': [[0, 6, 1], [0, 11, 1], [1, 7, 1], [1, 16, 1], [2, 8, 1], [2, 17, 1], [3, 9, 1], [3, 18, 1], [4, 10, 1], [4, 19, 1], [5, 11, 2], [6, 7, 1], [6, 8, 1], [6, 12, 1], [7, 9, 1], [7, 13, 1], [8, 10, 2], [9, 14, 1], [9, 15, 1], [10, 11, 1]]}, '2519': {'elements': [8, 8, 7, 7, 7, 7, 6, 6, 6, 6, 6, 6, 6, 6, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 'xyz': [[0.47, 2.5688, 0.0006], [-3.1271, -0.4436, -0.0003], [-0.9686, -1.3125, 0], [2.2182, 0.1412, -0.0003], [-1.3477, 1.0797, -0.0001], [1.4119, -1.9372, 0.0002], [0.8579, 0.2592, -0.0008], [0.3897, -1.0264, -0.0004], [0.0307, 1.422, -0.0006], [-1.9061, -0.2495, -0.0004], [2.5032, -1.1998, 0.0003], [-1.4276, -2.696, 0.0008], [3.1926, 1.2061, 0.0003], [-2.2969, 2.1881, 0.0007], [3.5163, -1.5787, 0.0008], [-1.0451, -3.1973, -0.8937], [-2.5186, -2.7596, 0.0011], [-1.0447, -3.1963, 0.8957], [4.1992, 0.7801, 0.0002], [3.0468, 1.8092, -0.8992], [3.0466, 1.8083, 0.9004], [-1.8087, 3.1651, -0.0003], [-2.9322, 2.1027, 0.8881], [-2.9346, 2.1021, -0.8849]], 'bonds': [[0, 8, 2], [1, 9, 2], [2, 7, 1], [2, 9, 1], [2, 11, 1], [3, 6, 1], [3, 10, 1], [3, 12, 1], [4, 8, 1], [4, 9, 1], [4, 13, 1], [5, 7, 1], [5, 10, 2], [6, 7, 2], [6, 8, 1], [10, 14, 1], [11, 15, 1], [11, 16, 1], [11, 17, 1], [12, 18, 1], [12, 19, 1], [12, 20, 1], [13, 21, 1], [13, 22, 1], [13, 23, 1]]}, '681': {'elements': [8, 8, 7, 6, 6, 6, 6, 6, 6, 6, 6, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 'xyz': [[-2.2392, 1.9626, 0.0548], [-3.3557, -0.5612, 0.3868], [4.4081, 0.2624, 0.3445], [2.1628, -0.0212, -0.6613], [0.704, -0.1603, -0.385], [2.9862, 0.1008, 0.6289], [-0.0999, 0.9759, -0.2919], [0.1434, -1.4267, -0.2187], [-1.4642, 0.8456, -0.0326], [-1.2209, -1.557, 0.0407], [-2.0247, -0.4208, 0.1336], [2.5111, -0.8817, -1.2481], [2.3332, 0.8564, -1.2993], [2.849, -0.7888, 1.2541], [2.6457, 0.9593, 1.2192], [0.3315, 1.9659, -0.4187], [0.7594, -2.3195, -0.2869], [-1.6445, -2.5496, 0.1686], [4.5468, 1.0868, -0.2388], [4.7362, -0.5285, -0.2089], [-3.1541, 1.6866, 0.2377], [-3.5639, -1.5074, 0.4721]], 'bonds': [[0, 8, 1], [0, 20, 1], [1, 10, 1], [1, 21, 1], [2, 5, 1], [2, 18, 1], [2, 19, 1], [3, 4, 1], [3, 5, 1], [3, 11, 1], [3, 12, 1], [4, 6, 2], [4, 7, 1], [5, 13, 1], [5, 14, 1], [6, 8, 1], [6, 15, 1], [7, 9, 2], [7, 16, 1], [8, 10, 2], [9, 10, 1], [9, 17, 1]]}, '5202': {'elements': [8, 7, 7, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 'xyz': [[2.7352, 2.462, 0.0975], [0.1121, -2.3478, -0.1123], [-4.2402, 1.5678, -0.288], [-1.1857, -0.604, 0.3372], [0.1487, -0.1361, 0.1781], [-2.3744, 0.2167, 0.644], [0.9428, -1.2499, -0.103], [-1.1761, -1.9673, 0.1523], [-3.0873, 0.7369, -0.6178], [0.7591, 1.132, 0.2466], [2.3223, -1.1586, -0.3198], [2.1379, 1.2386, 0.032], [2.9057, 0.1096, -0.2468], [-3.0828, -0.3736, 1.2406], [-2.0842, 1.0654, 1.2769], [-1.9688, -2.7018, 0.1846], [0.4109, -3.2968, -0.2895], [-3.4225, -0.1074, -1.2312], [-2.3888, 1.3212, -1.2284], [0.1635, 2.0149, 0.4625], [2.9207, -2.0371, -0.5368], [3.9762, 0.2086, -0.4111], [-4.6455, 1.9395, -1.1461], [-3.9363, 2.3734, 0.2574], [2.0601, 3.1324, 0.2995]], 'bonds': [[0, 11, 1], [0, 24, 1], [1, 6, 1], [1, 7, 1], [1, 16, 1], [2, 8, 1], [2, 22, 1], [2, 23, 1], [3, 4, 1], [3, 5, 1], [3, 7, 2], [4, 6, 2], [4, 9, 1], [5, 8, 1], [5, 13, 1], [5, 14, 1], [6, 10, 1], [7, 15, 1], [8, 17, 1], [8, 18, 1], [9, 11, 2], [9, 19, 1], [10, 12, 2], [10, 20, 1], [11, 12, 1], [12, 21, 1]]}, '896': {'elements': [8, 8, 7, 7, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 'xyz': [[-1.3636, 3.0246, 0.297], [3.7267, 0.6738, 0.6109], [-2.0703, -2.3711, -0.3715], [2.3445, -0.61, -0.7547], [-0.1101, -1.7944, 0.4955], [-0.859, -0.6075, 0.2605], [1.2503, -1.8778, 1.0635], [-2.0848, -0.9972, -0.2836], [-0.8813, -2.8618, 0.097], [2.3739, -1.8247, 0.0151], [-0.611, 0.7654, 0.459], [-3.0788, -0.0792, -0.6406], [-1.5962, 1.695, 0.1067], [-2.8103, 1.277, -0.4346], [3.0269, 0.5423, -0.3899], [2.8456, 1.6577, -1.3843], [-0.1024, 3.3879, 0.8542], [1.3526, -2.8116, 1.6311], [1.3966, -1.0685, 1.7903], [-0.6921,

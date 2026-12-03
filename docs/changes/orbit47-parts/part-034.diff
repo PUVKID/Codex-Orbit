@@ -1,0 +1,1252 @@
++        for t in np.linspace(-1.25,1.25,8):b.E((x+(1.7 if i%2 else 0),cy+ry*math.cos(t),rz*math.sin(t)),(.8,.5,.7),'d')
++    for z in (-5,5):b.E((34,37,z),(.7,.5,.3),'d');b.E((41,32,z*.9),(.6,.4,.3),'d')
++
++def _section_at(sections,x):
++    a=np.array(sections,float);return np.array([x,*[np.interp(x,a[:,0],a[:,i]) for i in (1,2,3)]])
++
++def _surface_polygon(b,sections,x,theta,outline,c,offset=.55):
++    pts=[]
++    for dx,dt in outline:
++        xx,cy,ry,rz=_section_at(sections,x+dx);th=theta+dt;pts.append((xx,cy+(ry+offset)*math.cos(th),(rz+offset)*math.sin(th)))
++    # Curved small markings are triangulated from their actual attachment points.
++    for i in range(1,len(pts)-1):_face(b,[pts[0],pts[i],pts[i+1]],c)
++
++def _zebra(b):
++    body=DATA['zebra'][4]
++    for x in np.linspace(-28,22,15):
++        left=_section_at(body,x-.8);right=_section_at(body,x+.8);left[2:]+= .28;right[2:]+=.28;_loft(b,[left,right],'d')
++    neck=np.array(DATA['zebra'][5],float)
++    for a,q in zip(neck,neck[1:]):
++        for t in (.2,.55,.85):u=a*(1-t)+q*t;v=a*(1-(t+.08))+q*(t+.08);u[3]+=.2;v[3]+=.2;_sweep(b,[u,v],'d')
++    for x in (30,34,38,42,46):
++        left=_section_at(DATA['zebra'][6],x-.5);right=_section_at(DATA['zebra'][6],x+.5);left[2:]+=.18;right[2:]+=.18;_loft(b,[left,right],'d')
++
++def _spots(b):
++    body=DATA['cheetah'][4]
++    for i,x in enumerate(np.linspace(-30,25,18)):
++        for theta in np.linspace(-2.1,2.1,12):_surface_polygon(b,body,x+(1.4 if i%2 else 0),theta,[(-.8,-.06),(.7,-.07),(1,.02),(.3,.09),(-.8,.06)],'d',.22)
++    for sign in (-1,1):b.E((43,28,sign*4.5),(.6,.5,.2),'d')
++
++def _armor(b):
++    body=DATA['armadillo'][4]
++    for j,x in enumerate(np.linspace(-23,19,9)):
++        xx,cy,ry,rz=_section_at(body,x);ry+=1.1;rz+=1.1
++        for t in np.linspace(-1.65,1.65,15)[:-1]:u=t+3.3/14;_face(b,[(x-2,cy+ry*math.cos(t),rz*math.sin(t)),(x+2,cy+ry*math.cos(t),rz*math.sin(t)),(x+2,cy+ry*math.cos(u),rz*math.sin(u)),(x-2,cy+ry*math.cos(u),rz*math.sin(u))],'w' if j%3==0 else 'a')
++        b.add(b.tube([(x+2,cy+(ry+.2)*math.cos(t),(rz+.2)*math.sin(t)) for t in np.linspace(-1.65,1.65,24)],.8,False,10),c='d')
++
++def _scales(b):
++    body=DATA['pangolin'][4]
++    for i,x in enumerate(np.linspace(-24,20,12)):
++        for theta in np.linspace(-1.7,1.7,9):_surface_polygon(b,body,x+(1.5 if i%2 else 0),theta,[(3,-.18),(-1.5,-.20),(-3.8,0),(-1.5,.20),(3,.18)],'w' if i%4==0 else 'a',.85)
++
++def _plume_tail(b):
++    _loft(b,[(-73,-10,1,1),(-63,-6,11,7),(-48,4,19,10),(-35,13,11,7),(-29,17,3,3)],'t')
++    for x in np.linspace(-65,-36,12):b.R((x,0,8),(x-5,-16,7),.6,'a')
++
++def _giraffe_pattern(b):
++    body=DATA['giraffe'][4]
++    for i,x in enumerate(np.linspace(-22,22,8)):
++        for theta in (-1.7,-1.05,-.4,.4,1.05,1.7):_surface_polygon(b,body,x+(2 if i%2 else 0),theta,[(-2.7,-.18),(1.9,-.22),(3.1,0),(1.5,.21),(-2.5,.16)],'d',.35)
++    for x,y,r in ((21,43,7),(23,52,6),(26,61,5.5),(29,70,5),(32,78,4)):
++        for sign in (-1,1):b.E((x,y,sign*(r+.15)),(2,3,.3),'d')
++
++def geometry(spec,color,base_parts=None):
++    if spec.key not in DATA:return base.geometry(spec,color,base_parts)
++    # Call the current source for interface compatibility, then replace only the
++    # thirty named January mammals. Other workers' species are never registered.
++    base.geometry(spec,color,base_parts)
++    k=spec.key;a,w,d,pose,body,neck,head,legs=DATA[k];b=_Builder(base._hex_rgb('#'+a));b.colors.update(a=base._hex_rgb('#'+a),w=base._hex_rgb('#'+w),d=base._hex_rgb('#'+d),p=base._hex_rgb('#B68B7B'),s=base._hex_rgb('#88857A'),t=base._hex_rgb('#6D6856'),water=base._hex_rgb('#496F7A'))
++    _loft(b,body,'a');_sweep(b,neck,'a');_loft(b,head,'a')
++    massive={'elephant':(7,5,4.5),'rhinoceros':(7,4.2,3.4),'hippopotamus':(7,4.4,3.5),'bison':(6,3.2,2.5),'water_buffalo':(5,3,2.5)}
++    slim=k in ('giraffe','horse','zebra','donkey','llama','reindeer','gazelle','ibex','moose','cheetah')
++    radii=massive.get(k,(3.4,1.8,1.1) if slim else (4,2.1,1.6));foot='elephant' if k=='elephant' else 'rhino' if k=='rhinoceros' else 'hippo' if k=='hippopotamus' else 'horse' if k in ('horse','zebra','donkey') else 'paw' if k in ('anteater','aardvark','armadillo','pangolin','porcupine','cheetah','hedgehog') else 'hoof'
++    for i,points in enumerate(legs):
++        _sweep(b,[(*p,r) for p,r in zip(points,radii)],'a');b.E(points[1],(radii[1]*1.05,radii[1]*1.2,radii[1]),'a');_foot(b,points[-1],radii[-1]*1.3,foot)
++    _details(b,k)
++    if k=='giraffe':_giraffe_pattern(b)
++    if k=='water_buffalo':
++        b.add(b.lathe([(0,-.6),(1,-.6),(1,.6),(0,.6)],64),(0,-13,0),(53,1,30),'water')
++        for z in (-18,18):b.add(b.tube([(-31,-12,z),(-15,-12,z*1.2),(10,-12,z*1.2),(31,-12,z)],.45,False,10),c='w')
++    roll,pitch,yaw=pose;cr,sr=math.cos(roll),math.sin(roll);cp,sp=math.cos(pitch),math.sin(pitch);cy,sy=math.cos(yaw),math.sin(yaw);m=np.array(((cy,0,sy),(0,1,0),(-sy,0,cy)))@np.array(((1,0,0),(0,cp,-sp),(0,sp,cp)))@np.array(((cr,-sr,0),(sr,cr,0),(0,0,1)))
++    out=[]
++    for (v,i),t,me,ro in b.parts:v=v.copy();v[:,:3]=v[:,:3]@m.T;v[:,3:]=v[:,3:]@m.T;out.append(((v,i),t,.01,.78))
++    return out
+diff --git "a/history/47\354\260\250/source/src/material_catalog32.py" "b/history/47\354\260\250/source/src/material_catalog32.py"
+new file mode 100644
+index 0000000..c0e77c9
+--- /dev/null
++++ "b/history/47\354\260\250/source/src/material_catalog32.py"
+@@ -0,0 +1,57 @@
++"""카탈로그 ID와 검토된 표면 타일을 연결하며 원본 이미지는 수정하지 않습니다."""
++import hashlib
++import json
++from pathlib import Path
++from calendar_catalog import POOLS
++
++CATEGORIES=('열매','잎','꽃')
++TILE_ORDER={category:tuple(item.key for item in POOLS[category]) for category in CATEGORIES}
++
++
++def tile_rectangle(width,height,index):
++    if type(width) is not int or type(height) is not int or width<=0 or height<=0:
++        raise ValueError('재질 지도 크기는 양의 정수여야 합니다.')
++    if type(index) is not int or not 0<=index<31:
++        raise ValueError('재질 번호는 검토된 31개 대상 안에 있어야 합니다.')
++    col,row=index%8,index//8
++    x0,x1=round(col*width/8),round((col+1)*width/8)
++    y0,y1=round(row*height/4),round((row+1)*height/4)
++    w,h=x1-x0,y1-y0
++    if min(w,h)<128 or abs(w-h)>1:raise ValueError('재질 타일은 약 128픽셀 이상의 정사각형이어야 합니다.')
++    return x0,y0,w,h
++
++
++def load_catalog(material_root):
++    root=Path(material_root)
++    document=json.loads((root/'종별재질_매핑.json').read_text(encoding='utf-8'))
++    if document.get('schema_version')!=1:raise ValueError('지원하지 않는 재질 매핑 형식입니다.')
++    result={}
++    for category in CATEGORIES:
++        item=document['atlases'][category]
++        if item['object_ids']!=list(TILE_ORDER[category]):raise ValueError('재질 순서가 원본 카탈로그와 다릅니다.')
++        path=root/item['file']
++        if path.parent.resolve()!=root.resolve():raise ValueError('재질 파일은 지정 폴더 안에 있어야 합니다.')
++        if hashlib.sha256(path.read_bytes()).hexdigest()!=item['sha256']:raise ValueError('재질 원본 해시가 다릅니다.')
++        if item.get('reviewed') is not True:raise ValueError('직접 검토되지 않은 재질 지도입니다.')
++        for index,key in enumerate(TILE_ORDER[category]):
++            result[key]={'path':path,'index':index,'category':category,'projection':'triplanar' if category=='열매' else 'planar',
++                         'enabled':key not in item.get('excluded',{}),'exclusion_reason':item.get('excluded',{}).get(key,'')}
++    checked=set()
++    for key,item in document.get('overrides',{}).items():
++        if key not in result or result[key]['category']!='열매' or item['index']!=TILE_ORDER['열매'].index(key):
++            raise ValueError('보강 재질의 대상과 타일 순서가 다릅니다.')
++        path=root/item['file']
++        if path.parent.resolve()!=root.resolve() or item.get('reviewed') is not True:
++            raise ValueError('검토되지 않은 보강 재질입니다.')
++        identity=(path,item['sha256'])
++        if identity not in checked:
++            if hashlib.sha256(path.read_bytes()).hexdigest()!=item['sha256']:raise ValueError('보강 재질 원본 해시가 다릅니다.')
++            checked.add(identity)
++        result[key].update(path=path,index=item['index'],enabled=True,exclusion_reason='')
++    return result
++
++
++def extract_tile(image,index):
++    """QImage 메모리에서만 자르며 생성 원본 파일을 덮어쓰지 않습니다."""
++    if image.isNull():raise ValueError('재질 지도를 읽을 수 없습니다.')
++    return image.copy(*tile_rectangle(image.width(),image.height(),index))
+diff --git "a/history/47\354\260\250/source/src/mathematical_space_visual46.py" "b/history/47\354\260\250/source/src/mathematical_space_visual46.py"
+new file mode 100644
+index 0000000..64428de
+--- /dev/null
++++ "b/history/47\354\260\250/source/src/mathematical_space_visual46.py"
+@@ -0,0 +1,36 @@
++"""첫 실제 GPU 모음에서 납작하게 보인 수학 구조의 시점·선 굵기를 보완합니다."""
++import math
++import numpy as np
++from types import MappingProxyType
++import decade_objects_b04_46 as source
++from decade_botanical_b02_46 import _Builder
++from botanical_visual46 import _copy_pose
++from paleo_visual46 import rgb
++KEYS=('klein','cyclide','koch','dragon','voronoi','apollonian','lorenz','rossler','stereographic')
++COLORS=MappingProxyType({k:source.COLORS[k] for k in KEYS})
++FEATURES={'klein':'자가교차를 허용한 클라인 병의 3차원 곡면 몰입 표현'}
++
++def geometry(spec,color,base_parts=None):
++    k=spec.key
++    if k=='cyclide':
++        c,a=map(rgb,source.DATA[k][1:3]);b=_Builder(c)
++        def fn(u,v):
++            p=np.array(((2+.7*math.cos(v))*math.cos(u)-.55,.7*math.sin(v),(2+.7*math.cos(v))*math.sin(u)))
++            return p/(p@p)
++        source.grid(b,fn,(0,math.tau),(0,math.tau),c,a,80,36)
++        parts=_copy_pose(b.finish(),(.6,.4,.2))
++    else:
++        parts=source.geometry(spec,color)
++        poses={'koch':(1.1,0,.1),'dragon':(1.15,.15,-.2),'voronoi':(1.1,.1,.15),'apollonian':(1.,.2,0),'stereographic':(.4,.15,0),'lorenz':(1.25,.1,0)}
++        if k in poses:parts=_copy_pose(parts,poses[k])
++        if k in {'lorenz','rossler','stereographic'}:
++            repaired=[]
++            for (v,i),c,m,r in parts:
++                v=v.copy();v[:,:3]+=v[:,3:]*(.28 if k!='stereographic' else .18)
++                repaired.append(((v,i),c,m,r))
++            parts=repaired
++    xyz=np.concatenate([v[:,:3] for (v,i),c,m,r in parts]);lo=xyz.min(0);hi=xyz.max(0);mid=(lo+hi)/2;s=64/max(hi-lo)
++    out=[]
++    for (v,i),c,m,r in parts:
++        v=v.copy();v[:,:3]=(v[:,:3]-mid)*s;out.append(((v,i),c,m,r))
++    return out
+diff --git "a/history/47\354\260\250/source/src/month_topics46.py" "b/history/47\354\260\250/source/src/month_topics46.py"
+new file mode 100644
+index 0000000..55caa33
+--- /dev/null
++++ "b/history/47\354\260\250/source/src/month_topics46.py"
+@@ -0,0 +1,119 @@
++"""월마다 하나의 통일된 주제. 정해지지 않은 주제를 다른 소재로 대체하지 않습니다."""
++from pathlib import Path
++import json,re,sys,hashlib
++from daily_subjects import identity,MATERIAL_GROUPS,SubjectCatalogError
++
++def root():
++    return Path(getattr(sys,'_MEIPASS',Path(__file__).resolve().parents[1]))/'assets/daily-subjects'
++
++def editorial_fingerprint(group):
++    """Bind human editorial review to the actual names, features and membership."""
++    from calendar_specials import subject_for_id
++    payload={'title':group['title'],'description':group['description'],'subjects':[]}
++    for key in group['subjects']:
++        spec=subject_for_id(key);payload['subjects'].append({'key':key,'name':spec.name,'feature':spec.feature})
++    return hashlib.sha256(json.dumps(payload,ensure_ascii=False,sort_keys=True).encode('utf-8')).hexdigest()
++
++def classic_groups(folder=None):
++    from calendar_catalog import POOLS
++    from calendar_month46 import MONTH_SUBJECTS
++    folder=Path(folder or root())
++    baseline=folder.parents[1]/'work/10년단위제작_시작백업46/assignments.json'
++    # 보존된 최초 날짜 배정에서 1월의 일반 꽃을 그대로 가져옵니다.
++    jan=[]
++    if baseline.exists():
++        for row in json.loads(baseline.read_bytes())['assignments']:
++            if row['date'].startswith('2026-01') and not row.get('event_kind'):jan.append(row['subject'].removeprefix('builtin:'))
++    if not jan:jan=[spec.key for spec in POOLS['꽃'] if spec.key!='rose']
++    feb=[key for key in MONTH_SUBJECTS if key not in ('bokjumeoni','yut_sticks','bokjori')]
++    return [
++        {'id':'classic_garden_flowers','title':'꽃의 정원','theme_family':'flowers','description':'서로 다른 꽃의 형태와 꽃차례','subjects':jan+feb,'preferred_month':'2026-01'},
++        {'id':'classic_orchard_fruits','title':'과수원의 열매','theme_family':'fruits','description':'과일의 형태와 단면','subjects':[s.key for s in POOLS['열매'] if s.key!='muscat'],'preferred_month':'2026-04'},
++        {'id':'classic_forest_leaves','title':'숲의 잎','description':'서로 다른 식물의 잎 형태','subjects':[s.key for s in POOLS['잎']],'preferred_month':'2026-06'},
++        {'id':'classic_musical_instruments','title':'악기의 소리','description':'현악기·관악기·타악기의 구조','subjects':[s.key for s in POOLS['악기']],'preferred_month':'2026-07'},
++    ]
++
++def load_groups(folder=None):
++    folder=Path(folder or root());groups=classic_groups(folder)
++    for path in sorted((folder/'topic-groups').glob('*.json')):
++        data=json.loads(path.read_bytes())
++        if data.get('schema_version')!=1:raise SubjectCatalogError('주제 파일 버전 오류: '+path.name)
++        groups.extend(data['groups'])
++    # 같은 꽃/과일 분야를 제목만 바꾸어 여러 달의 새 주제로 세지 않습니다.
++    families={group['theme_family']:group for group in groups if group['id'].startswith('classic_') and group.get('theme_family')}
++    merged=[]
++    for group in groups:
++        owner=families.get(group.get('theme_family'))
++        if owner is not None and owner is not group:
++            owner['subjects'].extend(group['subjects'])
++        else:merged.append(group)
++    groups=merged
++    scope_path=folder/'scope.json'
++    if scope_path.exists():
++        scope=json.loads(scope_path.read_bytes())
++        for group in groups:
++            moved=scope.get('relocated_topics',{}).get(group['id'])
++            if moved:group['preferred_month']=moved['to']
++    ids=set();titles=set();members={};result={}
++    from calendar_specials import subject_for_id
++    for source in groups:
++        group=dict(source);key=group['id'];title=identity(group['title'])
++        if not re.fullmatch('[a-z][a-z0-9_]+',key) or key in ids or title in titles:raise SubjectCatalogError('월별 주제 이름·ID 중복: '+key)
++        if not group.get('description'):raise SubjectCatalogError('주제 설명 없음: '+key)
++        ids.add(key);titles.add(title);valid=[];excluded=[]
++        for render_key in group['subjects']:
++            canonical=MATERIAL_GROUPS.get(render_key,render_key)
++            if canonical!=render_key:excluded.append(render_key);continue
++            subject_for_id(render_key)
++            if render_key in members:raise SubjectCatalogError('주제 사이의 소재 중복: '+render_key+' / '+members[render_key]+' / '+key)
++            members[render_key]=key;valid.append(render_key)
++        if len(valid)!=len(set(valid)):raise SubjectCatalogError('주제 안의 같은 소재 반복: '+key)
++        group['subjects']=valid;group['excluded_duplicates']=excluded;result[key]=group
++    return result
++
++def validate_topic_assignments(groups,plan,index):
++    """정의된 주제의 소속을 검사합니다. 정의 자체의 의미 검토를 대신하지 않습니다."""
++    owners={};titles={};ordinary=0;festive=0
++    scope_file=root()/'scope.json'
++    separate=scope_file.exists() and json.loads(scope_file.read_bytes()).get('special_layout')=='separate'
++    review_file=root()/'monthly-editorial-reviews.json'
++    reviews=json.loads(review_file.read_bytes()).get('groups',{}) if review_file.exists() else {}
++    for month,row in plan['months'].items():
++        group_id=row.get('group_id')
++        if not group_id:continue
++        if group_id not in groups:raise SubjectCatalogError('등록되지 않은 월별 주제: '+group_id)
++        reviewed=reviews.get(group_id)
++        if reviewed and reviewed.get('status')=='reviewed' and reviewed.get('fingerprint')!=editorial_fingerprint(groups[group_id]):
++            raise SubjectCatalogError('검토 후 월별 소재 이름·설명·구성이 변경됨: '+group_id)
++        if group_id in owners:raise SubjectCatalogError('다른 달에 같은 주제 반복: '+month+' / '+owners[group_id])
++        title=identity(groups[group_id]['title'])
++        if title in titles:raise SubjectCatalogError('다른 달에 같은 주제 제목 반복')
++        owners[group_id]=month;titles[title]=month
++    # Check planned dates too, before any new artwork is rendered or saved.
++    # A festival must never silently replace a monthly subject in separate mode.
++    for day,intent in plan['days'].items():
++        group_id=plan['months'][day[:7]].get('group_id')
++        if intent.get('topic_id')!=group_id:raise SubjectCatalogError('계획 날짜의 월별 주제 불일치: '+day)
++        if separate and (intent.get('event_kind') or intent.get('festival_exception')):
++            raise SubjectCatalogError('지역 특집을 일반 월별 달력에 배정할 수 없습니다: '+day)
++        key=intent.get('render_key')
++        if key and not intent.get('event_kind') and (not group_id or key not in groups[group_id]['subjects']):
++            raise SubjectCatalogError('계획에 그 달 주제와 다른 소재가 포함됨: '+day+' / '+key)
++    for day,row in index.items():
++        if row.get('status')!='prepared':continue
++        if separate and (row.get('event_kind') or row.get('festival_exception')):
++            raise SubjectCatalogError('일반 월별 달력에 지역 특집이 섞임: '+day)
++        month=day[:7];assigned=plan['months'][month];group_id=assigned.get('group_id')
++        if not group_id:raise SubjectCatalogError('주제 없이 준비 완료로 표시된 날짜: '+day)
++        if row.get('topic_id')!=group_id:raise SubjectCatalogError('날짜와 월의 주제 불일치: '+day)
++        render_key=row['subject']['render_key']
++        intent=plan['days'][day]
++        if render_key!=intent.get('render_key') or row.get('event_kind')!=intent.get('event_kind'):
++            raise SubjectCatalogError('계획된 날짜의 소재와 불일치: '+day)
++        if row.get('event_kind'):
++            if row['event_kind'] not in row['subject'].get('event_kinds',[]):raise SubjectCatalogError('검토되지 않은 행사 예외: '+day)
++            festive+=1
++        else:
++            if render_key not in groups[group_id]['subjects']:raise SubjectCatalogError('그 달 주제와 다른 소재: '+day+' / '+render_key)
++            ordinary+=1
++    return {'ordinary_days':ordinary,'festival_exception_days':festive,'planned_months':len(owners),'total_months':len(plan['months'])}
+diff --git "a/history/47\354\260\250/source/src/motion_label.py" "b/history/47\354\260\250/source/src/motion_label.py"
+new file mode 100644
+index 0000000..e7015d9
+--- /dev/null
++++ "b/history/47\354\260\250/source/src/motion_label.py"
+@@ -0,0 +1,60 @@
++"""같은 논리 크기의 최신 모션 이미지를 부모 재배치 없이 표시합니다."""
++from PySide6.QtGui import QIcon, QPainter
++from PySide6.QtWidgets import QLabel, QStyle
++from emoji_widgets47 import EmojiLabel as QLabel
++
++
++class MotionImageLabel(QLabel):
++    """최신 이미지 한 개를 보관하고 크기·DPR 변경 때만 기본 크기 힌트를 갱신합니다."""
++    def __init__(self, *args, **kwargs):
++        super().__init__(*args, **kwargs)
++        self._motion_icon = None
++        self._motion_size = None
++        self._motion_geometry = None
++
++    def setPixmap(self, pixmap):
++        logical = pixmap.deviceIndependentSize()
++        geometry = (logical.width(), logical.height(), pixmap.devicePixelRatioF())
++        self._motion_icon = QIcon(pixmap)
++        self._motion_size = logical.toSize()
++        if self._motion_geometry != geometry:
++            self._motion_geometry = geometry
++            super().setPixmap(pixmap)
++        else:
++            self.update()
++
++    def pixmap(self):
++        if self._motion_icon is None:
++            return super().pixmap()
++        # 현재 Qt QLabel과 같이 논리 크기의 QIcon 표본을 반환합니다.
++        return self._motion_icon.pixmap(self._motion_size)
++
++    def setText(self, text):
++        # 현재 Qt의 같은 문자열 no-op 계약도 그대로 보존합니다.
++        if text != super().text():
++            self._motion_icon = None
++            self._motion_size = None
++            self._motion_geometry = None
++        super().setText(text)
++
++    def clear(self):
++        self._motion_icon = None
++        self._motion_size = None
++        self._motion_geometry = None
++        super().clear()
++
++    def paintEvent(self, event):
++        if self._motion_icon is None or self._motion_icon.isNull():
++            return super().paintEvent(event)
++        painter = QPainter(self)
++        try:
++            self.drawFrame(painter)
++            rect = self.contentsRect()
++            margin = self.margin()
++            rect.adjust(margin, margin, -margin, -margin)
++            alignment = QStyle.visualAlignment(self.layoutDirection(), self.alignment())
++            mode = QIcon.Mode.Normal if self.isEnabled() else QIcon.Mode.Disabled
++            image = self._motion_icon.pixmap(self._motion_size, self.devicePixelRatioF(), mode)
++            self.style().drawItemPixmap(painter, rect, alignment.value, image)
++        finally:
++            painter.end()
+diff --git "a/history/47\354\260\250/source/src/nature_b04_visual46.py" "b/history/47\354\260\250/source/src/nature_b04_visual46.py"
+new file mode 100644
+index 0000000..e82c4c9
+--- /dev/null
++++ "b/history/47\354\260\250/source/src/nature_b04_visual46.py"
+@@ -0,0 +1,381 @@
++"""Work-only b04 visual overlay. Frozen source and registry remain unchanged.
++
++Per-subject material palettes; sedimentary structures use differing observation
++cuts rather than uniformly extruded stacks. GPU appearance remains unreviewed.
++"""
++import math
++from types import MappingProxyType
++import numpy as np
++import decade_nature_b04_46 as B
++
++REVISION='46.b04.contrast.1'
++# Order: dominant material, companion material, lit surface, deep recess.
++# These are authored material/illumination choices, never hashes or random hue.
++ICE_PALETTES=[
++('138CA8','214B84','DCEBE6','142F4B'), # clear hanging ice, cool shade
++('A7C9C4','637B9D','F3ECD9','253746'), # feathery dawn frost
++('8B9EB6','36546C','DADACF','243C52'), # wind-compacted gray rime
++('649D91','305F5B','C6DAD2','183D38'), # clear glazed brown twig
++('A5C5D3','695844','E3E4CD','263D4F'), # dirty soil-lifted needles
++('C9C0A4','635547','F2EAD5','3E434D'), # fine ivory hair on dead wood
++('96B6B8','5A6A92','E1E1CF','253D55'), # brine-surface frost rosettes
++('279DA8','1A4871','B3DAD0','102D4B'), # saline underwater tube
++('7399A9','304E72','D6D7C7','1B374B'), # rolled cream pancake rims
++('9AA6CA','41628F','DEDCE5','1C3551'), # suspended lavender spicules
++('4B8A95','264C60','B4D1C5','143A4D'), # thin transparent gray-green ice
++('7EAEAD','49678F','DDE7CE','213D58'), # alternating overlapping blue slabs
++('518BA4','354C7A','DAE1D9','193552'), # angular pressure ridge
++('8C9AB4','5D5B86','DDDCE5','27394D'), # violet evening hummock
++('6FAD9E','295E6C','D0DCC2','193F46'), # green lake ice disc
++('729FB9','4A577D','E0E0D8','203A53'), # shoreline shards
++('6C91B2','2E4E7B','D5DEC9','172F4B'), # bubbles in dark blue lake ice
++('A9C0B1','566E70','E6E5CD','2D4550'), # thawing candled ice
++('337DA9','1E426D','BBD7D5','102B4B'), # deep crevasse blues
++('83ADB4','496990','ECE9DC','1E3655'), # sunlit glacial seracs
++('258A9B','254677','C5DBCB','0E2C44'), # water-eroded moulin
++('9DB1BA','4B658C','E2DFD1','2B3C53'), # dirty banded glacier
++('5C9A9A','364F64','CCD5BA','172F3C'), # sediment in green glacial surface
++('89A9C3','3F5790','E2E2DF','182F50'), # blue-violet iceberg
++('89BBA9','396D76','E0DDC8','1B4048'), # spring overflow icing
++('6B9B9C','745341','B7CFC2','243D3C'), # earth-cored pingo
++('507F91','765746','B9C6BA','203D48'), # exposed wedge ice in brown soil
++('91AFA0','5D4D39','CDD2B4','2D413C'), # peat mound, pale frozen core
++('A4BACA','5D709A','EEE6CF','2C405C'), # alpine sunlit penitentes
++('C4CAB3','788C99','E9E5CE','35455B'), # wind polished snow under low sun
++('C3B9CC','6A7796','EDE3D4','35445A'), # rolled snow, purple cavity shade
++]
++SED_PALETTES=[
++('B94938','7A363B','E6B483','3A2531'), # red-bed sandstone
++('B6B8AC','647774','E6DDC5','293D3D'), # gray-green trough sandstone
++('D9B069','A34C39','F0DFC0','503B34'), # alternating tidal sands
++('9F9B83','464951','DCD7BB','222D37'), # graded greywacke
++('D7CFB2','343F49','EFE8CC','202B35'), # pale/dark annual couplets
++('D1B490','3B4B54','E3D7BB','202F37'), # mud drapes in pale sand
++('BBBC9A','53665F','EBE7CE','273C38'), # sand lenses in green mud
++('A37A89','4C536A','E7D8C8','2B3449'), # purple gray wavy siltstone
++('CF7950','873E30','E4B585','402A27'), # current ripples red sand
++('D4C5A1','7D8E81','F0E7CD','3E4D4E'), # wave ripples pale carbonate sand
++('8FAD9E','4B726D','D0D7BA','244648'), # interlaced tidal mud ripples
++('A65437','653A33','D09961','342A2A'), # cracked rusty mud
++('9A949E','494F63','D2CBD0','293649'), # submerged purple-gray mud
++('AC8267','65514B','DCC1A1','3D302D'), # rain impressions wet clay
++('ABBAB1','52796F','D9E2CF','284D45'), # pale green flute sole
++('B3A5B8','625C7B','E0D8DB','34344B'), # grooved violet siltstone
++('BBA66F','625D45','E0D3A7','36382F'), # dragged quartz clast in sand
++('D1BE92','43515B','E6DEBD','26343F'), # pale loaded sand, dark mud
++('AFBAB1','725567','DBDFCE','3F344A'), # flames of purple shale
++('CDB9A0','63556B','ECE3CC','302B41'), # isolated cream sand pillows
++('B77C53','414B4F','E4C199','25363B'), # crumpled fine turbidites
++('8F9F86','563A40','D4D4B4','312B37'), # slump green sediment/red clay
++('CCB79C','7C716F','E5D8BF','3E4249'), # dish carbonate-rich sandstone
++('9C8B72','434F51','D4C7A4','243538'), # bleached water escape column
++('B2A57D','738D83','E2D2A2','364A47'), # sand boil with damp green rim
++('9D8D7D','4B5D62','D5D1BA','273E43'), # dark slate and pale quartz pebbles
++('A56B52','536A6A','D6B58C','2D4143'), # torn shale chips in red sand
++('E2D8B9','9A8B70','F3ECD8','544C3C'), # white calcitic ooids
++('75967A','A47B50','D5CE9D','314A40'), # microbial dark green carbonate
++('C9C2AD','55505D','E5E0CB','2B2B37'), # gray limestone dissolution seam
++('D5BEA0','A64A31','F0DCC0','64372F'), # iron oxide diffusion bands
++]
++HOME_PALETTES=[
++('91A354','544B2F','D9C892','25382B'),('BBA55C','69604A','E6D7A8','393B30'),
++('CEC8AD','6C755F','ECE9CD','394A3B'),('B5AA76','6F5B3F','DBD0A7','3C402E'),
++('BB4F35','784335','E9A16C','492E2D'),('D8B7A0','7C6A5C','EFE1C4','3A3F3D'),
++('C6CFC0','5D6871','ECEFE0','293C48'),('7D9C78','5E5344','CFD4B4','30463C'),
++('818658','485E4D','C4B386','263D3C'),('B7A8A0','6D6B70','DEDBCA','46424B'),
++('8D7653','526B45','C4B780','2F4232'),('8C8C5A','5C583C','C3C29A','2B3D36'),
++('A38862','51534A','D7C7A0','283B33'),('D2B397','8B6650','EDDBC0','44382E'),
++('929180','5D594B','C9C4A3','2C3E3A'),('879F7B','665747','C8C09C','2D4441'),
++('A99C7A','6A6859','D2C6A6','393F36'),('AA7962','5E5345','D6B895','343A32'),
++('B0583C','765945','D39A70','49312E'),('8D9072','5A6C52','CFD4AE','344A39'),
++('D9AF3D','805728','F0D58A','4A371F'),('9C9D95','545F65','DFDDD0','303C45'),
++('B0ADA5','666C73','E4DFD2','39424D'),('C1AA8E','756B60','E0D3BC','47423C'),
++('9B5C42','5E4A43','D4A177','3B3030'),('8D876D','655547','C7BEA0','2F3E34'),
++('A0D8D1','526F7A','E1F0E0','253D4A'),('C0CBC6','5C7181','F0EDDC','2B4051'),
++('B7D6BD','685949','E1EBD6','34453F'),('9B9D8C','4F666C','DBD2B5','2E4147'),
++('CAB88D','8F9A76','E7D9B2','3D5146'),
++]
++WEATHER_PALETTES=[
++('E94542','396FA9','E4E6D0','152B43'),('E0AD46','667FAD','E0E7DA','1D3653'),
++('DC793D','79527D','ECC482','293748'),('8D5CB7','3E6995','DDD8D5','172F46'),
++('EBAD47','5A6CB5','E8DDAF','25364B'),('4EC8E8','306DAA','D8F2ED','15344D'),
++('C5455E','713D92','EAA36B','273050'),('3A8CE0','5363AD','9FDCDC','1D3250'),
++('D65378','714A9A','ECAFA0','23364E'),('45B5CE','6453B1','D6E6D3','263A4D'),
++('57B392','7051A0','D1D5BC','163F43'),('E9AE5C','5B6485','F0D9A4','25374D'),
++('61C48B','657BA4','DDE1B5','1A3D4E'),('CC8D6E','5F7397','E1CAB5','354153'),
++('B3D1D1','63889F','EDF0DD','243E51'),('CB7E96','5F709C','E3B8BD','303A5E'),
++('6781AB','3A526F','C2D0D4','213447'),('579FAF','386B97','D8E2D7','203D4F'),
++('CB9B65','92654E','E1CC9D','543D34'),('668EAD','37547F','C6D8D2','1A344A'),
++('A58C67','5D7187','D7C49D','334453'),('6A7F9B','425373','C0D1D5','25344C'),
++('B9889E','7B5D97','DBB9A8','3D3B5A'),('9DAFB8','566D99','E4DFCE','293B53'),
++('92BBC6','4C709E','DDE2D5','273D56'),('ACBFC5','6579A0','E4E5D7','30465D'),
++('7393B6','456085','CEDCD4','263D52'),('A9C5C2','7285B4','EEE9D6','2D455E'),
++('A3C1C7','5A89B6','EBE9D4','304A62'),('539BB1','397598','D2E5DD','274455'),
++('A8BACA','6C7C9D','E7E4D6','30415A'),
++]
++PALETTES={}
++for (_,rows,_),palettes in zip(B.TABLES,[WEATHER_PALETTES,ICE_PALETTES,SED_PALETTES,HOME_PALETTES]):
++    if len(rows)!=len(palettes):raise ValueError('Unspecified per-key palette')
++    PALETTES.update({r[0]:tuple('#'+h for h in pal) for r,pal in zip(rows,palettes)})
++COLORS=MappingProxyType({k:p[0] for k,p in PALETTES.items()})
++
++def materials(key,parts):
++    fam,_=B.RECIPES[key];p,q,l,d=map(B.rgb,PALETTES[key])
++    # Explicit roles preserve real water, organic matter, clay, ice and cavities.
++    roles={B.SAND:p,B.BROWN:q,B.GOLD:l,B.ORANGE:p,B.RED:q,B.DARK:d}
++    if fam=='ice':roles.update({B.CYAN:p,B.BLUE:q,B.WHITE:l,B.SNOW:l,B.NAVY:d,B.GREEN:B.rgb('#637C4D'),B.BROWN:B.rgb('#665144'),B.ORANGE:B.rgb('#B27D5D')})
++    elif fam=='sediment':roles.update({B.GREEN:p,B.WHITE:l,B.NAVY:d,B.BLUE:B.rgb('#739798'),B.CYAN:B.rgb('#9BB5AF')})
++    elif fam=='architecture':roles.update({B.WHITE:l,B.GREEN:B.rgb('#587B4B'),B.NAVY:B.rgb('#23474E'),B.BLUE:B.rgb('#37718F'),B.CYAN:B.rgb('#DADDC2')})
++    else:roles.update({B.CYAN:p,B.BLUE:q,B.WHITE:l,B.NAVY:d,B.PURPLE:B.rgb('#8C5C9C')})
++    return [(mesh,roles.get(tuple(t),tuple(t)),metal,rough) for mesh,t,metal,rough in parts]
++
++def normalize(parts):
++    xyz=np.concatenate([m[0][:,:3] for m,*_ in parts]);lo=xyz.min(0);hi=xyz.max(0);scale=62/max(hi-lo)
++    out=[]
++    for (v,ix),c,m,r in parts:
++        v=v.copy();v[:,:3]=(v[:,:3]-(lo+hi)*.5)*scale;out.append(((v,ix),c,m,r))
++    return out
++
++def poly(s,pts,c,thick=2):s.fin(pts,thick,c)
++def stone_base(s,c=B.BROWN):
++    poly(s,[(-27,-21,0),(-23,-27,0),(13,-27,0),(28,-17,0),(26,-13,0),(-19,-15,0)],c,11)
++
++SEDIMENT_FORMS={'planar','trough','herringbone','graded','varves','flaser','lenses','wavy','current','wave','interference','convolute','slump','dish','escape','stylolite','ripup','imbrication'}
++ICE_FORMS={'ridge','shove','candle','penitentes','brinicle','flower','moulin','bubbles','wedge','roller'}
++WEATHER_FORMS={'venus','elves','elmo','gust'}
++
++def sediment(s,f):
++    if f=='planar':
++        # Two intersecting broken sandstone faces expose truncation of foresets.
++        for j in range(9):
++            y=-24+j*5.2
++            poly(s,[(-27,y,4),(4,y+11,4),(4,y+7,4),(-27,y-4,4)],B.RED if j%3 else B.SAND,7)
++            poly(s,[(4,y+11,4),(27,y+2,-13),(27,y-2,-13),(4,y+7,4)],B.BROWN if j%2 else B.SAND,1)
++        poly(s,[(-29,22,3),(4,27,4),(28,13,-13),(7,12,-14)],B.SAND,1)
++    elif f=='trough':
++        # Open spoon-shaped scour, oblique 3D nested concave laminae.
++        for j in range(9):
++            h=-22+j*4.9;r=25-j*.9
++            pts=[(r*math.cos(a),h+9*math.sin(a)**2,16*math.sin(a)) for a in np.linspace(.12,math.pi*1.94,86)]
++            s.rod(pts,1.2,B.WHITE if j%3==0 else B.BLUE)
++        B.tilt(s,.40)
++    elif f=='herringbone':
++        # Upright tidal slab broken diagonally, opposing sets of foresets.
++        stone_base(s,B.BROWN)
++        for j in range(4):
++            y=-16+j*11
++            for x in range(-22,23,7):
++                xx=x+(7 if j%2 else -7);s.rod([(x,y,12),(xx,y+8,12)],1.25,B.RED if j%2 else B.SAND)
++            s.rod([(-25,y,12),(24-j*3,y,12)],.8,B.WHITE)
++        for z in [-2,5]:s.rod([(-25,-17,z),(-25,27,z)],1,B.BROWN)
++    elif f=='graded':
++        # Single tilted sediment core with coarse basal clasts to fine cap.
++        for j in range(16):
++            y=-27+j*3.5;r=3.8-j*.19
++            for a in np.linspace(0,math.tau,8+j,endpoint=False):
++                rr=10 if j<12 else 9;s.ell((rr*math.cos(a),y,rr*math.sin(a)),(r,r*.8,r),B.DARK if j%4==0 else B.SAND)
++        for j in range(4):B.loop(s,(0,17+j*3,0),11,11,.8,B.BROWN,plane='xz')
++        # lean of a recovered core; no extra display stand.
++        for (v,ix),*rest in s.parts:
++            v[:,0]+=v[:,1]*.18
++    elif f=='varves':
++        # A split fan of annual laminae retains a black shale fold behind it.
++        for j in range(25):
++            y=-23+j*1.8;right=15+6*math.sin(j*.17)
++            poly(s,[(-22,y,0),(right,y+4,0),(right+2,y+5.4,0),(-22,y+1.3,0)],B.SAND if j%2 else B.DARK,7)
++        for j in range(9):s.rod([(14,-19+j*4,10),(23,-16+j*4,10),(28,-9+j*4,7)],.7,B.WHITE if j%2 else B.BROWN)
++    elif f=='flaser':
++        # A close tidal sand-ripple cross section with thin discontinuous mud caps.
++        for j in range(4):
++            y=-22+j*12
++            poly(s,[(-27,y,0),(-17,y+8,0),(-2,y+3,0),(10,y+10,0),(26,y+2,0),(27,y-2,0),(-27,y-3,0)],B.SAND,11)
++            for x,xx in [(-20,-9),(3,16)]:s.rod([(x,y+6,12),(x+5,y+5,12),(xx,y+4,12)],.9,B.DARK)
++        B.tilt(s,-.12)
++    elif f=='lenses':
++        # One torn dark mudstone flake containing just two isolated pale lenses.
++        poly(s,[(-27,-17,0),(-21,23,0),(0,28,0),(28,12,0),(22,-23,0),(-10,-27,0)],B.BROWN,6)
++        s.ell((-10,9,7),(13,3.6,1.5),B.SAND,angle=.25)
++        s.ell((11,-12,7),(9,2.6,1.5),B.WHITE,angle=.25)
++        for x,y in [(-20,-15),(15,15),(-2,22)]:s.rod([(x,y,7),(x+6,y+2,7)],.45,B.DARK)
++    elif f=='wavy':
++        # Broken curled flagstone, three waves continuing over the top edge.
++        for j in range(12):
++            s.rod([(x,-22+j*4+3*math.sin(x*.23),5+3*math.cos(x*.08)) for x in np.linspace(-27,27,65)],1.15,B.SAND if j%2 else B.BROWN)
++        for j in range(5):s.rod([(x,24+3*math.sin(x*.23),5-j*3) for x in np.linspace(-27,27,55)],.7,B.WHITE if j%2 else B.BROWN)
++        B.tilt(s,.20)
++    elif f=='current':
++        # Five asymmetrical dune cross sections seen along the flow direction.
++        for j in range(5):
++            x=-26+j*11
++            poly(s,[(x,-8,-16),(x+8,5,-16),(x+10,-8,-16)],B.SAND,2)
++            for z in [-10,0,10,18]:s.rod([(x,-8,z),(x+8,5,z),(x+10,-8,z)],.65,B.ORANGE)
++            poly(s,[(x,-8,-16),(x+8,5,-16),(x+8,5,18),(x,-8,18)],B.SAND,1)
++        B.tilt(s,.45)
++    elif f=='wave':
++        # Eroded oval beach slab with symmetrical wave crests, oblique axis.
++        def fn(u,v):
++            a=(u-.5)*math.pi;r=4+21*math.cos(a);z=-21+42*u;x=(-1+2*v)*r
++            return (x,3.8*math.sin(z*.66),z)
++        B.surface(s,fn,65,31,B.WHITE);B.tilt(s,.8)
++        for z in [-14,-5,4,13]:s.rod([(-15,4*math.sin(z*.66)+.3,z),(15,4*math.sin(z*.66)+.3,z)],.4,B.BLUE)
++    elif f=='interference':
++        # Two crossing crest directions meet in a diamond tidal fragment.
++        def fn(u,v):
++            x=-25+50*u;z=(-1+2*v)*(26-abs(x)*.65)
++            return x,2.8*math.sin((x+z)*.5)+2.8*math.sin((x-z)*.5),z
++        B.surface(s,fn,57,51,B.GREEN);B.tilt(s,.75)
++    elif f=='convolute':
++        # Isolated mushroom-shaped overturned fold, sliced through a small core.
++        for j in range(9):
++            r=4+j*1.7
++            pts=[(r*math.cos(a),6+r*.8*math.sin(a),0) for a in np.linspace(-.2,math.pi*1.27,70)]
++            pts.extend([(-r*.6,-14,1),(-r*.35,-27,2)])
++            s.rod(pts,.95,B.BROWN if j%2 else B.SAND)
++        for j in range(4):s.rod([(-17,-25+j*3,0),(16,-25+j*3,0)],.6,B.WHITE)
++    elif f=='slump':
++        # Entire detached slump package curls into a sideways recumbent roll.
++        for j in range(10):
++            r=9+j*1.45
++            pts=[(r*math.cos(a)+4,r*.7*math.sin(a)-1,5*math.sin(a*.5)) for a in np.linspace(-math.pi*.7,math.pi*1.1,100)]
++            pts.insert(0,(-29,-24+j*1.8,0));s.rod(pts,.85,B.GREEN if j%2 else B.RED)
++        poly(s,[(-29,-25,0),(-28,-30,0),(21,-26,0),(19,-22,0)],B.BROWN,9)
++    elif f=='dish':
++        # Triangular fresh fracture showing discontinuous nested dish pockets.
++        for j in range(5):
++            y=-25+j*11;w=26-j*3.8
++            for off in [-w*.4,w*.4]:s.rod([(off-w*.55,y+5,0),(off,y,1),(off+w*.55,y+5,0)],1.4,B.SAND)
++        for j in range(3):s.rod([(-20+j*14,-27,0),(-15+j*12,-13,0)],.5,B.BROWN)
++    elif f=='escape':
++        # One bleached conduit fans into several fingers through a dark core.
++        for j in range(11):
++            y=-26+j*5
++            s.rod([(-17,y,0),(-3,y+1,0),(17,y+2,0)],1.4,B.BROWN if j%2 else B.SAND)
++        s.rod([(-3,-28,3),(-1,-10,3),(1,8,3),(0,26,3)],3,B.WHITE)
++        for x,y in [(-11,18),(12,25),(-12,2)]:s.rod([(0,y-12,3),(x,y,3)],1.4,B.WHITE)
++    elif f=='stylolite':
++        # A single limestone hand specimen retains the irregular pressure seam.
++        poly(s,[(-27,-20,0),(-25,17,0),(-9,27,0),(25,19,0),(29,-15,0),(8,-26,0)],B.WHITE,9)
++        s.rod([(-26+j,math.sin(j*.7)*2+math.sin(j*2.4)*1.7,10) for j in range(54)],.75,B.DARK)
++        for j in range(7):s.rod([(-20+j*7,0,10),(-19+j*7,5+(j%3)*2,10)],.55,B.BROWN)
++        s.rod([(25,0,9),(25,-1,-8)],.6,B.DARK)
++    elif f=='ripup':
++        poly(s,[(-27,-20,0),(-20,4,0),(22,10,0),(28,-18,0),(10,-27,0)],B.ORANGE,9)
++        for x,y,a in [(-15,-10,.7),(3,-2,-.6),(15,-13,.2),(-9,9,-.3)]:
++            poly(s,[(x-7,y-1,11),(x-2,y+4,11),(x+8,y+1,11),(x+3,y-3,11)],B.BROWN,1)
++        s.rod([(-27,-22,10),(27,-19,10)],.7,B.SAND)
++    elif f=='imbrication':
++        # Side-on bank exposes overlapping inclined flat pebbles in one channel.
++        for j in range(9):
++            x=-28+j*6.5;s.ell((x,-8+j*.7,0),(8,2.2,10),B.DARK if j%3 else B.WHITE,angle=.65)
++            s.rod([(x-4,-11+j*.7,8),(x+4,-5+j*.7,8)],.45,B.SAND)
++        for z in [-8,8]:s.rod([(-30,-18,z),(27,-13,z)],1,B.BROWN)
++    else:raise KeyError(f)
++
++def ice(s,f):
++    if f=='ridge':
++        for x,y,z,h,a in [(-23,-14,0,19,-.6),(-10,-5,-4,27,.3),(4,-2,0,35,-.2),(16,-11,2,25,.6),(26,-18,0,12,-.4)]:
++            poly(s,[(x-6,y,z),(x-4,y+h,z),(x+1,y+h+3,z),(x+7,y+2,z)],B.WHITE if x<0 else B.CYAN,3)
++            s.rod([(x-2,y+3,z+4),(x-1,y+h-2,z+4)],.5,B.BLUE)
++        B.tilt(s,.12)
++    elif f=='shove':
++        # Wide inclined lake-ice fan and one thick foreground broken sheet.
++        for j in range(11):
++            a=-.7+j*.12;x=-21+j*4
++            poly(s,[(x-7,-22,-6),(x+13,1+j%3*5,-9),(x+21,5+j%3*5,-7),(x+3,-22,0)],B.WHITE if j%3 else B.CYAN,1.2)
++        poly(s,[(-29,-24,9),(-10,-7,9),(17,-11,9),(27,-25,9)],B.CYAN,2)
++    elif f=='candle':
++        # One thawed ice chunk separates into a comb of unequal prism columns.
++        for j in range(13):
++            x=-20+j*3.4;h=23+(j*7)%27
++            s.cone((x,-25,0),2.1,h,B.WHITE if j%3 else B.CYAN,5,angle=(j-6)*.015)
++        for j in range(5):s.ell((-16+j*8,-25,8),(3,1.2,3),B.BLUE)
++    elif f=='penitentes':
++        # Three dominant eroded snow blades with narrow troughs, not 21 cones.
++        for x,h,w in [(-19,27,7),(0,55,11),(21,37,8)]:
++            poly(s,[(x-w,-26,0),(x-2,-26+h,0),(x+1,-24+h,0),(x+w,-26,0)],B.WHITE,4)
++            poly(s,[(x,-24+h,4),(x+w,-26,4),(x+3,-26,7)],B.BLUE,1)
++        s.rod([(-28,-26,8),(28,-26,8)],1.3,B.CYAN)
++    elif f=='brinicle':
++        # Cutaway reveals a hollow saline tube and flared lower frozen footprint.
++        for j in range(23):
++            a=.25+j*math.tau/26
++            s.rod([(6*math.cos(a),25,6*math.sin(a)),(5*math.cos(a)+3,0,5*math.sin(a)),(4*math.cos(a)+6,-23,4*math.sin(a))],.75,B.WHITE if j%3 else B.CYAN)
++        for y,r,x in [(25,6,0),(0,5,3),(-23,4,6)]:B.loop(s,(x,y,0),r,r,.8,B.BLUE,plane='xz',start=.25,end=math.tau-.25)
++        for j in range(8):
++            a=j*math.tau/8;s.rod([(6,-24,0),(6+19*math.cos(a),-26,13*math.sin(a))],1,B.CYAN)
++        poly(s,[(-26,25,-8),(25,25,-8),(25,25,8),(-26,25,8)],B.WHITE,1.2)
++        B.tilt(s,.18)
++    elif f=='flower':
++        # A single enlarged low rosette grows radially out of saline surface ice.
++        for j in range(13):
++            a=j*math.tau/13;end=np.array((23*math.cos(a),10+3*math.sin(j),17*math.sin(a)))
++            s.rod([(0,-13,0),tuple(end)],.9,B.CYAN)
++            for k in range(1,5):
++                p=np.array((0,-13,0))+(end-np.array((0,-13,0)))*k/5
++                q=np.array((-math.sin(a)*5,5,math.cos(a)*4))
++                s.rod([tuple(p-q),tuple(p),tuple(p+q)],.5,B.WHITE)
++        B.loop(s,(0,-15,0),12,9,.7,B.BLUE,plane='xz');B.tilt(s,.20)
++    elif f=='moulin':
++        # Asymmetric translucent broken rim surrounds a dark glacial shaft.
++        for j in range(13):
++            a=j*math.tau/13;x=19*math.cos(a);z=15*math.sin(a)
++            s.rod([(x,10+3*math.sin(j),z),(x*.58,-26,z*.58)],2,B.CYAN if j%3 else B.WHITE)
++        B.loop(s,(0,11,0),20,15,2,B.WHITE,plane='xz',start=.3,end=math.tau-.1)
++        s.rod([(-29,19,-5),(-20,17,-3),(-8,9,0),(-5,-22,2)],2,B.BLUE);B.tilt(s,.58)
++    elif f=='bubbles':
++        # A hand specimen has one major bubble ladder and a few tiny satellites.
++        for j in range(9):s.ell((0,-25+j*5.8,3),(5.8-j*.3,1.3,4.8-j*.2),B.WHITE)
++        for j in range(12):s.ell((-15+(j*7)%31,-22+(j*11)%46,-1),(1.1,1.2,.9),B.CYAN)
++        for x in [-22,22]:s.rod([(x,-28,-6),(x,28,-6)],1.3,B.BLUE)
++        s.rod([(-22,-28,-6),(22,-28,-6),(22,28,-6),(-22,28,-6)],.7,B.CYAN)
++    elif f=='wedge':
++        # Deep V of clear wedge ice splits a single soil cutaway polygon.
++        poly(s,[(-29,23,0),(-7,23,0),(0,-28,0),(-26,-25,0)],B.BROWN,10)
++        poly(s,[(7,23,0),(29,20,0),(25,-25,0),(0,-28,0)],B.BROWN,10)
++        poly(s,[(-7,23,11),(7,23,11),(0,-27,11)],B.CYAN,2)
++        for x in [-4,-1,3]:s.rod([(x,21,14),(x*.1,-18,14)],.5,B.WHITE)
++        s.rod([(-29,24,0),(-7,24,0),(0,21,0),(7,24,0),(29,21,0)],1.2,B.GREEN)
++    elif f=='roller':
++        # Thick hollow roll: broad sheet arcs replace three disconnected spirals.
++        for j in range(5):
++            r=7+j*2.8
++            for z in np.linspace(-10,10,12):B.loop(s,(0,0,z),r,r,1,B.WHITE if j%2 else B.CYAN,start=.1+j*.11,end=math.tau-.22)
++        poly(s,[(-29,-21,-10),(5,-21,-10),(5,-21,10),(-29,-21,10)],B.WHITE,1.4)
++    else:raise KeyError(f)
++
++def weather(s,f):
++    if f=='venus':
++        # Front-facing curved earth shadow and rose belt, rather than edge-on strips.
++        for j,c in enumerate([B.rgb('#344C77'),B.rgb('#677FB0'),B.rgb('#BD7A9E'),B.rgb('#DCA1AF'),B.rgb('#CEB8BE')]):
++            pts=[(-30,-20+j*6,0)]
++            pts.extend((x,-20+j*6+8*math.sin((x+30)*math.pi/60),0) for x in np.linspace(-30,30,30))
++            pts.extend((x,-15+j*6+8*math.sin((x+30)*math.pi/60),0) for x in np.linspace(30,-30,30))
++            poly(s,pts,c,1.5)
++    elif f=='elves':
++        for j,c in enumerate([B.rgb('#D15C91'),B.rgb('#E68E9C'),B.rgb('#7758AB')]):
++            B.loop(s,(0,18+j,0),29-j*1.4,14-j*.5,1.25,c,plane='xz')
++        s.rod([(0,-28,0),(-5,-13,0),(1,-5,0),(-2,5,0)],1.1,B.CYAN)
++        s.ell((0,-27,0),(10,2,5),B.NAVY);B.tilt(s,.4)
++    elif f=='elmo':
++        for x,h in [(-21,-1),(0,12),(21,2)]:
++            s.rod([(x,-26,0),(x,h,0)],1.1,B.WHITE)
++            for j in range(7):
++                s.rod([(x,h,0),(x+(j-3)*1.5,h+6,0),(x+(j-3)*2.1,h+12-abs(j-3),0)],.85,B.CYAN if j%2 else B.PURPLE)
++            s.ell((x,h+1,0),(2,3,2),B.WHITE)
++        s.rod([(-28,-26,0),(28,-26,0)],1.1,B.BLUE)
++    elif f=='gust':
++        # A wide rolling wall with a curled upper lip, not one thin elbow line.
++        for j in range(16):
++            z=-14+j*1.8;s.rod([(-28,-20,z),(-18,-9,z),(-13,6,z),(-3,14,z),(10,14,z),(18,7,z),(16,1,z)],1.25,B.SAND if j%3 else B.WHITE)
++        for x in [-23,-8,7,22]:s.rod([(x,-24,17),(x+6,-23,17)],.8,B.ORANGE)
++    else:raise KeyError(f)
++
++def geometry(spec,color,base_parts=None):
++    if spec.key not in COLORS:return base_parts
++    family,feature=B.RECIPES[spec.key]
++    if (family=='sediment' and feature in SEDIMENT_FORMS) or (family=='ice' and feature in ICE_FORMS) or (family=='atmosphere' and feature in WEATHER_FORMS):
++        s=B.S(color)
++        {'sediment':sediment,'ice':ice,'atmosphere':weather}[family](s,feature)
++        return normalize(materials(spec.key,s.parts))
++    parts=B.geometry(spec,color) if base_parts is None else base_parts
++    return materials(spec.key,parts)
+diff --git "a/history/47\354\260\250/source/src/nature_b05_visual46.py" "b/history/47\354\260\250/source/src/nature_b05_visual46.py"
+new file mode 100644
+index 0000000..da2a184
+--- /dev/null
++++ "b/history/47\354\260\250/source/src/nature_b05_visual46.py"
+@@ -0,0 +1,641 @@
++"""Work-only b05 visual rebuild; frozen subject identities remain unchanged."""
++import math
++from types import MappingProxyType
++import numpy as np
++import decade_nature_b05_46 as B
++
++REVISION='46.b05.rocks.spatial.1'
++COLORS=MappingProxyType(dict(B.COLORS))
++_READABLE_ATOM_COLORS=dict(B.ATOM_COLORS)
++_READABLE_ATOM_COLORS[6]='#889193'
++
++def smooth_union(a,b,k=1.2):
++    h=np.maximum(k-np.abs(a-b),0)/k
++    return np.minimum(a,b)-h*h*k*.25
++
++def implicit_mesh(positive,negative=(),resolution=38,planes=()):
++    """Closed CSG surface, using local marching tetrahedra without dependencies.
++
++    Ellipsoids are (x,y,z,rx,ry,rz,angle_z). Positive anatomical volumes blend;
++    negative volumes make actual cavities and foramina, not dark painted dots.
++    """
++    pp=np.array([p[:6] for p in positive],float)
++    ext=pp[:,3:].copy()
++    for j,p in enumerate(positive):
++        a=p[6] if len(p)>6 else 0;rx,ry=p[3:5]
++        ext[j,0]=math.sqrt((rx*math.cos(a))**2+(ry*math.sin(a))**2);ext[j,1]=math.sqrt((rx*math.sin(a))**2+(ry*math.cos(a))**2)
++    lo=(pp[:,:3]-ext).min(0)-3;hi=(pp[:,:3]+ext).max(0)+3
++    axes=[np.linspace(lo[i],hi[i],resolution) for i in range(3)]
++    xx,yy,zz=np.meshgrid(*axes,indexing='ij');field=np.full(xx.shape,1e5)
++    def distance(p):
++        x,y,z,rx,ry,rz=p[:6];a=p[6] if len(p)>6 else 0
++        dx=(xx-x)*math.cos(a)+(yy-y)*math.sin(a);dy=-(xx-x)*math.sin(a)+(yy-y)*math.cos(a)
++        power=p[7] if len(p)>7 else 2
++        return ((np.abs(dx/rx)**power+np.abs(dy/ry)**power+np.abs((zz-z)/rz)**power)**(1/power)-1)*min(rx,ry,rz)
++    for p in positive:field=smooth_union(field,distance(p))
++    for p in negative:field=np.maximum(field,-distance(p))
++    for nx,ny,nz,d in planes:field=np.maximum(field,(xx*nx+yy*ny+zz*nz-d)/math.sqrt(nx*nx+ny*ny+nz*nz))
++    field+=.000071
++    grads=np.stack(np.gradient(field,*[a[1]-a[0] for a in axes]),axis=-1)
++    coords=np.stack((xx,yy,zz),axis=-1)
++    corners=[(0,0,0),(1,0,0),(1,1,0),(0,1,0),(0,0,1),(1,0,1),(1,1,1),(0,1,1)]
++    cv=[];cp=[];cg=[]
++    n=resolution-1
++    for x,y,z in corners:
++        sl=(slice(x,x+n),slice(y,y+n),slice(z,z+n));cv.append(field[sl].reshape(-1));cp.append(coords[sl].reshape(-1,3));cg.append(grads[sl].reshape(-1,3))
++    cv=np.stack(cv,1);cp=np.stack(cp,1);cg=np.stack(cg,1);triangles=[];normals=[]
++    for tet in [(0,5,1,6),(0,1,2,6),(0,2,3,6),(0,3,7,6),(0,7,4,6),(0,4,5,6)]:
++        vals=cv[:,tet];code=np.sum((vals<0)*np.array([1,2,4,8]),axis=1)
++        for mask in range(1,15):
++            ids=np.flatnonzero(code==mask)
++            if not len(ids):continue
++            inside=[j for j in range(4) if mask&(1<<j)];outside=[j for j in range(4) if not mask&(1<<j)]
++            if len(inside)==1:edges=[(inside[0],o) for o in outside];faces=[(0,1,2)]
++            elif len(inside)==3:edges=[(outside[0],o) for o in inside];faces=[(0,1,2)]
++            else:
++                a,b=inside;c,d=outside;edges=[(a,c),(a,d),(b,c),(b,d)];faces=[(0,1,2),(1,3,2)]
++            ep=[];en=[]
++            for a,b in edges:
++                aa=tet[a];bb=tet[b];fa=cv[ids,aa];fb=cv[ids,bb];t=fa/(fa-fb)
++                ep.append(cp[ids,aa]+t[:,None]*(cp[ids,bb]-cp[ids,aa]));en.append(cg[ids,aa]+t[:,None]*(cg[ids,bb]-cg[ids,aa]))
++            ep=np.stack(ep,1);en=np.stack(en,1)
++            for face in faces:
++                q=ep[:,face,:].copy();nn=en[:,face,:].copy();fc=np.cross(q[:,1]-q[:,0],q[:,2]-q[:,0]);flip=np.sum(fc*nn.mean(1),1)<0
++                q[flip]=q[flip][:,[0,2,1]];nn[flip]=nn[flip][:,[0,2,1]]
++                good=np.linalg.norm(fc,axis=1)>1e-10
++                triangles.append(q[good]);normals.append(nn[good])
++    pos=np.concatenate(triangles).reshape(-1,3);nor=np.concatenate(normals).reshape(-1,3);length=np.linalg.norm(nor,axis=1);nor/=np.maximum(length[:,None],1e-12)
++    return np.column_stack((pos,nor)).astype('f4'),np.arange(len(pos),dtype='u4')
++
++def e(x,y,z,rx,ry,rz,a=0):return (x,y,z,rx,ry,rz,a)
++
++def bone_volumes(f):
++    # Each list follows that bone's particular landmarks and articular surfaces.
++    if f=='mandible':
++        p=[e(0,-20,7,17,6,5),e(-18,-14,3,7,9,5,-.3),e(18,-14,3,7,9,5,.3),e(-24,4,0,4,18,4),e(24,4,0,4,18,4),e(-24,22,0,6,4,5),e(24,22,0,6,4,5),e(-17,9,1,3,10,3,-.4),e(17,9,1,3,10,3,.4)];n=[]
++    elif f=='hyoid':p=[e(0,-7,6,10,4,5),e(-13,-2,2,12,2.5,3,-.55),e(13,-2,2,12,2.5,3,.55),e(-22,7,-2,8,1.8,2,-.65),e(22,7,-2,8,1.8,2,.65)];n=[]
++    elif f=='clavicle':p=[e(-21,0,0,10,3.4,3,.3),e(-7,5,1,11,2.9,3,.1),e(9,0,0,12,2.7,3,-.4),e(23,-5,-1,10,3.3,3),e(-29,-4,0,4,4,4),e(29,-3,0,4,4,4)];n=[]
++    elif f=='scapula':p=[e(-10,5,0,18,18,4),e(-7,-12,0,10,15,3),e(11,12,0,13,8,4),e(-8,10,4,20,2.5,3),e(21,10,1,5,8,5),e(15,22,5,8,3,4)];n=[e(-8,-1,5,15,17,3.5),e(-13,19,4,13,7,2.5),e(25,9,2,4,6,4)]
++    elif f=='sternum':p=[e(0,21,0,13,9,4),e(0,0,0,7,21,4),e(0,-24,0,3,8,2)];n=[e(-11,8,0,5,4,8),e(11,8,0,5,4,8)]
++    elif f=='rib':
++        pts=[(26,13),(20,23),(4,27),(-15,19),(-24,4),(-22,-12),(-11,-23),(5,-26)];p=[e(x,y,0,4.5,3,3) for x,y in pts]
++        for a,b in zip(pts,pts[1:]):
++            x,y=(np.array(a)+b)*.5;d=np.array(b)-a;p.append(e(x,y,0,np.linalg.norm(d)*.6,2.5,2.5,math.atan2(d[1],d[0])))
++        n=[]
++    elif f=='humerus':p=[e(0,0,0,3.6,23,4),e(-5,24,0,8,7,7),e(6,20,0,4.7,6,5),e(-5,-25,0,5,4,5),e(4,-25,0,6,4,6)];n=[e(0,-17,5,3,4,4)]
++    elif f=='radius':p=[e(0,3,0,2.8,21,3),e(-3,-21,0,6,8,5),e(0,24,0,5,3,5),e(-8,-27,0,2,5,2)];n=[e(0,26,0,3.5,2,3.5)]
++    elif f=='ulna':p=[e(-2,-3,0,3,25,3),e(-5,24,0,6,9,5),e(1,16,0,4,6,4),e(0,-28,0,2.4,3,2.4)];n=[e(2,25,2,5,5,6)]
++    elif f=='sacrum':p=[e(0,11,0,19,16,6),e(0,-7,2,12,16,5),e(0,-22,4,6,9,4),e(-20,20,0,7,9,5),e(20,20,0,7,9,5)];n=[e(q*(13-j*2),16-j*10,0,2.5,3,12) for q in [-1,1] for j in range(4)]+[e(0,4,8,14,24,3)]
++    elif f=='coccyx':p=[e(0,19,0,10,7,5),e(0,5,2,7,8,4),e(0,-8,4,4.5,7,3),e(0,-19,6,2.7,6,2),e(-7,26,0,2.3,6,2),e(7,26,0,2.3,6,2)];n=[]
++    elif f=='femur':p=[e(1,0,0,4,25,4.5,.05),e(-7,22,0,10,4.5,4,.45),e(-14,27,0,7,7,7),e(6,22,0,5,7,5),e(-4,-26,0,6,5,6),e(7,-26,0,6,5,6)];n=[e(1,-25,5,2.8,5,3)]
++    elif f=='patella':p=[e(0,8,0,17,18,7),e(0,-11,0,8,14,5)];n=[e(-8,8,-7,8,16,2),e(8,8,-7,8,16,2)]
++    elif f=='tibia':p=[e(0,0,0,4.5,24,4),e(0,24,0,11,6,6),e(1,15,4,4,5,3),e(1,-24,0,6,5,5),e(-5,-28,0,2.8,5,3)];n=[e(0,28,0,3,2,9)]
++    elif f=='fibula':p=[e(-1,0,0,1.8,27,2),e(-1,26,0,3.5,5,3),e(-3,-27,0,3,7,3)];n=[]
++    elif f=='talus':p=[e(0,4,0,14,10,12),e(14,-1,2,12,6,8,-.5),e(24,-9,4,8,7,8),e(-14,0,0,5,7,7)];n=[e(0,16,0,10,6,15),e(9,0,10,5,5,3)]
++    elif f=='calcaneus':p=[e(-14,-4,0,15,14,10),e(4,1,0,18,10,9),e(12,13,0,10,6,8),e(7,0,10,11,4,4)];n=[e(-4,11,6,8,7,6),e(5,-13,1,12,5,14)]
++    elif f=='navicular':p=[e(0,-4,0,21,8,9),e(-21,-2,1,6,7,6)];n=[e(1,7,1,16,8,11)]
++    elif f=='cuboid':p=[e(0,0,0,20,18,12),e(-9,9,0,11,9,9)];n=[e(0,-8,12,21,3,4,.1),e(22,8,0,7,15,15)]
++    elif f=='scaphoid':p=[e(-16,-6,0,10,8,7,.4),e(-5,5,0,10,5,6,.7),e(9,11,0,12,8,8),e(-15,-11,5,4,4,4)];n=[e(0,-6,4,10,7,5)]
++    elif f=='lunate':p=[e(0,0,0,20,23,10)];n=[e(10,1,0,19,16,17),e(-20,24,0,10,6,14),e(-20,-24,0,10,6,14)]
++    elif f=='triquetrum':p=[e(-3,0,0,17,18,10),e(8,-8,0,14,9,9)];n=[e(17,18,0,17,10,14),e(-18,-16,0,10,7,14),e(-5,-2,12,8,9,3)]
++    elif f=='pisiform':p=[e(0,0,0,11,15,10)];n=[e(0,1,-10,8,12,3)]
++    elif f=='trapezium':p=[e(0,0,0,18,19,11),e(-13,-9,4,5,6,5)];n=[e(0,20,0,22,7,12),e(0,17,8,12,7,8),e(-7,-9,12,13,3,4)]
++    elif f=='trapezoid':p=[e(0,0,0,17,17,10),e(7,-10,0,12,8,9)];n=[e(-20,16,0,12,12,14),e(18,19,0,8,10,14),e(0,-19,6,16,5,6)]
++    elif f=='capitate':p=[e(0,16,0,12,13,11),e(0,-1,0,7,15,7),e(0,-19,0,14,9,10)];n=[e(13,0,7,9,10,6),e(-13,0,7,9,10,6)]
++    elif f=='hamate':p=[e(0,-1,0,18,19,10),e(5,3,10,4,10,5),e(11,12,15,6,4,5)];n=[e(17,22,0,13,10,15),e(-21,21,0,12,10,15),e(14,7,19,5,5,5)]
++    elif f=='atlas':p=[e(0,0,0,26,4.5,19),e(-18,2,0,7,6,9),e(18,2,0,7,6,9),e(-28,0,0,6,3,4),e(28,0,0,6,3,4)];n=[e(0,0,0,16,15,11)]
++    elif f=='axis':p=[e(0,-10,0,21,4,16),e(0,-8,10,11,8,8),e(0,9,7,5,15,5),e(0,-10,-20,3,4,11),e(-13,-4,3,6,4,7),e(13,-4,3,6,4,7)];n=[e(0,-10,-3,11,14,7)]
++    elif f=='sphenoid':p=[e(0,3,0,9,10,7),e(-17,14,0,14,10,4,-.3),e(17,14,0,14,10,4,.3),e(-11,-15,0,4,15,3),e(11,-15,0,4,15,3)];n=[e(-15,2,0,2,3,12),e(15,2,0,2,3,12),e(-8,17,4,8,5,2),e(8,17,4,8,5,2)]
++    elif f=='ethmoid':
++        p=[e(0,4,0,2.7,29,3),e(-11,-2,0,7,15,7),e(11,-2,0,7,15,7),e(0,11,0,21,2.8,9)]
++        n=[e(q*(8+j*5),11,0,1.5,8,1.8) for q in [-1,1] for j in range(3)]+[e(q*13,-6,5,4,9,6) for q in [-1,1]]
++    else:raise KeyError(f)
++    return p,n
++
++def bone(spec,color):
++    f=B.RECIPES[spec.key][1];p,n=bone_volumes(f);s=B.S(color);s.add(implicit_mesh(p,n),color)
++    # Retain only anatomically placed cartilage surfaces, never flat body plates.
++    i=[r[0] for r in B.BONES].index(spec.key);cart=B.rgb(B.BONE_PALETTES[i][2])
++    for part in B.geometry(spec,color):
++        if tuple(part[1])==cart:s.parts.append(part)
++    poses={'mandible':(.18,.3,0),'hyoid':(.55,.1,-.15),'clavicle':(.2,.2,-.2),'scapula':(.18,.34,-.1),'sternum':(.1,.2,-.16),'rib':(.2,.3,-.35),'humerus':(.1,.2,-.52),'radius':(.42,.15,.45),'ulna':(.1,.35,-.16),'sacrum':(.30,.25,.06),'coccyx':(.05,.65,-.2),'femur':(.1,-.25,.18),'patella':(.12,.72,.2),'tibia':(.14,.35,-.15),'fibula':(.1,.4,-.43),'talus':(.4,.4,-.12),'calcaneus':(.12,-.25,.1),'navicular':(-.15,.4,.2),'cuboid':(.2,.65,-.3),'scaphoid':(.15,.4,.45),'lunate':(.1,.3,-.1),'triquetrum':(.15,.65,.45),'pisiform':(.1,.3,-.35),'trapezium':(.35,.4,.2),'trapezoid':(.2,-.4,-.25),'capitate':(.1,.5,.25),'hamate':(.2,-.4,-.22),'atlas':(.65,.1,.15),'axis':(.35,.3,-.1),'sphenoid':(.15,.25,-.1),'ethmoid':(.3,.4,.1)}
++    for axis,a in enumerate(poses[f]):
++        c=math.cos(a);sn=math.sin(a);mat=np.eye(3);u=(axis+1)%3;vv=(axis+2)%3;mat[u,u]=c;mat[vv,vv]=c;mat[u,vv]=-sn;mat[vv,u]=sn
++        for (vertices,ix),t,m,r in s.parts:
++            vertices[:,:3]=vertices[:,:3]@mat.T;vertices[:,3:]=vertices[:,3:]@mat.T
++    return s.parts
++
++# Each molecule gets an authored representation, not a key-based colour hash.
++MOLECULE_STYLES=[
++('space',(15,-25,12)),('space',(0,30,64)),('hybrid',(0,-22,-28)),('space',(30,20,-15)),
++('sticks',(20,36,40)),('wire',(30,-15,-15)),('functional',(14,35,75)),('space',(30,12,20)),
++('hybrid',(-20,30,-35)),('sticks',(15,-35,55)),('heavy_surface',(30,-15,25)),('hybrid',(25,30,-25)),
++('functional',(-20,25,70)),('ring_surface',(28,12,-20)),('wire',(22,-35,-45)),('hybrid',(-22,35,15)),
++('functional',(35,-10,55)),('ring_surface',(15,25,-55)),('space',(-28,35,22)),('space',(25,-15,-35)),
++('heavy_surface',(32,18,55)),('ring_surface',(-22,20,8)),('sticks',(25,-35,-36)),('space',(30,20,48)),
++('hybrid',(-20,40,68)),('functional',(24,-30,35)),('heavy_surface',(30,10,-35)),('space',(-24,26,42)),
++('hybrid',(25,-28,-25)),('wire',(30,32,55)),('ring_surface',(25,-12,30))]
++
++def molecule(spec,color):
++    i=[r[0] for r in B.MOLECULES].index(spec.key);mode,angles=MOLECULE_STYLES[i];cid=str(B.RECIPES[spec.key][1]);d=B.MOLECULE_DATA[cid];xyz=np.array(d['xyz'],float);xyz-=xyz.mean(0)
++    _,_,rot=np.linalg.svd(xyz,full_matrices=True)
++    if np.linalg.det(rot)<0:rot[-1]*=-1
++    xyz=xyz@rot.T
++    for axis,degrees in enumerate(angles):
++        a=math.radians(degrees);c=math.cos(a);s=math.sin(a);mat=np.eye(3);u=(axis+1)%3;v=(axis+2)%3;mat[u,u]=c;mat[v,v]=c;mat[u,v]=-s;mat[v,u]=s;xyz=xyz@mat.T
++    s=B.S(color)
++    preview_scale=62/(max(np.ptp(xyz*5,axis=0))+14)
++    for j,(p,el) in enumerate(zip(xyz,d['elements'])):
++        col=B.rgb(_READABLE_ATOM_COLORS.get(el,'#A276A8'));r=B.ATOM_RADII.get(el,.5)
++        if mode=='space':r*=2.5
++        elif mode=='heavy_surface':r*=2.25 if el!=1 else .7
++        elif mode=='sticks':r*=.48
++        elif mode=='wire':r*=.30 if el in (1,6) else 1.4
++        elif mode=='functional':r*=1.65 if el not in (1,6) else .4
++        elif mode=='ring_surface':r*=2 if el==6 and p[0]<0 else .7
++        else:r*=1.75 if p[0]<0 else .6
++        r=max(r,(.72 if el==1 else 1.05)/(5*preview_scale))
++        s.ell(tuple(p*5),(r*5,r*5,r*5),col)
++    for a,b,order in d['bonds']:
++        aa=xyz[a]*5;bb=xyz[b]*5;mid=(aa+bb)*.5;axis=bb-aa;basis=np.eye(3)[np.argmin(np.abs(axis))];side=np.cross(axis,basis);side/=np.linalg.norm(side)
++        radius=.62/preview_scale
++        separation=.95/preview_scale
++        for off in ([0] if order==1 else [-separation,separation]):
++            z=side*off
++            s.rod([tuple(aa+z),tuple(mid+z)],radius,B.rgb(_READABLE_ATOM_COLORS.get(d['elements'][a],'#A276A8')))
++            s.rod([tuple(mid+z),tuple(bb+z)],radius,B.rgb(_READABLE_ATOM_COLORS.get(d['elements'][b],'#A276A8')))
++    return s.parts
++
++ROCK_SHAPES=[
++    # Each body is a different fractured volume, not a universal flat plaque.
++    [(0,0,0,29,27,16,0,4)],[(0,1,0,24,30,15,.18,3)],[(0,0,0,25,29,18,-.25,4)],
++    [(0,0,0,28,24,19,0,2)],[(0,0,0,30,24,13,.25,4)],[(0,0,0,22,30,17,-.15,4)],
++    [(0,0,0,29,27,19,0,3)],[(0,0,0,30,22,13,-.35,2.8)],[(0,0,0,22,30,12,.1,3)],
++    [(0,0,0,27,25,19,-.2,2.7)],[(0,0,0,30,24,14,-.25,3)],[(0,0,0,25,29,10,.35,3)],
++    [(0,0,0,30,25,7,.1,2.8)],[(0,0,0,27,29,5,-.1,4),(-3,-2,-5,25,26,5,0,4)],
++    [(0,0,0,24,30,17,-.1,3)],[(0,0,0,28,24,20,.3,2.5)],[(0,0,0,21,31,14,.35,4)],
++    [(0,0,0,28,26,18,-.2,2.5)],[(0,0,0,30,24,15,0,2.8)],[(0,0,0,26,28,16,.3,4)],
++    [(0,0,0,30,25,17,0,3)],[(0,0,0,30,22,10,-.32,4)],[(0,0,0,27,27,21,0,2.3)],
++    [(0,0,0,29,24,16,.25,3)],[(0,0,0,24,29,15,-.15,3)],[(0,0,0,25,28,20,0,2)],
++    [(0,0,0,28,25,17,.25,3)],[(0,0,0,22,30,17,-.2,4)],[(0,0,0,30,23,15,-.25,2.7)],
++    [(0,0,0,23,29,18,.15,3)],[(0,0,0,29,25,18,0,2.7)],
++]
++ROCK_CUTS=[
++    [(1,.6,0,35),(-1,-.3,0,30)],[(1,-.5,0,28),(-1,.9,0,34)],[(1,.5,.2,30),(-.4,1,0,30)],
++    [(-1,.5,0,30),(1,.9,0,34)],[(.4,1,0,29),(-1,-.6,0,32)],[(1,.4,0,25),(-.6,1,0,29)],
++    [(1,.9,0,35),(-1,-.3,0,28)],[(1,-.5,0,31),(-.3,1,0,24)],[(1,.7,0,27),(-1,.3,0,24),(.1,-1,0,28)],
++    [(-1,.3,0,27),(1,.7,0,31)],[(1,-.7,0,34),(-.5,1,0,29)],[(1,.7,0,29),(-1,.2,0,24)],
++    [(1,-.5,0,30),(-1,.4,0,31)],[(1,.2,0,26),(-.6,1,0,27)],[(1,.5,0,28),(-1,.8,0,31)],
++    [(1,.4,0,32),(-1,-.6,0,31)],[(1,.6,0,28),(-1,.2,0,22)],[(1,-.7,0,32),(-1,.5,0,31)],
++    [(1,.9,0,34),(-1,.2,0,31)],[(1,.6,0,30),(-1,.7,0,31)],[(1,-.5,0,32),(-1,-.7,0,34)],
++    [(1,.6,0,31),(-1,-.4,0,33)],[(1,.5,0,32),(-1,.7,0,32)],[(1,.7,0,32),(-1,.3,0,30)],
++    [(1,-.3,0,25),(-1,.8,0,30)],[(1,.3,0,29),(-1,-.4,0,28)],[(1,.7,0,32),(-1,-.5,0,31)],
++    [(1,.3,0,23),(-1,.7,0,28)],[(1,.5,0,33),(-1,.7,0,30)],[(1,.6,0,28),(-1,.2,0,24)],
++    [(1,.8,0,34),(-1,.5,0,32)],
++]
++
++def rock(spec,color):
++    i=[r[0] for r in B.ROCKS].index(spec.key);f=B.RECIPES[spec.key][1];a,b,c=map(B.rgb,B.ROCK_COLORS[i]);s=B.S(color)
++    pos=ROCK_SHAPES[i];planes=ROCK_CUTS[i]+[(0,0,1,9)];holes=[]
++    if f=='pumice':
++        for j in range(31):
++            aa=j*2.399;r=4+j%6*3.5;holes.append(e(r*math.cos(aa),r*math.sin(aa),10,1.1+j%3*.55,2+j%4*.3,4.3))
++    elif f=='obsidian':holes=[e(-11,-5,14,27,29,9)]
++    elif f=='chert':holes=[e(8,4,17,25,28,10)]
++    elif f=='coquina':
++        for j in range(17):
++            aa=j*2.399;r=4+j%5*4;holes.append(e(r*math.cos(aa),r*.8*math.sin(aa),10,1.5,1.8,4))
++    elif f=='diatomite':holes=[e(-9,5,10,8,16,6),e(12,-10,10,6,9,5)]
++    mesh=implicit_mesh(pos,holes,resolution=36,planes=planes)
++    matrix=a if f not in ('diorite','gabbro','amphibolite','hornfels','eclogite','greywacke') else b if f!='eclogite' else a
++    if f in ('marble','quartzite','anorthosite','diatomite','coquina'):matrix=c
++    s.add(mesh,matrix,metal=.10 if f in ('obsidian','coal','schist','phyllite') else 0,rough=.28 if f=='obsidian' else .63)
++    def valid(x,y):
++        p=pos[0];ang=p[6];dx=(x-p[0])*math.cos(ang)+(y-p[1])*math.sin(ang);dy=-(x-p[0])*math.sin(ang)+(y-p[1])*math.cos(ang)
++        return abs(dx/p[3])**p[7]+abs(dy/p[4])**p[7]<.76 and all(nx*x+ny*y<d-2 for nx,ny,nz,d in planes if nz==0)
++    def centres(n=35):
++        for j in range(n):
++            aa=j*2.399963;r=4+21*math.sqrt((j+.5)/n);x=r*math.cos(aa);y=r*math.sin(aa)
++            if valid(x,y):yield j,x,y
++    def crystal(x,y,rx,ry,col,angle=0,thickness=2):
++        # Every visible inclusion overlaps the matrix front at z=9.
++        s.ell((x,y,8.5),(rx,ry,thickness),col,angle=angle)
++    if f in ('granite','diorite','gabbro','syenite','anorthosite','aplite','arkose','greywacke','hornfels','amphibolite'):
++        n={'granite':43,'diorite':89,'gabbro':31,'syenite':29,'anorthosite':23,'aplite':140,'arkose':98,'greywacke':110,'hornfels':135,'amphibolite':63}[f]
++        for j,x,y in centres(n):
++            if f=='granite':rx,ry=2.2+j%3*.65,2+j%4*.5
++            elif f=='diorite':rx,ry=.7,1.6+j%2*.5
++            elif f=='gabbro':rx,ry=1.7,4.2
++            elif f=='syenite':rx,ry=2.1,4
++            elif f=='anorthosite':rx,ry=3.6,5.3
++            elif f=='amphibolite':rx,ry=.75,3.8
++            else:rx,ry=.45+j%3*.17,.6+j%2*.2
++            col=c if j%3 else b if f not in ('amphibolite','gabbro') else a
++            crystal(x,y,rx,ry,col,.3+(j%4)*.35,2 if rx>1 else 1)
++            if f=='anorthosite':
++                for q in [-1,0,1]:s.rod([(x-2+q,y-3,10.4),(x+q,y+3,10.4)],.25,b)
++    elif f in ('peridotite','eclogite','conglomerate','bauxite'):
++        for j,x,y in centres(31 if f!='conglomerate' else 17):
++            rr=2.4+j%3*.6 if f!='conglomerate' else 3.7+j%3
++            col=c if j%5==0 else a if f=='conglomerate' else b if f=='eclogite' else a
++            if f=='eclogite':rr=2.2+j%3*.7
++            crystal(x,y,rr,rr*(1 if f!='conglomerate' else .76),col,j*.7,2.6)
++            if f=='bauxite' and j%4==0:
++                B.H.loop(s,(x,y,11),rr*.65,rr*.65,.25,c);crystal(x,y,rr*.3,rr*.3,b,0,.9)
++    elif f=='pegmatite':
++        for x,y,rx,ry,col in [(-12,7,9,13,a),(10,16,9,7,c),(13,-9,10,12,a),(-13,-15,8,7,c)]:crystal(x,y,rx,ry,col,.1,4)
++        s.rod([(-4,-22,11),(-2,20,11)],2.8,b)
++        for y in [-6,0,6,12]:s.rod([(-21,y,12),(-7,y+2,12)],.35,c)
++    elif f=='obsidian':
++        for j in range(5):B.H.loop(s,(-11,-5,7),12+j*3,13+j*3,.25,b if j%2 else c,start=-.45,end=1.65)
++        s.rod([(-15,23,8),(-1,27,6),(16,19,8)],.7,c)
++    elif f=='pumice':
++        for j,x,y in centres(42):
++            if j%4==0:s.ell((x,y,8),(1.2,1.8,.8),b)
++    elif f in ('gneiss','phyllite','migmatite','mylonite'):
++        n=7 if f=='gneiss' else 15 if f=='phyllite' else 4 if f=='migmatite' else 12
++        for j in range(n):
++            yy=-21+j*42/max(1,n-1);amp=1.5 if f=='phyllite' else 5 if f=='migmatite' else 2.8
++            pts=[]
++            for x in np.linspace(-26,26,90):
++                y=yy+amp*math.sin(x*.14+j*.7)+(x*.19 if f=='mylonite' else 0)
++                if valid(x,y):pts.append((x,y,9.2))
++            if len(pts)>3:s.rod(pts,1 if f=='gneiss' else 1.45 if f=='migmatite' else .35,c if j%3 else b)
++        if f=='mylonite':
++            for x,y in [(-14,4),(9,-8),(6,15)]:
++                crystal(x,y,5,2,a,-.2,2.1);s.rod([(x-10,y-3,10),(x,y-3,10),(x+11,y+3,10)],.55,c)
++        if f=='phyllite':
++            # A connected curled edge with a silky cleavage sheen.
++            for j in range(3):s.rod([(20,-22,8),(24,-4,9+j),(22,17,11+j*2)],.8,c)
++    elif f=='schist':
++        for j,x,y in centres(42):
++            s.fin([(x-3,y-2,9),(x-2,y+3,9),(x+3,y+2,9),(x+2,y-3,9)],.6,c if j%3 else a)
++    elif f=='slate':
++        for j in range(3):
++            z=9+j*.7;s.rod([(-22+j*2,-23+j*2,z),(17,-24+j*2,z),(24,14+j*2,z)],.6,c)
++        s.rod([(-12,-18,9),(-8,0,9),(8,19,9)],.5,b)
++    elif f=='quartzite':
++        for j,x,y in centres(67):crystal(x,y,1.1,1.1,a if j%3 else b,0,.9)
++        s.rod([(-20,17,10),(-9,1,10),(4,-7,10),(16,-22,10)],1,c)
++    elif f=='marble':
++        for pts in [[(-24,-6,10),(-11,-3,10),(0,4,10),(10,2,10),(25,13,10)],[(-10,-2,10),(-14,18,10)],[(8,2,10),(13,-16,10)], [(-21,-18,10),(-8,-15,10),(9,-23,10)]]:s.rod(pts,.55,b)
++        for j,x,y in centres(71):crystal(x,y,.45,.45,a,0,.5)
++    elif f=='serpentinite':
++        for pts in [[(-27,-9,10),(-15,-3,10),(-6,8,10),(6,4,10),(26,16,10)],[(-6,8,10),(-12,22,10)],[(6,4,10),(12,-10,10),(23,-17,10)]]:s.rod(pts,.8,c)
++        for j,x,y in centres(14):crystal(x,y,1.7,1.2,b,0,1)
++    elif f=='chert':
++        # A pale cortex surrounds the dark conchoidal interior of this nodule.
++        s.rod([(-17,-21,9),(-24,-7,9),(-22,12,8),(-9,25,7),(10,24,7),(22,10,8)],1.1,c)
++        for j in range(4):B.H.loop(s,(8,4,7),10+j*3,13+j*3,.25,b,start=2,end=4.7)
++    elif f=='tillite':
++        crystal(-4,6,11,14,c,.3,3)
++        for j in range(4):s.rod([(-10+j*3,17,12),(-3+j*3,-4,12)],.4,a)
++        for j,x,y in centres(55):
++            if (x+4)**2+(y-6)**2>200:crystal(x,y,.7+j%2*.5,1.2,a if j%3 else c,0,1)
++    elif f=='coal':
++        for j in range(7):s.rod([(-17,-22+j*7,9),(-2,-20+j*7,9),(17,-21+j*7,9)],.5,b)
++        s.rod([(-18,-24,10),(-6,-7,10),(-7,7,10),(13,24,10)],.6,c)
++    elif f=='coquina':
++        for j,x,y in centres(24):
++            for q in range(3):B.H.loop(s,(x,y,9.5),2.6+q*.6,2+q*.5,.4,c if j%2 else a,start=.15,end=4.8)
++    elif f=='diatomite':
++        # Two sectioned elongated frustules are embedded in porous pale matrix.
++        for x,y,rx,ry in [(-9,5,7,15),(12,-10,5,8)]:
++            B.H.loop(s,(x,y,9.2),rx,ry,.65,a)
++            for j in range(9):
++                yy=y-ry*.8+j*ry*.2;s.rod([(x-rx*.7,yy,9.5),(x+rx*.7,yy,9.5)],.3,a)
++        for j,x,y in centres(37):crystal(x,y,.5,.7,b,0,.6)
++    else:raise KeyError(f)
++    return s.parts
++
++def geometry(spec,color,base_parts=None):
++    if spec.key not in COLORS:return base_parts
++    family,f=B.RECIPES[spec.key]
++    if family=='bones':parts=bone(spec,color)
++    elif family=='molecules':parts=molecule(spec,color)
++    elif family=='rocks':parts=rock(spec,color)
++    else:return B.geometry(spec,color) if base_parts is None else base_parts
++    return B.finish(parts)
++
++ORGANS_REBUILT={'brain','lung','liver','kidney','stomach','pancreas','spleen','gallbladder','smallintestine','colon','diaphragm','thyroid','thymus','adrenal','salivary','tonsil','lymphnode'}
++
++def curve(points,subdivisions=12):
++    pp=np.array(points,float);out=[]
++    for i in range(len(pp)-1):
++        p0=pp[max(0,i-1)];p1=pp[i];p2=pp[i+1];p3=pp[min(len(pp)-1,i+2)]
++        for t in np.linspace(0,1,subdivisions,endpoint=False):out.append(tuple(.5*(2*p1+(-p0+p2)*t+(2*p0-5*p1+4*p2-p3)*t*t+(-p0+3*p1-3*p2+p3)*t*t*t)))
++    out.append(tuple(pp[-1]));return out
++
++def organ_rebuild(spec,color):
++    f=B.RECIPES[spec.key][1];s=B.S(color);p=[];n=[];planes=[]
++    if f=='brain':
++        p=[e(-9,4,0,13,22,14),e(9,4,0,13,22,14),e(-12,-10,1,10,12,12),e(12,-10,1,10,12,12),e(0,-17,-7,8,7,7),e(-7,-22,-7,7,6,6),e(7,-22,-7,7,6,6),e(0,-29,-7,3,7,3)]
++        n=[e(0,5,9,1,26,11)]
++        paths=[[(5,23),(7,14),(4,6),(8,-4),(5,-13)],[(13,21),(17,14),(12,8),(17,0),(14,-11)],[(20,10),(17,6),(21,-2),(18,-10)],[(3,15),(11,17),(17,13)],[(3,0),(12,3),(19,-1)],[(4,-13),(11,-10),(17,-15)]]
++        for q in [-1,1]:
++            for path in paths:
++                for x,y,_ in curve([(q*x,y,0) for x,y in path],6):
++                    z=14*math.sqrt(max(.09,1-((x-q*9)/13)**2-((y-4)/23)**2));n.append(e(x,y,z+.8,1.6,1.6,2.1))
++    elif f=='lung':
++        p=[e(-13,0,0,12,24,10),e(-11,18,0,8,11,8),e(13,0,0,12,24,10),e(11,18,0,8,11,8)]
++        n=[e(-3,-8,4,9,13,13),e(-14,-1,10,17,1.2,4,-.48),e(14,-4,10,17,1.2,4,.4),e(17,6,10,11,1.1,4,-.15)]
++    elif f=='liver':
++        p=[e(-10,-1,0,20,18,11),e(14,7,0,16,12,9),e(-19,7,0,10,11,9)]
++        n=[e(6,-14,0,11,8,15),e(0,8,11,1.1,18,4,.13)]
++    elif f=='kidney':
++        p=[e(-5,0,0,18,26,12),e(-1,18,0,12,11,10),e(-1,-19,0,12,10,10)]
++        n=[e(16,1,0,13,14,17),e(-5,0,15,13,19,6)]
++    elif f=='stomach':
++        p=[e(-7,-4,0,15,23,11),e(-15,13,0,9,10,10),e(12,-14,0,14,7,6),e(-9,26,0,3,10,3),e(26,-11,0,7,3,3)]
++        n=[e(14,12,0,15,19,17)]
++    elif f=='pancreas':
++        p=[e(-23,-1,0,9,12,6),e(-11,3,0,12,7,6),e(4,6,0,12,5,5),e(20,6,0,10,4,4)]
++        p +=[e(-26+j*4,3+3*math.sin(j*.4),4,3.5,3.7,3) for j in range(13)]
++        n=[e(-30,5,0,5,8,10)]
++    elif f=='spleen':p=[e(0,0,0,16,27,11,-.3)];n=[e(-13,11,1,4,3,15),e(-15,2,1,4,2,15),e(-6,1,11,3,15,4)]
++    elif f=='gallbladder':
++        p=[e(0,-7,0,11,19,9),e(0,7,0,6,10,5),e(2,17,0,3,9,3),e(7,23,0,7,2.3,2,.5),e(7,29,0,2,7,2,-.3)];n=[]
++    elif f=='smallintestine':
++        pts=[(-23,19,-1),(-10,23,1),(4,14,3),(19,19,0),(23,8,2),(6,4,6),(-15,13,1),(-24,3,0),(-7,-2,4),(11,-3,6),(19,-13,1),(6,-17,0),(-10,-10,6),(-22,-12,0),(-17,-24,2),(-1,-21,6),(10,-26,0),(22,-22,0)]
++        path=curve(pts,16);s.rod(path,2.9,color)
++        for j in range(0,len(path),17):
++            x,y,z=path[j];s.rod([(x,y,z-2),(-1,-25,-5)],.35,B.GOLD)
++        for pp in [path[0],path[-1]]:s.ell(pp,(2.9,2.9,2.9),color)
++        return s.parts
++    elif f=='colon':
++        path=curve([(-21,-23,0),(-24,-6,0),(-21,19,0),(-9,25,0),(3,22,0),(20,25,0),(24,10,0),(22,-8,0),(12,-20,0),(1,-18,0),(-3,-29,0)],10)
++        for j in range(0,len(path),2):
++            x,y,z=path[j];r=4.4+.65*math.cos(j*.75);p.append(e(x,y,z,r,r,4.7))
++    elif f=='diaphragm':
++        p=[e(-11,1,0,18,9,20),e(11,3,0,18,11,20)];n=[e(-11,-3,0,17,10,19),e(11,-1,0,17,12,19),e(-2,9,-2,2.2,18,3),e(7,10,3,2,18,2.5)]
++    elif f=='thyroid':
++        p=[e(-11,4,0,8,21,7,-.15),e(-9,-10,0,9,10,7),e(12,0,0,7,18,7),e(11,16,0,5,7,6),e(0,-5,0,9,4,5)];n=[e(-19,10,6,3,7,4),e(18,-6,6,3,8,4)]
++    elif f=='thymus':
++        p=[e(-8,4,0,8,24,5,-.1),e(8,-3,0,10,20,5,.15),e(-6,23,0,5,7,4),e(9,13,0,6,9,4)];n=[e(-15,4,3,3,6,4),e(16,-7,3,4,7,4)]
++    elif f=='adrenal':
++        p=[e(0,-2,0,17,16,8),e(-5,16,0,6,12,5),e(17,-9,0,9,6,5)];n=[e(19,13,0,15,12,14),e(-18,-14,0,11,6,12)];planes=[(0,0,1,6)]
++    elif f=='salivary':
++        p=[e(-8,1,0,15,20,8),e(-17,7,0,8,10,7),e(-5,-17,0,9,8,6),e(1,7,0,8,10,7)]
++        p +=[e(-18+j%4*7,-12+j//4*8,3,4.5,5,4) for j in range(16)];n=[e(8,-1,0,9,9,13)]
++    elif f=='tonsil':
++        p=[e(0,0,0,16,25,11)];n=[e(x,y,11,2.5,3.3,4) for x,y in [(-4,16),(6,11),(-7,4),(4,-4),(-5,-13),(3,-20)]]
++    elif f=='lymphnode':p=[e(0,0,0,23,15,10)];n=[e(20,-4,0,10,7,15),e(0,0,14,19,11,6)]
++    else:raise KeyError(f)
++    s.add(implicit_mesh(p,n,resolution=38,planes=planes),color)
++    if f=='brain':
++        for q in [-1,1]:
++            for j in range(5):s.rod(curve([(q*2,-20+j*.7,-2),(q*7,-18+j*.6,-1),(q*12,-21+j*.6,-3)],8),.35,B.PURPLE)
++    elif f=='lung':
++        s.rod([(0,31,0),(0,10,0)],2.6,B.CREAM)
++        branches=[[(0,10,2),(-12,2,10),(-18,-13,10)],[(0,10,2),(12,2,10),(18,-13,10)],[(12,2,10),(20,8,9)],[(-12,2,10),(-20,8,9)]]
++        for branch in branches:s.rod(curve(branch,10),1.1,B.BLUE)
++        for j in range(7):B.H.loop(s,(0,13+j*2.6,0),2.8,2.8,.45,B.CART,plane='xz')
++    elif f=='liver':
++        for pts in [[(-9,-1,12),(0,3,12),(16,7,10)],[(0,3,12),(5,16,10)],[(0,3,12),(-16,12,11)]]:s.rod(curve(pts,10),1.05,B.BLUE)
++    elif f=='kidney':
++        for j in range(5):
++            a=-1.4+j*.7;x=-7+10*math.cos(a);y=14*math.sin(a);s.cone((x,y-2,8),2.8,5,B.GOLD,8,angle=-a)
++        s.rod(curve([(5,-5,5),(11,-16,3),(12,-31,1)],10),1.4,B.CREAM)
++        s.rod([(5,0,8),(25,4,7)],1.5,B.RED);s.rod([(5,-3,8),(25,-4,7)],1.5,B.BLUE)
++    elif f=='stomach':
++        for j in range(6):s.rod(curve([(-17,10-j*5,8),(-10,8-j*5,10),(-3,8-j*4,10),(5,-1-j*3,7)],12),.6,B.RED)
++    elif f=='pancreas':
++        s.rod(curve([(-27,-7,6),(-20,2,8),(-6,5,7),(12,6,6),(27,5,3)],10),.8,B.CREAM)
++        for j in range(5):s.rod([(-17+j*8,4,7),(-20+j*8,-1+(j%2)*9,6)],.4,B.PINK)
++    elif f=='spleen':
++        for pts in [[(-5,2,10),(-24,3,8)],[(-5,2,10),(-4,16,9)],[(-5,2,10),(2,-13,10)]]:s.rod(curve(pts,10),1.05,B.RED)
++    elif f=='gallbladder':s.rod(curve([(-7,-14,7),(-4,0,9),(0,10,5)],10),.4,B.GOLD)
++    elif f=='colon':
++        for a,b in [(1,3),(3,5),(5,7),(7,9)]:
++            # One longitudinal tenia follows the curvature of the sacculated gut.
++            aa=path[a*10];bb=path[min(b*10,len(path)-1)];s.rod(curve([(aa[0],aa[1],4.5),((aa[0]+bb[0])/2,(aa[1]+bb[1])/2,5),(bb[0],bb[1],4.5)],12),.45,B.CREAM)
++    elif f=='diaphragm':
++        s.ell((0,7,0),(9,1.3,8),B.CREAM);B.H.tilt(s,.65)
++    elif f=='thyroid':
++        for q in [-1,1]:
++            for j in range(4):s.rod(curve([(q*20,17-j*9,1),(q*14,12-j*8,7),(q*8,9-j*7,6)],10),.45,B.GOLD)
++        for y in [-13,-6,1,8]:B.H.loop(s,(0,y,-7),4.7,4.7,.6,B.CART,plane='xz')
++    elif f=='thymus':
++        for q in [-1,1]:
++            for j in range(6):s.rod(curve([(q*2,21-j*7,5),(q*8,18-j*7,6),(q*14,18-j*7,4)],10),.4,B.CREAM)
++    elif f=='adrenal':
++        inner=implicit_mesh([e(-1,-2,6,10,10,2.2),e(-3,11,6,3,6,2)],resolution=27);s.add(inner,B.RED)
++        s.rod([(0,-3,8),(4,-18,7),(10,-28,6)],.9,B.BLUE)
++    elif f=='salivary':
++        s.rod(curve([(-4,4,9),(6,5,9),(13,10,7),(29,10,5)],12),1.2,B.CREAM)
++        for j in range(5):s.rod(curve([(-4,4,9),(-12+j*3,-12+j*6,8),(-17+j*3,-15+j*6,6)],10),.4,B.PINK)
++    elif f=='tonsil':
++        for x,y in [(-4,16),(6,11),(-7,4),(4,-4),(-5,-13),(3,-20)]:s.ell((x,y,7.5),(1.8,2.4,.7),B.PURPLE)
++    elif f=='lymphnode':
++        for j in range(11):
++            a=.15+j*math.pi*1.6/10;s.ell((17*math.cos(a),10.5*math.sin(a),7),(2.5,2.5,1.6),B.CREAM)
++        for pts in [[(-10,0,8),(0,2,8),(12,-4,8)],[(12,-4,8),(27,-13,7)],[(-21,4,0),(-29,15,0)]]:s.rod(curve(pts,10),.8,B.GOLD if pts[0][0]>-15 else B.BLUE)
++    return s.parts
++
++_previous_geometry=geometry
++def geometry(spec,color,base_parts=None):
++    if spec.key in B.RECIPES:
++        fam,f=B.RECIPES[spec.key]
++        if fam=='organs':return B.finish(organ_rebuild(spec,color) if f in ORGANS_REBUILT else organ_more(spec,color))
++    return _previous_geometry(spec,color,base_parts)
++
++def organ_more(spec,color):
++    f=B.RECIPES[spec.key][1];s=B.S(color);p=[];n=[]
++    if f=='heart':
++        p=[e(-7,4,0,12,17,10),e(7,1,0,12,19,11),e(2,-17,0,8,12,7),e(4,-26,0,3.5,5,3),e(-11,15,-1,7,8,7),e(10,15,-1,7,7,7)];n=[e(0,13,10,15,1.3,4,-.22)]
++    elif f=='appendix':
++        path=curve([(-13,24,0),(-11,13,1),(-3,5,4),(10,3,6),(18,-5,4),(16,-17,0),(6,-25,-2)],16)
++        s.rod(path,2.8,color);s.ell(path[0],(4,5,4),color);s.ell(path[-1],(2.8,2.8,2.8),color)
++        for j in range(8,len(path),17):
++            x,y,z=path[j];s.rod([(-11,12,-2),(x,y,z-1)],.45,B.CREAM)
++        s.rod(curve([(-12,13,2),(-1,5,6),(12,-2,7),(14,-16,3)],14),.65,B.RED)
++        return s.parts
++    elif f=='esophagus':
++        p=[e(0,1,0,6,32,6),e(-2,-25,0,7,8,6)];n=[e(0,1,0,3.2,37,3.2),e(0,0,8,4.2,23,5)]
++    elif f=='trachea':
++        p=[e(0,15,0,5.8,19,5.8),e(-10,-15,0,4.5,18,4.5,-.7),e(11,-14,0,4.2,18,4.2,.7)]
++        n=[e(0,15,0,3.8,23,3.8),e(-10,-15,0,2.6,23,2.6,-.7),e(11,-14,0,2.5,23,2.5,.7)]
++    elif f=='bladder':p=[e(0,3,0,22,24,14),e(0,-14,0,12,12,9),e(0,-28,0,3,9,3)];n=[e(0,8,15,16,17,6)]
++    elif f=='pituitary':p=[e(-5,-9,0,12,12,9),e(9,-7,0,8,10,8),e(1,14,-2,2.8,19,2.8),e(0,29,-2,6,4,4)];n=[e(3,-8,9,1,10,3)]
++    elif f=='eye':
++        # Scleral cutaway, retinal lining, lens and iris share one coherent globe.
++        s.add(implicit_mesh([e(0,0,0,23,23,21)],[e(15,1,15,17,23,14)]),B.WHITE)
++        s.ell((0,0,-1),(19.8,19.8,17.7),B.RED);s.ell((0,0,16),(7.8,7.8,3.2),B.CART)
++        B.H.loop(s,(0,0,20),10.5,10.5,2.6,color);s.ell((0,0,20),(4.5,4.5,1),B.DARK)
++        s.rod(curve([(0,0,-18),(6,-3,-27),(13,-7,-33)],12),3.8,B.PINK)
++        for j in range(16):
++            a=j*math.tau/16;s.rod([(6*math.cos(a),6*math.sin(a),21),(9*math.cos(a),9*math.sin(a),21)],.3,B.GOLD)
++        B.H.tilt(s,-.12);return s.parts
++    elif f=='cochlea':
++        pts=[]
++        for a in np.linspace(0,math.pi*5.2,220):
++            r=24-a*1.1;pts.append((r*math.cos(a),r*math.sin(a),a*.92))
++        s.rod(pts,3.4,color)
++        for j in range(9):
++            x,y,z=pts[20+j*17];s.rod(curve([(x,y,z-2),(12,3,-3),(25,9,-12)],12),.4,B.BLUE)
++        s.rod([(23,0,0),(30,7,2),(29,14,3)],2.6,B.PINK);B.H.tilt(s,.35);return s.parts
++    elif f=='tongue':p=[e(0,-1,0,17,27,7),e(0,20,-1,14,12,8)];n=[e(0,-1,7,1,23,2.2)]
++    elif f=='tooth':
++        p=[e(0,13,0,16,14,12),e(-7,-6,0,5.6,20,5,-.14),e(7,-6,0,5.6,20,5,.14),e(-12,-25,0,2.4,7,2.5),e(12,-25,0,2.4,7,2.5)]
++        p +=[e(x,23,z,7,7,6) for x,z in [(-8,-6),(8,-6),(-8,6),(8,6)]]
++        n=[e(4,2,14,12,24,6)]
++    elif f=='skin':
++        # Curved cut edge, wavy epidermis and embedded adipose lobules.
++        s.add(implicit_mesh([(0,-3,0,27,11,15,0,4)],resolution=35,planes=[(0,1,0,6)]),B.RED)
++        B.H.surface(s,lambda u,v:(-26+52*u,6+1.4*math.sin(u*math.pi*4)*math.cos(v*math.pi*2),-14+28*v),43,29,color)
++        for j in range(12):s.ell((-23+j*4.2,-13+math.sin(j)*1.5,7),(2.6,4,3),B.GOLD)
++        for pts in [[(-25,-4,15),(-10,-6,15),(2,-1,15),(24,-3,15)],[(2,-1,15),(9,4,15)],[(-10,-6,15),(-13,2,15)]]:s.rod(curve(pts,12),.65,B.BLUE)
++        B.H.tilt(s,.18);return s.parts
++    elif f=='hairfollicle':
++        p=[e(-3,-16,0,6,15,5,-.2),e(-8,2,0,4.5,16,4,-.1),e(0,

@@ -1,0 +1,1320 @@
+        for sign in (-1,1):s.ell((20+sign*6,8,7),(4.3,3,1),ink);_natural_eye(s,20+sign*6,8,8,1.1,ink);s.ell((20+sign*8,15,0),(3,4,2),body)
++            s.ell((24,1,9),(6,3,4),light);s.ell((28,2,12),(2,1.3,1),ink)
++            for x in (-16,10):s.rod([(x,-10,2),(x+5,-23,6),(x+17,-22,9)],2,body)
++            pts=[(-27,-4,0),(-38,-18,0),(-25,-31,0),(-7,-26,0)];s.rod(pts,4.5,body)
++            for j in range(10):t=j/9*3;q=min(2,int(t));a=t-q;p=np.array(pts[q])*(1-a)+np.array(pts[q+1])*a;s.ell(p,(4.7,1.4,4.7),ink if j%2 else light)
++        else:
++            body=_hex_rgb('#7D8980');s.ell((-15,-11,-3),(18,23,14),body);s.ell((4,9,0),(22,14,12),cream,angle=-.1)
++            s.ell((23,1,5),(15,5,7),cream);s.ell((35,2,10),(3,2,2),ink)
++            s.rod([(-9,17,11),(8,13,12),(28,3,10)],3.0,ink);_natural_eye(s,10,14,12,1.3,ink)
++            s.rod([(-9,-13,3),(4,-23,11),(18,-20,15)],4,body)
++            for j in range(5):s.rod([(13+j*2,-19,16),(19+j*2,-28,17)],.7,cream)
++    elif k in ('toucan','hornbill','cockatoo'):
++        if k=='toucan':
++            black=_hex_rgb('#28414D');s.rod([(-24,-26,-3),(23,-20,-3)],2,wood);s.ell((-9,-4,0),(12,24,9),black);s.ell((-2,2,7),(8,17,2),_hex_rgb('#DAB64D'));s.ell((5,23,0),(13,11,8),black)
++            s.fin([(9,31,3),(35,30,3),(49,18,3),(41,11,3),(11,16,3)],5,_hex_rgb('#D7A235'))
++            s.fin([(11,16,8),(41,11,8),(46,17,8),(11,20,8)],.6,_hex_rgb('#AD4A38'));s.ell((42,20,7),(5,6,2),ink)
++            _natural_eye(s,8,26,7,1.5,_hex_rgb('#3C99A3'));s.fin([(-16,-21,0),(-22,-39,0),(-7,-38,0)],1.3,black)
++            for x in (-12,-4):_bird_foot(s,(x,-20,0),(x,-26,1),(x+6,-24,2),ink)
++        elif k=='hornbill':
++            body=_hex_rgb('#546D5E');s.ell((-14,-11,-3),(19,24,14),body);s.ell((-1,13,0),(19,16,13),body)
++            s.fin([(7,23,4),(39,20,4),(44,10,4),(35,-9,4),(24,-13,4),(31,6,4),(8,5,4)],4.5,_hex_rgb('#B79442'))
++            s.fin([(2,26,0),(9,41,0),(32,37,0),(36,23,0)],5,_hex_rgb('#C8A33E'))
++            s.rod([(7,29,6),(29,31,6)],.7,_hex_rgb('#6F6435'));_natural_eye(s,1,20,12,1.8,_hex_rgb('#BC603F'))
++            for j in range(6):s.rod([(-10,-13+j*4,11),(7,-14+j*4,13)],.6,cream)
++        else:
++            body=_hex_rgb('#C6C9AA');s.ell((-8,-13,-3),(19,22,12),body);s.ell((3,11,0),(20,18,13),body)
++            for j in range(9):s.rod([(-5+j*1.4,23,-1),(-3+j*2,40+j*.6,-1),(11+j*2,49-j*.6,-1)],1.5,_hex_rgb('#D2B53D'))
++            s.ell((19,8,6),(7,9,5),_hex_rgb('#4E5E60'));s.fin([(16,13,9),(28,9,8),(22,-3,8),(19,7,9)],2,ink);_natural_eye(s,10,18,12,1.6,ink)
++            s.rod([(-15,-21,0),(-27,-9,3),(-13,-1,12)],2.5,_hex_rgb('#8D9A8B'))
++            for j in range(3):s.rod([(-13+j,-1,13),(-5+j,2,16),(-7+j,6,16)],.7,ink)
++    elif k=='cricket':
++        body=_hex_rgb('#5F4434');s.ell((0,-6,0),(8,20,6),body);s.ell((0,18,0),(8,7,6),body)
++        for sign in (-1,1):
++            s.rod([(sign*4,23,0),(sign*18,38,0),(sign*32,31,0),(sign*35,7,0)],.5,ink)
++            s.rod([(sign*6,-5,0),(sign*24,11,1),(sign*28,-14,1),(sign*17,-32,2)],2,body)
++            s.rod([(sign*6,9,1),(sign*17,8,3),(sign*20,-2,4)],.8,body)
++            s.rod([(sign*3,-24,0),(sign*11,-37,0)],.6,cream);_natural_eye(s,sign*5,20,5,1,cream)
++        for sign in (-1,1):s.fin([(sign*1,10,5),(sign*7,5,5),(sign*4,-21,5),(0,-15,5)],.7,_hex_rgb('#8D683A'))
++    elif k=='tarantula':
++        body=_hex_rgb('#754638');s.ell((0,-14,0),(12,16,9),body);s.ell((0,7,0),(10,11,8),_hex_rgb('#3D3440'))
++        for sign in (-1,1):
++            s.rod([(sign*7,12,1),(sign*18,28,4),(sign*14,42,6)],2.3,body)
++            for j in range(3):s.rod([(sign*8,7-j*8,0),(sign*(24+j*3),6-j*9,4),(sign*(30+j),-11-j*8,6)],2.0,body)
++            s.rod([(sign*3,12,7),(sign*3,20,10),(sign*1,18,12)],1.3,_hex_rgb('#B66E3E'))
++        for j in range(80):
++            a=j*2.399;x=math.cos(a)*11;y=-8+math.sin(a)*20;s.rod([(x,y,7),(x+math.cos(a)*2,y+2,10)],.25,cream if j%5==0 else body)
++        for sign in (-1,1):s.ell((sign*3,14,8),(1,1,.5),ink)
++    elif k in ('glass_lizard','slowworm'):
++        body=_hex_rgb('#9C7A42');light=_hex_rgb('#CAB474')
++        if k=='glass_lizard':
++            s.ell((-17,-12,-3),(18,24,13),body,angle=.35);s.ell((0,10,0),(26,13,12),body)
++            s.ell((24,7,4),(15,7,8),light);s.ell((36,8,10),(2,1.5,1),ink);_natural_eye(s,12,17,10,2,ink)
++            s.ell((-10,14,11),(2,3,1),ink)
++            s.rod([(-27,-8,11),(-6,2,12),(29,3,11)],1.3,_hex_rgb('#5C583A'));s.rod([(-24,-2,11),(0,8,12),(31,8,11)],.7,light)
++        else:
++            pts=[((24-j*.7)*math.cos(j*.28),-7+(24-j*.7)*math.sin(j*.28)*.55,0) for j in range(32)]
++            s.rod(pts,3.8,body);p=pts[-1];s.ell((p[0]+3,p[1]+1,0),(6,4,4),body);_natural_eye(s,p[0]+6,p[1]+2,3.5,1,ink)
++            for j in range(3,len(pts)-2,3):q=pts[j];s.ell((q[0],q[1],3.2),(1.2,.7,.4),light)
++    elif k in ('halite','chalcopyrite','cuprite'):
++        if k=='halite':
++            pink=_hex_rgb('#C77E91');light=_hex_rgb('#E0B2A8');dark=_hex_rgb('#9A596D')
++            for j,w in enumerate((43,35,27,19,11)):
++                zz=12-j*4.3;t=3.6
++                for pos,size in (((0,-w/2,zz),(w,t,7)),((0,w/2,zz),(w,t,7)),((-w/2,0,zz),(t,w,7)),((w/2,0,zz),(t,w,7))):s.add(_transformed(box(size,.15,1),pos),pink if j%2 else light)
++            s.add(_transformed(box((10,10,2),.1,1),(0,0,-10)),dark);s.parts=_transform(s.parts,angle=.13,axis='y')
++        elif k=='chalcopyrite':
++            gold=_hex_rgb('#B79A31');green=_hex_rgb('#317669')
++            for pts in ([(-22,-22,-10),(23,-16,12),(-10,24,13),(15,19,-14)],[(-2,-20,-3),(27,0,9),(8,28,-8),(7,3,20)]):s.add(_mineral_hull(pts),gold,metal=.18,rough=.5)
++            s.rod([(-3,-18,15),(6,1,19),(10,18,14)],1.2,green)
++            _crystal(s,(-22,-19,5),6,14,4,_hex_rgb('#D2AD3F'),'tetra',.3)
++        else:
++            rock=_hex_rgb('#344B46');red=_hex_rgb('#AE2F48')
++            for j in range(12):
++                a=j*math.tau/12;s.add(_transformed(box((13,15,10),.8,2),(math.cos(a)*22,math.sin(a)*22,-5),angle=a),rock)
++            _crystal(s,(0,-13,1),16,31,4,red,'bipyramid',.10)
++            for x,y in ((-14,2),(12,-12)):_crystal(s,(x,y,1),6,13,4,_hex_rgb('#D45B59'),'bipyramid')
++    elif k in ('turkey_tail','chicken_of_woods','split_gill'):
++        if k=='turkey_tail':
++            for row,(cx,cy,rr) in enumerate(((-11,-17,23),(12,-3,25),(-10,15,20))):
++                for j in range(7):
++                    radius=rr-j*2.4;tint=(_hex_rgb('#75503A'),_hex_rgb('#C1AF77'),_hex_rgb('#566E77'),_hex_rgb('#9C7650'))[j%4]
++                    pts=[(cx,cy-5,0)]+[(cx+math.cos(a)*radius,cy+math.sin(a)*radius,row*2-j*.15) for a in np.linspace(0,math.pi,35)]
++                    s.fin(pts,.5,tint)
++        elif k=='chicken_of_woods':
++            s.add(_transformed(box((11,61,17),1,3),(-23,0,-6)),wood)
++            for j in range(6):
++                x=-3+j%2*6;y=-24+j*9;rr=27-j*.8
++                s.ell((x,y,0),(rr,4,rr*.60),_hex_rgb('#D57A26'))
++                s.rod([(x+math.cos(a)*rr,y+1,math.sin(a)*rr*.60) for a in np.linspace(-1.8,1.8,45)],1.6,_hex_rgb('#E6B735'))
++            s.parts=_b03_tilt(s.parts,.35)
++        else:
++            s.rod([(-27,-20,-3),(-18,-10,-3)],4,wood)
++            pts=[(-18,-13,0)]+[(math.cos(a)*29,3+math.sin(a)*26,0) for a in np.linspace(-.2,math.pi+.2,60)];s.fin(pts,2,_hex_rgb('#A79570'))
++            for j in range(38):
++                a=-.13+j*(math.pi+.26)/37;p=(-18,-13,3);q=(math.cos(a)*28,3+math.sin(a)*25,3)
++                m=np.array(p)*.55+np.array(q)*.45;s.rod([p,m,q],.55,_hex_rgb('#D5C89B'))
++                if j%2==0:s.rod([m,(q[0]+1.2,q[1],q[2])],.35,_hex_rgb('#655D48'))
++            for j in range(30):
++                a=j*.1;s.rod([(math.cos(a)*28,3+math.sin(a)*25,0),(math.cos(a)*31,3+math.sin(a)*28,-1)],.22,cream)
++    elif k in ('micro_trypanosoma','micro_suctorian','micro_trichomonas'):
++        if k=='micro_trypanosoma':
++            body=_hex_rgb('#CB783D');pts=[(math.sin(j*.25)*9,j*1.6-30,0) for j in range(39)]
++            radii=[.2+4.6*math.sin(j/(len(pts)-1)*math.pi) for j in range(len(pts))];_variable_rod(s,pts,radii,body)
++            s.ell((0,0,4),(3,6,1.2),_hex_rgb('#7153A2'))
++            edge=[]
++            for j,p in enumerate(pts):edge.append((p[0]+math.sin(j*.65)*2+4,p[1],1.5))
++            for j in range(len(pts)-1):s.fin([pts[j],edge[j],edge[j+1],pts[j+1]],.4,_hex_rgb('#6662A5'))
++            s.rod(edge+[(edge[-1][0]+8,edge[-1][1]+12,0)],.45,_hex_rgb('#3B679D'))
++        elif k=='micro_suctorian':
++            body=_hex_rgb('#7652AE');s.rod([(0,-32,0),(0,-9,0)],1.5,_hex_rgb('#3B92A5'));s.ell((0,-32,0),(7,2,4),_hex_rgb('#3B92A5'))
++            s.add(lathe([(0,-10),(7,-4),(10,9),(7,19),(0,22)],28),body);s.ell((1,6,7),(3,5,1.4),_hex_rgb('#B175A9'))
++            for sign in (-1,1):
++                for j in range(10):
++                    p=(sign*6,15,1);q=(sign*(10+j*2),27+j%4*2,math.sin(j)*5);s.rod([p,q],.5,_hex_rgb('#409EB2'));s.ell(q,(1.3,1.3,1.0),_hex_rgb('#D4A94A'))
++        else:
++            body=_hex_rgb('#985BAF');s.add(lathe([(0,-23),(3,-20),(8,-6),(11,11),(7,22),(0,25)],30),body);s.ell((-1,14,8),(4,6,1.3),_hex_rgb('#3A9FA7'))
++            edge=[(10+math.sin(j*.75)*3,22-j*1.7,2) for j in range(24)]
++            for j in range(23):s.fin([(7,22-j*1.7,0),edge[j],edge[j+1],(6,22-(j+1)*1.7,0)],.4,_hex_rgb('#CE9B43'))
++            s.rod(edge,.5,_hex_rgb('#2C7B95'))
++            for j in range(4):s.rod([(-2+j*1.3,23,0),(-10+j*8,37,1),(-16+j*9,42-j*2,2)],.45,_hex_rgb('#D4B24C'))
++            s.rod([(0,-12,2),(1,-35,2)],.7,_hex_rgb('#D4B24C'))
++    return s
+diff --git "a/history/47\354\260\250/source/src/notice_format.py" "b/history/47\354\260\250/source/src/notice_format.py"
+new file mode 100644
+index 0000000..8ae273e
+--- /dev/null
++++ "b/history/47\354\260\250/source/src/notice_format.py"
+@@ -0,0 +1,173 @@
++"""Qt 화면과 Windows 알림이 공유하는 공개 정보 표시 함수입니다."""
++import re
++from i18n import translate as t, get_language
++
++def display_model(value):
++    raw=str(value or t('확인 불가'))
++    match=re.fullmatch(r'gpt-(\d+(?:\.\d+)?)-(sol|astra|terra|luna)',raw,re.I)
++    if match:return 'GPT-'+match.group(1)+'-'+match.group(2).title()
++    return re.sub(r'^gpt-', 'GPT-', raw,flags=re.I)
++
++
++def observed_action(event):
++    """A verified action is a fallback description, never an invented motive."""
++    if event.get('kind')=='activity':
++        return t('기존 작업자에게 작업을 이어 달라고 요청했어요.') if event.get('activity_type')=='resumed' else t('새 작업자에게 작업을 맡겼어요.')
++    before=event.get('before') or {};after=event.get('after') or {}
++    changes=[]
++    if before.get('model')!=after.get('model') and after.get('model'):changes.append(t('모델을 바꿨어요.'))
++    if before.get('effort')!=after.get('effort') and after.get('effort'):changes.append(t('생각하는 깊이를 바꿨어요.'))
++    return ' '.join(changes) or t('현재 모델과 생각하는 깊이를 확인했어요.')
++
++
++def task_display(event,limit=360):
++    text=public_text(event.get('task_summary'),'',1000000)
++    if text in ('','확인 불가','확인되지 않음'):
++        # The public announcement can describe a task even when the tool's
++        # message is encrypted. Do not decrypt or infer the protected message.
++        text=public_text(event.get('reason'),'',1000000)
++    if text in ('','확인 불가','확인되지 않음'):
++        text=(t('기존 작업을 이어 달라는 요청') if event.get('activity_type')=='resumed' else t('새 작업자에게 작업을 맡기는 요청')) if event.get('kind')=='activity' else t('이 채팅의 모델과 생각하는 깊이 설정 확인')
++    return text if len(text)<=limit else text[:limit-1].rstrip()+'…'
++
++
++def notice_model_label(value):
++    """확인된 모델 계열의 이모지만 붙이고 정확한 모델 ID를 보존합니다."""
++    raw = str(value or t('확인 불가'))
++    family = re.fullmatch(r'gpt-\d+(?:\.\d+)?-(sol|astra|terra|luna)', raw)
++    emoji = {'sol': '☀️', 'astra': '✨', 'terra': '🌍', 'luna': '🌙'}.get(family.group(1) if family else '', '🤖')
++    return emoji + ' ' + display_model(raw)
++
++
++def notice_previous_model(value):
++    """전체 이전 기록이 없으면 모델 계열을 추정하지 않습니다."""
++    if value is None or not isinstance(value, dict) or not value.get('model'):
++        return previous_field(value, 'model')
++    return notice_model_label(value['model'])
++
++
++def notice_reason(event, limit=210, *, max_sentences=2):
++    """공개 목적 문장만 한두 개 골라 보여 주며 원문과 선택 동기는 새로 만들지 않습니다."""
++    raw = public_text(event.get('reason'), '', 1000000)
++    missing = raw in ('', '확인 불가', '확인되지 않음')
++    text = '' if missing else raw
++    marked = re.search(r'(?:핵심 이유|모델(?:·추론 강도)? 선택 이유|선택 이유|이유)\s*[:：]\s*', text)
++    if marked:
++        text = text[marked.end():]
++    # 실행 식별자와 운영 메타 행은 선택 이유로 해석하지 않습니다.
++    text = re.sub(r'([\U0001f300-\U0001faff])\1{3,}', r'\1', text)
++    text = re.sub(r'[\x00-\x08\x0b-\x1f]', ' ', text)
++    sentences = re.split(r'(?<=[.!?。])\s+|\n+', text)
++    # 실패나 명시 목적을 먼저 읽되 앞뒤 원문 자체는 별도로 보존합니다.
++    observed_problem = [sentence for sentence in sentences if re.search(r'실패했|실패하였|오류가|겹쳐|잘렸', sentence)]
++    if observed_problem:
++        sentences = [sentence for sentence in sentences if sentence in observed_problem or not re.search(r'(?:\d+개|\d+건).*(?:직접 실행|회귀|검증|확인)', sentence)]
++    important = [sentence for sentence in sentences if re.search(r'이유|때문|위해|겹쳐|실패했|실패하였|오류가', sentence)]
++    sentences = important + [sentence for sentence in sentences if sentence not in important]
++    selected = []
++    for sentence in sentences:
++        sentence = sentence.strip()
++        if not sentence or re.search(r'(?:^|[ /·,])(?:role|task|session|target|repair_used|input_fix_used|argv|cwd)\s*[:=]', sentence, re.I):
++            continue
++        if re.fullmatch(r'(?:gpt-[\w.-]+|(?:main|build|verifier|deep|escalate)\s*[/·]\s*\w+)[.!]?', sentence):
++            continue
++        if sentence in selected:
++            continue
++        for original, plain in ((r'\bUI\b', '화면'), (r'\bfixture\b', '검사용 예시'), (r'\bassert\b', '검사 조건'), (r'회귀(?:\s*검사)?를', '기존 기능 확인을'), (r'회귀(?:\s*검사)?', '기존 기능 확인'), (r'파서', '기록 읽기'), (r'스키마', '자료 형식'), (r'\bIPC\b', '앱 내부 통신'), (r'\bverifier\b', '확인 작업')) if get_language() == 'ko' else ():
++            sentence = re.sub(original, plain, sentence)
++        if len(' '.join(selected + [sentence])) <= limit:
++            selected.append(sentence)
++        if len(selected) == max_sentences:
++            break
++    result = ' '.join(selected)
++    if not result:
++        result = (observed_action(event) if missing else t('설명이 길어 원문에서 전체 내용을 확인해 주세요.') if any(len(x.strip()) > limit for x in sentences) else observed_action(event))
++    if event.get('kind') == 'activity':
++        task = task_display(event,100)
++        if task:
++            short_task = next((x.strip() for x in re.split(r'(?<=[.!?。])\s+|\n+', task) if x.strip() and len(x.strip()) <= 100), '')
++            if short_task:
++                result += '\n\n' + t('맡긴 일: ') + short_task
++    return result
++
++
++def notice_reason_original(event):
++    """공개로 판정된 전체 문장만 툴팁에 보존하고 보호된 본문은 제외합니다."""
++    parts = [public_reason_original(event)]
++    task = public_text(event.get('task_summary'), '', 1000000)
++    if event.get('kind') == 'activity' and task:
++        parts.append(t('맡긴 일: ') + task)
++    return '\n\n'.join(parts)
++
++
++def friendly_effort(value):
++    labels = {'none': t('없음'), 'minimal': t('최소'), 'low': t('낮음'), 'medium': t('보통'),
++              'high': t('높음'), 'xhigh': t('매우 높음'), 'ultra': t('최고')}
++    # 기존 풀이와 정확한 원문 값 뒤에 강도별 이모지만 덧붙입니다.
++    icons = {'none': '⚪', 'minimal': '💧', 'low': '🌱', 'medium': '⚖️',
++             'high': '🔥', 'xhigh': '🚀', 'ultra': '⚡'}
++    return (t(labels.get(value, str(value or '미확인'))) + (f' ({"XHigh" if value=="xhigh" else value.title()})' if value in labels else '')
++            + ' ' + icons.get(value, '❔'))
++
++
++def previous_field(value, key):
++    """이전 기록 전체 부재와 개별 필드 미기록을 구분하고 관측값만 표시합니다."""
++    if value is None:
++        return t('이전 기록 없음') + (' ❔' if key == 'effort' else '')
++    raw = value.get(key) if isinstance(value, dict) else None
++    if not isinstance(raw, str) or not raw:
++        return t('확인 불가') + (' ❔' if key == 'effort' else '')
++    return friendly_effort(raw) if key == 'effort' else display_model(raw)
++
++
++def short_reason(event, limit=180):
++    """명시 이유와 배정·선택 목적 문장을 우선 발췌하며 추정 요약은 만들지 않습니다."""
++    text = str(event.get('short_reason') or event.get('reason') or '확인 불가').strip()
++    marked = re.search(r'(?:핵심 이유|선택 이유|이유)\s*[:：]\s*([^\n]+)', text)
++    if marked:
++        text = marked.group(1)
++    else:
++        sentences = [sentence for sentence in re.split(r'(?<=[.!?。])\s+|\n', text) if sentence.strip()]
++        purpose = None if event.get('short_reason') else next((sentence for sentence in sentences if re.search(
++            r'위한\s+(?:배정|선택|변경|교체)|(?:배정|선택|변경|교체)(?:의|한)?\s*(?:이유|목적)'
++            r'|(?:때문|확인돼|확인되어).*(?:배정|선택|변경|교체)', sentence)), None)
++        if not purpose and not event.get('short_reason'):
++            for index, sentence in enumerate(sentences[:-1]):
++                if re.search(r'(?:배정합니다|배정하겠습니다|맡기겠습니다)[.!]?$', sentence.replace('**', '').strip()):
++                    candidate = sentences[index + 1].strip()
++                    if re.search(r'(?:대조|검사|확인|검토|검증|구현|수정)', candidate):
++                        purpose = candidate
++                        break
++        text = purpose or (sentences[0] if sentences else '확인 불가')
++        if not purpose and len(sentences) > 1 and len(text) < 70 and re.search(r'(?:맡기겠습니다|배정하겠습니다)[.!]?$', text):
++            text = sentences[1]
++    text = text.replace('**', '')
++    return text if len(text) <= limit else text[:limit - 1] + '…'
++
++
++def public_text(value, fallback='공개된 설명이 기록되지 않았습니다.', limit=600):
++    """공개 문장만 표시하며 보호된 도구 페이로드를 해석하거나 노출하지 않습니다."""
++    if not isinstance(value, str) or not value.strip():
++        return t(fallback)
++    text = value.strip()
++    if text in {'확인 불가','확인되지 않음','이유가 기록되지 않았습니다.',
++                '작업 설명이 비공개로 저장되어 읽을 수 없습니다.'}:
++        return t(fallback)
++    if (re.search(r'gAAAA[A-Za-z0-9_=-]{40,}|[A-Za-z0-9_+/=-]{160,}', text)
++            or re.search(r'encrypted_content\s*[:=]|BEGIN ENCRYPTED|<analysis>|<private>', text, re.I)):
++        return t(fallback)
++    text = text.replace('**', '').replace('`', '')
++    return text if len(text) <= limit else text[:limit-1].rstrip()+'…'
++
++
++def public_reason_original(event):
++    value = event.get('reason')
++    return str(value) if public_text(value, '', 1) else observed_action(event)+'\n'+t('확인된 동작에 대한 설명입니다. 모델을 선택한 사람의 의도를 추측하지 않습니다.')
++
++
++def notice_reason_caption(event):
++    """공개 선택 이유와 단순 작업 설명을 같은 의미로 표시하지 않습니다."""
++    raw = public_text(event.get('reason'), '', 1000000)
++    explained = re.search(r'이유|때문|위해|겹쳐|확인해|발견해', raw)
++    if raw in ('','확인 불가','확인되지 않음'):return t('변경 내용: ')
++    return t('이유: ') if explained else t('작업 설명: ')
+diff --git "a/history/47\354\260\250/source/src/notifier.py" "b/history/47\354\260\250/source/src/notifier.py"
+new file mode 100644
+index 0000000..196b3eb
+--- /dev/null
++++ "b/history/47\354\260\250/source/src/notifier.py"
+@@ -0,0 +1,832 @@
++"""현재 사용자 로컬 JSONL을 읽는 모델 변경 감시기. 외부 통신은 하지 않습니다."""
++import argparse
++import base64
++import ctypes
++import hashlib
++import json
++import os
++import re
++import subprocess
++import sys
++import time
++import uuid
++from datetime import datetime, timezone
++from pathlib import Path
++from core import read_jsonl_tail
++from activity import ActivityTracker, safe_public_text, explicit_lifecycle
++
++ROOT = Path(__file__).resolve().parents[1]
++APP_ID = 'Yunseok.Codex.ModelChangeNotifier'
++READ_BYTES = 512 * 1024
++MAX_RECORD = 2 * 1024 * 1024
++MAX_FILES = 4096
++LOG_BYTES = 2 * 1024 * 1024
++POLL_READ_BYTES = 8 * 1024 * 1024
++MAX_PENDING = 256
++POLL_INTERVAL_SECONDS = 0.2
++
++
++def stamp():
++    return datetime.now(timezone.utc).isoformat()
++
++
++def atomic_json(path, value):
++    """같은 폴더의 독립 임시 파일로 교체하며 Windows의 짧은 공유 경합만 재시도합니다."""
++    path = Path(path)
++    path.parent.mkdir(parents=True, exist_ok=True)
++    temp = path.with_name('.' + path.name + '.' + uuid.uuid4().hex + '.tmp')
++    failure = None
++    try:
++        with temp.open('x', encoding='utf-8') as handle:
++            handle.write(json.dumps(value, ensure_ascii=False))
++        delays = (0.02, 0.04, 0.08, 0.12)
++        for attempt in range(len(delays) + 1):
++            try:
++                os.replace(temp, path)
++                break
++            except OSError as error:
++                if getattr(error, 'winerror', None) not in (5, 32, 33) or attempt == len(delays):
++                    raise
++                time.sleep(delays[attempt])
++    except Exception as error:
++        failure = error
++        raise
++    finally:
++        try:
++            temp.unlink(missing_ok=True)
++        except OSError as cleanup_error:
++            if failure is None:
++                raise
++            failure.add_note('임시 파일 정리도 실패했습니다: ' + str(cleanup_error))
++
++
++def source_datetime(value):
++    """시간대가 있는 유효한 원본 시각만 비교하며 없는 시각은 추정하지 않습니다."""
++    if not isinstance(value, str):
++        return None
++    try:
++        parsed = datetime.fromisoformat(value.replace('Z', '+00:00'))
++        return parsed.astimezone(timezone.utc) if parsed.tzinfo is not None else None
++    except (ValueError, OverflowError):
++        return None
++
++
++def append_log(path, value):
++    path.parent.mkdir(parents=True, exist_ok=True)
++    if path.exists() and path.stat().st_size >= LOG_BYTES:
++        os.replace(path, path.with_suffix('.previous.jsonl'))
++    with path.open('a', encoding='utf-8', newline='\n') as handle:
++        handle.write(json.dumps(value, ensure_ascii=False) + '\n')
++
++
++class Watcher:
++    def __init__(self, sessions, work, sender):
++        self.sessions, self.work, self.sender = Path(sessions), Path(work), sender
++        self.work.mkdir(parents=True, exist_ok=True)
++        self.state_path = self.work / 'state.json'
++        self.state = {'schema_version': 3, 'initialized': False, 'files': {}, 'models': {}, 'settings': {},
++                      'declarations': {}, 'pending': [], 'reasons': {}, 'seen': []}
++        if self.state_path.exists():
++            if self.state_path.stat().st_size > 16 * 1024 * 1024:
++                raise ValueError('상태 파일이 16 MiB 상한을 초과했습니다. 원본 보존 후 점검이 필요합니다.')
++            original = self.state_path.read_bytes()
++            self.state = json.loads(original.decode('utf-8'))
++            if self.state.get('schema_version') not in (2, 3):
++                raise ValueError('구형 상태는 요청과 관측이 혼합되어 있습니다. 원본 보존 후 명시적 재기준선이 필요합니다.')
++            if not isinstance(self.state.get('files'), dict) or not isinstance(self.state.get('models'), dict):
++                raise ValueError('상태 파일 구조 오류입니다. 자동 초기화하지 않습니다.')
++            if not isinstance(self.state.get('declarations'), dict):
++                raise ValueError('명시 배정 상태 구조 오류입니다. 자동 초기화하지 않습니다.')
++            if self.state['schema_version'] == 2:
++                # 이미 소비한 위치를 고정해 재생합니다. 그 뒤 추가된 선택은 새 알림입니다.
++                digest = hashlib.sha256(original).hexdigest()
++                backup = self.work / ('state.before-settings-v3-' + digest + '.json')
++                if backup.exists():
++                    if backup.read_bytes() != original:
++                        raise ValueError('이전 상태 백업이 원본과 다릅니다. 자동 덮어쓰기하지 않습니다.')
++                else:
++                    with backup.open('xb') as handle:
++                        handle.write(original)
++                for info in self.state['files'].values():
++                    offset, end = info['offset'], info.get('baseline_end', 0)
++                    if any(isinstance(v, bool) or not isinstance(v, int) or v < 0 for v in (offset, end)):
++                        raise ValueError('이전 상태의 파일 위치가 올바르지 않습니다. 자동 초기화하지 않습니다.')
++                    info.update(offset=0, baseline_end=max(offset, end), legacy_offset=offset,
++                                sid=None, skipping=False)
++                self.state.update(schema_version=3, settings={})
++            if not isinstance(self.state.get('settings'), dict):
++                raise ValueError('채팅 선택 설정 상태 구조 오류입니다. 자동 초기화하지 않습니다.')
++            if 'activity' not in self.state:
++                digest = hashlib.sha256(original).hexdigest()
++                backup = self.work / ('state.before-activity-v1-' + digest + '.json')
++                if backup.exists():
++                    if backup.read_bytes() != original:
++                        raise ValueError('활동 이행 백업이 원본과 다릅니다. 자동 덮어쓰기하지 않습니다.')
++                else:
++                    with backup.open('xb') as handle:
++                        handle.write(original)
++                # 소비한 구간의 활동만 재생합니다. 기존 모델·선택·이력·대기는 바꾸지 않습니다.
++                for info in self.state['files'].values():
++                    end = info['offset']
++                    if isinstance(end, bool) or not isinstance(end, int) or end < 0:
++                        raise ValueError('활동 기준선의 파일 위치가 올바르지 않습니다.')
++                    if end:
++                        info.update(activity_replay_offset=0, activity_replay_end=end,
++                                    activity_replay_info={'expected_sid': info.get('sid') or info.get('expected_sid')})
++        self.state.setdefault('reasons', {})
++        self.state.setdefault('seen', [])
++        self.seen = set(self.state['seen'])
++        self.reason_reads = {}
++        self.state.setdefault('reason_read_problems', [])
++        if (not isinstance(self.state['reason_read_problems'], list)
++                or any(not isinstance(value, str) for value in self.state['reason_read_problems'])):
++            raise ValueError('이유 조회 진단 상태가 올바르지 않습니다. 원본을 초기화하지 않습니다.')
++        self.reason_budget = POLL_READ_BYTES
++        self.diagnostic_failures = []
++        self.activity = ActivityTracker(self.state)
++        self.lifecycle_queue = []
++        self.state.setdefault('lifecycle_seen', [])
++        if (not isinstance(self.state['lifecycle_seen'], list)
++                or any(not isinstance(value, str) for value in self.state['lifecycle_seen'])):
++            raise ValueError('생명주기 관측 상태 오류입니다. 원본을 초기화하지 않습니다.')
++        self.lifecycle_seen = set(self.state['lifecycle_seen'])
++
++    def drain_lifecycle(self):
++        """기존 sender 알림과 별도로 모은 명시 상태를 한 번만 소비합니다."""
++        rows, self.lifecycle_queue = self.lifecycle_queue, []
++        return rows
++
++    def diagnostic(self, error, **details):
++        value = {'time': stamp(), 'error': str(error)[:2000], **details}
++        try:
++            append_log(self.work / 'diagnostics.jsonl', value)
++        except Exception as diagnostic_error:
++            # 오류 기록 실패가 본래 오류를 바꾸거나 감시기를 종료시키지 않도록 쌍으로 전달합니다.
++            failure = {**value, 'diagnostic_error': str(diagnostic_error)[:2000]}
++            self.diagnostic_failures = (self.diagnostic_failures + [failure])[-5:]
++            return failure
++        return None
++
++    def event(self, sid, after, reason='확인 불가', evidence='로컬 turn_context 관측', **extra):
++        before = self.state['models'].get(sid)
++        declared = self.state['declarations'].get(sid)
++        if extra.get('kind') == 'settings':
++            # 선택의 이전값과 실행 관측의 이전값은 다를 수 있습니다.
++            before = extra.pop('settings_before')
++            if self.activity.observe(sid, after, before, **extra):
++                self.state['models'][sid] = after
++                return
++            if before == after:
++                return
++            self.state['models'][sid] = after
++            event = {'id': uuid.uuid4().hex, 'time': stamp(), 'target': sid,
++                'before': before, 'after': after, 'reason': reason[:12000], 'evidence': evidence, **extra}
++            self.state['pending'].append(event)
++            self.activity.note_first_observation(event)
++            return
++        if 'declared_before' in extra:
++            # 요청은 관측 기준선을 변경하지 않습니다. 동시에 대기하는 정확한 전후만 연결합니다.
++            pending = next((e for e in reversed(self.state['pending']) if e['target'] == sid
++                            and e['after'] == after and e['before'] == extra['declared_before']
++                            and e.get('kind') == 'observed'), None)
++            if pending is not None:
++                pending['runtime_evidence'] = pending['evidence']
++                pending['declared_before'] = extra['declared_before']
++                pending['declared_after'] = after
++                pending['declared_reason'] = reason[:12000]
++                pending['reason'] = reason[:12000]
++                pending['evidence'] = '로컬 관측 전후와 일치하는 명시 배정 이유; 실제 원인 인증 아님'
++                return
++            if before == after or (declared and declared['after'] == after):
++                return
++            event = {'id': uuid.uuid4().hex, 'time': stamp(), 'target': sid,
++                     'before': extra['declared_before'], 'after': after, 'reason': reason[:12000],
++                     'evidence': evidence, 'kind': 'declared', **extra}
++            self.state['declarations'][sid] = {**event, 'observed_before': before}
++            self.state['pending'].append(event)
++            return
++        if self.activity.observe(sid, after, before, **extra):
++            self.state['models'][sid] = after
++            return
++        if before == after:
++            return
++        self.state['models'][sid] = after
++        event = {'id': uuid.uuid4().hex, 'time': stamp(), 'target': sid, 'before': before,
++                 'after': after, 'reason': reason[:12000], 'evidence': evidence, 'kind': 'observed', **extra}
++        if declared:
++            # 다음 실제 변경에서 요청을 소비합니다. 다른 변화 뒤 오래된 요청 이유를 재사용하지 않습니다.
++            del self.state['declarations'][sid]
++            if declared['after'] == after and declared['before'] == before and declared['observed_before'] == before:
++                event['declaration_id'] = declared['id']
++                event['declared_reason'] = declared['reason']
++                append_log(self.work / 'observations.jsonl', event)
++                return
++        self.state['pending'].append(event)
++        self.activity.note_first_observation(event)
++
++    def duplicate_record(self, identity, baseline):
++        """원본 시각이 있는 복제 기록만 제외하며 기준선 재생의 순서는 복원합니다."""
++        fingerprint = hashlib.sha256(json.dumps(identity, sort_keys=True).encode('utf-8')).hexdigest()
++        duplicate = fingerprint in self.seen
++        if not duplicate:
++            self.seen.add(fingerprint)
++            self.state['seen'].append(fingerprint)
++            if len(self.state['seen']) > 8192:
++                self.seen.discard(self.state['seen'].pop(0))
++        return duplicate and not baseline
++
++    def settings_record(self, record, payload, info, baseline):
++        """자기 채팅의 native 설정 필드만 관측하며 변경 주체와 실행 모델은 추정하지 않습니다."""
++        values = payload.get('thread_settings')
++        if not isinstance(values, dict):
++            return
++        mode = values.get('collaboration_mode')
++        nested = mode.get('settings') if isinstance(mode, dict) else None
++        # 설치 앱의 선택기와 같이 활성 협업 모드의 모델 설정을 우선합니다.
++        selection_source = 'thread_settings'
++        if isinstance(nested, dict) and nested.get('model') is not None:
++            values = nested
++            selection_source = 'thread_settings.collaboration_mode.settings'
++        model, effort = values.get('model'), values.get('reasoning_effort')
++        if not isinstance(model, str) or not model.strip() or len(model) > 256:
++            return
++        if effort is not None and (not isinstance(effort, str) or not effort.strip() or len(effort) > 64):
++            return
++        sid = info['sid']
++        after = {'model': model, 'effort': effort if effort is not None else '확인 불가'}
++        if record.get('timestamp') and self.duplicate_record(
++                ['settings', sid, record['timestamp'], after], baseline):
++            return
++        self.activity.configuration(sid, after, info, record.get('timestamp'))
++        before = self.state['settings'].get(sid, self.state['models'].get(sid))
++        self.state['settings'][sid] = after
++        if baseline:
++            if before != after:
++                self.state['models'][sid] = after
++            return
++        evidence = '로컬 thread_settings_applied의 채팅 선택 설정 관측; 실행 모델 인증·변경 주체·이유 확인 불가'
++        self.event(sid, after, evidence=evidence, kind='settings', settings_before=before,
++                   configuration_evidence=evidence, selection_source=selection_source,
++                   role=info.get('role', '확인 불가'), parent=info.get('parent'),
++                   agent_path=info.get('agent_path'), source_time=record.get('timestamp'))
++
++    def record(self, record, info, baseline, activity_only=False):
++        kind, payload = record.get('type'), record.get('payload')
++        if not isinstance(payload, dict):
++            return
++        if kind == 'session_meta':
++            sid = payload.get('id')
++            if not info.get('sid'):
++                if not isinstance(sid, str):
++                    return
++                if info.get('expected_sid') and sid != info['expected_sid']:
++                    return
++                info['sid'] = sid
++                source = payload.get('source', {})
++                source = source if isinstance(source, dict) else {}
++                sub = source.get('subagent', {})
++                sub = sub if isinstance(sub, dict) else {}
++                spawn = sub.get('thread_spawn', {})
++                spawn = spawn if isinstance(spawn, dict) else {}
++                info['child'] = bool(spawn or payload.get('parent_thread_id'))
++                info['role'] = spawn.get('agent_role', payload.get('agent_role', 'main'))
++                info['parent'] = spawn.get('parent_thread_id', payload.get('parent_thread_id'))
++                info['agent_path'] = spawn.get('agent_path', payload.get('agent_path'))
++                info['owner_active'] = True
++                info['turns'] = []
++                self.activity.note_meta(sid, info)
++            elif sid != info['sid']:
++                # 자식의 첫 메타를 보존하고 그 뒤의 부모 복제 기록을 제외합니다.
++                info['owner_active'] = False
++            return
++        sid = info.get('sid')
++        if not sid:
++            return
++        if not baseline and not activity_only:
++            lifecycle = explicit_lifecycle(record, info)
++            if lifecycle is not None and lifecycle['id'] not in self.lifecycle_seen:
++                lifecycle['time'] = stamp()
++                self.lifecycle_queue.append(lifecycle)
++                del self.lifecycle_queue[:-512]
++                seen = self.state['lifecycle_seen']
++                seen.append(lifecycle['id'])
++                del seen[:-512]
++                self.lifecycle_seen = set(seen)
++        if kind == 'response_item' and info.get('owner_active'):
++            self.activity.response(payload, info)
++            if not activity_only:
++                self.public_reason(payload, info)
++        if kind == 'event_msg':
++            event_kind = payload.get('type')
++            if event_kind == 'thread_settings_applied':
++                info['owner_active'] = payload.get('thread_id') == sid
++                if info['owner_active'] and not activity_only:
++                    self.settings_record(record, payload, info, baseline)
++            if event_kind == 'item_completed':
++                result = self.activity.complete(record, info, baseline)
++                if result == 'unmatched' and not baseline and info.get('activity_replay_end'):
++                    if not self.activity.defer(record, info):
++                        self.diagnostic('활동 기준선 지연 대기 32개 상한: 원본 위치를 보존하고 다음 주기에 재시도합니다.')
++                        return False
++            if event_kind == 'token_usage_record' and payload.get('thread_id') == sid:
++                turn = payload.get('turn_id')
++                if turn and turn not in info['turns']:
++                    info['turns'] = (info['turns'] + [turn])[-128:]
++            if event_kind == 'task_started' and info.get('owner_active'):
++                turn = payload.get('turn_id')
++                if turn and turn not in info['turns']:
++                    info['turns'] = (info['turns'] + [turn])[-128:]
++            return
++        if activity_only:
++            return
++        # 비공개 reasoning과 임의의 메시지 본문은 수집하지 않습니다.
++        if kind != 'turn_context' or not isinstance(payload.get('model'), str):
++            return
++        if info.get('child') and payload.get('turn_id') not in info.get('turns', []):
++            return
++        after = {'model': payload['model'][:256], 'effort': str(payload.get('effort') or '확인 불가')[:64]}
++        if record.get('timestamp') and self.duplicate_record(
++                [sid, record['timestamp'], payload.get('turn_id'), after], baseline):
++            return
++        self.activity.configuration(sid, after, info, record.get('timestamp'))
++        if baseline:
++            self.state['models'][sid] = after
++        else:
++            self.event(sid, after, role=info.get('role', '확인 불가'), turn_id=payload.get('turn_id'),
++                       parent=info.get('parent'), agent_path=info.get('agent_path'),
++                       source_time=record.get('timestamp'))
++
++    def public_reason(self, payload, info):
++        kind = payload.get('type')
++        if kind == 'message' and payload.get('role') == 'assistant' and payload.get('phase') == 'commentary':
++            parts = [p.get('text', '') for p in payload.get('content', []) if isinstance(p, dict) and p.get('type') in ('output_text', 'text')]
++            info['commentary'] = safe_public_text('\n'.join(parts))
++            return
++        if kind == 'function_call':
++            # 다른 도구 호출이 사이에 있으면 '바로 직전 공개 설명'으로 연결하지 않습니다.
++            commentary = info.pop('commentary', '')
++            if payload.get('name') not in ('spawn_agent', 'collaboration.spawn_agent') or not commentary:
++                return
++            try:
++                arguments = json.loads(payload.get('arguments', '{}'))
++            except (ValueError, TypeError):
++                return
++            call_id = payload.get('call_id')
++            if not call_id or not isinstance(arguments.get('task_name'), str):
++                return
++            calls = info.setdefault('spawn_calls', {})
++            calls[call_id] = {'commentary': commentary, 'requested_task': arguments['task_name'],
++                              'model': arguments.get('model'), 'effort': arguments.get('reasoning_effort'),
++                              'role': arguments.get('agent_type')}
++            while len(calls) > 16:
++                del calls[next(iter(calls))]
++        elif kind == 'function_call_output':
++            call = info.setdefault('spawn_calls', {}).pop(payload.get('call_id'), None)
++            if not call:
++                return
++            try:
++                result = json.loads(payload.get('output', '{}'))
++            except (ValueError, TypeError):
++                return
++            task = result.get('task_name')
++            if not isinstance(task, str) or not task.startswith('/') or task.rsplit('/', 1)[-1] != call['requested_task']:
++                return
++            key = info['sid'] + '|' + task
++            self.state['reasons'][key] = {'text': call['commentary'], 'call_id': payload.get('call_id'),
++                                        'model': call.get('model'), 'effort': call.get('effort'),
++                                        'role': call.get('role')}
++            while len(self.state['reasons']) > 128:
++                del self.state['reasons'][next(iter(self.state['reasons']))]
++
++    def lookup_parent_reason(self, event):
++        """큰 부모 기록의 최근 공개 호출만 제한해서 읽으며 순차 감시 위치는 바꾸지 않습니다."""
++        try:
++            self._lookup_parent_reason(event)
++        except (OSError, ValueError, TypeError) as error:
++            self.diagnostic(error, parent=event.get('parent'), context='부모 이유 조회 실패; 관측 알림은 유지')
++
++    def _lookup_parent_reason(self, event):
++        parent = event.get('parent')
++        if not parent or not event.get('agent_path') or (event.get('before') is not None and event.get('kind') != 'activity'):
++            return
++        for filename, known in self.state['files'].items():
++            if known.get('sid') != parent and known.get('expected_sid') != parent:
++                continue
++            path = Path(filename)
++            stat = path.stat()
++            signature = (stat.st_mtime_ns, stat.st_size)
++            if self.reason_reads.get(filename) == signature or self.reason_budget <= 0:
++                continue
++            limit = min(4 * 1024 * 1024, self.reason_budget)
++            self.reason_budget -= limit
++            # 파일 이름만 믿지 않고 첫 메타의 실제 소유자를 대조합니다.
++            with path.open('rb') as handle:
++                first = handle.readline(MAX_RECORD + 1)
++            if len(first) > MAX_RECORD:
++                continue
++            meta = json.loads(first.decode('utf-8'))
++            if meta.get('type') != 'session_meta' or meta.get('payload', {}).get('id') != parent:
++                continue
++            rows, problems = read_jsonl_tail(path, max_bytes=limit, max_records=10000)
++            info = {'sid': parent, 'owner_active': True}
++            for row in rows:
++                payload = row.get('payload', {})
++                if not isinstance(payload, dict):
++                    continue
++                if row.get('type') == 'session_meta':
++                    info['owner_active'] = payload.get('id') == parent
++                elif row.get('type') == 'event_msg' and payload.get('type') == 'thread_settings_applied':
++                    info['owner_active'] = payload.get('thread_id') == parent
++                elif row.get('type') == 'response_item' and info['owner_active']:
++                    self.public_reason(payload, info)
++                    self.activity.response(payload, info)
++            self.reason_reads[filename] = signature
++            # 잘린 앞부분은 정상적인 제한 조회이며 잘못된 중간 레코드는 진단에 남깁니다.
++            for problem in problems:
++                if not problem.startswith('앞부분 생략:'):
++                    identity = re.sub(r'^읽은 범위의 레코드 \d+: ', '', problem)
++                    key = hashlib.sha256((filename + '\n' + identity).encode('utf-8')).hexdigest()
++                    if key not in self.state['reason_read_problems']:
++                        failure = self.diagnostic(problem, path=filename, context='부모 공개 이유 제한 조회')
++                        # 기록 실패는 다음 주기에 재시도하며, 성공한 동일 손상만 중복을 막습니다.
++                        if failure is None:
++                            self.state['reason_read_problems'] = (self.state['reason_read_problems'] + [key])[-256:]
++                        else:
++                            self.reason_reads.pop(filename, None)
++
++    def enrich_event(self, event):
++        """이미 전송한 이력도 새 알림 없이 정확히 연결된 첫 배정 이유만 보강합니다."""
++        if event.get('kind') == 'activity':
++            return self.activity.enrich(event)
++        value = dict(event)
++        if value.get('before') is not None or value.get('reason') != '확인 불가':
++            return value
++        reason = self.state['reasons'].get(str(value.get('parent')) + '|' + str(value.get('agent_path')))
++        if not reason:
++            return value
++        after = value.get('after') or {}
++        if any(reason.get(key) and reason[key] != after.get(key) for key in ('model', 'effort')):
++            return value
++        if reason.get('role') and value.get('role') not in (None, 'main', '확인 불가', reason['role']):
++            return value
++        value.update(reason=reason['text'], reason_call_id=reason['call_id'],
++                     evidence='배정 전 공개 설명: 부모 call_id/호출 결과/자식 경로 정확 연결; 서버 변경 원인 미확인')
++        if value.get('kind') == 'settings':
++            # 첫 자식 배정의 공개 이유를 연결해도 설정 관측 근거는 별도로 유지합니다.
++            value['evidence'] = str(value.get('configuration_evidence', '')) + '; ' + value['evidence']
++        return value
++
++    def replay_activity_prefix(self, path, info, budget):
++        """고정된 과거 소비 구간의 활동 메타만 파일별 기존 예산 안에서 복원합니다."""
++        end = info.get('activity_replay_end', 0)
++        offset = info.get('activity_replay_offset', 0)
++        total = 0
++        replay = info.get('activity_replay_info', {})
++        with path.open('rb') as handle:
++            handle.seek(offset)
++            while handle.tell() < end and total < budget:
++                position = handle.tell()
++                raw = handle.readline(min(MAX_RECORD + 1, end - position))
++                total += len(raw)
++                if not raw:
++                    break
++                if replay.get('skipping'):
++                    replay['skipping'] = not raw.endswith(b'\n')
++                elif len(raw) > MAX_RECORD:
++                    replay['skipping'] = not raw.endswith(b'\n')
++                    self.diagnostic('활동 기준선 레코드가 2 MiB 상한을 초과했습니다.', path=str(path), offset=position)
++                elif raw.endswith(b'\n'):
++                    try:
++                        record = json.loads(raw[:-1].decode('utf-8'))
++                        if not isinstance(record, dict):
++                            raise ValueError('JSON 객체가 아닙니다.')
++                        self.record(record, replay, True, activity_only=True)
++                    except (ValueError, TypeError, KeyError) as error:
++                        self.diagnostic('활동 기준선 레코드 오류: ' + str(error), path=str(path), offset=position)
++                else:
++                    self.diagnostic('활동 기준선 끝에 완전한 LF 레코드가 없습니다.', path=str(path), offset=position)
++                info['activity_replay_offset'] = handle.tell()
++        if info.get('activity_replay_offset', 0) >= end:
++            if 'activity_commentary' in replay and 'activity_commentary' not in info:
++                info['activity_commentary'] = replay['activity_commentary']
++            for key in ('activity_replay_offset', 'activity_replay_end', 'activity_replay_info'):
++                info.pop(key, None)
++            self.activity.retry_deferred((info.get('sid') or info.get('expected_sid'),))
++        else:
++            self.activity.retry_deferred()
++        return total
++
++    def read_file(self, path, info):
++        stat = path.stat()
++        identity = [stat.st_dev, stat.st_ino]
++        if info.get('identity') != identity or stat.st_size < max(info['offset'], info.get('legacy_offset', 0)):
++            changed = info.get('identity') is not None
++            info.update(offset=0, identity=identity, sid=None, skipping=False)
++            info.pop('legacy_offset', None)
++            if changed:
++                if info.get('activity_replay_end'):
++                    # 교체 전 소비 구간과 현재 파일을 혼동하지 않고 현재 길이를 한 번 기준선으로 둡니다.
++                    info['activity_baseline_end'] = stat.st_size
++                    for key in ('activity_replay_offset', 'activity_replay_end', 'activity_replay_info'):
++                        info.pop(key, None)
++                info['baseline_end'] = 0
++                self.diagnostic('파일 교체 또는 잘림: 현재 모델과 비교하여 재검사합니다.', path=str(path))
++        total = 0
++        with path.open('rb') as handle:
++            handle.seek(info['offset'])
++            while total < READ_BYTES and len(self.state['pending']) < MAX_PENDING:
++                position = handle.tell()
++                raw = handle.readline(MAX_RECORD + 1)
++                total += len(raw)
++                if not raw:
++                    break
++                if info.get('skipping'):
++                    info['offset'] = handle.tell()
++                    info['skipping'] = not raw.endswith(b'\n')
++                    continue
++                if len(raw) > MAX_RECORD:
++                    info['offset'] = handle.tell()
++                    info['skipping'] = not raw.endswith(b'\n')
++                    self.diagnostic('레코드가 2 MiB 상한을 초과하여 LF까지 건너뜁니다.', path=str(path), offset=position)
++                    continue
++                if not raw.endswith(b'\n'):
++                    # 완전한 LF 전까지 offset을 고정하여 분할 UTF-8을 다시 읽습니다.
++                    break
++                try:
++                    record = json.loads(raw[:-1].decode('utf-8'))
++                    if not isinstance(record, dict):
++                        raise ValueError('JSON 객체가 아닙니다.')
++                    baseline = position < info.get('baseline_end', 0)
++                    if position < info.get('activity_baseline_end', 0) and record.get('type') in ('response_item', 'event_msg'):
++                        item = record.get('payload', {})
++                        if isinstance(item, dict) and item.get('type') == 'item_completed':
++                            self.activity.complete(record, info, True)
++                    if self.record(record, info, baseline) is False:
++                        break
++                except (ValueError, TypeError, KeyError) as error:
++                    self.diagnostic('레코드 오류: ' + str(error), path=str(path), offset=position, bytes=len(raw))
++                info['offset'] = handle.tell()
++        # 최신 tail을 먼저 읽고 같은 파일의 남은 기존 예산만 과거 활동 재생에 씁니다.
++        if info.get('activity_replay_end') and total < READ_BYTES:
++            total += self.replay_activity_prefix(path, info, READ_BYTES - total)
++        self.activity.retry_deferred()
++        if info['offset'] >= info.get('legacy_offset', 0):
++            info.pop('legacy_offset', None)
++        if info['offset'] >= info.get('activity_baseline_end', 0):
++            info.pop('activity_baseline_end', None)
++        return total
++
++    def poll(self):
++        self.reason_budget = POLL_READ_BYTES
++        paths = []
++        if not self.sessions.is_dir():
++            self.diagnostic('세션 폴더에 접근할 수 없습니다.', path=str(self.sessions))
++            return []
++        # 디렉터리 순서는 최신 연/월/일부터 우선하며 탐색 수도 제한합니다.
++        for directory, dirs, files in os.walk(self.sessions):
++            dirs.sort(reverse=True)
++            for name in sorted(files, reverse=True):
++                if name.endswith('.jsonl'):
++                    paths.append(Path(directory) / name)
++                    if len(paths) >= MAX_FILES:
++                        break
++            if len(paths) >= MAX_FILES:
++                break
++        known = self.state['files']
++        current = {str(p) for p in paths}
++        for stale in list(known):
++            if stale not in current:
++                del known[stale]
++        for path in paths:
++            key = str(path)
++            if key not in known:
++                try:
++                    baseline_end = path.stat().st_size if not self.state['initialized'] else 0
++                except OSError as error:
++                    self.diagnostic(error, path=key)
++                    continue
++                match = re.search(r'([0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12})\.jsonl$', path.name)
++                known[key] = {'offset': 0, 'baseline_end': baseline_end, 'identity': None,
++                              'expected_sid': match.group(1) if match else None}
++        # 파일별 예산과 총 예산을 두고 다음 파일부터 이어가므로 큰 과거 파일이 독점하지 않습니다.
++        cursor = self.state.get('cursor', 0) % max(1, len(paths))
++        rotated = paths[cursor:] + paths[:cursor]
++        total = 0
++        visited = 0
++        for path in rotated:
++            key = str(path)
++            if key not in known:
++                continue
++            try:
++                total += self.read_file(path, known[key]) or 0
++            except OSError as error:
++                self.diagnostic(error, path=key)
++            visited += 1
++            if total >= POLL_READ_BYTES or len(self.state['pending']) >= MAX_PENDING:
++                break
++        self.state['cursor'] = (cursor + visited) % max(1, len(paths))
++        self.state['activity_replay_remaining_bytes'] = sum(
++            max(0, info.get('activity_replay_end', 0) - info.get('activity_replay_offset', 0))
++            for info in known.values())
++        self.state['initialized'] = True
++        # 명시적 배정 요청은 별도 상태에 기록하고 실제 관측 기준선을 유지합니다.
++        queue = self.work / 'announce'
++        if queue.exists():
++            for path in sorted(queue.glob('*.json'))[:max(0, min(32, MAX_PENDING - len(self.state['pending'])))]:
++                try:
++                    if path.stat().st_size > 20000:
++                        raise ValueError('명시 알림 파일 상한 초과')
++                    item = json.loads(path.read_text(encoding='utf-8'))
++                    details = {key: item[key] for key in ('parent', 'agent_path', 'role', 'task_name', 'short_reason',
++                               'reason_call_id', 'assignment_type', 'replaces_target') if key in item}
++                    self.event(item['target'], item['after'], item['reason'], '사용자/부모의 명시적 배정 기록', declared_before=item['before'], **details)
++                    atomic_json(self.state_path, self.state)
++                    path.unlink()
++                except (OSError, ValueError, KeyError) as error:
++                    self.diagnostic(error, path=str(path))
++        # 같은 대기 묶음에서 비교 가능한 시각만 정렬하고 미확인 항목의 위치는 고정합니다.
++        dated = [(index, source_datetime(event.get('source_time')), event)
++                 for index, event in enumerate(self.state['pending'])]
++        dated = [(index, source_time, event) for index, source_time, event in dated if source_time is not None]
++        for (index, _, _), (_, _, event) in zip(dated, sorted(dated, key=lambda item: item[1])):
++            self.state['pending'][index] = event
++        atomic_json(self.state_path, self.state)
++        sent = []
++        # 영속 pending 후 API를 호출합니다. API 성공과 상태 저장 사이 강제 종료는 재알림 가능성이 있습니다.
++        for event in list(self.state['pending'])[:16]:
++            try:
++                self.lookup_parent_reason(event)
++                event.update(self.enrich_event(event))
++                result = self.sender(event)
++                append_log(self.work / 'history.jsonl', {**event, 'delivery': result or '전송 함수 반환 성공; 화면 수신 미확인'})
++                self.state['pending'].remove(event)
++                atomic_json(self.state_path, self.state)
++                sent.append(event)
++            except Exception as error:
++                self.diagnostic(error, event_id=event['id'])
++                break
++        # 삭제된 오래된 세션 상태는 제한된 수만 보존합니다.
++        if len(self.state['models']) > MAX_FILES * 2:
++            self.state['models'] = dict(list(self.state['models'].items())[-MAX_FILES * 2:])
++        if len(self.state['declarations']) > MAX_FILES * 2:
++            self.state['declarations'] = dict(list(self.state['declarations'].items())[-MAX_FILES * 2:])
++        if len(self.state['settings']) > MAX_FILES * 2:
++            self.state['settings'] = dict(list(self.state['settings'].items())[-MAX_FILES * 2:])
++        atomic_json(self.state_path, self.state)
++        return sent
++
++
++def powershell(args, timeout=15):
++    exe = Path(os.environ.get('SystemRoot', r'C:\Windows')) / 'System32/WindowsPowerShell/v1.0/powershell.exe'
++    parameters = {args[i].lstrip('-'): args[i + 1] for i in range(0, len(args), 2)}
++    # 고정 명령은 UTF-8 로컬 스크립트를 읽고 구조화 인자만 전달합니다. 실행 정책은 변경하지 않습니다.
++    command = "$ErrorActionPreference='Stop'; $ProgressPreference='SilentlyContinue'; [Console]::OutputEncoding=[Text.UTF8Encoding]::new($false); $OutputEncoding=[Console]::OutputEncoding; try {$p=@{}; (ConvertFrom-Json $env:CODEx_NOTIFY_ARGUMENTS).PSObject.Properties | ForEach-Object {$p[$_.Name]=$_.Value}; & ([scriptblock]::Create([IO.File]::ReadAllText($env:CODEx_NOTIFY_SCRIPT,[Text.Encoding]::UTF8))) @p} catch {[Console]::Error.WriteLine($_.Exception.ToString()); exit 1}"
++    encoded = base64.b64encode(command.encode('utf-16-le')).decode('ascii')
++    env = dict(os.environ, CODEx_NOTIFY_ARGUMENTS=json.dumps(parameters, ensure_ascii=False), CODEx_NOTIFY_SCRIPT=str(ROOT / 'src' / 'toast.ps1'))
++    result = subprocess.run([str(exe), '-NoProfile', '-NonInteractive', '-STA', '-EncodedCommand', encoded], env=env,
++                            capture_output=True, timeout=timeout, shell=False,
++                            creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
++    if result.returncode:
++        # 디코딩 전 원본을 상한과 함께 보존하여 잘못된 바이트와 표시 잘림을 구분합니다.
++        failure_path = ROOT / 'work' / 'transport-last-error.json'
++        limit = 65536
++        atomic_json(failure_path, {'time': stamp(), 'returncode': result.returncode,
++                    'stderr_bytes': len(result.stderr), 'stdout_bytes': len(result.stdout),
++                    'capture_limit_per_stream': limit, 'truncated': len(result.stderr) > limit or len(result.stdout) > limit,
++                    'stderr_base64': base64.b64encode(result.stderr[:limit]).decode('ascii'),
++                    'stdout_base64': base64.b64encode(result.stdout[:limit]).decode('ascii')})
++        try:
++            message = result.stderr.decode('utf-8', errors='strict')
++        except UnicodeDecodeError:
++            message = 'stderr에 엄격 UTF-8로 해석할 수 없는 바이트가 있습니다. 원본 base64를 확인하세요.'
++        raise RuntimeError(f'Windows 알림 API 실패(exit={result.returncode}): {message[:4000]}\n표시상한 4000자; 원본 바이트/상한: {failure_path}')
++    return result.stdout.decode('utf-8', errors='replace').strip()
++
++
++class NativeToast:
++    def __init__(self, work):
++        self.work = Path(work)
++
++    def __call__(self, event):
++        import xml.etree.ElementTree as ET
++        def units(value):
++            return len(value.encode('utf-16-le')) // 2
++
++        def limited(value, maximum):
++            # Shell의 UTF-16 길이 제한 안에서 끝의 서로게이트 쌍을 보존합니다.
++            value = ''.join(c for c in value if c >= ' ' or c in '\n\t\r')
++            raw = value.encode('utf-16-le')
++            if len(raw) // 2 <= maximum:
++                return value
++            raw = raw[:max(0, maximum - 1) * 2]
++            if raw and 0xD800 <= int.from_bytes(raw[-2:], 'little') <= 0xDBFF:
++                raw = raw[:-2]
++            return raw.decode('utf-16-le') + '…'
++
++        from notice_format import notice_model_label, notice_previous_model, friendly_effort, previous_field, notice_reason
++        from i18n import translate as t
++        toast = ET.Element('toast', {'duration': 'long'})
++        visual = ET.SubElement(toast, 'visual')
++        binding = ET.SubElement(visual, 'binding', {'template': 'ToastGeneric'})
++        before, after = event.get('before'), event.get('after') or {}
++        from orbit_features import clean_chat_title
++        title = limited(clean_chat_title(event.get('chat_name') or event.get('title'))
++                        or t('채팅 제목 확인 불가'), 64)
++        # Shell 본문 한도 안에서 네 값의 이름을 구분하고 원문 ID는 명시적으로만 줄입니다.
++        fields = [limited(t('이전 모델') + ': ' + notice_previous_model(before), 52),
++                  limited(t('이전 추론 강도') + ': 🧠 ' + previous_field(before, 'effort'), 52),
++                  limited(t('현재 모델') + ': ' + notice_model_label(after.get('model')), 52),
++                  limited(t('현재 추론 강도') + ': 🧠 ' + friendly_effort(after.get('effort')), 52)]
++        context = '\n'.join(fields)
++        prefix = t('💬 이유: ')
++        reason_budget = 255 - units(context + '\n' + prefix)
++        reason = limited(notice_reason(event), reason_budget)
++        for text in [title, context, prefix + reason]:
++            # XML 1.0에서 허용하지 않는 제어 문자는 제거하고 사용자 문장은 XML로 이스케이프합니다.
++            ET.SubElement(binding, 'text').text = ''.join(c for c in text if c >= ' ' or c in '\n\t\r')
++        path = self.work / 'toast.xml'
++        path.parent.mkdir(parents=True, exist_ok=True)
++        ET.ElementTree(toast).write(path, encoding='utf-8', xml_declaration=True)
++        return powershell(['-Action', 'Send', '-XmlPath', str(path), '-Tag', event['id'][:16]])
++
++
++class InstanceLock:
++    def __init__(self, work):
++        self.path = Path(work) / 'watch.lock'
++        self.handle = None
++
++    def __enter__(self):
++        import msvcrt
++        self.path.parent.mkdir(parents=True, exist_ok=True)
++        self.handle = self.path.open('a+b')
++        try:
++            if os.fstat(self.handle.fileno()).st_size == 0:
++                self.handle.write(b'0')
++                self.handle.flush()
++            self.handle.seek(0)
++            msvcrt.locking(self.handle.fileno(), msvcrt.LK_NBLCK, 1)
++        except OSError:
++            self.handle.close()
++            raise RuntimeError('이미 감시 프로그램이 실행 중입니다.')
++        return self
++
++    def __exit__(self, *args):
++        self.handle.close()
++
++
++def main():
++    parser = argparse.ArgumentParser(description='현재 사용자 Codex 모델 변경 Windows 알림')
++    parser.add_argument('--sessions', type=Path, default=Path.home() / '.codex/sessions')
++    parser.add_argument('--work', type=Path, default=ROOT / 'work')
++    sub = parser.add_subparsers(dest='command', required=True)
++    sub.add_parser('watch')
++    sub.add_parser('stop')
++    sub.add_parser('status')
++    sub.add_parser('test-toast')
++    sub.add_parser('history')
++    announce = sub.add_parser('announce')
++    for flag in ['target', 'before-model', 'before-effort', 'after-model', 'after-effort', 'reason']:
++        announce.add_argument('--' + flag, required=True)
++    args = parser.parse_args()
++    args.work.mkdir(parents=True, exist_ok=True)
++    if args.command == 'stop':
++        (args.work / 'stop.request').write_text(stamp(), encoding='utf-8')
++        print('중지 요청을 저장했습니다. 감시기는 다음 주기에 종료합니다.')
++    elif args.command == 'status':
++        path = args.work / 'heartbeat.json'
++        print(path.read_text(encoding='utf-8') if path.exists() else '실행 기록 없음')
++    elif args.command == 'history':
++        path = args.work / 'history.jsonl'
++        print(path.read_text(encoding='utf-8') if path.exists() else '로컬 전송 이력 없음')
++    elif args.command == 'test-toast':
++        print(NativeToast(args.work)({'id': uuid.uuid4().hex, 'target': '사용자 요청 시험', 'before': None,
++              'after': {'model': '테스트', 'effort': '테스트'}, 'reason': 'Windows 알림 API 직접 시험', 'evidence': '시험 알림'}))
++    elif args.command == 'announce':
++        if any(not getattr(args, field).strip() for field in ['target', 'before_model', 'before_effort', 'after_model', 'after_effort', 'reason']):
++            parser.error('빈 입력은 허용되지 않습니다.')
++        if len(args.reason) > 12000 or len(args.target) > 256:
++            parser.error('이유 또는 대상 길이가 상한을 초과했습니다.')
++        before = {'model': args.before_model, 'effort': args.before_effort}
++        after = {'model': args.after_model, 'effort': args.after_effort}
++        if before == after:
++            print('값 유지: 알림을 만들지 않았습니다.')
++            return
++        atomic_json(args.work / 'announce' / (uuid.uuid4().hex + '.json'), {'target': args.target, 'before': before, 'after': after, 'reason': args.reason})
++        print('명시 알림을 대기열에 저장했습니다. 실행 중인 감시기가 전송합니다.')
++    else:
++        with InstanceLock(args.work):
++            stop = args.work / 'stop.request'
++            stop.unlink(missing_ok=True)
++            watcher = Watcher(args.sessions, args.work, NativeToast(args.work))
++            while not stop.exists():
++                try:
++                    watcher.poll()
++                    atomic_json(args.work / 'heartbeat.json', {'pid': os.getpid(), 'time': stamp(), 'status': '감시 중', 'pending': len(watcher.state['pending'])})
++                except Exception as error:
++                    watcher.diagnostic(error)
++                time.sleep(POLL_INTERVAL_SECONDS)
++            atomic_json(args.work / 'heartbeat.json', {'pid': os.getpid(), 'time': stamp(), 'status': '중지됨'})
++
++
++if __name__ == '__main__':
++    main()
+diff --git "a/history/47\354\260\250/source/src/objects_b05_visual46.py" "b/history/47\354\260\250/source/src/objects_b05_visual46.py"
+new file mode 100644
+index 0000000..0f2bf93
+--- /dev/null
++++ "b/history/47\354\260\250/source/src/objects_b05_visual46.py"
+@@ -0,0 +1,222 @@
++"""b05 material direction and structural corrections; no source/catalog mutation."""
++import math
++import numpy as np
++from dataclasses import replace
++from types import MappingProxyType
++import decade_objects_b05_46 as base
++from decade_objects_b02_46 import _Builder
++VERSION='46.visual.2'
++PALETTE_ROWS=r"""
++cylinder_phonograph|9C4A2E|C79539|241D1B
++wire_recorder|E5D9BC|A83E31|272B30
++reel_tape_recorder|D14D35|E7DFCE|202024
++cassette_deck|2B3039|DE9235|D8D6CA
++vinyl_turntable|F0E6CF|CA443A|171B1C
++record_cutting_lathe|247449|E8DAB8|202B27
++wax_audio_cylinder|815029|D4A266|2C201A
++vinyl_record|15171B|E8507C|A5A8AD
++compact_audio_cassette|EFA6BE|34333F|B84364
++open_audio_tape_reel|E36C28|C6C8C4|3E2921
++studio_microphone|24232B|D2A650|B4B7C1
++parabolic_microphone|EDE5CF|DA4B30|24282D
++binaural_dummy_head|A46746|2C353C|E7D7B8
++microphone_pop_filter|DE4F8B|24252B|858A95
++microphone_shock_mount|3774C5|D6DADE|242933
++headphones|84B854|E5DCC7|222720
++horn_loudspeaker|ED7132|F1E1B5|313437
++jukebox|DE434B|F2D89B|303544
++audio_mixing_console|293C79|E3E6E1|C84939
++audio_patchbay|ECE5CE|C34A36|33373E
++graphic_equalizer|4F5260|F29A3D|D5DBDC
++tube_preamplifier|6C303E|C99856|282329
++power_audio_amplifier|E3E7E6|21282D|D83E33
++plate_reverb|338A51|B9C4C9|272F2B
++spring_reverb|C35729|C8C8C0|282421
++tape_splicing_block|B7BBC0|3952A2|242733
++vu_meter|D39842|F2E5BC|2C2E33
++audio_stagebox|D6412D|21262C|B8C2C7
++acoustic_diffuser|E9C293|A45038|384E67
++acoustic_absorber|22262C|D14F3D|BABCB4
++megaphone|F3EEE1|D82F37|2E3339
++clapperboard|1F252E|F3EEE2|CC3F39
++camera_dolly|D84935|CCD4D4|292D33
++camera_jib|234BA8|E6DFCC|242B37
++camera_slider|F0A22B|292F38|C6CDD0
++steadicam_rig|31383F|C55284|D7DCDD
++camera_blimp|758353|E7D9B9|222A22
++matte_box|29272F|D69B42|BDC4CA
++follow_focus|EADCC0|CE473A|32343C
++teleprompter|3F3653|D5DCD9|20252D
++film_rewind_bench|A3452E|D0C4A9|242B31
++film_splicer|D78422|EAE7D8|34343C
++film_editing_viewer|9CAFB3|AF3349|222C32
++optical_printer|3B7653|D7D9D4|262E2B
++film_development_tank|292D39|E53E43|D5DAD7
++animation_rostrum|AD7947|F2E2BB|244982
++multiplane_animation_camera|C83747|E1D6BE|283B69
++zoetrope|63422F|D99C3D|241F24
++praxinoscope|F1E4C9|B84657|A4BCC6
++fresnel_stage_lantern|E1A22E|252D37|CACFD0
++ellipsoidal_spotlight|314B86|D3D8DE|2A2930
++barn_door_light_modifier|222831|C94532|B6BEC6
++gobo_wheel|BBBCB8|6C3F85|292F39
++stage_color_scroller|D6688C|DDD8C9|252735
++fog_machine|E6DECE|B92E39|2A2D34
++bubble_machine|3971BD|E9C46A|24313E
++snow_machine|E4ECEB|3F8E6C|293841
++stage_fly_counterweight|8E4D36|C4C6BD|24292C
++theatre_trapdoor|B38A57|C1443C|2A2D32
++revolving_stage|A14455|D3B88B|2A3542
++scenery_flat|76A68C|DBC99D|59462F
++cyclorama|E6BDB0|DDE7E5|5A7691
++blast_furnace|A94E35|D1C5AF|3D3530
++cupola_furnace|E8D7AD|C75134|35373A
++bessemer_converter|3B5EA3|D2D5D0|282F3D
++electric_arc_furnace|D4523F|D2C6A8|313437
++continuous_caster|307954|EDC05D|26332D
++rolling_mill|DC9B26|315184|C8CDD0
++metal_extrusion_press|B6465A|DDD3B8|2C3037
++wire_drawing_bench|E3E5DB|237A63|333A3F
++forging_power_hammer|2D4A8D|D8AD50|262A30
++sheet_metal_guillotine|DA5D2A|DCD9C7|2C3537
++press_brake|62A778|E2D8BE|303936
++metal_spinning_lathe|85969F|A94F34|2D3239
++injection_molding_machine|E6C632|3C444E|D1D6D6
++blow_molding_machine|E4E6DB|CC3F54|374249
++rotational_molding_machine|C46E2E|E8DEC6|324B72
++vacuum_thermoformer|5B448F|E7DBBE|2D2D35
++rubber_calender|C83B39|D4D7D1|2A3034
++vulcanizing_press|2D8156|DCC980|313B32
++glass_lehr|5B7FA8|E8E3D3|333F4C
++float_glass_bath|D3C7AD|448D8C|313B3D
++paper_pulper|E7D5B3|3A72A9|303D46
++paper_machine|44735C|E7E6D3|303837
++corrugator|BF772A|E4CDA1|3D3F41
++cement_rotary_kiln|B74B38|D3B77E|373E40
++ball_mill|33568D|DCB654|242F38
++industrial_cyclone|DCA42C|E2E4D8|31383C
++filter_press|C2D3CF|BA3D4D|364644
++spray_dryer|DDDED4|6D488D|34373E
++distillation_column|875C42|B7D0D3|313B3F
++powder_ribbon_blender|3D7CBA|DBC38A|283946
++screw_conveyor|DA6136|E1DCC7|30373B
++mooring_capstan|AE373C|C2CBD0|252D32
++anchor_windlass|D8DDCF|356D58|2E3432
++mooring_bitts|282D34|E5B345|B7C0C3
++roller_fairlead|2D5D9E|E6D5A8|31363E
++panama_chock|A7B7B9|B25736|313B41
++quick_release_mooring_hook|F1B528|BE3F33|30373C
++pneumatic_marine_fender|20252A|B5B9B9|3D4448
++marine_loading_arm|EAE2CA|C04439|35404B
++ship_gangway|CDD5D2|3975A6|B18240
++pilot_rope_ladder|9A6037|D5B77B|362C23
++lifeboat_davit|E36B2B|D6DBD6|34424D
++dry_dock|B8B4A5|725C46|324D68
++hydrophone_array|5F6294|E8B943|27333D
++ship_lift_platform|2D6D8B|E5BD58|2B3B45
++slipway_cradle|B24739|CEB389|333A3E
++floating_pontoon|597349|D5BB85|2B3938
++navigation_buoy|D93630|F3D8A8|2E383C
++radar_reflector|D2D8D5|E18A37|32404B
++oil_spill_boom|E48620|312F2B|BFC8C6
++weir_oil_skimmer|E3D6AF|427EA9|2D4148
++dredge_cutterhead|BF4936|DCBD73|3B4042
++dredge_draghead|354E82|DDA64B|313A43
++subsea_manifold|D9B735|287F6B|3E4540
++subsea_christmas_tree|E4E3D1|CE5538|37473D
++diving_bell|D7832D|ECE5CD|333B42
++decompression_chamber|E7E4D4|A64253|343C42
++rov_tether_management|9C4F83|E5C368|263743
++acoustic_release|D8BC35|2D689C|354046
++cable_plough|397653|D3AD65|354138
++subsea_cable_repeater|BBC8CD|E56632|2B353C
++seawater_intake_screen|879791|D2BA7C|35413E
++"""
++PALETTES={k:(a,w,d) for k,a,w,d in (line.split('|') for line in PALETTE_ROWS.strip().splitlines())}
++assert set(PALETTES)==set(base.SUBJECTS)
++COLORS=MappingProxyType({k:'#'+v[0] for k,v in PALETTES.items()})
++SUBJECTS=MappingProxyType({k:replace(s,color=COLORS[k]) for k,s in base.SUBJECTS.items()})
++FEATURES={}
++RECIPES={
++'dry_dock':'B 0 -24 0 93 9 61 a;B 0 -4 -28 93 36 7 a;B 0 -16 28 93 12 7 a;B -43 -4 0 7 36 53 a;DOCKBLOCKS;B 44 -16 0 5 12 55 w;DOCKSTAIRS;R -40 17 -29 40 17 -29 1 m',
++'press_brake':'B -29 -2 -6 15 64 31 a;B 29 -2 -6 15 64 31 a;B 0 29 -6 73 10 32 a;B 0 -33 -6 79 9 43 a;B 0 4 5 56 24 13 w;BENDDIE;BENTWORK;R -22 35 -6 -22 45 -6 3 m;R 22 35 -6 22 45 -6 3 m;B -34 2 14 12 19 5 d',
++'wire_recorder':'B 0 -23 0 49 12 37 a;B -15 -6 0 13 24 31 a;R -15 8 0 -15 17 0 3 m;SINGLESPOOL -15 21 0 13 17;B 14 -9 0 15 16 19 w;R -3 17 6 12 0 6 .5 m;R 12 0 6 12 -6 6 .5 m;B 14 2 0 8 9 10 d;B 0 -21 21 28 8 2 w;DIAL -15 -22 23 4 d;DIAL 15 -22 23 4 d;B 22 -24 0 11 8 27 d',
++'horn_loudspeaker':'RECTHORN;B 0 -22 -10 31 12 25 d;R 0 -27 -8 0 -38 -8 3 m;B 0 -42 -8 47 6 34 w',
++'audio_stagebox':'B 0 -4 0 53 26 38 a;TOPSOCKETS;R 0 -4 -20 0 -4 -33 4 d;T 0,-4,-33/17,-7,-39/31,-12,-28/23,-16,-13 3.5 d;B -28 -4 0 4 17 24 w;B 28 -4 0 4 17 24 w',
++'acoustic_absorber':'B 0 0 0 57 77 5 w;FOAMPYRAMIDS;B -30 0 6 4 80 18 a;B 30 0 6 4 80 18 a;B 0 -41 6 64 4 18 a;B 0 41 6 64 4 18 a',
++'film_development_tank':'L 0 0 0 0,-27/22,-27/22,19/20,23/0,23 a;C 0 25 0 25 5 d;C 0 31 0 7 8 w;O 0 -10 0 23 1 m xz;FILMREEL 34 0 0;B 0 -8 23 25 11 1 w',
++'camera_blimp':'BLIMPSHELL;R 0 0 16 0 0 32 9 w;O 0 0 33 8 1 m xy;B 26 2 0 5 14 14 w;T -15,28,0/-15,34,0/15,34,0/15,28,0 2 m;B 0 -26 0 35 6 27 w',
++'fresnel_stage_lantern':'B 0 2 0 37 35 35 a;FRESNEL 0 2 19 15;B -23 -9 0 4 33 7 w;B 23 -9 0 4 33 7 w;R -23 -24 0 23 -24 0 2 w;R 0 -24 0 0 -34 0 2 m;O 0 -37 0 5 1 m xy;FINS 0 21 -2 8 31 25 d;LANTERNFLAPS',
++'ellipsoidal_spotlight':'R 0 0 -27 0 0 4 15 a;R 0 0 4 0 0 33 10 w;O 0 0 35 11 2 m xy;E 0 0 35 8 8 1 v;B -19 -8 -13 4 31 6 a;B 19 -8 -13 4 31 6 a;R -19 -23 -13 19 -23 -13 2 m;R 0 -23 -13 0 -35 -13 2 m;SHUTTERHANDLES;T 0,9,-25/0,30,-33/17,27,-35 1.5 d',
++'fog_machine':'B 0 -9 0 58 25 37 a;B 0 9 0 39 11 31 d;R -14 16 0 14 16 0 2 m;R -14 13 0 -14 16 0 2 m;R 14 13 0 14 16 0 2 m;R 0 -5 19 0 -5 36 6 m;O 0 -5 37 5 1 d xy;G -22 -7 20 4 1 5 0 2 11 1 w;B 20 6 -5 10 5 14 w;T 0,-8,-19/0,-17,-33/18,-17,-36 1.7 d',
++'snow_machine':'SNOWBLOWER;B -22 -20 0 23 11 37 d;T -27,17,-7/-27,28,-7/-7,28,-7/-7,17,-7 2 m;B -20 7 -17 19 17 13 a',
++'cupola_furnace':'C 0 2 0 15 67 a;C 0 38 0 19 6 w;R -11 -31 -11 -11 -43 -11 3 m;R 11 -31 -11 11 -43 -11 3 m;R -11 -31 11 -11 -43 11 3 m;R 11 -31 11 11 -43 11 3 m;B 0 19 16 15 18 3 d;O 0 -9 0 18 3 w xz;T 18,-9,0/29,-9,0/29,-25,0 4 m;B 0 -24 16 13 7 7 w;T 0,-26,16/0,-33,36 3 g',
++'spray_dryer':'L 0 0 0 5,-31/5,-19/29,2/29,23/22,32/0,32 a;C 0 37 0 10 10 w;T -12,42,0/-31,42,0/-31,21,0 5 m;T 27,13,0/40,13,0/40,-12,0 4 m;C 40 -20 0 8 15 w;R -23 -34 -15 -23 0 -15 2 m;R 23 -34 15 23 0 15 2 m;O 0 24 0 28 1 d xz',
++'ball_mill':'MILLDRUM;B -28 -27 0 15 13 41 m;B 28 -27 0 15 13 41 m;R -31 0 0 -44 0 0 5 m;B -47 -6 0 17 21 23 w;O -25 0 0 23 2 w yz;O 25 0 0 23 2 w yz',
++'powder_ribbon_blender':'B 0 -15 0 65 5 34 a;B 0 -4 -17 65 22 4 a;B -31 -4 0 4 22 34 a;B 31 -4 0 4 22 34 a;WIDERIBBON;R -36 -3 0 36 -3 0 2 m;B 43 -5 0 15 17 23 w;B -25 -30 0 7 26 31 a;B 25 -30 0 7 26 31 a',
++'panama_chock':'B 0 -25 0 74 7 35 a;SOLIDCHOCK;T -39,-7,9/-14,-1,9/11,-1,9/40,13,9 2.3 w',
++'diving_bell':'L 0 0 0 25,-25/25,-15/18,25/12,31/0,31 a;O 0 -24 0 25 2 m xz;O 0 38 0 7 1.8 m xy;DIAL -10 6 18 8 w;DIAL 10 6 18 8 w;R -21 -26 -16 -21 29 -16 2 m;R 21 -26 -16 21 29 -16 2 m;R -21 29 -16 21 29 -16 2 m;T 12,30,0/22,40,0/35,36,0/38,21,0 2.5 d;BELLENTRY',
++'subsea_christmas_tree':'B 0 -33 0 57 7 41 a;C 0 -3 0 8 52 m;R -27 2 0 27 2 0 6 m;R 0 19 -17 0 19 17 5 m;VALVE -21 2 8 7;VALVE 21 2 8 7;VALVE 0 20 21 6;B 0 33 0 21 13 19 w;TREECAGE;B 18 -7 -13 14 19 9 d',
++}
++POSES={'wire_recorder':(.06,.38,.17),'horn_loudspeaker':(.05,.46,.16),'megaphone':(-.48,1.02,.20),'wax_audio_cylinder':(.76,.32,.55),'spring_reverb':(.15,.82,.18),'tape_splicing_block':(-.16,.62,-.25),'film_development_tank':(.06,.51,.17),'camera_blimp':(.12,.54,.18),'teleprompter':(.03,.30,.69),'press_brake':(.05,.39,.73),'snow_machine':(.08,.46,.15),'cupola_furnace':(-.06,.35,-.12),'spray_dryer':(.06,.49,.12),'panama_chock':(.10,.60,.16),'diving_bell':(-.05,.48,.16)}
++
++def _command(b,command):
++    a=command.split();op=a[0]
++    if op=='SINGLESPOOL':
++        x,y,z,r,h=map(float,a[1:6]);b.C((x,y,z),r*.7,h,'m');b.C((x,y-h/2,z),r,2,'w');b.C((x,y+h/2,z),r,2,'w')
++        for yy in np.linspace(-h/2+2,h/2-2,9):b.O((x,y+yy,z),r*.72,.45,'d','xz')
++        b.R((x,y+h/2,z),(x,y+h/2+6,z),1.5,'m')
++    elif op=='RECTHORN':
++        b.R((0,0,-19),(0,0,-6),7,'d')
++        front=[(-32,-23,23),(32,-23,23),(32,23,23),(-32,23,23)];rear=[(-5,-5,-6),(5,-5,-6),(5,5,-6),(-5,5,-6)]
++        for i in range(4):base._face(b,[rear[i],rear[(i+1)%4],front[(i+1)%4],front[i]],'a');b.R(front[i],front[(i+1)%4],1.5,'w')
++    elif op=='TOPSOCKETS':
++        for x in (-17,-8.5,0,8.5,17):
++            for z in (-12,-4,4,

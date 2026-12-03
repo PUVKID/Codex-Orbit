@@ -1,0 +1,1275 @@
+
++
++    def test_geocoding_network_timeout_oversize_and_malformed_do_not_discard_weather(self):
++        for failure in ('network','timeout','oversize','malformed','empty'):
++            with self.subTest(failure=failure):
++                client,requests=self.create();self.locate(client,requests)
++                callback=requests.pop()[1]
++                if failure=='empty':callback({})
++                else:
++                    raw=b'x'*(client.LIMIT+1) if failure=='oversize' else (b'{broken' if failure=='malformed' else b'{}')
++                    error=QNetworkReply.NetworkError.ConnectionRefusedError if failure=='network' else QNetworkReply.NetworkError.NoError
++                    reply=Reply(raw,error);client.reply=reply
++                    if failure=='timeout':client._timeout();self.assertTrue(reply.aborted)
++                    else:client._finish(reply,callback)
++                self.assertEqual(client.snapshot['temperature'],18.5)
++                self.assertFalse(client.snapshot['busy']);self.assertFalse(client.snapshot['stale'])
++                self.assertIn('Tokyo',client.snapshot['region'])
++
++    def test_language_race_old_response_close_and_invalid_language(self):
++        client,requests=self.create();self.locate(client,requests)
++        old=requests.pop()[1]
++        client.set_language('en')
++        self.assertEqual(client.snapshot['language'],'en')
++        old(dict(results=[dict(name='오래된 언어',country_code='JP',latitude=35.68,longitude=139.69)]))
++        self.assertNotIn('오래된',client.snapshot['region'])
++        new=requests.pop()[1]
++        new(dict(results=[dict(name='Tokyo',country_code='JP',latitude=35.68,longitude=139.69)]))
++        self.assertEqual(client.snapshot['region'],'Tokyo')
++        client.set_language('ko');late=requests.pop()[1];client.close();before=dict(client.snapshot)
++        late(dict(results=[dict(name='닫힌 뒤',country_code='JP',latitude=35.68,longitude=139.69)]))
++        self.assertEqual(client.snapshot,before)
++        with self.assertRaises(ValueError):client.set_language('xx')
++
++    def test_language_switch_aborts_inflight_reply_and_preserves_temperature(self):
++        client,requests=self.create();self.locate(client,requests)
++        reply=Reply();client.reply=reply
++        client.set_language('en')
++        self.assertTrue(reply.aborted);self.assertIsNone(client.reply)
++        self.assertEqual(client.snapshot['temperature'],18.5)
++        self.assertIn('language=en',requests[-1][0])
++
++    def test_language_change_during_location_and_weather_ignores_previous_generation(self):
++        client,requests=self.create();client.refresh();old_location=requests.pop()[1]
++        client.set_language('en');new_location=requests.pop()[1]
++        location=dict(success=True,country_code='JP',city='Tokyo',latitude=35.68,longitude=139.69)
++        old_location(location);self.assertEqual(requests,[])
++        new_location(location);old_weather=requests.pop()[1]
++        client.set_language('ko');new_weather=requests.pop()[1]
++        old_weather(dict(current=dict(temperature_2m=99,time=time.time())))
++        self.assertIsNone(client.snapshot['temperature'])
++        new_weather(dict(current=dict(temperature_2m=18.5,time=time.time())))
++        self.assertEqual(client.snapshot['temperature'],18.5)
++        self.assertIn('language=ko',requests[-1][0])
++
++    def test_missing_country_and_excess_results_keep_original_without_false_matching(self):
++        client,requests=self.create();self.locate(client,requests)
++        row=dict(name='도쿄',country_code='JP',latitude=35.68,longitude=139.69)
++        requests.pop()[1](dict(results=[row]*11))
++        self.assertIn('Tokyo',client.snapshot['region'])
++        from weather import select_geocoded_region
++        self.assertIsNone(select_geocoded_region(dict(latitude=35.68,longitude=139.69),dict(results=[row])))
++        row['latitude']=10**400
++        self.assertIsNone(select_geocoded_region(dict(country_code='JP',latitude=35.68,longitude=139.69),dict(results=[row])))
++
++    def test_bounded_cache_reuses_same_language_and_location(self):
++        client,requests=self.create()
++        for index in range(20):
++            self.locate(client,requests,city='City '+str(index))
++            requests.pop()[1](dict(results=[dict(name='도시 '+str(index),country_code='JP',latitude=35.68,longitude=139.69)]))
++        self.assertLessEqual(len(client._region_cache),16)
++        self.locate(client,requests,city='City 19',expect_geo=False)
++        self.assertEqual(len(requests),0)
++        self.assertEqual(client.snapshot['region'],'도시 19')
++
++    def test_no_private_coordinates_in_snapshot_and_limits_unchanged(self):
++        client,requests=self.create();self.locate(client,requests)
++        self.assertEqual((client.LIMIT,client.TIMEOUT_MS,client.INTERVAL_MS),(65536,8000,300000))
++        self.assertFalse({'ip','latitude','longitude','coordinates'}&client.snapshot.keys())
++        self.assertNotIn('35.68',json.dumps(client.snapshot));self.assertNotIn('139.69',json.dumps(client.snapshot))
++
++
++if __name__=='__main__':unittest.main()
+diff --git "a/history/47\354\260\250/source/tests/test_weather_i18n32.py" "b/history/47\354\260\250/source/tests/test_weather_i18n32.py"
+new file mode 100644
+index 0000000..9081853
+--- /dev/null
++++ "b/history/47\354\260\250/source/tests/test_weather_i18n32.py"
+@@ -0,0 +1,44 @@
++"""날씨의 고정 안내만 번역하고 실제 지명과 출처의 고유 이름은 보존합니다."""
++from pathlib import Path
++import sys,unittest
++sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
++from i18n import translate,set_language,get_language
++
++class WeatherI18n32Tests(unittest.TestCase):
++    def setUp(self):
++        self.addCleanup(set_language,get_language())
++    def test_timeout_and_selected_location_sources_switch_both_languages(self):
++        rows=[
++            ('위치 또는 기온 조회 시간 초과','Location or temperature lookup timed out'),
++            ('사용자 선택 지점 · Photon / OpenStreetMap','Selected place · Photon / OpenStreetMap'),
++            ('사용자 지정 도시 · Open-Meteo / GeoNames','Selected city · Open-Meteo / GeoNames'),
++        ]
++        for language in ('ko','en','ko'):
++            set_language(language)
++            for korean,english in rows:
++                with self.subTest(language=language,source=korean):
++                    self.assertEqual(translate(korean),english if language=='en' else korean)
++    def test_existing_network_statuses_and_source_notices_keep_exact_translations(self):
++        rows=[
++            ('위치 또는 기온 네트워크 조회 실패','Location / temperature network request failed'),
++            ('네트워크 위치를 확인할 수 없습니다','Network location unavailable'),
++            ('기온 조회 준비','Preparing weather lookup'),
++            ('기온 조회 중','Loading temperature'),
++            ('기온 조회 완료','Temperature updated'),
++            ('기온 제공 자료 지연 · 이전 값','Weather data delayed · previous value'),
++            ('기온 조회 지연 · 이전 값','Weather lookup delayed · previous value'),
++            ('ipwho.is · 원문','ipwho.is · original name'),
++            ('ipwho.is · 지명 검색 미일치 · 원문 보존','ipwho.is · no matching place name · original retained'),
++            ('ipwho.is · 지역 번역 실패 · 원문 보존','ipwho.is · translation unavailable · original retained'),
++        ]
++        for language in ('ko','en'):
++            set_language(language)
++            for korean,english in rows:
++                with self.subTest(language=language,source=korean):
++                    self.assertEqual(translate(korean),english if language=='en' else korean)
++    def test_place_names_and_provider_names_are_not_invented_translations(self):
++        for language in ('ko','en'):
++            set_language(language)
++            for original in ('합성 장소 · 예시 구역','Synthetic Place / Example District','Photon / OpenStreetMap','Open-Meteo / GeoNames'):
++                with self.subTest(language=language,original=original):
++                    self.assertEqual(translate(original),original)
+diff --git "a/history/47\354\260\250/source/tests/test_weather_integration.py" "b/history/47\354\260\250/source/tests/test_weather_integration.py"
+new file mode 100644
+index 0000000..55da039
+--- /dev/null
++++ "b/history/47\354\260\250/source/tests/test_weather_integration.py"
+@@ -0,0 +1,92 @@
++"""기온 연결은 네트워크 없이 표시·시작·종료·저장 크기를 검사합니다."""
++from pathlib import Path
++import sys,tempfile,unittest
++from unittest.mock import patch
++from datetime import datetime
++sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
++from PySide6.QtCore import QObject,Signal
++from PySide6.QtWidgets import QApplication
++from app import Controller,Settings
++from qt_test_support import cleanup_qt_widgets
++
++class FakeWeather(QObject):
++    changed=Signal(dict)
++    def __init__(self,parent=None,language='ko',location_override=None):
++        super().__init__(parent);self.started=0;self.closed=False
++        self.language=language if language in ('ko','en') else 'ko'
++        self.snapshot={'temperature':None,'region':'','checked_at':None,'observed_at':None,'status':'기온 조회 준비','stale':True,'busy':False,
++                       'language':self.language,'region_original':'','region_source':'ipwho.is · 원문'}
++    def set_language(self,language):
++        if self.closed:return
++        language=language if language in ('ko','en') else 'ko'
++        if language==self.language:return
++        self.language=language
++        self.snapshot={**self.snapshot,'language':language}
++        self.changed.emit(dict(self.snapshot))
++    def start(self):
++        if not self.closed:self.started+=1
++    def close(self):self.closed=True
++
++class WeatherIntegrationTests(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):cls.app=QApplication.instance() or QApplication([])
++    def setUp(self):
++        self.temp=tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup)
++        self.addCleanup(cleanup_qt_widgets,self)
++        self.settings=Settings(Path(self.temp.name))
++    def create(self,**kwargs):
++        with patch('app.WeatherClient',FakeWeather):
++            self.controller=Controller(self.settings,start_worker=False,start_usage=False,**kwargs)
++        return self.controller
++    def test_fresh_stale_failed_and_tooltip_survive_usage_refresh(self):
++        c=self.create();self.assertEqual(c.weather.started,0)
++        value=dict(temperature=5.2,region='합성 도시',checked_at=1793199840,observed_at=1793199600,status='기온 최신',stale=False,busy=False)
++        c.weather.changed.emit(value);self.assertEqual(c.orbit.weather_text,'5.2℃ · 날씨 미확인')
++        self.assertIn('제공 시각: '+datetime.fromtimestamp(1793199600).astimezone().strftime('%Y-%m-%d %H:%M:%S'),c.orbit.toolTip())
++        self.assertIn('조회 시각: '+datetime.fromtimestamp(1793199840).astimezone().strftime('%Y-%m-%d %H:%M:%S'),c.orbit.toolTip())
++        c.update_usage(c.usage.snapshot)
++        self.assertEqual(c.orbit.location_text,'합성 도시')
++        self.assertNotIn('네트워크 추정',c.orbit.toolTip());self.assertIn('ipwho.is',c.orbit.toolTip());self.assertIn('Open-Meteo',c.orbit.toolTip())
++        c.weather.changed.emit(dict(value,stale=True));self.assertIn('이전',c.orbit.weather_text)
++        c.weather.changed.emit(dict(value,temperature=None,stale=True,status='네트워크 조회 실패'))
++        self.assertIn('미확인',c.orbit.weather_text);self.assertIn('실패',c.orbit.toolTip())
++        c.weather.changed.emit(dict(value,observed_at=None,checked_at=None))
++        self.assertIn('제공 시각: 미확인',c.orbit.toolTip());self.assertIn('조회 시각: 미확인',c.orbit.toolTip())
++    def test_explicit_start_close_and_late_signal(self):
++        c=self.create(start_weather=True);self.assertEqual(c.weather.started,1)
++        c.close();self.assertTrue(c.weather.closed)
++        before=c.orbit.weather_text;c.update_weather({'temperature':99})
++        self.assertEqual(c.orbit.weather_text,before)
++        c.close()
++    def test_clock_seconds_default_size_and_saved_size(self):
++        c=self.create();self.assertEqual((c.orbit.width(),c.orbit.height()),(220,432))
++        with patch('app.datetime') as clock:
++            clock.now.return_value=datetime(2026,10,29,1,2,3)
++            self.assertEqual(c.orbit.clock_text(),'01:02:03')
++            clock.now.return_value=datetime(2026,10,29,1,2,4)
++            self.assertEqual(c.orbit.clock_text(),'01:02:04')
++        c.close();self.settings.values['size']=[230,270];self.settings.save()
++        self.settings=Settings(Path(self.temp.name))
++        self.assertEqual(self.settings.values['size'],[230,270])
++        c=self.create();self.app.processEvents();c.orbit.grab()
++        # 저장한 선호 크기는 보존하고 실제 화면만 글자·조형 최소 높이를 확보합니다.
++        self.assertEqual(c.settings.values['size'],[230,270])
++        self.assertEqual(Settings(Path(self.temp.name)).values['size'],[230,270])
++        self.assertEqual(c.orbit.width(),230)
++        self.assertGreaterEqual(c.orbit.height(),270)
++        self.assertGreaterEqual(c.orbit.height(),c.orbit.minimumHeight())
++        layout=c.orbit._desktop_overlay_cache.layout
++        self.assertGreaterEqual(layout['art'].width(),96)
++        self.assertEqual(layout['date_font'].pixelSize(),14)
++        self.assertEqual(layout['name_font'].pixelSize(),16)
++        self.assertEqual(c.settings.values.get('text_scale',100),100)
++        from PySide6.QtCore import QRectF
++        viewport=QRectF(c.orbit.rect())
++        for field in ('art','dock','location','weather','usage'):
++            self.assertTrue(viewport.contains(layout[field]),field)
++        for first,second in (('art','dock'),('dock','location'),('location','weather'),('weather','usage')):
++            self.assertLess(layout[first].bottom(),layout[second].top(),(first,second))
++        for rect in layout['weather_extra_rects']:
++            self.assertTrue(layout['weather'].contains(rect))
++
++if __name__=='__main__':unittest.main()
+diff --git "a/history/47\354\260\250/source/tests/test_weather_location32.py" "b/history/47\354\260\250/source/tests/test_weather_location32.py"
+new file mode 100644
+index 0000000..d881b34
+--- /dev/null
++++ "b/history/47\354\260\250/source/tests/test_weather_location32.py"
+@@ -0,0 +1,57 @@
++"""수동 도시 좌표와 자동 위치 복귀의 공개 데이터 경계를 검사합니다."""
++import os,sys,time,unittest
++from pathlib import Path
++from unittest.mock import patch
++from urllib.parse import urlparse,parse_qs
++os.environ.setdefault('QT_QPA_PLATFORM','offscreen')
++sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
++from PySide6.QtWidgets import QApplication
++from weather import WeatherClient, CitySearchClient, normalize_city, parse_city_results
++CITY=dict(id=1835553,name='수원시',admin1='경기도',country='대한민국',country_code='KR',latitude=37.29111,longitude=127.00889)
++class ManualLocationTests(unittest.TestCase):
++ @classmethod
++ def setUpClass(cls):cls.app=QApplication.instance() or QApplication([])
++ def create(self,value=CITY):
++  c=WeatherClient(location_override=value);self.addCleanup(c.close);requests=[]
++  p=patch.object(c,'_get',side_effect=lambda url,cb:requests.append((url,cb)));p.start();self.addCleanup(p.stop)
++  return c,requests
++ def test_manual_uses_selected_coordinates_without_IP_and_has_matching_region(self):
++  c,requests=self.create();c.refresh();url,cb=requests.pop();q=parse_qs(urlparse(url).query)
++  self.assertIn('api.open-meteo.com',url);self.assertEqual(float(q['latitude'][0]),CITY['latitude']);self.assertEqual(float(q['longitude'][0]),CITY['longitude'])
++  cb(dict(current=dict(temperature_2m=12.3,time=time.time())))
++  self.assertIn('수원',c.snapshot['region']);self.assertEqual(c.snapshot['temperature'],12.3);self.assertEqual(c.snapshot['location_mode'],'manual');self.assertEqual(requests,[])
++  self.assertNotIn('latitude',c.snapshot);self.assertNotIn('longitude',c.snapshot)
++ def test_changing_city_clears_old_temperature_and_rejects_late_IP(self):
++  c,requests=self.create(None);c.refresh();_,old= requests.pop();c.set_location_override(CITY)
++  old(dict(success=True,city='Seoul',country_code='KR',latitude=37.56,longitude=126.97))
++  self.assertIn('수원',c.snapshot['region']);self.assertIsNone(c.snapshot['temperature']);self.assertEqual(len(requests),1)
++ def test_automatic_return_does_not_keep_manual_coordinates_or_temperature(self):
++  c,requests=self.create();c.refresh();c.set_location_override(None)
++  self.assertEqual(c.snapshot['location_mode'],'automatic');self.assertIsNone(c.snapshot['temperature']);self.assertEqual(c.snapshot['region'],'');self.assertEqual(requests[-1][0],'https://ipwho.is/')
++ def test_validation_rejects_invalid_coordinates_and_keeps_selected_city(self):
++  c,requests=self.create()
++  for value in (dict(CITY,latitude=True),dict(CITY,longitude=float('nan')),dict(CITY,country_code='BAD'),dict(CITY,name='')):
++   with self.assertRaises(ValueError):c.set_location_override(value)
++  self.assertEqual(c.location_override['id'],CITY['id']);self.assertEqual(requests,[])
++ def test_search_rows_are_bounded_clean_and_do_not_silently_pick_first(self):
++  rows=parse_city_results(dict(results=[CITY,dict(CITY,name='Suwon',country_code='US',id=123)]))
++  self.assertEqual(len(rows),2);self.assertEqual(rows[1]['country_code'],'US');self.assertEqual(parse_city_results({}),[])
++  self.assertEqual(normalize_city(dict(CITY,ip='private',extra='private')),CITY)
++  with self.assertRaises(ValueError):parse_city_results(dict(results=[CITY]*11))
++ def test_manual_language_and_close_do_not_start_location_lookup(self):
++  c,requests=self.create();c.refresh();c.set_language('en');self.assertTrue(all('ipwho.is' not in url for url,_ in requests));late=requests[-1][1];c.close();late(dict(current=dict(temperature_2m=20,time=time.time())));self.assertIsNone(c.snapshot['temperature'])
++ def test_automatic_new_region_never_relabels_previous_weather(self):
++  c,requests=self.create(None)
++  a=dict(success=True,city='Example A',region='State A',country='Example',country_code='US',latitude=40,longitude=-74)
++  c._location_done(a);c._weather_done(dict(current=dict(temperature_2m=12,relative_humidity_2m=20,weather_code=0,time=time.time()),timezone='Etc/UTC',utc_offset_seconds=0))
++  self.assertEqual(c.snapshot['temperature'],12)
++  c._location_done(dict(a,city='Example B',country_code='GB',latitude=51,longitude=0))
++  for field in ('temperature','humidity','weather_code','sunrise','sunset','utc_offset_seconds','checked_at','observed_at'):
++   self.assertIsNone(c.snapshot[field],field)
++  self.assertIsNone(c.last_success);self.assertTrue(c.snapshot['stale']);self.assertEqual(c.snapshot['timezone'],'');self.assertIn('Example B',c.snapshot['region'])
++  c._request_failed('기온 조회 실패');self.assertIsNone(c.snapshot['temperature'])
++ def test_automatic_same_region_keeps_last_known_weather_while_refreshing(self):
++  c,requests=self.create(None);a=dict(success=True,city='Example',country_code='US',latitude=40,longitude=-74)
++  c._location_done(a);c._weather_done(dict(current=dict(temperature_2m=12,time=time.time())))
++  c._location_done(a);self.assertEqual(c.snapshot['temperature'],12)
++if __name__=='__main__':unittest.main()
+diff --git "a/history/47\354\260\250/source/tests/test_weather_places32.py" "b/history/47\354\260\250/source/tests/test_weather_places32.py"
+new file mode 100644
+index 0000000..fd15414
+--- /dev/null
++++ "b/history/47\354\260\250/source/tests/test_weather_places32.py"
+@@ -0,0 +1,60 @@
++"""주소·장소 검색의 검증·속도·캐시·늦은 응답 경계를 실제 네트워크 없이 검사합니다."""
++import os,sys,json,unittest
++from pathlib import Path
++from unittest.mock import patch
++from urllib.parse import parse_qs,urlparse
++os.environ.setdefault('QT_QPA_PLATFORM','offscreen')
++sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
++from PySide6.QtCore import QObject,Signal
++from PySide6.QtWidgets import QApplication
++from PySide6.QtNetwork import QNetworkReply
++from weather import PlaceSearchClient,WeatherClient,parse_place_results,normalize_city
++PAYLOAD={'features':[{'geometry':{'type':'Point','coordinates':[13.4,52.5]},'properties':{'name':'Example Museum','countrycode':'DE','country':'Germany','state':'Berlin','city':'Berlin','street':'Example Street','housenumber':'3','postcode':'10000'}}]}
++class Reply(QObject):
++ downloadProgress=Signal(int,int);finished=Signal()
++ def __init__(self,raw=b'{}'):super().__init__();self.raw=raw;self.aborted=False
++ def read(self,n):return self.raw[:n]
++ def error(self):return QNetworkReply.NetworkError.NoError
++ def setReadBufferSize(self,n):self.limit=n
++ def abort(self):self.aborted=True
++ def deleteLater(self):pass
++class PlaceSearchTests(unittest.TestCase):
++ @classmethod
++ def setUpClass(cls):cls.app=QApplication.instance() or QApplication([])
++ def setUp(self):
++  old=PlaceSearchClient._last_request_at;PlaceSearchClient._last_request_at=0;self.addCleanup(setattr,PlaceSearchClient,'_last_request_at',old)
++ def create(self):
++  c=PlaceSearchClient();self.addCleanup(c.close);rows=[];failures=[];c.results.connect(rows.append);c.failed.connect(failures.append);return c,rows,failures
++ def test_verified_point_address_and_country_are_not_guessed(self):
++  rows=parse_place_results(PAYLOAD);self.assertEqual(rows[0]['latitude'],52.5);self.assertEqual(rows[0]['longitude'],13.4);self.assertEqual(rows[0]['country_code'],'DE');self.assertEqual(rows[0]['address']['house_number'],'3');self.assertIn('Example Street',rows[0]['display_name'])
++ def test_invalid_points_country_missing_and_oversize_lists(self):
++  for coordinates in ([True,52],[float('nan'),52],[181,52],['13',52]):
++   value=json.loads(json.dumps(PAYLOAD));value['features'][0]['geometry']['coordinates']=coordinates;self.assertEqual(parse_place_results(value),[])
++  value=json.loads(json.dumps(PAYLOAD));value['features'][0]['properties'].pop('countrycode');self.assertEqual(parse_place_results(value),[])
++  with self.assertRaises(ValueError):parse_place_results({'features':PAYLOAD['features']*11})
++ def test_explicit_search_url_encodes_input_and_country(self):
++  c,_,_=self.create();c.set_country('KR');q=parse_qs(urlparse(c._search_url('수원 & 길')).query)
++  self.assertEqual(q['q'],['수원 & 길']);self.assertEqual(q['countrycode'],['KR']);self.assertEqual(q['limit'],['5']);self.assertEqual(q['lang'],['ko'])
++ def test_global_throttle_across_clients_and_no_automatic_search(self):
++  c,rows,failures=self.create();d,_,other=self.create();reply=Reply()
++  with patch.object(c.manager,'get',return_value=reply) as get,patch('weather.time.monotonic',side_effect=[100,100.1]):
++   self.assertEqual(get.call_count,0);self.assertTrue(c.search('Berlin'));self.assertFalse(d.search('Paris'));self.assertEqual(get.call_count,1);self.assertEqual(len(other),1)
++ def test_cached_rows_are_defensive_and_no_network_repeat(self):
++  c,rows,_=self.create();key=('Berlin','ko',None);c._pending_key=key;result=c._parse_response(PAYLOAD);result[0]['address']['city']='changed'
++  with patch.object(c.manager,'get') as get:self.assertTrue(c.search('Berlin'));self.assertEqual(get.call_count,0)
++  self.assertEqual(rows[0][0]['address']['city'],'Berlin')
++ def test_malformed_oversize_and_late_replies_do_not_publish(self):
++  for raw in (b'{broken',b'x'*65537):
++   c,rows,failed=self.create();reply=Reply(raw);c.reply=reply;c._finish(reply);self.assertEqual(rows,[]);self.assertEqual(len(failed),1)
++  c,rows,_=self.create();reply=Reply(json.dumps(PAYLOAD).encode());c.reply=reply;c.close();c._finish(reply);self.assertEqual(rows,[]);self.assertTrue(reply.aborted)
++ def test_only_selected_address_fields_are_stored(self):
++  value=parse_place_results(PAYLOAD)[0];value['ip']='not public';value['address']['private']='not public';clean=normalize_city(value);self.assertNotIn('ip',clean);self.assertNotIn('private',clean['address'])
++ def test_returned_locality_and_postcode_are_visible_without_invented_address(self):
++  value=json.loads(json.dumps(PAYLOAD));value['features'][0]['properties']['locality']='Example District'
++  row=parse_place_results(value)[0];self.assertIn('Example District',row['display_name']);self.assertIn('10000',row['display_name'])
++  self.assertEqual(row['address']['neighbourhood'],'Example District')
++ def test_place_without_address_fields_keeps_correct_provider(self):
++  value={'features':[{'geometry':{'type':'Point','coordinates':[13.4,52.5]},'properties':{'name':'Example Place','countrycode':'DE'}}]}
++  row=parse_place_results(value)[0];c=WeatherClient(location_override=row);self.addCleanup(c.close)
++  self.assertIn('Photon',c.snapshot['region_source']);self.assertNotIn('GeoNames',c.snapshot['region_source'])
++if __name__=='__main__':unittest.main()
+diff --git "a/history/47\354\260\250/source/tests/test_weather_precipitation33.py" "b/history/47\354\260\250/source/tests/test_weather_precipitation33.py"
+new file mode 100644
+index 0000000..b5a5b56
+--- /dev/null
++++ "b/history/47\354\260\250/source/tests/test_weather_precipitation33.py"
+@@ -0,0 +1,87 @@
++"""강수량과 집계 간격의 유효성 및 지역 경계를 합성 응답으로 검사합니다."""
++import os, sys, time, unittest
++from pathlib import Path
++from unittest.mock import patch
++from urllib.parse import parse_qs, urlparse
++os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
++sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
++from PySide6.QtWidgets import QApplication
++from weather import WeatherClient
++from app import weather_widget_text
++from i18n import set_language
++
++APP = QApplication.instance() or QApplication([])
++CITY = dict(name='Synthetic City', admin1='Synthetic State', country='United States', country_code='US', latitude=40., longitude=-75.)
++
++class Precipitation33Tests(unittest.TestCase):
++    def create(self):
++        client = WeatherClient(location_override=CITY)
++        self.addCleanup(client.close)
++        requests = []
++        patcher = patch.object(client, '_get', side_effect=lambda url, callback: requests.append((url, callback)))
++        patcher.start(); self.addCleanup(patcher.stop)
++        return client, requests
++
++    def payload(self, amount=0., interval=900, unit='mm'):
++        return dict(current=dict(time=time.time(), temperature_2m=12, precipitation=amount, interval=interval), current_units=dict(precipitation=unit))
++
++    def test_request_asks_for_precipitation_in_mm(self):
++        client, requests = self.create(); client.refresh()
++        query = parse_qs(urlparse(requests[-1][0]).query)
++        self.assertIn('precipitation', query['current'][0].split(','))
++        self.assertEqual(query['precipitation_unit'], ['mm'])
++
++    def test_valid_zero_positive_and_provider_intervals_are_preserved(self):
++        client, _ = self.create()
++        for amount, interval in [(0., 900), (2.75, 3600)]:
++            with self.subTest(amount=amount, interval=interval):
++                client._weather_done(self.payload(amount, interval))
++                self.assertEqual(client.snapshot['precipitation'], amount)
++                self.assertEqual(client.snapshot['precipitation_interval_seconds'], interval)
++
++    def test_missing_invalid_amount_unit_or_interval_is_unknown(self):
++        client, _ = self.create()
++        for amount, interval, unit in [(None,900,'mm'), (True,900,'mm'), (-1,900,'mm'), (float('inf'),900,'mm'), (1,None,'mm'), (1,True,'mm'), (1,0,'mm'), (1,900,'inch'), (1,900,None)]:
++            with self.subTest(amount=amount, interval=interval, unit=unit):
++                client._weather_done(self.payload(amount, interval, unit))
++                self.assertIsNone(client.snapshot['precipitation'])
++                self.assertEqual(client.snapshot['temperature'],12)
++
++    def test_new_location_clears_precipitation_and_old_callback_is_ignored(self):
++        client, requests = self.create(); client.refresh(); late = requests[-1][1]
++        client._weather_done(self.payload(2.)); client.set_location_override(None)
++        for key in ('precipitation','precipitation_interval_seconds'):
++            self.assertIsNone(client.snapshot[key])
++        late(self.payload(8.)); self.assertIsNone(client.snapshot['precipitation'])
++        self.assertEqual(requests[-1][0], 'https://ipwho.is/')
++
++    def test_automatic_region_change_clears_previous_rain(self):
++        client, _ = self.create(); client.set_location_override(None)
++        region=dict(success=True,city='Synthetic A',country_code='US',latitude=40.,longitude=-75.)
++        client._location_done(region); client._weather_done(self.payload(2.))
++        client._location_done(dict(region,city='Synthetic B',latitude=41.))
++        self.assertIsNone(client.snapshot['precipitation'])
++        self.assertIsNone(client.snapshot['precipitation_interval_seconds'])
++
++    def test_display_localizes_interval_distinguishes_zero_unknown_and_stale(self):
++        self.addCleanup(set_language,'ko')
++        for language, label in [('ko','강수'),('en','Rain')]:
++            set_language(language)
++            _, extras=weather_widget_text(dict(temperature=12, humidity=43, precipitation=0.,precipitation_interval_seconds=900))
++            self.assertIn(label,extras[0]); self.assertIn('0 mm',extras[0]); self.assertIn('15',extras[0])
++            self.assertNotIn('현지 시각',extras[0]); self.assertNotIn('Local time',extras[0])
++            _, missing=weather_widget_text(dict(temperature=None,humidity=None))
++            self.assertIn('—',missing[0]); self.assertNotIn('0 mm',missing[0])
++            primary, stale=weather_widget_text(dict(temperature=12,stale=True,precipitation=2.,precipitation_interval_seconds=3600))
++            self.assertIn('이전' if language=='ko' else 'Earlier',stale[0])
++
++    def test_display_truncates_without_changing_original_observations(self):
++        from app import weather_number_text,percentage_text
++        self.assertEqual(weather_number_text(98.7899),'98.78')
++        self.assertEqual(weather_number_text(0.00999),'0')
++        self.assertEqual(weather_number_text(-1.239),'-1.23')
++        raw=dict(temperature=12.3499,humidity=98.7899,precipitation=0.00999,precipitation_interval_seconds=900)
++        before=dict(raw);primary,extras=weather_widget_text(raw)
++        self.assertEqual(raw,before);self.assertIn('12.34',primary);self.assertIn('98.8%',extras[0])
++        for value,expected in [(1.25,'1.3%'),(100,'100.0%'),(99.99,'약 100.0%'),(0,'0.0%'),(None,'—')]:
++            with self.subTest(percent=value):self.assertEqual(percentage_text(value),expected)
+diff --git "a/history/47\354\260\250/source/tests/test_weather_ui32.py" "b/history/47\354\260\250/source/tests/test_weather_ui32.py"
+new file mode 100644
+index 0000000..d1b41a5
+--- /dev/null
++++ "b/history/47\354\260\250/source/tests/test_weather_ui32.py"
+@@ -0,0 +1,40 @@
++"""날씨 부가정보의 현지시각·누락과 호환 레이아웃을 합성 값으로 검사합니다."""
++import os,sys,unittest
++from pathlib import Path
++from datetime import date
++from types import SimpleNamespace
++os.environ.setdefault('QT_QPA_PLATFORM','offscreen');sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
++from PySide6.QtWidgets import QApplication
++from PySide6.QtGui import QImage,QPainter
++from PySide6.QtCore import Qt
++import app,visuals
++from i18n import set_language
++APP=QApplication.instance() or QApplication([])
++class WeatherUi32Tests(unittest.TestCase):
++ def tearDown(self):set_language('ko')
++ def test_weather_extras_use_provider_offset_and_missing_values_are_not_zero(self):
++  set_language('ko');self.assertTrue(hasattr(app,'weather_widget_text'))
++  value={'temperature':12.5,'humidity':43,'weather_code':0,'sunrise':86400,'sunset':90000,'utc_offset_seconds':9*3600,'stale':False}
++  primary,extras=app.weather_widget_text(value)
++  self.assertIn('맑음',primary);self.assertIn('43.0%',extras[0]);self.assertIn('09:00',extras[1]);self.assertIn('10:00',extras[1]);self.assertIn('강수 —',extras[0])
++  primary,extras=app.weather_widget_text({'temperature':None,'humidity':None,'weather_code':None,'sunrise':None,'sunset':None,'utc_offset_seconds':None})
++  self.assertIn('—',extras[0]);self.assertNotIn('0%',extras[0]);self.assertEqual(extras[1].count('—'),2)
++ def test_extra_layout_keeps_actual_text_lines_inside_view_and_reports_reading_height(self):
++  for scale in (1.,1.5):
++   layout=visuals.desktop_widget_layout(180,250,'코코넛',True,True,text_scale=scale,weather_extras=('습도 43% · 현지 시각','일출 06:51 · 일몰 17:25'))
++   self.assertIn('minimum_height',layout);self.assertGreaterEqual(layout['minimum_height'],250)
++   fitted=visuals.desktop_widget_layout(180,layout['minimum_height'],'코코넛',True,True,text_scale=scale,weather_extras=('습도 43% · 현지 시각','일출 06:51 · 일몰 17:25'))
++   self.assertGreaterEqual(fitted['dock'].top(),24)
++   self.assertLessEqual(fitted['dock'].bottom(),fitted['location'].top());self.assertLessEqual(fitted['location'].bottom(),fitted['weather'].top());self.assertLessEqual(fitted['weather'].bottom(),fitted['usage'].top())
++   for line,rect in zip(fitted['weather_lines'],fitted['weather_extra_rects']):
++    from PySide6.QtGui import QFontMetricsF
++    self.assertLessEqual(QFontMetricsF(fitted['weather_font']).horizontalAdvance(line),rect.width()+1)
++ def test_overlay_cache_includes_extra_weather_and_old_api_stays_identical(self):
++  design=SimpleNamespace(title='코코넛',date=date(2026,11,10),accent='#8EDCCB');source=QImage(32,32,QImage.Format.Format_ARGB32_Premultiplied);source.fill(Qt.GlobalColor.transparent);canvas=QImage(220,432,QImage.Format.Format_ARGB32_Premultiplied);canvas.fill(Qt.GlobalColor.transparent);cache=visuals.DesktopOverlayCache()
++  painter=QPainter(canvas)
++  try:
++   old=visuals.draw_desktop_orbit(painter,220,432,source,design,.4,'fresh','12:00:00','12℃','합성 지역',cache=cache);key=cache.key
++   first=visuals.draw_desktop_orbit(painter,220,432,source,design,.4,'fresh','12:00:00','12℃','합성 지역',cache=cache,weather_extras=('습도 43%','일출 — · 일몰 —'));first_key=cache.key
++   self.assertNotEqual(key,first_key);self.assertGreater(first['weather'].height(),old['weather'].height())
++   visuals.draw_desktop_orbit(painter,220,432,source,design,.4,'fresh','12:00:00','12℃','합성 지역',cache=cache,weather_extras=('습도 44%','일출 — · 일몰 —'));self.assertNotEqual(first_key,cache.key)
++  finally:painter.end()
+diff --git "a/history/47\354\260\250/source/tests/test_weather_widget.py" "b/history/47\354\260\250/source/tests/test_weather_widget.py"
+new file mode 100644
+index 0000000..6b82d7b
+--- /dev/null
++++ "b/history/47\354\260\250/source/tests/test_weather_widget.py"
+@@ -0,0 +1,147 @@
++"""네트워크 기온의 유효성·수명주기와 위젯 정보 영역을 검증합니다."""
++import math
++import os
++import sys
++import time
++import unittest
++from datetime import date
++from pathlib import Path
++from types import SimpleNamespace
++from unittest.mock import patch
++os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
++sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
++from PySide6.QtCore import Qt
++from PySide6.QtGui import QFontMetricsF, QImage, QPainter
++from PySide6.QtWidgets import QApplication
++from weather import WeatherClient
++from visuals import draw_desktop_orbit
++
++class WeatherTests(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        cls.qt = QApplication.instance() or QApplication([])
++
++    def setUp(self):
++        self.client = WeatherClient()
++        self.addCleanup(self.client.close)
++
++    def test_location_no_coordinates_in_snapshot_and_invalid(self):
++        with patch.object(self.client, '_get') as get:
++            self.client._location_done({'success': True, 'latitude': 37.5, 'longitude': 127.0, 'city': '서울', 'region': '서울'})
++            self.assertIn('api.open-meteo.com', get.call_args.args[0])
++            self.assertNotIn('37.5', str(self.client.snapshot))
++            self.assertNotIn('127.0', str(self.client.snapshot))
++        for latitude in (True, float('nan'), float('inf'), 91):
++            with self.assertRaises(ValueError):
++                self.client._location_done({'success': True, 'latitude': latitude, 'longitude': 127})
++        self.client._location_done({'success': False})
++        self.assertTrue(self.client.snapshot['stale'])
++        self.assertIn('위치', self.client.snapshot['status'])
++
++    def test_weather_fresh_old_invalid_and_close(self):
++        now = time.time()
++        self.client._weather_done({'current': {'temperature_2m': 19.5, 'time': now}})
++        self.assertEqual(self.client.snapshot['temperature'], 19.5)
++        self.assertFalse(self.client.snapshot['stale'])
++        self.client._weather_done({'current': {'temperature_2m': 18, 'time': now-1800}})
++        self.assertTrue(self.client.snapshot['stale'])
++        for temp in (True, float('nan'), float('inf'), 71):
++            with self.assertRaises(ValueError):
++                self.client._weather_done({'current': {'temperature_2m': temp, 'time': now}})
++        with self.assertRaises(ValueError):
++            self.client._weather_done({'current': {'temperature_2m': 10, 'time': now+1000}})
++        self.client.close()
++        old = dict(self.client.snapshot)
++        self.client._publish(status='종료 이후')
++        self.assertEqual(old, self.client.snapshot)
++        self.assertFalse(self.client.refresh())
++
++    def test_source_age_crosses_limit_after_receipt(self):
++        with patch('weather.time.time', return_value=10000), patch('weather.time.monotonic', return_value=1000):
++            self.client._weather_done({'current': {'temperature_2m': 12, 'time': 9101}})
++        self.assertFalse(self.client.snapshot['stale'])
++        with patch('weather.time.time', return_value=10002), patch('weather.time.monotonic', return_value=1002):
++            self.client._check_age()
++        self.assertTrue(self.client.snapshot['stale'])
++        self.assertIn('지연', self.client.snapshot['status'])
++
++    def test_receipt_age_limit_still_applies(self):
++        with patch('weather.time.time', return_value=10000), patch('weather.time.monotonic', return_value=1000):
++            self.client._weather_done({'current': {'temperature_2m': 12, 'time': 10000}})
++        with patch('weather.time.time', return_value=10601), patch('weather.time.monotonic', return_value=1601):
++            self.client._check_age()
++        self.assertTrue(self.client.snapshot['stale'])
++
++    def test_timeout_marks_previous_value_stale(self):
++        self.client._weather_done({'current': {'temperature_2m': 12, 'time': time.time()}})
++        self.client._timeout()
++        self.assertTrue(self.client.snapshot['stale'])
++        self.assertIn('시간 초과', self.client.snapshot['status'])
++
++    def test_response_limit_malformed_and_abort(self):
++        from PySide6.QtNetwork import QNetworkReply
++        class Reply:
++            def __init__(self, raw): self.raw, self.aborted = raw, False
++            def read(self, count): return self.raw[:count]
++            def error(self): return QNetworkReply.NetworkError.NoError
++            def deleteLater(self): pass
++            def abort(self): self.aborted = True
++        for raw in (b'x' * (self.client.LIMIT + 1), b'{broken'):
++            reply = Reply(raw)
++            self.client.reply = reply
++            self.client._finish(reply, lambda value: self.fail('잘못된 응답 수락'))
++            self.assertTrue(self.client.snapshot['stale'])
++            self.assertFalse(self.client.snapshot['busy'])
++        reply = Reply(b'')
++        self.client.reply = reply
++        self.client._timeout()
++        self.assertTrue(reply.aborted)
++        self.assertIsNone(self.client.reply)
++        self.assertNotIn('127.0', str(self.client.snapshot))
++
++    def test_queued_signal_receiver_context_and_no_publish_after_close(self):
++        from PySide6.QtCore import QObject, QEventLoop, QThread, QTimer, Slot
++        class Receiver(QObject):
++            def __init__(self):
++                super().__init__()
++                self.received = []
++            @Slot(dict)
++            def accept(self, value):
++                self.received.append((QThread.currentThread(), value['status']))
++        receiver = Receiver()
++        self.client.changed.connect(receiver.accept, Qt.ConnectionType.QueuedConnection)
++        loop = QEventLoop()
++        QTimer.singleShot(0, lambda: self.client._publish(status='신호 확인'))
++        QTimer.singleShot(20, loop.quit)
++        loop.exec()
++        self.assertEqual(len(receiver.received), 1)
++        self.assertIs(receiver.received[0][0], receiver.thread())
++        self.client.close()
++        loop = QEventLoop()
++        QTimer.singleShot(0, lambda: self.client._publish(status='종료 뒤'))
++        QTimer.singleShot(20, loop.quit)
++        loop.exec()
++        self.assertEqual(len(receiver.received), 1)
++
++    def test_clock_temperature_layout_no_overlap(self):
++        design=SimpleNamespace(title='열여섯글자까지길어지는실제꽃이름입니다', date=date(2026,10,29), accent='#8EDCCB')
++        source=QImage(96,96,QImage.Format.Format_ARGB32_Premultiplied)
++        source.fill(Qt.GlobalColor.transparent)
++        for w,h in ((180,210),(220,260),(640,210),(180,500)):
++            image=QImage(w,h,QImage.Format.Format_ARGB32_Premultiplied)
++            image.fill(Qt.GlobalColor.transparent)
++            painter=QPainter(image)
++            result=draw_desktop_orbit(painter,w,h,source,design,.4325,'fresh','23:59:59','기온 12.5°C')
++            painter.end()
++            self.assertEqual(''.join(result['lines']),design.title)
++            self.assertEqual(result['name_font'].pixelSize(),16)
++            self.assertEqual(result['date_font'].pixelSize(),14)
++            self.assertTrue(all(QFontMetricsF(result['name_font']).horizontalAdvance(line)<=w-32 for line in result['lines']))
++            self.assertLessEqual(result['art'].bottom(),result['dock'].top())
++            self.assertLessEqual(result['dock'].bottom(),result['weather'].top())
++            self.assertLessEqual(result['weather'].bottom(),result['usage'].top())
++            self.assertGreater(result['art'].width(),0)
++            self.assertAlmostEqual(result['fill'].width(),result['track'].width()*.4325)
++
++if __name__ == '__main__':
++    unittest.main()
+diff --git "a/history/47\354\260\250/source/tests/test_widget_readability34.py" "b/history/47\354\260\250/source/tests/test_widget_readability34.py"
+new file mode 100644
+index 0000000..d7d40eb
+--- /dev/null
++++ "b/history/47\354\260\250/source/tests/test_widget_readability34.py"
+@@ -0,0 +1,47 @@
++"""좁은 위젯의 고정 백분율 기대와 실제 글자·조형 영역을 확인합니다."""
++import os,sys,unittest
++from pathlib import Path
++os.environ.setdefault('QT_QPA_PLATFORM','offscreen')
++sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
++from PySide6.QtWidgets import QApplication
++from PySide6.QtGui import QFontMetricsF
++from i18n import set_language
++import visuals
++APP=QApplication.instance() or QApplication([])
++
++class WidgetReadability34Tests(unittest.TestCase):
++ def tearDown(self):set_language('ko')
++ def test_fixed_rounding_labels_keep_raw_bar_fraction(self):
++  for language,labels in (('ko',('잔량 0.0%','잔량 25.0%','잔량 100.0%','잔량 약 100.0%','잔량 약 0.0%')),('en',('Remaining 0.0%','Remaining 25.0%','Remaining 100.0%','Remaining About 100.0%','Remaining About 0.0%'))):
++   set_language(language)
++   for value,expected in zip((0,.25,1,.9999,.0001),labels):
++    with self.subTest(language=language,value=value):
++     rect,label=visuals.usage_bar('잘못된 외부 표기',value,'fresh')
++     self.assertEqual(label,expected)
++     self.assertAlmostEqual(rect.width(),visuals.USAGE_TRACK_RECT.width()*value)
++ def test_minimum_height_is_stable_and_every_text_line_fits_without_font_shrink(self):
++  for language in ('ko','en'):
++   set_language(language)
++   for scale in (1.,1.5):
++    for width in (180,220,420):
++     with self.subTest(language=language,scale=scale,width=width):
++      arguments=dict(show_weather=True,show_location=True,text_scale=scale,weather_extras=('Humidity About 100.0% · Rain 2 mm (last 60 min)','Sunrise 07:10 · Sunset 17:30'),clock_text='23:59:59',weather_text='Earlier: 22.5°C · Clear',fraction=.9999,state='fresh')
++      initial=visuals.desktop_widget_layout(width,250,'긴 합성 조형 이름',**arguments)
++      height=initial['minimum_height']
++      fitted=visuals.desktop_widget_layout(width,height,'긴 합성 조형 이름',**arguments)
++      self.assertEqual(fitted['minimum_height'],height)
++      self.assertGreaterEqual(fitted['art'].width(),96*scale)
++      self.assertGreaterEqual(fitted['art'].top(),0)
++      self.assertLessEqual(fitted['art'].bottom(),fitted['dock'].top())
++      self.assertEqual(fitted['date_font'].pixelSize(),round(14*scale))
++      for key,font_key in (('clock_lines','date_font'),('primary_weather_lines','date_font'),('usage_lines','date_font')):
++       metrics=QFontMetricsF(fitted[font_key])
++       for line in fitted[key]:self.assertLessEqual(metrics.horizontalAdvance(line),width-32+.1)
++      self.assertEqual(''.join(fitted['primary_weather_lines']).replace(' ',''),'Earlier:22.5°C·Clear')
++      self.assertGreaterEqual(fitted['usage'].top(),fitted['weather'].bottom()+6)
++ def test_clock_seconds_change_does_not_change_row_count(self):
++  first=visuals.desktop_widget_layout(180,600,'배',clock_text='11:11:11',calendar_date='11/13',text_scale=1.5)
++  second=visuals.desktop_widget_layout(180,600,'배',clock_text='23:59:59',calendar_date='11/13',text_scale=1.5)
++  self.assertEqual(len(first['clock_lines']),2)
++  self.assertEqual(len(first['clock_lines']),len(second['clock_lines']))
++  self.assertEqual(first['dock'],second['dock'])
+diff --git "a/history/47\354\260\250/source/tests/test_widget_resize.py" "b/history/47\354\260\250/source/tests/test_widget_resize.py"
+new file mode 100644
+index 0000000..9645105
+--- /dev/null
++++ "b/history/47\354\260\250/source/tests/test_widget_resize.py"
+@@ -0,0 +1,100 @@
++"""바탕화면 위젯 크기 조절과 저장 계약을 검증합니다."""
++import os
++import sys
++import tempfile
++import unittest
++from pathlib import Path
++os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
++sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
++from PySide6.QtCore import QCoreApplication, QEvent, QPoint, Qt
++from PySide6.QtGui import QMouseEvent
++from PySide6.QtWidgets import QApplication
++from app import OrbitWidget, Settings
++
++class WidgetResizeTests(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        cls.qt = QApplication.instance() or QApplication([])
++
++    def test_independent_resize_persists_and_does_not_open_details(self):
++        with tempfile.TemporaryDirectory() as folder:
++            settings = Settings(folder)
++            opened = []
++            widget = OrbitWidget(settings, lambda: opened.append(True), lambda: None)
++            try:
++                self.assertEqual((widget.width(), widget.height()), (220, 432))
++                start = QPoint(widget.width()-2, widget.height()//2)
++                origin = widget.mapToGlobal(start)
++                def event(kind, point, global_point, button, buttons):
++                    return QMouseEvent(kind, point, global_point, button, buttons, Qt.KeyboardModifier.NoModifier)
++                widget.mousePressEvent(event(QEvent.Type.MouseButtonPress, start, origin, Qt.MouseButton.LeftButton, Qt.MouseButton.LeftButton))
++                widget.mouseMoveEvent(event(QEvent.Type.MouseMove, start+QPoint(60,0), origin+QPoint(60,0), Qt.MouseButton.NoButton, Qt.MouseButton.LeftButton))
++                widget.mouseReleaseEvent(event(QEvent.Type.MouseButtonRelease, start+QPoint(60,0), origin+QPoint(60,0), Qt.MouseButton.LeftButton, Qt.MouseButton.NoButton))
++                self.assertEqual((widget.width(), widget.height()), (280, 432))
++                self.assertEqual(settings.values['size'], [280,432])
++                self.assertFalse(opened)
++                start = QPoint(widget.width()//2, widget.height()-2)
++                origin = widget.mapToGlobal(start)
++                widget.mousePressEvent(event(QEvent.Type.MouseButtonPress, start, origin, Qt.MouseButton.LeftButton, Qt.MouseButton.LeftButton))
++                widget.mouseMoveEvent(event(QEvent.Type.MouseMove, start+QPoint(0,35), origin+QPoint(0,35), Qt.MouseButton.NoButton, Qt.MouseButton.LeftButton))
++                widget.mouseReleaseEvent(event(QEvent.Type.MouseButtonRelease, start+QPoint(0,35), origin+QPoint(0,35), Qt.MouseButton.LeftButton, Qt.MouseButton.NoButton))
++                self.assertEqual((widget.width(), widget.height()), (280, 467))
++                self.assertEqual(settings.values['size'], [280,467])
++                self.assertFalse(opened)
++                middle = QPoint(widget.width()//2, widget.height()//2)
++                global_middle = widget.mapToGlobal(middle)
++                widget.mousePressEvent(event(QEvent.Type.MouseButtonPress, middle, global_middle, Qt.MouseButton.LeftButton, Qt.MouseButton.LeftButton))
++                widget.mouseReleaseEvent(event(QEvent.Type.MouseButtonRelease, middle, global_middle, Qt.MouseButton.LeftButton, Qt.MouseButton.NoButton))
++                self.assertEqual(opened, [True])
++                again = OrbitWidget(Settings(folder), lambda: None, lambda: None)
++                try:
++                    self.assertEqual((again.width(), again.height()), (280,467))
++                finally:
++                    again.close(); again.deleteLater()
++                    QCoreApplication.sendPostedEvents(again, QEvent.Type.DeferredDelete)
++            finally:
++                widget.close(); widget.deleteLater()
++                QCoreApplication.sendPostedEvents(widget, QEvent.Type.DeferredDelete)
++                self.qt.processEvents()
++
++    def test_invalid_saved_size_and_offscreen_position_are_recovered(self):
++        with tempfile.TemporaryDirectory() as folder:
++            settings = Settings(folder)
++            settings.values.update({'size': ['bad', 300], 'position': [900000, 900000]})
++            widget = OrbitWidget(settings, lambda: None, lambda: None)
++            try:
++                self.assertEqual((widget.width(), widget.height()), (220, 432))
++                screen = self.qt.primaryScreen().availableGeometry()
++                self.assertTrue(screen.contains(widget.geometry()))
++            finally:
++                widget.close(); widget.deleteLater()
++                QCoreApplication.sendPostedEvents(widget, QEvent.Type.DeferredDelete)
++                self.qt.processEvents()
++
++    def test_readable_long_name_and_actual_bar_at_multiple_sizes(self):
++        from datetime import date
++        from types import SimpleNamespace
++        from PySide6.QtGui import QFontMetricsF, QImage, QPainter, QColor
++        from visuals import draw_desktop_orbit
++        name = '열여섯글자까지길어지는실제꽃이름입니다'
++        design = SimpleNamespace(title=name, date=date(2026, 10, 28), accent='#8EDCCB')
++        frame = QImage(240, 240, QImage.Format.Format_ARGB32_Premultiplied)
++        frame.fill(QColor('#698b98'))
++        for width, height in ((180,210), (220,260), (640,210), (180,500)):
++            for fraction in (0, .4325, 1):
++                image = QImage(width, height, QImage.Format.Format_ARGB32_Premultiplied)
++                image.fill(Qt.GlobalColor.transparent)
++                painter = QPainter(image)
++                result = draw_desktop_orbit(painter, width, height, frame, design, fraction, 'fresh')
++                painter.end()
++                self.assertEqual(''.join(result['lines']), name)
++                self.assertEqual(result['name_font'].pixelSize(), 16)
++                self.assertEqual(result['date_font'].pixelSize(), 14)
++                self.assertTrue(all(QFontMetricsF(result['name_font']).horizontalAdvance(line) <= width-32 for line in result['lines']))
++                self.assertLessEqual(result['art'].bottom(), result['dock'].top())
++                self.assertLessEqual(result['dock'].bottom(), result['usage'].top())
++                self.assertAlmostEqual(result['fill'].width(), result['track'].width()*fraction)
++                self.assertGreater(result['art'].width(), 0)
++
++if __name__ == '__main__':
++    unittest.main()
+diff --git "a/history/47\354\260\250/source/tests/test_workspace37.py" "b/history/47\354\260\250/source/tests/test_workspace37.py"
+new file mode 100644
+index 0000000..cc15c88
+--- /dev/null
++++ "b/history/47\354\260\250/source/tests/test_workspace37.py"
+@@ -0,0 +1,70 @@
++"""개인 기록을 읽지 않는 37차 알림센터 핵심 검사입니다."""
++import csv
++from datetime import datetime, timezone
++import io
++import unittest
++
++from workspace37 import csv_text, export_rows, filter_events, group_events, summary_text
++
++
++class WorkspaceTests(unittest.TestCase):
++    def setUp(self):
++        self.now = datetime(2026, 11, 20, 12, tzinfo=timezone.utc)
++        self.events = [
++            {'id': 'a', 'target': 'chat-a', 'title': 'Alpha', 'time': '2026-11-20T10:00:00Z',
++             'before': {'model': 'old', 'effort': 'low'}, 'after': {'model': 'new', 'effort': 'low'},
++             'reason': 'clear reason', 'task_summary': 'synthetic work', 'messages': 'NEVER_EXPORT', 'location': 'NEVER_EXPORT'},
++            {'id': 'b', 'target': 'chat-a', 'title': 'Alpha', 'time': '2026-11-18T10:00:00Z',
++             'before': {'model': 'new', 'effort': 'low'}, 'after': {'model': 'new', 'effort': 'high'}},
++            {'id': 'c', 'target': 'chat-b', 'title': 'Beta', 'time': '2026-11-01T10:00:00Z',
++             'kind': 'activity', 'activity_type': 'resumed'},
++            {'id': 'd', 'target': 'chat-b', 'title': 'Unknown date'}]
++
++    def test_search_across_title_model_reason_task(self):
++        for term in ('ALPHA', 'old', 'clear reason', 'synthetic work'):
++            self.assertIn('a', [row['id'] for row in filter_events(self.events, query=term)])
++        self.assertEqual(filter_events(self.events, query='missing'), [])
++
++    def test_changed_fields_and_resume_are_independent(self):
++        for kind, identity in (('model', 'a'), ('effort', 'b'), ('resumed', 'c')):
++            self.assertEqual([row['id'] for row in filter_events(self.events, kind=kind)], [identity])
++
++    def test_period_and_preference_filters(self):
++        self.assertEqual([row['id'] for row in filter_events(self.events, period='today', now=self.now)], ['a'])
++        self.assertEqual([row['id'] for row in filter_events(self.events, period='week', now=self.now)], ['a', 'b'])
++        self.assertEqual([row['id'] for row in filter_events(self.events, bookmarked=True, bookmarks={'b'})], ['b'])
++        self.assertEqual([row['id'] for row in filter_events(self.events, pinned=True, pins={'chat-a'})], ['a', 'b'])
++
++    def test_order_and_group_preserve_original_states(self):
++        rows = filter_events(self.events[:3], oldest=True)
++        self.assertEqual([row['id'] for row in rows], ['c', 'b', 'a'])
++        grouped = group_events(rows)
++        self.assertEqual([row['id'] for row in grouped['chat-a']], ['b', 'a'])
++        grouped['chat-a'][0]['after']['effort'] = 'changed copy'
++        self.assertEqual(self.events[1]['after']['effort'], 'high')
++
++    def test_export_whitelist_and_private_summary(self):
++        regular = str(export_rows(self.events))
++        self.assertNotIn('NEVER_EXPORT', regular)
++        self.assertNotIn('chat-a', regular)
++        private = str(export_rows(self.events, private=True)) + summary_text(self.events[0], private=True)
++        for secret in ('Alpha', 'clear reason', 'synthetic work', 'NEVER_EXPORT'):
++            self.assertNotIn(secret, private)
++        self.assertIn('old', private)
++
++    def test_csv_blocks_formula_prefixes_and_remains_parseable(self):
++        for value in ('=1+1', '+1', '-1', '@SUM(1)', '\tvalue', '\rvalue', '\nvalue', '  =1'):
++            event = {'title': value, 'reason': '한글, "줄"\n둘'}
++            row = next(csv.DictReader(io.StringIO(csv_text([event]), newline='')))
++            self.assertEqual(row['title'], "'" + value)
++            self.assertEqual(row['reason'], event['reason'])
++
++    def test_privacy_csv_masks_without_mutating_source(self):
++        private = csv_text(self.events, True)
++        self.assertNotIn('Alpha', private)
++        self.assertNotIn('clear reason', private)
++        self.assertEqual(self.events[0]['title'], 'Alpha')
++
++
++if __name__ == '__main__':
++    unittest.main()
+diff --git "a/history/47\354\260\250/source/tools/art_history46.py" "b/history/47\354\260\250/source/tools/art_history46.py"
+new file mode 100644
+index 0000000..44d0739
+--- /dev/null
++++ "b/history/47\354\260\250/source/tools/art_history46.py"
+@@ -0,0 +1,28 @@
++"""Preserve existing artwork bytes before replacement; no runtime asset changes."""
++from pathlib import Path
++from datetime import datetime,timezone
++import hashlib,json,shutil
++
++ROOT=Path(__file__).resolve().parents[1]
++HISTORY=ROOT/'work/art-history46'
++
++def preserve(path):
++    path=Path(path).resolve()
++    relative=path.relative_to(ROOT.resolve()).as_posix()
++    if not path.is_file():return None
++    digest=hashlib.sha256(path.read_bytes()).hexdigest()
++    target=HISTORY/'files'/digest[:2]/(digest+path.suffix.lower())
++    target.parent.mkdir(parents=True,exist_ok=True)
++    if not target.exists():
++        pending=target.with_suffix(target.suffix+'.tmp')
++        shutil.copyfile(path,pending)
++        if hashlib.sha256(pending.read_bytes()).hexdigest()!=digest:
++            raise ValueError('Artwork preservation copy mismatch: '+relative)
++        pending.replace(target)
++    elif hashlib.sha256(target.read_bytes()).hexdigest()!=digest:
++        raise ValueError('Artwork history integrity mismatch: '+relative)
++    row={'time':datetime.now(timezone.utc).isoformat(),'original':relative,
++         'sha256':digest,'preserved':target.relative_to(ROOT).as_posix()}
++    with (HISTORY/'index.jsonl').open('a',encoding='utf-8') as stream:
++        stream.write(json.dumps(row,ensure_ascii=False)+'\n')
++    return row
+diff --git "a/history/47\354\260\250/source/tools/build47.py" "b/history/47\354\260\250/source/tools/build47.py"
+new file mode 100644
+index 0000000..76eb1e5
+--- /dev/null
++++ "b/history/47\354\260\250/source/tools/build47.py"
+@@ -0,0 +1,74 @@
++"""47차 기능 업데이트를 배포합니다. 전체 그림 제작 완료와 구분합니다."""
++from pathlib import Path
++import tempfile
++import argparse,os,shutil,sys,json,hashlib,zipfile
++from build_common47 import ROOT,copy_runtime_assets,run
++
++def main():
++    parser=argparse.ArgumentParser()
++    parser.add_argument('--compiler',type=Path,required=True)
++    parser.add_argument('--runtime-assets',type=Path,help='이번 차수에서 이미 복사·검증한 자산 재사용')
++    args=parser.parse_args()
++    if not args.compiler.is_file():raise ValueError('확인한 설치 컴파일러가 필요합니다.')
++    for name in ('orbit_weather_guard.dll','astryx-theme.exe'):
++        path=ROOT/'assets'/name
++        if not path.is_file() or path.stat().st_size==0:raise ValueError('기존 검증 네이티브 자원 누락: '+name)
++    sys.path.insert(0,str(ROOT/'src'))
++    from daily_subjects import DailyAssignments
++    from app_version import VERSION,REVISION
++    # Numbered local revisions must agree; ordinary downloaded checkout names are valid.
++    if ROOT.name.endswith('차') and ROOT.name[:-1].isdigit() and ROOT.name!=str(REVISION)+'차':
++        raise ValueError('작업 차수와 프로그램 버전이 다릅니다.')
++    if 'AppVersion='+VERSION not in (ROOT/'tools/installer47.iss').read_text(encoding='utf-8'):
++        raise ValueError('설치본 버전이 프로그램과 다릅니다.')
++    # 제작기와 동시에 실행하더라도 검증 뒤 다른 사전을 묶지 않습니다.
++    tracked=[*sorted((ROOT/'src').glob('*.py')),
++             *sorted((ROOT/'assets/daily-subjects').glob('*.json')),
++             *sorted((ROOT/'assets/daily-subjects/topic-groups').glob('*.json'))]
++    frozen={path:hashlib.sha256(path.read_bytes()).hexdigest() for path in tracked}
++    (ROOT/'evidence').mkdir(exist_ok=True)
++    (ROOT/'work').mkdir(exist_ok=True)
++    readiness=DailyAssignments.load(ROOT/'assets/daily-subjects').require_app_release_ready()
++    (ROOT/'evidence/기능배포_그림현황47.json').write_text(json.dumps(readiness,ensure_ascii=False,indent=2),encoding='utf-8')
++    release=ROOT/'배포';release.mkdir(exist_ok=True)
++    versioned=release/VERSION;versioned.mkdir(exist_ok=True)
++    runtime=args.runtime_assets
++    if runtime is None:
++        runtime=Path(tempfile.mkdtemp(prefix='runtime-assets47-',dir=ROOT/'work'))
++        print(json.dumps({'stage':'copy_runtime','runtime':str(runtime)},ensure_ascii=False),flush=True)
++        copy_runtime_assets(ROOT/'assets',runtime)
++    else:
++        runtime=runtime.resolve()
++        if not runtime.is_dir() or not runtime.is_relative_to((ROOT/'work').resolve()):
++            raise ValueError('이번 차수 작업 폴더의 자산만 재사용할 수 있습니다.')
++        required=('subjects.json','assignments.json','runtime-index.json','month-plan.json',
++                  'production-batches.json','scope.json','monthly-editorial-reviews.json','regional-specials.json')
++        for name in required:
++            if (runtime/'daily-subjects'/name).read_bytes()!=(ROOT/'assets/daily-subjects'/name).read_bytes():
++                raise ValueError('재사용 자산의 달력 사전이 다릅니다: '+name)
++        print(json.dumps({'stage':'reuse_verified_runtime','version':VERSION},ensure_ascii=False),flush=True)
++    if any(hashlib.sha256(path.read_bytes()).hexdigest()!=digest for path,digest in frozen.items()):
++        raise ValueError('검증 중 소스 또는 날짜 사전이 변경됐습니다. 기능 빌드를 다시 시작해 주세요.')
++    os.environ['ORBIT_RUNTIME_ASSETS']=str(runtime)
++    os.environ['PYINSTALLER_CONFIG_DIR']=str(ROOT/'work/pyinstaller-cache47')
++    os.environ['PYTHONUTF8']='1';os.environ['PYTHONIOENCODING']='utf-8'
++    run([sys.executable,'-m','PyInstaller','--noconfirm','--distpath',str(versioned),'--workpath',str(ROOT/'work/pyinstaller47'),str(ROOT/'tools/orbit47.spec')],'build-exe47-'+VERSION,1800)
++    for source,name in [('assets/사용법.md','사용법.md'),('assets/기본_지침.md','기본_지침.md'),('README.md','배포안내.md'),
++                        ('README.en.md','Usage.en.md'),('assets/calendar-art/themes.md','연도별_월_테마.md'),
++                        ('assets/calendar-art/themes.csv','연도별_월_테마.csv'),('docs/연도별_월별_테마_전체.md','연도별_월별_테마_전체.md'),
++                        ('docs/연도별_월별_테마_전체.csv','연도별_월별_테마_전체.csv')]:
++        shutil.copy2(ROOT/source,release/name)
++    with zipfile.ZipFile(ROOT/'assets/라이선스.zip') as archive:
++        target=(release/'라이선스').resolve()
++        for entry in archive.infolist():
++            if not (target/entry.filename).resolve().is_relative_to(target):raise ValueError('라이선스 압축 경로 범위 오류')
++        archive.extractall(target)
++    run([str(args.compiler),'/DOrbitBinaryFile='+str(versioned/'CodexOrbit.exe'),'/O'+str(versioned),str(ROOT/'tools/installer47.iss')],'build-installer47-'+VERSION,300)
++    rows=[]
++    for name in ('CodexOrbit.exe','CodexOrbit-Setup.exe'):
++        path=versioned/name
++        rows.append({'name':name,'path':str(path.relative_to(ROOT)),'version':VERSION,'bytes':path.stat().st_size,'sha256':hashlib.sha256(path.read_bytes()).hexdigest()})
++    (ROOT/'evidence/배포47_메타.json').write_text(json.dumps(rows,ensure_ascii=False,indent=2),encoding='utf-8')
++    print(json.dumps(rows,ensure_ascii=False))
++
++if __name__=='__main__':main()
+diff --git "a/history/47\354\260\250/source/tools/build_common47.py" "b/history/47\354\260\250/source/tools/build_common47.py"
+new file mode 100644
+index 0000000..9f1bd4b
+--- /dev/null
++++ "b/history/47\354\260\250/source/tools/build_common47.py"
+@@ -0,0 +1,129 @@
++"""검증된 소스에서 단일 실행 파일과 현재 사용자용 설치본을 만듭니다."""
++import hashlib
++import importlib.metadata
++import json
++import os
++from pathlib import Path
++import shutil
++import subprocess
++import sys
++import threading
++import tempfile
++import time
++import zipfile
++from concurrent.futures import ThreadPoolExecutor
++
++ROOT = Path(__file__).resolve().parents[1]
++
++
++def run(argv, name, timeout):
++    """실제 인자와 종료 결과를 별도 파일에 보존합니다."""
++    started = time.time()
++    build_env = os.environ.copy()
++    base_python = Path(sys.base_prefix)
++    windows = Path(os.environ.get('SystemRoot', r'C:\Windows'))
++    # 외부 PDF 도구 등의 동명 ICU DLL이 Qt 의존성으로 들어오지 않게 합니다.
++    build_env['PATH'] = os.pathsep.join(map(str, [Path(sys.executable).parent, base_python,
++                                                windows / 'System32', windows]))
++    process = subprocess.Popen(argv, cwd=ROOT, stdout=subprocess.PIPE,
++                               stderr=subprocess.STDOUT, shell=False, env=build_env)
++    captured = bytearray()
++    total_bytes = 0
++    def collect():
++        nonlocal total_bytes
++        while True:
++            chunk = process.stdout.read(65536)
++            if not chunk:
++                break
++            total_bytes += len(chunk)
++            captured.extend(chunk[:max(0, 524288 - len(captured))])
++    reader = threading.Thread(target=collect, daemon=True)
++    reader.start()
++    timed_out = False
++    try:
++        exit_code = process.wait(timeout=timeout)
++    except subprocess.TimeoutExpired:
++        timed_out = True
++        subprocess.run(['taskkill', '/PID', str(process.pid), '/T', '/F'],
++                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15)
++        exit_code = process.wait(timeout=15)
++    reader.join(timeout=5)
++    process.stdout.close()
++    raw = bytes(captured)
++    (ROOT / 'work' / (name + '.raw')).write_bytes(raw)
++    try:
++        decoded = raw.decode('utf-8')
++        valid_utf8 = True
++    except UnicodeDecodeError:
++        decoded = raw.decode('utf-8', errors='replace')
++        valid_utf8 = False
++    output = decoded.encode('utf-8')
++    (ROOT / 'work' / (name + '.log')).write_bytes(output)
++    record = {'argv': argv, 'cwd': str(ROOT), 'exit_code': exit_code, 'timed_out': timed_out,
++              'started_at': started, 'elapsed_seconds': time.time() - started,
++              'output_bytes': total_bytes, 'captured_bytes': len(raw),
++              'valid_utf8': valid_utf8, 'output_truncated': total_bytes > len(raw)}
++    (ROOT / 'work' / (name + '.json')).write_text(
++        json.dumps(record, ensure_ascii=False, indent=2), encoding='utf-8')
++    print(json.dumps(record, ensure_ascii=False), flush=True)
++    if exit_code or timed_out:
++        print(output[-7000:].decode('utf-8', errors='replace'))
++        raise SystemExit(exit_code or 1)
++
++
++def copy_runtime_assets(source, destination):
++    """기존 실행 자산 범위를 유지하고 내부 생성 기록 두 개만 제외합니다."""
++    source = Path(source)
++    destination = Path(destination)
++    excluded = {Path('atom3d/creation_report.json'), Path('icons3d/direct_validation.json')}
++
++    def ignore(directory, names):
++        relative = Path(directory).relative_to(source)
++        return [name for name in names if relative / name in excluded]
++
++    jobs=[]
++    def tree(origin,target):
++        for directory,_,names in os.walk(origin):
++            relative=Path(directory).relative_to(source)
++            output=destination/relative;output.mkdir(parents=True,exist_ok=True)
++            for name in names:
++                if relative/name not in excluded:jobs.append((Path(directory)/name,output/name))
++    for item in source.iterdir():
++        if item.name == 'elements3d':
++            continue
++        if item.name == 'daily-subjects':
++            # 상속 원본·미검토 외부 후보는 납품하지 않고 확정 사전의 실제 참조만 복사합니다.
++            target=destination/item.name;target.mkdir()
++            catalog=json.loads((item/'subjects.json').read_bytes())
++            for name in ('subjects.json','assignments.json','runtime-index.json'):
++                shutil.copy2(item/name,target/name)
++            for name in ('month-plan.json','production-batches.json','scope.json',
++                         'monthly-editorial-reviews.json','regional-specials.json'):
++                if not (item/name).is_file():raise ValueError('월별 주제·실제 제작 묶음 사전 누락: '+name)
++                shutil.copy2(item/name,target/name)
++            shutil.copytree(item/'topic-groups',target/'topic-groups')
++            for row in catalog['subjects']:
++                relative=Path(row['preview']);origin=(item/relative).resolve()
++                if not origin.is_relative_to(item.resolve()):raise ValueError('그림 경로 범위 오류')
++                output=target/relative;output.parent.mkdir(parents=True,exist_ok=True);jobs.append((origin,output))
++            external_path=item/'external-models.json'
++            if external_path.exists():
++                external=json.loads(external_path.read_bytes())
++                keys={row['render_key'] for row in catalog['subjects'] if row['renderer']=='mesh_npz'}
++                selected={key:value for key,value in external['models'].items() if key in keys and value.get('subject_reviewed') is True}
++                if keys!=set(selected):raise ValueError('확정하지 않은 외부 소재의 배포 참조')
++                (target/'external-models.json').write_text(json.dumps({'schema_version':1,'models':selected},ensure_ascii=False),encoding='utf-8')
++                for row in selected.values():
++                    relative=Path(row['file']);origin=(item/relative).resolve()
++                    if not origin.is_relative_to(item.resolve()):raise ValueError('메시 경로 범위 오류')
++                    output=target/relative;output.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(origin,output)
++            continue
++        if item.is_dir():
++            tree(item,destination/item.name)
++        else:
++            jobs.append((item,destination/item.name))
++    # 서로 다른 출력 파일의 디스크 대기만 병렬 처리합니다. 실패는 빌드로 전달합니다.
++    def copy(pair):shutil.copy2(*pair)
++    with ThreadPoolExecutor(max_workers=12) as pool:
++        for _ in pool.map(copy,jobs):pass
++
+diff --git "a/history/47\354\260\250/source/tools/installer47.iss" "b/history/47\354\260\250/source/tools/installer47.iss"
+new file mode 100644
+index 0000000..0862b08
+--- /dev/null
++++ "b/history/47\354\260\250/source/tools/installer47.iss"
+@@ -0,0 +1,105 @@
++#ifndef OrbitSourceDir
++#define OrbitSourceDir SourcePath
++#endif
++#ifndef OrbitBinaryFile
++#define OrbitBinaryFile "..\배포\4.7.0\CodexOrbit.exe"
++#endif
++
++[Setup]
++SourceDir={#OrbitSourceDir}
++AppId=CodexOrbit.Desktop
++AppName=Codex Orbit
++AppVersion=4.7.0
++AppPublisher=Codex Orbit
++DefaultDirName={localappdata}\Programs\CodexOrbit
++DefaultGroupName=Codex Orbit
++PrivilegesRequired=lowest
++ArchitecturesAllowed=x64compatible
++ArchitecturesInstallIn64BitMode=x64compatible
++MinVersion=10.0
++WizardStyle=modern light includetitlebar
++SetupIconFile=..\assets\Orbit.ico
++WizardImageFile=..\assets\SetupBanner.bmp
++WizardSmallImageFile=..\assets\SetupSmall.bmp
++DisableProgramGroupPage=yes
++DisableDirPage=no
++OutputDir=..\배포
++OutputBaseFilename=CodexOrbit-Setup
++Compression=lzma2
++SolidCompression=yes
++UninstallDisplayIcon={app}\CodexOrbit.exe
++CloseApplications=yes
++SetupLogging=yes
++
++[Languages]
++Name: "english"; MessagesFile: "compiler:Default.isl"
++Name: "korean"; MessagesFile: "compiler:Languages\Korean.isl"
++
++[LangOptions]
++DialogFontName=NanumGothic
++WelcomeFontName=NanumGothic
++
++[CustomMessages]
++korean.DesktopShortcut=바탕화면 바로가기 만들기
++english.DesktopShortcut=Create a desktop shortcut
++korean.UserGuide=사용법
++english.UserGuide=User guide
++korean.GuideFile=사용법.md
++english.GuideFile=Usage.en.md
++korean.LaunchApp=Codex Orbit 실행
++english.LaunchApp=Launch Codex Orbit
++korean.FontError=내장 글꼴을 읽을 수 없습니다. 설치 파일을 다시 확인해 주세요.
++english.FontError=Could not load the bundled font. Please check the installer.
++
++[Files]
++Source: "..\배포\Usage.en.md"; DestDir: "{app}"; Flags: ignoreversion
++Source: "..\assets\NanumGothic-Bold.ttf"; DestDir: "{app}\assets"; Flags: ignoreversion
++Source: "..\assets\NanumGothic-Regular.ttf"; DestDir: "{app}\assets"; Flags: ignoreversion
++Source: "..\assets\SUIT-Regular.ttf"; DestDir: "{app}\assets"; Flags: ignoreversion
++Source: "{#OrbitBinaryFile}"; DestDir: "{app}"; Flags: ignoreversion
++Source: "..\배포\사용법.md"; DestDir: "{app}"; Flags: ignoreversion
++Source: "..\배포\기본_지침.md"; DestDir: "{app}"; Flags: ignoreversion
++Source: "..\배포\연도별_월_테마.md"; DestDir: "{app}"; Flags: ignoreversion
++Source: "..\배포\연도별_월_테마.csv"; DestDir: "{app}"; Flags: ignoreversion
++Source: "..\배포\연도별_월별_테마_전체.md"; DestDir: "{app}"; Flags: ignoreversion
++Source: "..\배포\연도별_월별_테마_전체.csv"; DestDir: "{app}"; Flags: ignoreversion
++Source: "..\배포\배포안내.md"; DestDir: "{app}"; Flags: ignoreversion
++Source: "..\배포\라이선스\*"; DestDir: "{app}\라이선스"; Flags: ignoreversion recursesubdirs
++
++[Icons]
++Name: "{autodesktop}\Codex Orbit"; Filename: "{app}\CodexOrbit.exe"
++Name: "{group}\Codex Orbit"; Filename: "{app}\CodexOrbit.exe"
++Name: "{group}\{cm:UserGuide}"; Filename: "{app}\{cm:GuideFile}"
++
++[Run]
++Filename: "{app}\CodexOrbit.exe"; Flags: nowait skipifsilent runasoriginaluser
++
++[Code]
++var
++  PrivateFontPath: String;
++
++function AddFontResourceExW(FileName: String; Flags: Cardinal; Reserved: Integer): Integer;
++  external 'AddFontResourceExW@gdi32.dll stdcall';
++function RemoveFontResourceExW(FileName: String; Flags: Cardinal; Reserved: Integer): Boolean;
++  external 'RemoveFontResourceExW@gdi32.dll stdcall';
++
++function InitializeSetup(): Boolean;
++begin
++  ExtractTemporaryFile('NanumGothic-Bold.ttf');
++  PrivateFontPath := ExpandConstant('{tmp}\NanumGothic-Bold.ttf');
++  Result := AddFontResourceExW(PrivateFontPath, $10, 0) > 0;
++  if not Result then
++    MsgBox(ExpandConstant('{cm:FontError}'), mbError, MB_OK);
++end;
++
++procedure InitializeWizard();
++begin
++  WizardForm.Font.Name := 'NanumGothic';
++  WizardForm.Font.Style := [fsBold];
++end;
++
++procedure DeinitializeSetup();
++begin
++  if PrivateFontPath <> '' then
++    RemoveFontResourceExW(PrivateFontPath, $10, 0);
++end;
+diff --git "a/history/47\354\260\250/source/tools/orbit47.spec" "b/history/47\354\260\250/source/tools/orbit47.spec"
+new file mode 100644
+index 0000000..f3e149b
+--- /dev/null
++++ "b/history/47\354\260\250/source/tools/orbit47.spec"
+@@ -0,0 +1,28 @@
++# 빌드 대상 두 패키지의 자료·바이너리·하위 모듈·메타를 명시적으로 수집합니다.
++import os,json,ast
++from pathlib import Path
++from PyInstaller.utils.hooks import collect_data_files, collect_dynamic_libs, collect_submodules, copy_metadata
++root=Path(SPECPATH).parent
++runtime=Path(os.environ['ORBIT_RUNTIME_ASSETS'])
++datas=[(str(runtime),'assets')];binaries=[];hiddenimports=['daily_subjects','daily_runtime46','calendar_subjects45','calendar_month46','external_subjects46','decade_registry46','decade_botanical46','decade_nature46','decade_objects46']
++hiddenimports += ['month_topics46','seed_geometry46','emoji_widgets47','design_sync47']
++hiddenimports += ['cereal_meals_followup46','survey_functional_sections46','waterworks_cutaways46','climber_attachment_scene46','fern_reproductive_scene46','mammal_january_actions46','subject_names46','regional_calendar46','nature_b06_readability46','culture_source46','vegetable_root_readability46','spacecraft_focal_followup46','bread_focal_followup46','seed_readability46','spacecraft_readability46','bread_month_scene46','botanical_b07_readable46','mammal_january_scene46','objects_furniture_scene46','flowers_month_scene46','nature_b05_visual46','objects_b05_visual46','nature_fish_followup46','dessert_structure46','ray_silhouette46','botanical_b06_silhouette46','botanical_b05_ingredient_silhouette46','mathematical_space_visual46','nature_b04_visual46','pastry_scenes46','botanical_b05_finalcontrast46','botanical_b05_scenes46','instrument_scenes46','string_instruments46','leaf_scenes46','paleo_inventory46','botanical_durian_material46','botanical_drink_scenes46','botanical_inventory_shape46','paleo_visual46','pasta_visual46','art_direction46','legacy_visual46','botanical_festive46','botanical_food_identity46','botanical_fruits46','botanical_flowers46','botanical_organs_meals46','botanical_remaining46','botanical_parts46','botanical_color46','botanical_visual46','nature_visual46','objects_visual46']
++manifest=runtime/'daily-subjects/production-batches.json'
++if manifest.exists():hiddenimports += [row['module'] for row in json.loads(manifest.read_bytes())['modules']]
++# Keep future authored appearance modules in the executable as well as source runs.
++direction=ast.parse((root/'src/art_direction46.py').read_text(encoding='utf-8'))
++appearance_modules=next(ast.literal_eval(node.value) for node in direction.body if isinstance(node,ast.Assign) and any(isinstance(target,ast.Name) and target.id=='MODULES' for target in node.targets))
++for name in appearance_modules:
++    if not (root/'src'/(name+'.py')).is_file():raise ValueError('디자인 모듈 파일 누락: '+name)
++hiddenimports=list(dict.fromkeys([*hiddenimports,*appearance_modules]))
++for name in ('moderngl','glcontext'):
++    datas+=collect_data_files(name,include_py_files=True)
++    binaries+=collect_dynamic_libs(name)
++    hiddenimports+=collect_submodules(name)
++    # 모든 설치 패키지의 파일 존재 여부를 조사하지 않고 실제 대상 메타를 보존합니다.
++    datas+=cop

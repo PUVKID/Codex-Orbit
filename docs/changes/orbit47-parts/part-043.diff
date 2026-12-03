@@ -1,0 +1,668 @@
+D4AC62|#C1D2D5|-.17,.15,.1|R 0 -23 0 0 30 0 3 a;O 0 35 0 7 2 a xy;R -20 14 0 20 14 0 2.5 w;T -26,-8,0/-20,-23,0/0,-31,0/20,-23,0/26,-8,0 3 a;P -28,-15/-30,-2/-16,-9 4 a;P 28,-15/30,-2/16,-9 4 a
++ship_wheel|#C0834C|#E7C37C|#C7D5D8|.1,.16,.12|O 0 0 0 23 3 a xy;O 0 0 0 17 1.2 w xy;E 0 0 0 6 6 3 m;N 0 0 0 8 31 2 a
++propeller|#B99052|#3C6073|#C7D4D7|.15,.35,.12|E 0 0 0 7 7 6 m;F 0 0 0 3 27 10 a
++tricycle|#D26996|#E9C364|#C8D5D8|-.04,.34,.1|W 23 -10 0 16 3;W -21 -18 14 8 3;R -21 -15 -14 -21 -15 14 1.8 m;R -21 -10 0 17 -7 0 2.5 a;R 17 -7 0 16 24 0 2 a;R 16 24 -12 16 24 12 2 w;E -12 5 0 11 3 9 a;R 18 -10 -7 27 -10 7 1.2 m;B -12 -8 0 21 4 18 w
++ tandem_bicycle|#6570A9|#E6B665|#C7D5D9|.04,.24,.08|W -36,36 -13 0 14 2.5;R -36 -13 0 -25 13 0 2 a;R -25 13 0 -10 -13 0 2 a;R -10 -13 0 -36 -13 0 2 a;R -25 13 0 0 13 0 2 a;R 0 13 0 -10 -13 0 2 a;R 0 13 0 13 -13 0 2 a;R 13 -13 0 -10 -13 0 2 a;R 0 13 0 25 13 0 2 a;R 25 13 0 36 -13 0 2 m;R 25 13 0 13 -13 0 2 a;E -25 19 0 7 2 4 d;E 0 19 0 7 2 4 d;R 25 13 0 26 23 0 1.5 m;R 26 23 -8 26 23 8 1.8 d
++recumbent_bicycle|#D7A348|#4A6B84|#C6D4D8|-.03,.40,.12|W -31 -18 0 12 3;W 30 -16 0 15 3;R -31 -18 0 35 -8 0 2.5 a;B -7 -6 0 23 5 13 w;P -20,-6/-16,24/-10,26/-9,-5 13 w;R 28 -15 0 21 11 0 2 m;O 38 0 0 5 1 m xy;R 21 11 -9 21 11 9 2 d;R 0 -8 0 38 0 0 1.5 a
++ snowmobile|#4D9EAB|#E9BB62|#C3D3D7|.04,.42,.13|K -13 -20 8 22 7;P -30,-9/26,-9/27,-1/12,9/-22,9 23 a;B -11 12 0 24 6 14 d;P 10,8/11,26/19,23/23,8 2 v;R 17 -6 -12 25 -23 -12 1.7 m;R 17 -6 12 25 -23 12 1.7 m;T 10,-25,-12/35,-25,-12/39,-20,-12 2 w;T 10,-25,12/35,-25,12/39,-20,12 2 w;R 8 12 -10 8 12 10 1.5 d
++ snowplow|#DE8936|#D1DACC|#B8CBD4|-.04,.38,.08|B 0 -13 0 61 5 26 d;B -13 3 0 25 31 25 a;B -12 9 14 20 15 1 v;B 15 -2 0 26 18 25 a;W -22,19 -18 16 10 4;P 34,0/40,-2/40,-24/34,-24 48 w;R 22 -12 -18 37 -17 -18 2 m;R 22 -12 18 37 -17 18 2 m;B -13 21 0 19 4 7 r
++ garbage_truck|#6CA05B|#E5D5AB|#C3D1D6|.03,.36,.08|B 0 -14 0 75 5 29 d;B 27 2 0 23 32 28 w;B 28 10 15 19 14 1 v;P -37,-10/13,-10/13,20/-26,24/-37,10 31 a;P -40,-10/-32,-10/-32,9/-40,9 28 d;R -35 -9 -17 -20 20 -17 2 m;R -35 -9 17 -20 20 17 2 m;W -28,-9,28 -19 18 10 4
++ tanker_truck|#A36C97|#D1D8D2|#BCCFD6|-.03,.34,.1|B 0 -14 0 79 5 29 d;B 29 0 0 23 30 27 a;B 29 9 15 19 13 1 v;E -12 3 0 28 14 14 m;O -26 3 0 13.5 1.5 a yz;O 1 3 0 13.5 1.5 a yz;B -12 19 0 18 3 10 a;R -33 14 0 7 14 0 1 m;W -30,-12,29 -19 18 10 4
++ tow_truck|#4B8DAA|#E4BD66|#C0D0D6|.03,.38,.12|B 0 -14 0 73 6 28 d;B 24 0 0 26 30 26 a;B 25 9 14 21 13 1 v;B -16 -7 0 42 10 26 a;R -2 -3 0 -30 25 0 3 w;R -8 1 4 -28 23 4 1.5 m;R -30 25 0 -40 -1 0 .8 m;T -40,-1,0/-40,-7,0/-35,-8,0/-33,-4,0 1.5 m;W -25,23 -19 17 10 4
++snowcat|#BA5364|#D8BC74|#C4D3D8|-.03,.42,.14|K -1 -22 18 38 9;P -31,-9/31,-9/31,13/17,24/-29,24 30 a;P 0,6/1,21/15,21/27,9 31 v;B 0 26 0 59 3 33 w;G -28 12 17 4 1 7 0 5 16 1 v;B 0 -9 20 54 4 3 w
++rickshaw|#D09743|#A84F69|#C4D3D7|.06,.35,.12|W -10 -17 18 17 3;B -9 -5 0 28 5 29 w;E -20 8 0 5 16 15 a;T -24,5,-17/-22,30,-17/5,30,-17/8,12,-17 2 a;T -24,5,17/-22,30,17/5,30,17/8,12,17 2 a;B -9 30 0 34 4 36 a;R 4 -5 -13 42 5 -13 2 t;R 4 -5 13 42 5 13 2 t;B -6 0 0 19 4 25 a
++ dog_sled|#4B8B89|#D1A262|#C7D5D8|-.04,.45,.14|B 0 -10 0 49 4 26 t;B -22 6 0 5 31 27 a;T -30,-25,-15/31,-25,-15/39,-19,-15/41,-10,-15 2.3 a;T -30,-25,15/31,-25,15/39,-19,15/41,-10,15 2.3 a;R -22 -10 -13 -20 -25 -13 2 t;R 23 -10 -13 22 -25 -13 2 t;R -22 -10 13 -20 -25 13 2 t;R 23 -10 13 22 -25 13 2 t;B 2 -4 0 25 8 20 w;T -23,20,-13/-23,24,-13/-23,24,13/-23,20,13 2 a
++airship|#D6B16B|#487FA0|#C6D5D9|.03,.32,.09|E 0 8 0 44 16 16 a;B 8 -14 0 26 9 12 w;P -40,8/-31,32/-23,24/-28,8 2 w;Q -39,-3/-27,-21/-22,-18/-25,-3 2 w;Q -39,3/-27,21/-22,18/-25,3 2 w;E 17 -19 -10 6 3 3 d;E 17 -19 10 6 3 3 d;G -14 8 16 7 1 6 0 .7 25 .6 w
++'''
++_TRANSPORT_MAP={}
++for row in _TRANSPORT_ROWS.strip().splitlines():
++    key,main,second,metal,pose,recipe=row.strip().split('|');_TRANSPORT_MAP[key]=(main,second,metal,tuple(map(float,pose.split(','))),recipe)
++assert set(_TRANSPORT_MAP)==set(_GROUPS['vehicles'])
++for key,(main,*_) in _TRANSPORT_MAP.items():COLORS[key]=main
++_PRE_TRANSPORT_GEOMETRY=geometry
++
++def _transport_boat(b,length,beam,depth,c):
++    # Hollow bow/stern loft: outer hull, gunwale, inner hull and floor.
++    rings=[]
++    for x,f in ((-.5,.025),(-.43,.42),(-.28,.85),(0,1),(.28,.85),(.43,.42),(.5,.025)):
++        w=beam*f;th=min(1.2,w*.3)
++        yz=[(1,-w),(-depth*.65,-w*.7),(-depth,-w*.2),(-depth,w*.2),(-depth*.65,w*.7),(1,w),(2,w-th),(-depth*.65+th,w*.7-th),(-depth+1.5,0),(-depth*.65+th,-w*.7+th),(2,-w+th)]
++        rings.append([(x*length,y,z) for y,z in yz])
++    vs=[];ix=[]
++    for i in range(len(rings)-1):
++        for j in range(len(rings[0])):
++            quad=[rings[i][j],rings[i+1][j],rings[i+1][(j+1)%len(rings[0])],rings[i][(j+1)%len(rings[0])]]
++            for ids in ((0,1,2),(0,2,3)):
++                p=np.array([quad[q] for q in ids]);n=np.cross(p[1]-p[0],p[2]-p[0]);n/=np.linalg.norm(n);start=len(vs);vs.extend([(*q,*n) for q in p]);ix.extend((start,start+1,start+2))
++    b.add((np.asarray(vs,dtype='f4'),np.asarray(ix,dtype='u4')),c=c)
++
++def _transport_geometry(spec):
++    main,second,metal,pose,recipe=_TRANSPORT_MAP[spec.key];b=_Builder(_linear(main));b.colors.update(a=_linear(main),t=_linear('#B8834A'),w=_linear(second),b=_linear('#3F7FAA'),g=_linear('#C8A05B'),m=_linear(metal),d=_linear('#233641'),v=_linear('#6EA3B8'),r=_linear('#CD5146'))
++    for command in recipe.split(';'):
++        a=command.split();op=a[0]
++        if op=='W':
++            xs=list(map(float,a[1].split(',')));y,z,r,t=map(float,a[2:6]);zs=[-z,z] if z else [0]
++            for x in xs:
++                for zz in zs:
++                    b.O((x,y,zz),r,t,'d','xy');b.O((x,y,zz),r*.65,.8,'m','xy');b.E((x,y,zz),(r*.20,r*.20,t*.8),'m')
++                    for angle in np.linspace(0,math.tau,8,endpoint=False):b.R((x,y,zz),(x+r*.65*math.cos(angle),y+r*.65*math.sin(angle),zz),.6,'m')
++        elif op=='K':
++            x,y,z,length,h=map(float,a[1:6])
++            for zz in (-z,z):
++                b.B((x,y,zz),(length*1.5,h*1.6,7),'d')
++                for xx in np.linspace(x-length*.55,x+length*.55,5):b.O((xx,y,zz+(.4 if zz>0 else -.4)),h*.65,1.3,'m','xy')
++                for xx in np.linspace(x-length*.75,x+length*.75,14):b.B((xx,y+h*.8,zz),(2,1.5,9),'m');b.B((xx,y-h*.8,zz),(2,1.5,9),'m')
++        elif op=='D':
++            x,y,z,r,length=map(float,a[1:6]);b.C((0,0,0),r,length,a[6]);vv=b.parts[-1][0][0];rot=np.array(((0,1,0),(-1,0,0),(0,0,1)));vv[:,:3]=vv[:,:3]@rot.T+(x,y,z);vv[:,3:]=vv[:,3:]@rot.T
++        elif op=='H':_transport_boat(b,*map(float,a[1:4]),a[4])
++        elif op in ('P','Q'):
++            _tool_prism(b,[tuple(map(float,p.split(','))) for p in a[1].split('/')],float(a[2]),a[3])
++            if op=='Q':
++                vv=b.parts[-1][0][0];rot=np.array(((1,0,0),(0,0,-1),(0,1,0)));vv[:,:3]=vv[:,:3]@rot.T;vv[:,3:]=vv[:,3:]@rot.T
++                if spec.key=='helicopter':vv[:,1]+=22
++        elif op=='L':b.L(list(map(float,a[1:4])),[tuple(map(float,p.split(','))) for p in a[4].split('/')],a[5])
++        elif op=='T':b.add(b.tube([tuple(map(float,p.split(','))) for p in a[1].split('/')],float(a[2]),False,12),c=a[3])
++        elif op in ('N','F'):
++            x,y,z,n,r,t=map(float,a[1:7]);c=a[7]
++            for angle in np.linspace(0,math.tau,int(n),endpoint=False):
++                if op=='N':b.R((x,y,z),(x+r*math.cos(angle),y+r*math.sin(angle),z),t,c)
++                else:
++                    _tool_prism(b,[(3,-2),(r*.8,-t),(r,t*.6),(r*.65,t),(3,2)],2,c);vv=b.parts[-1][0][0];rot=np.array(((math.cos(angle),-math.sin(angle),0),(math.sin(angle),math.cos(angle),0),(0,0,1)));vv[:,:3]=vv[:,:3]@rot.T+(x,y,z);vv[:,3:]=vv[:,3:]@rot.T
++        else:_parse(b,command)
++    roll,pitch,yaw=pose;cr,sr=math.cos(roll),math.sin(roll);cp,sp=math.cos(pitch),math.sin(pitch);cy,sy=math.cos(yaw),math.sin(yaw)
++    matrix=np.array(((cy,0,sy),(0,1,0),(-sy,0,cy)))@np.array(((1,0,0),(0,cp,-sp),(0,sp,cp)))@np.array(((cr,-sr,0),(sr,cr,0),(0,0,1)))
++    out=[]
++    for (vv,ix),tint,mm,rr in b.parts:
++        vv=vv.copy();vv[:,:3]=vv[:,:3]@matrix.T;vv[:,3:]=vv[:,3:]@matrix.T
++        mm,rr=(.65,.30) if tint==b.colors['m'] else (.08,.14) if tint==b.colors['v'] else (.025,.48)
++        out.append(((vv,ix),tint,mm,rr))
++    return out
++
++def geometry(spec,color,base_parts):return _transport_geometry(spec) if spec.key in _TRANSPORT_MAP else _PRE_TRANSPORT_GEOMETRY(spec,color,base_parts)
++CANDIDATE_REVISION='46.visual.2.transport.complete'
++
++# Laboratory pass: dedicated hollow vessels, articulated stands and optical paths.
++_LAB_ROWS=r'''
++telescope|#4D78A8|#E2BD73|#C4D5DB|.12,.20,.05|D 3 12 0 7 54 a;D 31 12 0 9 5 d;D -27 12 0 4 9 m;D -32 12 0 3 5 d;O 34 12 0 7 1.2 v yz;R 0 4 0 0 -9 0 4 m;R 0 -9 0 -23 -32 -14 2.5 w;R 0 -9 0 22 -32 -14 2.5 w;R 0 -9 0 2 -32 21 2.5 w;D -3 23 -8 2.5 20 d;R -8 16 0 -8 23 -8 1.5 m
++microscope|#44A3A2|#E8CC85|#C3D3D7|-.10,.20,.06|E 0 -25 0 22 4 15 a;T 10,-22,-2/19,-7,-2/17,16,-2/5,27,-2 5 a;B -4 -4 3 31 4 24 d;R 6 23 0 -7 32 0 4 d;R -7 32 0 -14 37 0 3 m;E -15 38 0 4 3 4 d;R 5 19 0 0 6 0 2.5 m;R 9 18 -5 7 6 -5 2 m;E 20 1 5 6 6 3 w;E 20 1 -5 6 6 3 w;E -3 -17 0 8 4 6 w;B -7 -1 6 13 1 7 v
++balance_scale|#B58646|#467A88|#C7D5D9|.04,.30,.08|E 0 -28 0 23 4 15 w;R 0 -24 0 0 26 0 3 a;R -26 20 0 26 20 0 2 m;E 0 20 0 4 4 4 a;R -24 20 0 -24 -1 0 1 m;R 24 20 0 24 -1 0 1 m;L -24 0 0 0,-6/12,-6/15,-1/14,0/10,-4/0,-4 m;L 24 0 0 0,-6/12,-6/15,-1/14,0/10,-4/0,-4 m;R 0 20 3 0 0 3 .8 d
++ erlenmeyer_flask|#76B7BD|#347CB2|#C3D6DB|-.10,.20,.08|L 0 0 0 0,-26/19,-26/20,-21/6,13/6,30/4.5,30/4.5,13/17,-21/17,-23/0,-23 a;O 0 30 0 5.5 1.2 m xz;C 0 -20 0 15 4 w;G 12 -16 15 1 5 0 5 4 .8 .8 d;B 0 -7 18 12 8 .6 w
++round_bottom_flask|#B29FC6|#80548E|#C3D6DB|.12,.22,-.08|L 0 0 0 0,-27/8,-25/14,-18/17,-10/16,0/12,8/5,12/5,31/3.5,31/3.5,12/10,8/14,0/15,-10/12,-18/6,-23/0,-24 a;O 0 31 0 4.5 1.2 m xz;L 0 0 0 0,-23/7,-22/12,-16/13,-10/0,-10 w;O 0 -25 0 9 1.5 d xz
++ beaker|#67ADB7|#D89043|#C3D7DC|.08,.42,.06|L 0 0 0 0,-24/18,-24/18,23/16,23/16,-21/0,-21 a;O 0 23 0 17 1.2 m xz;T 12,23,12/19,25,10/23,22,8 1.5 a;C 0 -16 0 15 8 w;G 10 -16 15 1 7 0 5 6 1 .8 d
++ graduated_cylinder|#81AFB6|#4D8C76|#C8D8DD|-.15,.12,.08|C 0 -31 0 15 4 w;L 0 0 0 0,-28/8,-28/8,30/6.5,30/6.5,-25/0,-25 a;O 0 30 0 7.5 1.1 m xz;C 0 -17 0 5.5 17 w;G 8 -21 0 1 10 0 5 5 1 1 d
++ test_tube_rack|#D58D45|#5E9DA7|#C7D8DD|-.05,.30,.08|B 0 -22 0 55 4 22 a;B 0 1 0 55 4 22 a;R -25 -20 -8 -25 12 -8 2 a;R 25 -20 -8 25 12 -8 2 a;V -20 -2 0 4 40 v;V -10 -2 0 4 40 v;V 0 -2 0 4 40 v;V 10 -2 0 4 40 v;V 20 -2 0 4 40 v;C -20 -14 0 3 10 r;C -10 -14 0 3 10 w;C 0 -14 0 3 10 b;C 10 -14 0 3 10 r;C 20 -14 0 3 10 w
++ retort_stand|#5084AA|#E0B765|#C5D5DA|-.06,.24,.08|B 0 -29 0 43 5 28 a;R -15 -26 -2 -15 36 -2 2 m;R -15 13 -2 14 13 -2 2 m;B -15 13 -2 7 8 8 w;O 14 13 0 11 1.7 m xz;R -15 -5 0 13 -5 0 1.7 m;T 10,-5,-6/18,-5,-6/20,-5,0/18,-5,6/10,-5,6 1.8 w;E -13 13 5 3 3 2 d
++bunsen_burner|#6D7AA2|#D7AC5F|#C5D5DB|-.12,.18,.06|C 0 -28 0 15 5 a;L 0 0 0 0,-25/5,-25/5,17/3.5,17/3.5,-22/0,-22 m;O 0 -12 0 6 1.4 w xz;R 0 -20 0 15 -20 0 2.3 m;T 15,-20,0/25,-21,0/28,-29,0 2 d;E 0 25 0 4 9 4 b;E 0 21 0 2 4 2 w
++funnel|#78AEB7|#CBAE6A|#C9D8DA|.35,.30,.06|L 0 0 0 1.5,-32/3,-32/3,-6/23,24/21,26/1.5,-5 a;O 0 25 0 22 1.2 m xz;O 0 -3 0 4 1.2 w xz
++pipette|#679AA7|#B4548B|#C6D7DB|-.52,.18,.10|L 0 0 0 0,-37/1.5,-27/1.5,-8/4,-1/4,8/1.5,13/1.5,28/0,28 a;E 0 32 0 6 10 5 w;R 0 -27 0 0 8 0 .7 b;G 3 14 0 1 5 0 3 4 .8 .8 d
++ centrifuge|#5E89AF|#E4BF73|#C5D5DA|-.08,.42,.08|L 0 0 0 0,-24/24,-24/26,-13/24,5/0,5 a;C 0 6 0 22 3 d;C 0 8 0 5 5 m;V -13 8 -6 3.5 15 v;V 13 8 6 3.5 15 v;V -6 8 13 3.5 15 v;V 6 8 -13 3.5 15 v;O 0 13 0 24 2 w xz;B 0 -10 25 18 8 2 w;E 15 -12 24 3 3 2 d
++ petri_dish|#85B8BA|#D2A75C|#C4D7DD|.12,.65,.06|L 0 0 0 0,-9/27,-9/27,1/25,1/25,-7/0,-7 a;C 0 -5 0 23 2 w;L 9 0 -7 0,8/28,8/28,15/26,15/26,10/0,10 v;E 7 -3 2 4 1 5 w;E -8 -3 -8 5 1 3 b;E -9 -3 10 2 1 2 r
++ desiccator|#8CB9BA|#DDD8B2|#C2D5DA|.06,.30,.08|L 0 0 0 0,-27/19,-27/19,3/17,3/17,-24/0,-24 a;L 8 0 -6 0,12/24,12/21,18/18,30/0,34/0,32/16,29/19,17/22,14/0,14 a;O 0 3 0 20 1.6 d xz;E 8 38 -6 5 4 5 w;C 0 -2 0 16 2 m;G -10 -1 12 6 1 4 0 1 1 1 d
++ distillation_apparatus|#6FA9B8|#DB9A4E|#C2D5DC|.08,.32,.08|L -25 0 0 0,-11/11,-11/15,-1/11,10/4,13/4,30/2.5,30/2.5,14/9,9/12,0/9,-8/0,-9 a;R -25 15 0 21 -7 0 3.7 a;R -20 15 0 19 -3 0 1.3 b;R -8 12 0 -8 21 4 1.5 a;R 12 2 0 12 -9 -4 1.5 a;L 29 0 0 0,-31/10,-31/14,-25/5,-10/5,-4/3.5,-4/3.5,-11/11,-25/8,-28/0,-28 v;B -25 -23 0 25 6 24 w;R -42 -27 0 -42 29 0 1.8 m;R -42 5 0 -23 5 0 1.4 m
++anemometer|#5F9CAA|#E0B965|#C3D5DB|.04,.18,.08|B 0 -29 0 30 4 21 a;R 0 -27 0 0 24 0 2 m;R 0 21 0 25 21 0 1.8 m;R 0 21 0 -13 21 22 1.8 m;R 0 21 0 -13 21 -22 1.8 m;A 25 21 0 0 w;A -13 21 22 2.094395 w;A -13 21 -22 4.18879 w;E 0 24 0 4 4 4 a
++rain_gauge|#8EBAB8|#3E8096|#C5D7DC|-.10,.18,.08|C 0 -31 0 17 4 w;L 0 0 0 0,-28/11,-28/11,22/9,22/9,-25/0,-25 a;L 0 0 0 0,22/11,22/20,32/18,34/8,25/0,25 m;C 0 -18 0 8 15 b;G 11 -20 0 1 8 0 5 5 .8 1 d
++barometer|#A55F78|#E5C78C|#C5D6DB|-.08,.10,.06|P -16,-30/16,-30/16,26/0,36/-16,26 9 a;E 0 -10 6 13 13 2 w;O 0 -10 7 13 1.2 m xy;R 0 -10 8 7 -3 8 .9 d;B 0 15 6 8 25 2 w;R 0 3 8 0 27 8 1.5 r;G 6 5 8 1 6 0 4 4 .7 .5 d
++sextant|#C19A51|#447A89|#C6D5D9|-.16,.18,.10|T 0,31,0/-30,-20,0/0,-31,0/30,-20,0/0,31,0 2.5 a;R 0 31 0 18 -26 0 2 m;R -24 -13 0 20 -13 0 3 d;D 0 4 0 3 24 m;B 0 22 0 11 7 6 v;O 0 0 0 9 1.8 d xy;E 0 31 0 4 4 4 w
++surveying_theodolite|#D0993D|#3A758F|#C6D5DA|-.06,.20,.08|R 0 -4 0 -23 -35 -14 2.5 w;R 0 -4 0 23 -35 -14 2.5 w;R 0 -4 0 0 -35 22 2.5 w;C 0 -5 0 13 5 a;B -12 10 0 6 24 11 a;B 12 10 0 6 24 11 a;D 0 18 0 6 38 w;D 23 18 0 7 6 d;E 0 2 8 7 7 2 m;O 0 2 11 7 1 d xy;R 0 2 12 4 6 12 .7 d
++volumetric_flask|#79B5B7|#5E8FB0|#C2D6DB|.16,.20,.06|L 0 0 0 0,-28/9,-28/15,-22/17,-12/14,-3/4,5/4,31/3,31/3,5/11,-3/14,-12/12,-21/6,-25/0,-25 a;C 0 34 0 5 6 w;O 0 17 0 4.2 .8 d xz;L 0 0 0 0,-24/8,-24/13,-18/13,-10/0,-10 b
++separatory_funnel|#93B6AD|#D59645|#C5D7DD|-.22,.20,.08|L 0 0 0 0,-12/6,-6/13,8/12,21/5,28/4,32/0,32 a;L 0 0 0 0,-10/5,-6/10,7/0,7 w;R 0 -11 0 0 -34 0 2 a;B 0 -16 0 17 4 5 b;E 8 -16 0 3 3 3 d;C 0 35 0 6 5 w
++burette|#74AEB6|#567D9B|#C5D7DC|-.32,.15,.08|L 0 0 0 0,-17/4,-17/4,38/2.8,38/2.8,-15/0,-15 a;R 0 -18 0 0 -35 0 1.2 a;B 0 -21 0 17 4 5 w;R 8 -21 0 13 -17 0 1.5 d;G 5 -12 0 1 10 0 5 5 .9 .9 d;R -14 -32 0 -14 36 0 1.7 m;R -14 12 0 -1 12 0 1.5 w;B -14 -33 0 31 4 21 w
++wash_bottle|#E0D7B4|#4D9CA7|#C5D7DC|.12,.10,.06|L 0 0 0 0,-28/13,-28/14,-22/14,4/8,12/0,12 a;C 0 15 0 9 5 w;T 0,18,0/0,34,0/19,40,0/27,32,0 2 a;B 0 -8 14 17 16 1 w;R -5 1 15 6 1 15 .8 d
++buchner_funnel|#ECE1C4|#5C9EAA|#C6D5D9|-.08,.50,.08|L 0 0 0 1.5,-33/3,-33/3,-8/16,-1/16,25/14,25/14,2/0,2 a;O 0 25 0 15 1 w xz;C 0 3 0 13 1 a;G -9 4 -9 7 7 3 3 1 1 1 d
++kipp_apparatus|#8AB8B4|#D2AB5F|#C3D6DC|.04,.18,.08|L 0 0 0 0,-31/11,-31/16,-24/15,-10/7,-4/0,-4 a;L 0 0 0 0,-7/10,-7/14,3/11,14/5,18/0,18 a;L 0 0 0 0,14/8,14/12,22/10,31/4,35/0,35 a;R 0 -23 0 0 31 0 2 w;R 12 4 0 29 4 0 2 a;B 24 8 0 7 3 4 b;C 0 -33 0 13 3 d;E -5 -19 8 3 3 3 w;E 5 -19 8 3 3 3 w
++reagent_bottle|#AC793F|#E6D9AF|#C1D4DB|-.12,.16,.08|L 0 0 0 0,-28/14,-28/14,8/7,17/6,29/4.5,29/4.5,17/11,8/11,-25/0,-25 a;C 0 32 0 8 7 d;B 0 -6 15 19 20 1 w;B 0 -4 16 12 2 1 d;B 0 -10 16 14 2 1 d;O 0 18 0 6.5 1 m xz
++laboratory_spatula|#648EA9|#E0C076|#C7D6DA|-.62,.18,.06|R 0 -10 0 0 16 0 2.3 a;P -5,14/5,14/7,35/-7,35 2 m;E 0 -24 0 7 11 2.2 m;E 0 -23 2 5 8 .8 d;O 0 4 0 3 .7 w xz
++crucible_tongs|#9D648E|#E3B66A|#C4D3D7|-.45,.18,.08|O -11 -24 0 8 2.2 a xy;O 11 -24 0 8 2.2 a xy;R -11 -16 0 9 17 0 2 m;R 11 -16 0 -9 17 0 2 m;T -9,17,0/-14,27,0/-11,34,0 2.2 m;T 9,17,0/14,27,0/11,34,0 2.2 m;E 0 1 2 3 3 1 w
++crucible|#E5D5AE|#985F6F|#C4D4D8|.08,.48,.06|L 0 0 0 0,-21/10,-21/18,13/16,15/9,-18/0,-18 a;L 9 0 -8 0,18/19,18/15,24/0,24 a;E 9 28 -8 4 3 4 w;O 0 14 0 17 .8 w xz
++muffle_furnace|#6482A6|#E0D1A4|#C1D2D7|-.08,.20,.08|B 0 0 0 45 43 35 a;B -2 5 19 33 29 4 w;B -2 5 22 23 20 2 d;B -2 5 24 17 14 1 r;B 0 -14 19 31 7 2 d;B -8 -14 21 13 4 1 v;E 13 -14 21 3 3 1 w;R 14 -3 24 14 13 24 2 m;B 0 -24 0 38 4 28 d
++spectrophotometer|#539A9B|#D9CBA0|#C2D3DA|-.06,.42,.08|P -30,-18/30,-18/30,3/7,13/-30,13 32 a;B -14 15 0 23 3 27 d;B -14 17 0 18 2 23 w;B 18 9 0 18 3 18 d;B 18 11 0 14 1 11 v;G 11 9 12 4 1 4 0 2 1 2 w;B 0 -16 17 49 4 1 d
++refractometer|#3C627C|#D6B66C|#C3D4DB|-.52,.22,.08|L 0 0 0 0,-36/7,-36/8,-29/6,-12/6,10/0,10 a;O 0 -30 0 8 1 m xz;B 0 20 0 17 22 13 m;B 0 22 8 13 16 2 v;B 0 33 0 17 3 14 d;C 0 5 0 7 6 d;G -5 -22 7 4 1 3.2 0 1 13 1 w
++thermometer|#E3D5B0|#CD5759|#C5D7DA|-.32,.14,.06|B 0 0 0 15 70 5 a;R 0 -29 3 0 30 3 2 v;R 0 -28 5 0 15 5 .9 w;E 0 -30 4 4 5 2 w;G 5 -24 4 1 11 0 5 4 .9 .6 d;O 0 32 0 3 1 m xy
++'''
++_LAB_MAP={}
++for row in _LAB_ROWS.strip().splitlines():
++    key,main,second,metal,pose,recipe=row.strip().split('|');_LAB_MAP[key]=(main,second,metal,tuple(map(float,pose.split(','))),recipe)
++assert set(_LAB_MAP)==set(_GROUPS['laboratory'])
++for key,(main,*_) in _LAB_MAP.items():COLORS[key]=main
++_PRE_LAB_GEOMETRY=geometry
++
++def _lab_geometry(spec):
++    main,second,metal,pose,recipe=_LAB_MAP[spec.key];b=_Builder(_linear(main));b.colors.update(a=_linear(main),t=_linear('#B98B57'),w=_linear(second),b=_linear('#3B82AD'),g=_linear('#C8A05B'),m=_linear(metal),d=_linear('#294452'),v=_linear('#85B7C2'),r=_linear('#D36560'))
++    for command in recipe.split(';'):
++        a=command.split();op=a[0]
++        if op=='L':b.L(list(map(float,a[1:4])),[tuple(map(float,p.split(','))) for p in a[4].split('/')],a[5])
++        elif op=='A':
++            x,y,z,angle=map(float,a[1:5]);b.L((0,0,0),[(0,-4),(4,-3),(7,0),(6.2,.5),(3.5,-2.1),(0,-3)],a[5]);vv=b.parts[-1][0][0];rot=np.array(((math.cos(angle),0,math.sin(angle)),(0,1,0),(-math.sin(angle),0,math.cos(angle))))@np.array(((1,0,0),(0,0,-1),(0,1,0)));vv[:,:3]=vv[:,:3]@rot.T+(x,y,z);vv[:,3:]=vv[:,3:]@rot.T
++        elif op=='V':
++            x,y,z,r,h=map(float,a[1:6]);b.L((x,y,z),[(0,-h/2),(r*.65,-h/2),(r,-h/2+r),(r,h/2),(r-.8,h/2),(r-.8,-h/2+r),(0,-h/2+.8)],a[6])
++        elif op=='D':
++            x,y,z,r,length=map(float,a[1:6]);b.C((0,0,0),r,length,a[6]);vv=b.parts[-1][0][0];rot=np.array(((0,1,0),(-1,0,0),(0,0,1)));vv[:,:3]=vv[:,:3]@rot.T+(x,y,z);vv[:,3:]=vv[:,3:]@rot.T
++        elif op=='P':_tool_prism(b,[tuple(map(float,p.split(','))) for p in a[1].split('/')],float(a[2]),a[3])
++        elif op=='T':b.add(b.tube([tuple(map(float,p.split(','))) for p in a[1].split('/')],float(a[2]),False,12),c=a[3])
++        else:_parse(b,command)
++    roll,pitch,yaw=pose;cr,sr=math.cos(roll),math.sin(roll);cp,sp=math.cos(pitch),math.sin(pitch);cy,sy=math.cos(yaw),math.sin(yaw);matrix=np.array(((cy,0,sy),(0,1,0),(-sy,0,cy)))@np.array(((1,0,0),(0,cp,-sp),(0,sp,cp)))@np.array(((cr,-sr,0),(sr,cr,0),(0,0,1)))
++    out=[]
++    for (vv,ix),tint,mm,rr in b.parts:
++        vv=vv.copy();vv[:,:3]=vv[:,:3]@matrix.T;vv[:,3:]=vv[:,3:]@matrix.T
++        mm,rr=(.63,.28) if tint==b.colors['m'] else (.08,.16) if tint==b.colors['v'] else (.025,.46)
++        out.append(((vv,ix),tint,mm,rr))
++    return out
++
++def geometry(spec,color,base_parts):return _lab_geometry(spec) if spec.key in _LAB_MAP else _PRE_LAB_GEOMETRY(spec,color,base_parts)
++CANDIDATE_REVISION='46.visual.2.laboratory.complete'
++
++# Personal/carrying objects: full physical constructions at small widget scale.
++_ACCESSORY_ROWS=r'''
++suitcase|#4C81AA|#E3B263|#C9D5D8|-.12,.24,.1|B 0 -1 0 38 52 22 a;B 0 -1 12 32 45 2 a;T -9,26,0/-9,35,0/9,35,0/9,26,0 2.5 d;G -13 0 13 6 1 5 0 2 39 1 w;B -20 -1 0 2 47 20 d;E -14 -30 0 4 4 3 d;E 14 -30 0 4 4 3 d;B 19 1 0 3 10 7 d;B 0 26 0 26 2 18 w
++backpack|#D18540|#3D8294|#C8D6D9|.08,.26,-.12|E 0 -2 0 20 28 13 a;E 0 23 0 18 7 12 a;B 0 -10 14 28 21 6 w;T -11,20,-9/-15,14,-20/-15,-16,-20/-10,-23,-8 3 d;T 11,20,-9/15,14,-20/15,-16,-20/10,-23,-8 3 d;T -6,26,0/-6,34,0/6,34,0/6,26,0 2 a;B -17 -6 6 7 19 8 d;B 17 -6 6 7 19 8 d;R -12 14 13 12 14 13 1.1 d
++umbrella|#B74D78|#E9C86D|#C4D4D9|.12,.18,.05|U 0 9 0 34 27 a;R 0 -30 0 0 40 0 1.7 m;T 0,-30,0/0,-40,0/6,-44,0/13,-40,0/14,-34,0 2.6 w
++ spectacles|#735CA0|#DDB875|#C7D6D9|-.08,.18,.1|X -16 2 0 13 10 2 a;X 16 2 0 13 10 2 a;T -3,3,0/0,6,0/3,3,0 1.5 m;T -29,4,0/-30,4,-22/-26,1,-30 1.7 a;T 29,4,0/30,4,-22/26,1,-30 1.7 a;E -4 0 -2 1.5 3 2 w;E 4 0 -2 1.5 3 2 w
++padlock|#3D9CA5|#E2B469|#C5D4D9|-.08,.16,.08|B 0 -13 0 34 30 15 a;T -12,2,0/-12,23,0/-7,30,0/7,30,0/12,23,0/12,2,0 3.4 m;E 0 -11 8 3 3 1 d;P -2,-12/2,-12/4,-22/-4,-22 1 d;G -12 -11 9 7 1 4 0 1 18 .7 w
++key|#D1A658|#426E85|#C4D5D9|-.42,.14,.08|X 0 24 0 13 11 3 a;R 0 12 0 0 -32 0 3 a;P 0,-33/14,-33/14,-28/7,-28/7,-20/12,-20/12,-15/0,-15 5 a;B 0 1 3 2 23 1 d
++zipper|#4E8998|#D9B66A|#C6D5D9|-.22,.15,.08|B -7 0 0 8 66 2 a;B 7 0 0 8 66 2 a;G -2 -28 2 1 15 0 4 6 2 3 m;G 3 -26 2 1 15 0 4 6 2 3 m;B 0 12 4 15 10 6 m;T -5,15,7/-5,29,7/5,29,7/5,15,7 2 w;B 0 -34 1 15 3 4 m
++safety_pin|#C0954B|#4C7D8C|#C7D6DA|.28,.16,.08|T -8,28,0/-12,-22,0/-7,-32,0/2,-34,0/9,-27,0/9,25,0 2 m;O 0 -25 0 8 1.5 m xy;P -11,25/10,25/7,37/-5,37 7 a;B 0 26 4 14 3 2 d
++shoehorn|#2D929D|#DDBA78|#C3D4DA|-.42,.36,.08|P -7,-29/7,-29/5,9/12,20/10,35/-10,35/-12,20/-5,9 3 a;E 0 24 2 9 12 2 m;O 0 -24 2 3 1 d xy
++boot_jack|#B98246|#486C86|#C5D5D8|.10,.50,.08|P -15,-31/15,-31/22,21/11,25/6,12/-6,12/-11,25/-22,21 9 a;B 0 -6 -9 29 8 12 w;P -19,20/-11,24/-6,12/0,7/6,12/11,24/19,20/12,5/-12,5 2 d
++shoe_last|#C88D55|#4E778A|#C5D4D9|.06,.38,.12|E 7 -12 0 31 10 13 a;E -17 4 0 12 24 12 a;E 27 -10 0 12 7 13 a;B 0 -21 0 50 2 22 w;O -17 27 0 4 1.2 m xz;B -7 -4 12 1 24 1 d
++shopping_cart|#6B95A7|#D6AE66|#C5D5D8|-.04,.32,.10|W -21,21 -28 15 5 2;B 0 -21 0 47 3 29 m;T -21,-21,-15/-26,30,-15/-34,33,-15 2 m;T -21,-21,15/-26,30,15/-34,33,15 2 m;R -34 33 -15 -34 33 15 3 a;T -22,-3,-15/-26,25,-18/29,25,-18/20,-3,-15/-22,-3,-15 1.7 m;T -22,-3,15/-26,25,18/29,25,18/20,-3,15/-22,-3,15 1.7 m;G -20 10 16 11 1 4 0 1 26 1 m;G -20 10 -16 11 1 4 0 1 26 1 m;R -23 7 -16 23 7 -16 1 m;R -23 7 16 23 7 16 1 m;R -25 18 -18 27 18 -18 1 m;R -25 18 18 27 18 18 1 m;G -19 -3 0 10 1 4 0 1 1 30 m
++baby_stroller|#7E639E|#DDB975|#C6D6D9|.06,.35,.12|W -22,22 -27 17 7 3;B 0 -11 0 36 4 28 a;B -16 5 0 5 29 28 a;T -28,30,-17/-23,27,-17/20,-24,-17 2 m;T -28,30,17/-23,27,17/20,-24,17 2 m;R -21 -23 -17 16 3 -17 2 m;R -21 -23 17 16 3 17 2 m;E -7 18 0 20 15 20 a;B 9 15 0 15 20 35 d;B 9 -2 0 17 5 27 w;R -28 30 -17 -28 30 17 2.5 w
++buttonhook|#DB9A49|#4C7B8E|#C6D5D9|.48,.16,.08|E 0 -23 0 6 15 5 a;R 0 -9 0 0 17 0 2 m;T 0,17,0/4,27,0/12,31,0/16,26,0/13,20,0 2 m;O 0 -28 4 2 1 d xy
++ tatting_shuttle|#467FAD|#E2B56C|#C5D5D9|.08,.44,.12|P -31,0/-18,9/18,9/31,0/18,-9/-18,-9 2 a;P -31,0/-18,9/18,9/31,0/18,-9/-18,-9 2 a;C 0 0 0 5 12 w;T -30,0,0/-39,3,0/-42,1,0 1.4 m;S 0 4 0 5 8 1.1 .5 w
++ belt_buckle|#A87947|#395C76|#C6D5D8|.10,.22,.06|T -19,-14,0/19,-14,0/19,14,0/-19,14,0/-19,-14,0 3 m;R 0 -13 0 0 13 0 2 m;R 0 0 0 19 0 2 1.8 m;B -32 0 0 24 23 4 a;B -32 0 3 18 17 1 w;G -40 -9 4 6 1 3 0 1 1 .6 d
++suspender_clip|#A45879|#D7B56B|#C5D5D9|-.12,.24,.08|B 0 -13 0 25 31 5 m;B 0 -8 5 23 20 3 m;B 0 -10 7 17 14 1 a;O 0 16 0 10 2 m xy;B 0 35 0 18 24 3 a;G -8 -27 4 5 1 4 0 2 2 1 d
++cufflink|#315D86|#D0A75B|#C6D5D9|.08,.32,.1|E 0 13 0 18 5 12 w;E 0 17 0 14 3 8 a;R 0 8 0 0 -17 0 2 m;E 0 -20 0 16 3 5 w;R -10 17 2 10 17 2 .7 g
++brooch|#4F8F86|#D1A255|#C4D5D9|-.12,.18,.08|X 0 0 0 22 28 3 w;E 0 0 0 17 23 5 a;T -16,-14,4/-6,-21,5/6,-21,5/16,-14,4 1.5 g;E -8 9 5 4 4 2 w;E 8 9 5 4 4 2 w;E 0 -1 6 4 4 2 w;R -16 -17 -5 16 17 -5 1 m;E 0 28 0 5 4 3 w
++ tie_clip|#C2A05E|#395A70|#C5D5D8|.10,.40,.1|B 0 0 0 60 6 9 a;B 0 0 -6 53 4 3 m;T -28,0,0/-31,0,-3/-28,0,-7 2 m;B 17 0 5 15 5 1 w;G -20 0 5 7 1 4 0 1 4 1 d
++pocket_watch|#B58D49|#E7D8B3|#C6D5D8|-.12,.15,.08|E 0 -3 0 25 25 6 a;E 0 -3 6 21 21 1 w;O 0 -3 7 21 1.5 m xy;O 0 33 0 7 2 a xy;C 0 24 0 4 7 a;R 0 -3 8 -3 13 8 1.1 d;R 0 -3 8 12 -10 8 1.2 d;N 0 -3 8 12 18 .7 d
++ wristwatch|#467C9A|#DBB46B|#C5D5D9|.12,.15,.06|B 0 0 0 27 30 9 m;B 0 0 5 23 26 1 d;B 0 30 0 20 31 4 a;B 0 -30 0 20 31 4 a;R 0 0 7 0 9 7 1 w;R 0 0 7 8 -4 7 1 w;E 16 0 0 3 4 3 m;G 0 -37 3 1 5 0 4 2 2 1 d;B 0 44 0 24 4 6 m
++pocket_compass|#455E82|#D5B268|#C4D6DB|.08,.70,.06|C 0 0 0 25 9 a;C 0 5 0 22 1 w;O 0 7 0 22 1.5 m xz;Q -3,-17/0,0/3,-17 1 r;Q -3,17/0,0/3,17 1 d;N 0 0 0 12 18 .8 d;O 0 0 -33 5 1.5 a xy;B 0 -1 -23 14 3 5 m
++wallet|#9E4F63|#D7AA68|#C6D5D9|.10,.32,.08|B -15 0 -4 31 30 5 a;B 15 0 4 31 30 5 a;B -15 2 0 27 23 1 w;B 15 2 8 27 23 1 w;B 15 -3 10 27 13 2 a;B 28 -3 12 11 7 3 a;E 28 -3 14 2 2 1 m;B -15 6 2 21 1 1 d;B 15 6 10 21 1 1 d;R -1 -14 0 1 14 0 2 a
++coin_purse|#D09B3F|#547A91|#C6D5D9|-.10,.18,.06|E 0 -9 0 25 23 10 a;T -23,9,0/-17,18,0/17,18,0/23,9,0 2.5 m;T -23,9,2/-17,18,4/17,18,4/23,9,2 2 w;E -4 23 0 4 4 3 m;E 4 23 3 4 4 3 m;X 0 -10 9 18 15 .7 w
++ eyeglass_case|#4B9690|#D7B469|#C5D5D9|.10,.45,.10|E 0 -6 0 34 8 15 a;E 0 12 -12 34 6 14 a;B 0 1 0 56 1 21 d;B 0 7 -12 55 1 22 w;B 0 -5 15 8 5 2 m;R -25 0 -13 25 0 -13 1.5 m
++thimble|#B2B9AD|#527E98|#C8D5D9|.12,.34,.08|L 0 0 0 0,23/8,23/13,15/14,-24/12,-24/10,15/6,20/0,20 m;O 0 -23 0 14 2 w xz;G -9 -14 13 7 6 3 5 1.1 1.1 1 d
++seam_ripper|#4E9B9D|#DAA85A|#C5D5D8|-.42,.16,.10|E 0 -20 0 7 18 6 a;R 0 -3 0 0 18 0 2.3 m;R 0 18 0 -7 34 0 1.5 m;R 0 18 0 7 27 0 1.5 m;E 7 28 0 2.5 2.5 2.5 r;B 0 -17 6 7 16 1 w
++needle_threader|#A87048|#4F8E9B|#C6D5D9|.18,.18,.08|P -14,-27/14,-27/18,-10/10,0/-10,0/-18,-10 2 a;T -7,0,0/-13,20,0/0,36,0/13,20,0/7,0,0 1.5 m;B 0 -17 2 17 3 1 w;E 0 -7 2 5 3 1 m
++spool|#9B548B|#E0B26D|#C4D5D9|-.20,.22,.10|C 0 0 0 11 38 a;C 0 -22 0 18 5 w;C 0 22 0 18 5 w;S 0 18 0 12 22 1.6 .7 a;O 0 25 0 5 1.2 d xz;T 12,-13,0/23,-21,0/33,-14,0 1 a
++pincushion|#B64A68|#E4BD6C|#C4D5D9|.06,.24,.08|E 0 -11 0 25 15 22 a;O 0 -17 0 22 1 w xz;R -14 -1 0 -23 27 0 1 m;R 0 2 0 2 36 0 1 m;R 14 -1 0 23 26 0 1 m;E -23 27 0 3 3 3 b;E 2 36 0 3 3 3 w;E 23 26 0 3 3 3 r;T -18,-6,16/0,-8,23/18,-6,16 1 w
++embroidery_hoop|#BF884D|#D4D7B5|#C4D4D8|-.08,.20,.06|O 0 0 0 30 2.5 a xy;O 0 0 1 27 1.5 a xy;E 0 0 0 26 26 1 w;B 0 33 0 18 5 7 m;R -11 34 0 11 34 0 1.3 m;T -18,-8,2/-9,9,2/0,-8,2/9,9,2/18,-8,2 1.2 b;R -18 -13 2 18 -13 2 1 a;T -5,4,2/2,15,2/11,19,2 1.2 r
++'''
++_ACCESSORY_MAP={}
++for row in _ACCESSORY_ROWS.strip().splitlines():
++    key,main,second,metal,pose,recipe=row.strip().split('|');_ACCESSORY_MAP[key]=(main,second,metal,tuple(map(float,pose.split(','))),recipe)
++assert set(_ACCESSORY_MAP)==set(_GROUPS['accessories'])
++for key,(main,*_) in _ACCESSORY_MAP.items():COLORS[key]=main
++_PRE_ACCESSORY_GEOMETRY=geometry
++
++def _accessory_umbrella(b,p,r,h):
++    vs=[];ix=[];segments=32;rings=8
++    for j in range(segments):
++        first=len(vs)
++        for k in range(1,rings+1):
++            for a in (j*math.tau/segments,(j+1)*math.tau/segments):
++                u=k/rings;rad=r*u;y=h*(1-u**1.5);point=np.array(p)+(rad*math.cos(a),y,rad*math.sin(a));n=np.array((1.5*h*math.sqrt(u)/r*math.cos(a),1,1.5*h*math.sqrt(u)/r*math.sin(a)));n/=np.linalg.norm(n);vs.append((*point,*n))
++        for k in range(rings-1):a=first+k*2;ix.extend((a,a+2,a+3,a,a+3,a+1))
++        if j%4==0:
++            a=j*math.tau/segments;pts=[np.array(p)+(r*u*math.cos(a),h*(1-u**1.5)-.7,r*u*math.sin(a)) for u in np.linspace(0,1,12)];b.add(b.tube(pts,.7,False,8),c='m')
++    vv=np.array(vs,dtype='f4');ii=np.array(ix,dtype='u4')
++    # Eight physical panels alternate two intentional cloth colours.
++    per=(rings-1)*6
++    for j in range(segments):b.add((vv,ii[j*per:(j+1)*per]),c='a' if (j//4)%2==0 else 'w')
++    b.E(np.array(p)+(0,h,0),(3,1.5,3),'a')
++
++def _accessory_geometry(spec):
++    main,second,metal,pose,recipe=_ACCESSORY_MAP[spec.key];b=_Builder(_linear(main));b.colors.update(a=_linear(main),t=_linear('#B98854'),w=_linear(second),b=_linear('#3E81A6'),g=_linear('#C9A35B'),m=_linear(metal),d=_linear('#2B4350'),v=_linear('#79AEBD'),r=_linear('#CA5D68'))
++    for command in recipe.split(';'):
++        a=command.split();op=a[0]
++        if op=='X':
++            x,y,z,rx,ry,t=map(float,a[1:7]);pts=[(x+rx*math.cos(t),y+ry*math.sin(t),z) for t in np.linspace(0,math.tau,48,endpoint=False)];b.add(b.tube(pts,t,True,10),c=a[7])
++        elif op=='U':_accessory_umbrella(b,list(map(float,a[1:4])),float(a[4]),float(a[5]))
++        elif op=='W':
++            xs=list(map(float,a[1].split(',')));y,z,r,t=map(float,a[2:6])
++            for x in xs:
++                for zz in (-z,z):b.O((x,y,zz),r,t,'d','xy');b.E((x,y,zz),(r*.45,r*.45,t*.8),'m')
++        elif op in ('P','Q'):
++            _tool_prism(b,[tuple(map(float,p.split(','))) for p in a[1].split('/')],float(a[2]),a[3])
++            if op=='Q':
++                vv=b.parts[-1][0][0];rot=np.array(((1,0,0),(0,0,-1),(0,1,0)));vv[:,:3]=vv[:,:3]@rot.T+(0,7,0);vv[:,3:]=vv[:,3:]@rot.T
++        elif op=='T':b.add(b.tube([tuple(map(float,p.split(','))) for p in a[1].split('/')],float(a[2]),False,12),c=a[3])
++        elif op=='L':b.L(list(map(float,a[1:4])),[tuple(map(float,p.split(','))) for p in a[4].split('/')],a[5])
++        elif op=='S':
++            x,y,z,r,turns,step,thick=map(float,a[1:8]);pts=[(x+r*math.cos(t),y-step*t/math.tau,z+r*math.sin(t)) for t in np.linspace(0,turns*math.tau,int(turns*20))];b.add(b.tube(pts,thick,False,10),c=a[8])
++        elif op=='N':
++            x,y,z,n,r,t=map(float,a[1:7]);c=a[7]
++            for angle in np.linspace(0,math.tau,int(n),endpoint=False):
++                if spec.key=='pocket_compass':b.R((x+r*.85*math.cos(angle),7,z+r*.85*math.sin(angle)),(x+r*math.cos(angle),7,z+r*math.sin(angle)),t,c)
++                else:b.R((x+r*.85*math.cos(angle),y+r*.85*math.sin(angle),z),(x+r*math.cos(angle),y+r*math.sin(angle),z),t,c)
++        else:_parse(b,command)
++    if spec.key=='tatting_shuttle':
++        # The two tapered shells are separate plates around a real thread bobbin.
++        for i in (0,1):b.parts[i][0][0][:,2]+=(-4 if i==0 else 4)
++    roll,pitch,yaw=pose;cr,sr=math.cos(roll),math.sin(roll);cp,sp=math.cos(pitch),math.sin(pitch);cy,sy=math.cos(yaw),math.sin(yaw);matrix=np.array(((cy,0,sy),(0,1,0),(-sy,0,cy)))@np.array(((1,0,0),(0,cp,-sp),(0,sp,cp)))@np.array(((cr,-sr,0),(sr,cr,0),(0,0,1)))
++    out=[]
++    for (vv,ix),tint,mm,rr in b.parts:
++        vv=vv.copy();vv[:,:3]=vv[:,:3]@matrix.T;vv[:,3:]=vv[:,3:]@matrix.T
++        mm,rr=(.65,.28) if tint==b.colors['m'] else (.025,.56)
++        out.append(((vv,ix),tint,mm,rr))
++    return out
++
++def geometry(spec,color,base_parts):return _accessory_geometry(spec) if spec.key in _ACCESSORY_MAP else _PRE_ACCESSORY_GEOMETRY(spec,color,base_parts)
++CANDIDATE_REVISION='46.visual.2.accessories.complete'
++
++# Parent GPU review approved laboratory silhouettes but requested less cyan.
++# This is a palette refinement of the already-rebuilt lab meshes, not new geometry.
++_LAB_GPU_PALETTES={
++'telescope':('#4F6498','#DEC08A','#C4D5DB'),
++'microscope':('#C66E61','#EDD6AB','#C3D3D7'),
++'balance_scale':('#AF874E','#647B61','#C7D5D9'),
++'erlenmeyer_flask':('#7FA9D0','#3C71AF','#D1DFE4'),
++'round_bottom_flask':('#AD8DBA','#705391','#D0DCE1'),
++'beaker':('#C5A16B','#D17B41','#D2DDE0'),
++'graduated_cylinder':('#B6ABC8','#856E9F','#D0DCE4'),
++'test_tube_rack':('#C4874C','#E2D2A4','#C7D8DD'),
++'retort_stand':('#627F9D','#D8B06B','#C5D5DA'),
++'bunsen_burner':('#945F7D','#C5A06B','#C5D5DB'),
++'funnel':('#D6C6AE','#A27A55','#D0DCE0'),
++'pipette':('#718CA5','#B06A86','#C6D7DB'),
++'centrifuge':('#C57868','#DDC6A0','#C5D5DA'),
++'petri_dish':('#B7C7D0','#C99A59','#D4E0E5'),
++'desiccator':('#D6B49D','#E2D4B2','#D2DDE0'),
++'distillation_apparatus':('#C2CBD2','#C98B4F','#D1DFE5'),
++'anemometer':('#667F8D','#D6B171','#C3D5DB'),
++'rain_gauge':('#82AA93','#3C796B','#C9DCD7'),
++'barometer':('#985F77','#DEC38C','#C5D6DB'),
++'sextant':('#B5975D','#496B85','#C6D5D9'),
++'surveying_theodolite':('#C79445','#527A86','#C6D5DA'),
++'volumetric_flask':('#B998BA','#765B91','#D3DCE4'),
++'separatory_funnel':('#9FBA9C','#B18D42','#CADCD6'),
++'burette':('#94AFC7','#697E9E','#CADAE3'),
++'wash_bottle':('#DFCCB5','#B57559','#C5D7DC'),
++'buchner_funnel':('#D5D1C4','#7B8DA7','#D0DADD'),
++'kipp_apparatus':('#9AAC91','#B8A270','#CAD8D1'),
++'reagent_bottle':('#AB7D45','#E1D0AA','#C1D4DB'),
++'laboratory_spatula':('#5C7F9A','#CCAF72','#C7D6DA'),
++'crucible_tongs':('#93658B','#D1AC6D','#C4D3D7'),
++'crucible':('#D8C4A0','#936879','#C4D4D8'),
++'muffle_furnace':('#6B7EA4','#D5C59F','#C1D2D7'),
++'spectrophotometer':('#648D77','#D6C79F','#C2D3DA'),
++'refractometer':('#47647C','#CAA86C','#C3D4DB'),
++'thermometer':('#D7CCB4','#BC6870','#C5D7DA')}
++assert set(_LAB_GPU_PALETTES)==set(_LAB_MAP)
++for key,palette in _LAB_GPU_PALETTES.items():
++    old=_LAB_MAP[key];_LAB_MAP[key]=(*palette,old[3],old[4]);COLORS[key]=palette[0]
++CANDIDATE_REVISION='46.visual.2.accessories.labpalettes.complete'
++
++# Care/plumbing pass: real cavities and brush/string working surfaces.
++_CARE_ROWS=r'''
++watering_can|#D59A43|#4B8796|#C4D4D8|.06,.32,.12|L 0 0 0 0,-25/17,-25/18,9/15,11/15,-22/0,-22 a;T -14,7,0/-30,14,0/-33,-9,0/-18,-19,0 3 a;R 14 -16 0 36 17 0 3 a;E 39 20 0 8 3 7 m;G 34 22 0 4 1 3 0 1 1 1 d;O 0 11 0 16 1.5 w xz
++spray_bottle|#6FA6B3|#B76A83|#C5D5D9|-.08,.16,.08|L 0 0 0 0,-31/14,-31/15,-13/8,5/6,18/0,18 a;B 6 21 0 27 8 10 w;P 0,18/10,18/8,3/3,3 6 w;B 20 22 0 6 5 9 d;B 0 -12 15 18 18 1 w
++bucket|#4B97A0|#E2B769|#C4D4D9|.12,.44,.10|L 0 0 0 0,-26/14,-26/21,17/19,18/12,-23/0,-23 a;O 0 18 0 21 1.5 w xz;T -21,15,0/-18,37,0/0,44,0/18,37,0/21,15,0 2 m;E 0 43 0 8 3 4 d;B 0 -7 20 15 12 1 w
++ toilet|#E0D5BC|#4F8E94|#C5D4D8|-.06,.38,.08|V 0 -2 9 18 23 17 a;Y 0 0 9 18 23 2.2 w;B 0 16 -12 31 30 12 a;B 0 32 -12 34 4 15 w;E 0 -26 6 14 6 17 a;B 0 -18 3 15 17 16 a;B 13 25 -4 5 3 4 m;Y 0 2 9 15 20 1 w
++urinal|#96B5AE|#E6DBC3|#C4D4D9|.06,.20,.08|U 0 0 0 19 31 14 a;E 0 -24 2 15 6 8 w;E 0 -24 8 4 1.5 4 m;T 0,30,-8/0,40,-8/7,40,-8 2 m;R 0 -28 -6 0 -36 -6 3 m;B 0 15 -15 17 24 6 w
++bathtub|#657FA2|#E8DDC5|#C6D5D9|-.06,.53,.10|V 0 2 0 39 21 18 a;Y 0 3 0 39 21 2 w;R -26 -13 -13 -28 -24 -13 3 m;R 26 -13 -13 28 -24 -13 3 m;R -26 -13 13 -28 -24 13 3 m;R 26 -13 13 28 -24 13 3 m;T -29,3,0/-29,20,0/-19,20,0/-17,13,0 2.2 m;E -32 8 8 3 2 3 w
++washbasin|#E1D1B0|#BA6E77|#C5D6DA|.06,.42,.08|V 0 11 0 28 21 12 a;Y 0 12 0 28 21 2 w;L 0 0 -2 0,-31/13,-31/10,-25/7,-8/8,2/11,3/0,3 w;T 0,12,-15/0,30,-15/0,33,-4/0,24,2 2.5 m;E -11 16 -14 4 2.5 4 w;E 11 16 -14 4 2.5 4 w;E 0 2 0 4 1 4 m
++shower_head|#C2CFD4|#497B98|#CAD9DD|-.20,.28,.08|T 0,-35,0/0,21,0/12,33,0/25,27,0 3 a;E 25 20 0 16 4 14 a;Y 25 17 0 14 12 1 w;B 0 -25 0 6 16 5 w
++faucet|#C0CBCF|#B58C51|#CFDCDD|.12,.30,.08|C 0 -24 0 11 5 a;T 0,-22,0/0,17,0/11,28,0/27,26,0/32,17,0/32,7,0 4 a;O 32 7 0 4 1.2 d xz;R -16 -7 0 16 -7 0 2 w;R 0 -7 -14 0 -7 14 2 w;E 0 -7 0 5 4 5 w
++trash_can|#A65D80|#DDB56B|#C7D5D9|-.06,.30,.08|L 0 0 0 0,-30/17,-30/20,21/18,21/15,-27/0,-27 a;C 0 23 0 21 4 w;T -7,25,0/-7,32,0/7,32,0/7,25,0 2 d;G -14 -3 16 8 1 4 0 1.2 41 1 a;B 0 -26 21 15 4 6 d;O 0 -28 0 18 1.3 m xz
++ dustpan|#D8993C|#447A8C|#C5D5D9|.12,.52,.10|Q -26,-20/26,-20/23,19/-23,19 4 a;B -25 2 -2 3 13 39 a;B 25 2 -2 3 13 39 a;B 0 6 -20 48 15 3 a;B 0 -2 20 53 2 4 d;R 0 11 -19 0 38 -19 4 w;O 0 37 -19 4 1.2 d xy
++broom|#B78045|#398A96|#C7D5D8|-.36,.20,.10|R 0 -5 0 0 39 0 3 a;B 0 -5 0 23 8 9 w;P -10,-7/10,-7/23,-33/-23,-33 9 t;G -19 -21 6 14 1 3 0 1 20 1 w;B 0 -32 0 47 3 10 t
++mop|#5F6AA5|#DFD1A6|#C5D5D9|.36,.30,.12|R 0 -4 0 0 39 0 3 a;C 0 -8 0 8 7 w;M 0 -11 0 25 22 w;O 0 -5 0 7 1.5 m xz
++carpet_beater|#AC7646|#486F89|#C4D5D9|-.18,.16,.08|R 0 -38 0 0 -2 0 3 a;T 0,-1,0/-22,13,0/-18,34,0/0,41,0/18,34,0/22,13,0/0,-1,0 2.5 a;T -17,13,0/13,31,0/0,38,0/-13,31,0/17,13,0 1.6 w;T -10,4,0/-10,24,0/10,24,0/10,4,0 1.6 w
++washboard|#BB8853|#648B96|#C2D3DA|.10,.20,.08|B -22 0 0 5 61 8 a;B 22 0 0 5 61 8 a;B 0 -28 0 43 5 8 a;B 0 28 0 43 5 8 a;B 0 0 0 39 49 3 m;G 0 -21 4 1 13 0 3.5 38 1.8 2 m;B 0 22 3 36 5 3 w
++plunger|#B85262|#C39A62|#C5D5D9|-.22,.25,.08|R 0 -8 0 0 41 0 3 t;L 0 0 0 0,-31/19,-31/19,-27/13,-13/7,-9/0,-9 a;O 0 -30 0 19 2 d xz;E 0 40 0 4 4 4 a
++ toilet_brush|#497F9F|#E4D7B7|#C5D5D9|.28,.20,.08|R 0 -9 0 0 33 0 3 a;E 0 -22 0 11 15 11 w;H 0 -22 0 9 13 w;L 21 0 -5 0,-34/13,-34/14,-15/12,-15/11,-31/0,-31 a;O 0 30 0 3.5 1.1 w xz
++ toilet_paper_holder|#C09455|#50758B|#C5D5D9|-.08,.35,.10|B 0 3 -16 18 31 4 a;T -19,8,-13/-19,8,7/19,8,7/19,8,-13 2.5 m;D 0 8 6 12 34 w;B 0 -10 16 31 31 1 w;G -12 -20 17 7 1 4 0 1 2 .5 d
++ towel_rack|#607F9E|#D3A356|#C7D7DA|.08,.25,.08|R -30 14 0 30 14 0 2.5 a;B -30 10 -7 7 17 4 m;B 30 10 -7 7 17 4 m;B 0 -5 4 38 36 2 w;B 0 -4 -4 38 34 2 w;B 0 -21 5 38 4 1 a;G -17 -22 5 10 1 3.8 0 .8 4 .6 w
++soap_dispenser|#9C648F|#E0C387|#C5D6D9|-.10,.18,.08|E 0 -13 0 17 23 12 a;C 0 11 0 9 7 w;R 0 15 0 0 26 0 3 m;R -3 26 0 20 26 0 3 w;R 20 26 0 20 20 0 2.2 w;B 0 -12 12 19 20 1 w
++toothbrush|#43A69D|#DCD3B8|#C4D5D9|-.40,.18,.06|E 0 -21 0 5 19 4 a;R 0 -2 0 0 14 0 2.5 a;E 0 25 0 6 13 3 a;G -4 17 4 4 8 2.7 2.7 1.4 1.4 5 w
++razor|#425F86|#D6B66F|#C4D5D8|.30,.26,.08|E 0 -18 0 5 20 5 a;R 0 3 0 0 17 0 2 m;B 0 22 0 30 10 11 m;G 0 19 6 1 3 0 3 29 1 1 d;B -14 22 0 3 12 12 w;B 14 22 0 3 12 12 w
++comb|#C37F49|#547D92|#C6D5D9|.12,.25,.08|B 0 16 0 64 10 5 a;G -28 -6 0 20 1 3 0 1.7 36 3 a;B -32 0 0 4 39 5 w;B 32 0 0 4 39 5 w
++ hairbrush|#A45A7E|#E2B56D|#C7D5D9|-.30,.24,.08|E 0 15 0 17 24 5 a;E 0 -25 0 5 19 4 a;E 0 15 5 15 21 1 d;G -10 1 7 6 8 4 4 1.2 1.2 6 w;O 0 -36 3 2 1 d xy
++hand_mirror|#BF8E4B|#4C8295|#C8D7DA|.18,.20,.08|X 0 13 0 23 28 3 a;E 0 13 1 20 25 1.5 m;E 0 -30 0 6 19 5 a;B 0 -9 0 8 12 5 w;E 0 16 3 15 19 .2 v
++ ironing_board|#CF7E73|#DCCA9E|#C5D5D9|.08,.55,.10|E 0 9 0 42 3 18 a;R -29 6 -12 23 -29 -12 2.5 m;R 29 6 -12 -23 -29 -12 2.5 m;R -29 6 12 23 -29 12 2.5 m;R 29 6 12 -23 -29 12 2.5 m;R -23 -29 -15 -23 -29 15 2 w;R 23 -29 -15 23 -29 15 2 w;B 0 13 0 30 1 24 w
++ clothespin|#C99A57|#638C9D|#C5D5D8|-.22,.28,.08|P -6,-36/6,-36/7,-10/3,-1/7,6/6,34/-6,34/-7,6/-3,-1/-7,-10 4 a;P -6,-36/6,-36/7,-10/3,-1/7,6/6,34/-6,34/-7,6/-3,-1/-7,-10 4 w;O 0 -1 0 7 1.5 m yz;R -6 -8 5 6 -8 5 1.5 m
++ door_knob|#608A9C|#D7AE63|#C5D5D9|.12,.25,.10|O 0 0 0 22 3 m xy;E 0 0 0 19 19 2 a;R 0 0 0 0 0 16 4 m;E 0 0 25 13 13 11 w;E 0 0 36 3 3 1 d;B 0 -4 36 2 6 1 d
++ door_hinge|#AB935F|#527B90|#C6D6D9|-.10,.22,.08|B -16 0 0 28 52 4 a;B 16 0 0 28 52 4 a;C 0 -20 0 5 10 m;C 0 -8 0 5 10 m;C 0 4 0 5 10 m;C 0 16 0 5 10 m;C 0 28 0 6 3 w;E -22 -15 3 3 3 1 m;E -22 15 3 3 3 1 m;E 22 -15 3 3 3 1 m;E 22 15 3 3 3 1 m;R -24 -15 4 -20 -15 4 .7 d;R 20 15 4 24 15 4 .7 d
++squeegee|#499A9F|#D1AE68|#C5D5D9|-.36,.18,.08|R 0 -35 0 0 14 0 3 a;B 0 21 0 59 9 7 m;B 0 15 3 62 5 3 d;B 0 23 4 45 4 2 w
++ feather_duster|#8F729F|#DBB96F|#C5D5D9|.30,.20,.08|E 0 -26 0 5 17 4 a;R 0 -9 0 0 10 0 2 m;E -11 18 0 9 25 6 w;E 0 24 0 10 28 7 w;E 11 18 0 9 25 6 w;R -4 0 5 -14 32 5 1 a;R 0 0 7 0 43 7 1 a;R 4 0 5 14 32 5 1 a
++lint_roller|#6688AD|#E5D7B9|#C4D5DA|-.25,.30,.08|E 0 -23 0 5 16 4 a;T 0,-7,0/0,7,0/16,7,0/16,20,0 2.5 m;D 0 20 0 13 34 w;O -16 20 0 10 1.2 a yz;O 16 20 0 10 1.2 a yz;G -11 31 0 6 1 4.5 0 .8 1 3 d
++laundry_basket|#BA8B4B|#3C8392|#C5D6D9|.08,.38,.10|B 0 -26 0 46 4 31 a;T -27,20,-20/27,20,-20/27,20,20/-27,20,20/-27,20,-20 2.5 a;G -21 -3 18 15 1 3 0 1.5 43 2 a;G -21 -3 -18 15 1 3 0 1.5 43 2 a;G -23 -19 18 1 7 0 6 49 1.5 2 w;G -23 -19 -18 1 7 0 6 49 1.5 2 w;T -27,18,0/-34,28,0/-31,35,0/-23,32,0 2 w;T 27,18,0/34,28,0/31,35,0/23,32,0 2 w;B -25 -3 0 2 43 36 a;B 25 -3 0 2 43 36 a
++clothes_drying_rack|#4E8B97|#DEC088|#C5D6DA|-.04,.44,.10|R -30 16 -18 -30 -32 18 2 a;R -30 16 18 -30 -32 -18 2 a;R 30 16 -18 30 -32 18 2 a;R 30 16 18 30 -32 -18 2 a;G 0 16 -16 1 7 0 5 59 2 2 m;B -12 5 5 14 23 1 w;B 11 3 -5 17 27 1 w;R -30 -32 -18 30 -32 -18 2 m;R -30 -32 18 30 -32 18 2 m
++bathtub_stop|#344F65|#D5AB64|#C4D5D9|.08,.60,.10|L 0 0 0 0,-8/18,-8/21,-3/18,3/0,3 a;O 0 7 0 7 2 m xy;R 0 5 0 0 3 0 2 m;T 4,10,0/14,20,0/30,23,0/39,16,0 1 m;O 40 15 0 5 1.4 m xy
++sink_trap|#D2D2C3|#557F99|#C5D6DC|-.12,.22,.08|T -18,34,0/-18,-9,0/-12,-24,0/2,-29,0/16,-24,0/21,-10,0/21,9,0/40,9,0 5 a;C -18 21 0 8 9 w;C -18 34 0 9 5 m;C 21 3 0 8 9 w;D 36 9 0 7 9 w;O 40 9 0 5 1 d yz
++shower_caddy|#9C7A9C|#D9BB73|#C6D6DA|.08,.24,.10|O 0 34 0 9 2 a xy;R -17 27 0 -17 -28 0 2 a;R 17 27 0 17 -28 0 2 a;B 0 -25 8 43 3 22 m;B 0 1 8 43 3 22 m;T -21,-17,18/21,-17,18/21,-17,-2/-21,-17,-2 1.5 m;T -21,9,18/21,9,18/21,9,-2/-21,9,-2 1.5 m;G -17 -21 18 8 1 5 0 1 8 1 a;G -17 5 18 8 1 5 0 1 8 1 a;B -8 10 7 10 16 7 w;C 10 -15 7 5 18 a
++soap_dish|#598B9E|#E5C4A3|#C6D6DA|.10,.58,.08|V 0 0 0 25 17 8 a;Y 0 1 0 25 17 1.5 w;B 0 -2 0 28 5 18 w;E 0 1 0 15 3 10 w;G -12 -5 12 7 1 4 0 1 1 2 d
++ nail_clippers|#C0CCD2|#527F98|#CAD8DA|-.25,.46,.10|B 0 -5 0 15 4 51 a;B 0 3 0 15 3 51 a;R 0 5 -17 0 16 15 3 m;B 0 16 17 14 4 21 w;B 0 -1 25 16 10 3 m;O 0 -3 -24 4 1 m xy;B 0 3 25 12 2 2 d
++'''
++_CARE_MAP={}
++for row in _CARE_ROWS.strip().splitlines():
++    key,main,second,metal,pose,recipe=row.strip().split('|');_CARE_MAP[key]=(main,second,metal,tuple(map(float,pose.split(','))),recipe)
++assert set(_CARE_MAP)==set(_GROUPS['housecare'])
++for key,(main,*_) in _CARE_MAP.items():COLORS[key]=main
++_PRE_CARE_GEOMETRY=geometry
++
++def _care_bowl(b,p,rx,rz,depth,c,vertical=False):
++    b.L((0,0,0),[(0,-depth),(rx*.65,-depth),(rx,0),(rx-2,0),(rx*.60,-depth+2),(0,-depth+2)],c);vv=b.parts[-1][0][0];vv[:,2]*=rz/rx;vv[:,5]/=rz/rx;vv[:,3:]/=np.linalg.norm(vv[:,3:],axis=1)[:,None]
++    if vertical:
++        rot=np.array(((1,0,0),(0,0,-1),(0,1,0)));vv[:,:3]=vv[:,:3]@rot.T;vv[:,3:]=vv[:,3:]@rot.T
++    vv[:,:3]+=p
++
++def _care_geometry(spec):
++    main,second,metal,pose,recipe=_CARE_MAP[spec.key];b=_Builder(_linear(main));b.colors.update(a=_linear(main),t=_linear('#BF9B60'),w=_linear(second),b=_linear('#5B8FA9'),g=_linear('#C9A35B'),m=_linear(metal),d=_linear('#2C4551'),v=_linear('#88AFBA'),r=_linear('#CB625E'))
++    for command in recipe.split(';'):
++        a=command.split();op=a[0]
++        if op in ('V','U'):_care_bowl(b,np.array(list(map(float,a[1:4]))),*map(float,a[4:7]),a[7],op=='U')
++        elif op=='Y':
++            x,y,z,rx,rz,t=map(float,a[1:7]);pts=[(x+rx*math.cos(t),y,z+rz*math.sin(t)) for t in np.linspace(0,math.tau,48,endpoint=False)];b.add(b.tube(pts,t,True,10),c=a[7])
++        elif op=='X':
++            x,y,z,rx,ry,t=map(float,a[1:7]);pts=[(x+rx*math.cos(t),y+ry*math.sin(t),z) for t in np.linspace(0,math.tau,48,endpoint=False)];b.add(b.tube(pts,t,True,10),c=a[7])
++        elif op=='M':
++            x,y,z,width,length=map(float,a[1:6])
++            for i in range(15):
++                angle=i*2.399963;off=(i/14-.5)*width;b.add(b.tube([(x+off*.3,y,z),(x+off*.7,y-length*.5,z+3*math.sin(angle)),(x+off,y-length,z+7*math.sin(angle)),(x+off+2,y-length+4,z+8*math.sin(angle))],1.2,False,10),c=a[6])
++        elif op=='H':
++            x,y,z,rx,ry=map(float,a[1:6])
++            for i in range(6):
++                h=y-ry+i*ry*.4;r=rx*math.sqrt(max(.1,1-((h-y)/ry)**2))
++                for ang in np.linspace(0,math.tau,12,endpoint=False):b.R((x+r*.65*math.cos(ang),h,z+r*.65*math.sin(ang)),(x+r*1.15*math.cos(ang),h,z+r*1.15*math.sin(ang)),.8,a[6])
++        elif op=='D':
++            x,y,z,r,length=map(float,a[1:6]);b.C((0,0,0),r,length,a[6]);vv=b.parts[-1][0][0];rot=np.array(((0,1,0),(-1,0,0),(0,0,1)));vv[:,:3]=vv[:,:3]@rot.T+(x,y,z);vv[:,3:]=vv[:,3:]@rot.T
++        elif op in ('P','Q'):
++            _tool_prism(b,[tuple(map(float,p.split(','))) for p in a[1].split('/')],float(a[2]),a[3])
++            if op=='Q':
++                vv=b.parts[-1][0][0];rot=np.array(((1,0,0),(0,0,-1),(0,1,0)));vv[:,:3]=vv[:,:3]@rot.T;vv[:,3:]=vv[:,3:]@rot.T
++        elif op=='T':b.add(b.tube([tuple(map(float,p.split(','))) for p in a[1].split('/')],float(a[2]),False,12),c=a[3])
++        elif op=='L':b.L(list(map(float,a[1:4])),[tuple(map(float,p.split(','))) for p in a[4].split('/')],a[5])
++        else:_parse(b,command)
++    if spec.key=='shower_head':
++        for x in (-10,-5,0,5,10):
++            for z in (-8,-4,0,4,8):
++                if (x/14)**2+(z/12)**2<=1:b.E((25+x,15.8,z),(.8,.5,.8),'d')
++    if spec.key=='clothespin':
++        for i,sign in ((0,-1),(1,1)):
++            vv=b.parts[i][0][0];angle=sign*.08;rot=np.array(((1,0,0),(0,math.cos(angle),-math.sin(angle)),(0,math.sin(angle),math.cos(angle))));vv[:,:3]=vv[:,:3]@rot.T+(0,0,sign*3);vv[:,3:]=vv[:,3:]@rot.T
++    roll,pitch,yaw=pose;cr,sr=math.cos(roll),math.sin(roll);cp,sp=math.cos(pitch),math.sin(pitch);cy,sy=math.cos(yaw),math.sin(yaw);matrix=np.array(((cy,0,sy),(0,1,0),(-sy,0,cy)))@np.array(((1,0,0),(0,cp,-sp),(0,sp,cp)))@np.array(((cr,-sr,0),(sr,cr,0),(0,0,1)))
++    out=[]
++    for (vv,ix),tint,mm,rr in b.parts:
++        vv=vv.copy();vv[:,:3]=vv[:,:3]@matrix.T;vv[:,3:]=vv[:,3:]@matrix.T
++        mm,rr=(.63,.28) if tint==b.colors['m'] else (.025,.38) if spec.key in ('toilet','urinal','bathtub','washbasin','soap_dish') else (.025,.56)
++        out.append(((vv,ix),tint,mm,rr))
++    return out
++
++def geometry(spec,color,base_parts):return _care_geometry(spec) if spec.key in _CARE_MAP else _PRE_CARE_GEOMETRY(spec,color,base_parts)
++CANDIDATE_REVISION='46.visual.2.care.complete'
++
++# Sports pass: independent working profiles, foot support, nets and real cloth.
++_SPORT_ROWS=r'''
++skateboard|#C46C8C|#D8B16A|#C4D4D8|.08,.54,.10|Q -36,-7/-30,-12/28,-12/37,-6/37,6/29,12/-29,12/-36,7 4 a;R -22 -5 -13 -22 -5 13 2 m;R 22 -5 -13 22 -5 13 2 m;W -22,22 -9 14 5 2;B 0 3 0 38 1 19 d;B -14 4 0 13 1 13 w
++roller_skate|#4B9EA8|#E1BD78|#C5D5D9|.04,.32,.10|P -26,-5/25,-5/25,4/3,9/-5,35/-25,35 22 a;B 0 -8 0 55 5 24 w;W -20,20 -18 14 8 3;B 29 -12 0 8 7 14 d;G -12 12 12 1 6 0 4 20 1.3 1 w;B -18 28 12 13 8 2 w
++ice_skate|#E1D3B8|#775C90|#C7D5DB|-.06,.35,.08|P -28,-7/26,-7/25,1/0,8/-4,37/-24,37 18 a;B -20 -12 0 12 7 15 w;B 16 -11 0 10 6 15 w;T -32,-18,0/-25,-25,0/28,-25,0/35,-18,0 2 m;B 1 -25 0 52 2 5 m;G -11 11 10 1 6 0 4 18 1.4 1 w
++snowshoe|#B88B4F|#487F9B|#C4D5DA|.12,.50,.10|N 0 0 0 20 39 2.8 a;R -14 -18 0 14 -18 0 1 w;R -14 16 0 14 16 0 1 w;E 0 0 3 9 18 3 w;B 0 0 7 20 5 3 d;B 0 10 7 17 5 3 d;E 0 -18 4 7 4 2 m
++ski|#4677AB|#D9B46E|#C6D5DB|-.08,.55,.12|T -39,7,-8/-34,1,-8/34,1,-8/43,9,-8 3 a;T -39,7,8/-34,1,8/34,1,8/43,9,8 3 w;B -3 6 -8 20 6 7 d;B -3 6 8 20 6 7 d;R 3 10 -8 8 14 -8 1.7 m;R 3 10 8 8 14 8 1.7 m
++sled|#B67D4B|#4B8D9C|#C4D5D9|.06,.40,.10|T -37,-18,-14/28,-18,-14/37,-10,-14/36,3,-14 2.5 m;T -37,-18,14/28,-18,14/37,-10,14/36,3,14 2.5 m;R -24 -17 -14 -24 -2 -14 2 m;R 22 -17 -14 22 -2 -14 2 m;R -24 -17 14 -24 -2 14 2 m;R 22 -17 14 22 -2 14 2 m;G 0 0 -10 1 6 0 4 61 4 3 a;T 30,4,-11/39,12,0/30,4,11 1.2 w
++ tennis_racket|#3D90A8|#E1CB90|#C4D5D9|-.34,.16,.06|N 0 16 0 19 25 2.5 a;R -12 -4 0 0 -23 0 2.5 a;R 12 -4 0 0 -23 0 2.5 a;E 0 -34 0 4.5 13 4 d;G -2 -42 4 1 7 0 3 5 1 1 w
++ badminton_racket|#BD5E83|#E1C178|#C5D5DA|.30,.18,.08|N 0 22 0 15 19 1.8 a;R 0 3 0 0 -23 0 1.9 m;E 0 -36 0 4 13 3.5 a;B 0 -28 4 4 3 1 w
++baseball_glove|#B47E4F|#3D758D|#C3D4D9|-.16,.25,.10|E 0 -13 0 21 18 8 a;E -19 2 0 8 20 7 a;E -7 18 0 6 24 6 a;E 5 21 0 6 25 6 a;E 17 17 0 6 21 6 a;E 25 6 0 6 16 6 a;E 0 -3 7 15 14 3 d;T -14,-10,10/-13,13,9/-4,15,8/6,13,8/14,7,9/15,-10,10 1.4 w;G -11 -18 10 8 1 3.3 0 1 5 1 w
++baseball_bat|#D3AA67|#4C7993|#C3D4D8|-.66,.14,.08|L 0 0 0 0,-43/5,-43/5,-39/2.5,-36/3,-12/6,10/7,33/5,42/0,43 a;C 0 -26 0 3.5 22 w;O 0 -14 0 3.5 .8 d xz
++ golf_club|#456D8D|#D6AE6C|#C3D4DB|-.55,.22,.08|R 0 -24 0 0 40 0 2 m;E 0 29 0 4 14 3.5 a;E 10 -31 0 18 6 10 m;B 23 -30 0 4 9 16 d;G 25 -33 -6 1 5 0 1.5 1 .5 11 w
++bowling_pin|#E1D9C2|#B45068|#C4D5D9|.18,.16,.06|L 0 0 0 0,-34/10,-34/13,-22/11,-5/5,12/5,22/8,29/6,36/0,39 a;C 0 12 0 5.5 5 w;C 0 19 0 5.5 4 w
++bowling_ball|#4D66A1|#D9B366|#C5D5D9|.08,.25,.08|E 0 0 0 27 27 27 a;E -7 13 23 4 4 2 d;E 7 13 23 4 4 2 d;E 1 0 26 4 4 2 d;T -18,-8,19/-5,-13,24/7,-9,23/17,1,20 1 w
++basketball_hoop|#5D8799|#DE9458|#C5D5D9|-.06,.28,.08|B 0 -35 -13 33 5 27 d;R 0 -32 -13 0 29 -13 3 a;B 0 27 0 52 36 3 w;B 0 20 3 20 15 1 a;O 0 15 18 13 1.8 r xz;B 0 15 5 17 3 12 m;H 0 14 18 12 23 w
++football_helmet|#B5674C|#DCC48A|#C3D5DB|-.08,.30,.12|U 0 6 -5 24 27 18 a;T -20,6,8/-18,-7,23/18,-7,23/20,6,8 2.1 m;T -21,14,6/-17,5,25/17,5,25/21,14,6 2.1 m;R -11 -6 24 -11 7 24 1.5 m;R 11 -6 24 11 7 24 1.5 m;E -23 0 0 4 7 3 w;E 23 0 0 4 7 3 w;B 0 31 -5 5 2 20 w
++fencing_mask|#394C62|#D9B46C|#C5D5D9|.06,.25,.10|U 0 5 -7 23 30 17 a;N 0 5 0 21 28 1 m;B 0 -30 -5 36 12 13 w;R -19 -18 -15 19 -18 -15 2 d
++archery_bow|#578D83|#D5B16B|#C6D5DA|-.25,.16,.06|T 8,-42,0/-7,-32,0/-14,-14,0/-10,0,0/-14,14,0/-7,32,0/8,42,0 3 a;R 8 -42 0 8 42 0 1 w;E -10 0 0 5 11 5 d;R -12 0 4 33 0 4 1.3 t;P 31,-4/40,0/31,4 2 m;B -8 0 6 3 8 7 w
++fishing_rod|#566CA0|#D8AD6B|#C4D5DB|-.55,.20,.08|T 0,-43,0/0,-12,0/4,17,0/13,43,0 1.7 a;E 0 -28 0 4 14 4 w;O 10 -16 0 10 2 m xy;E 10 -16 0 5 5 4 a;R 17 -16 0 23 -19 0 1.3 m;E 24 -19 0 3 3 2 d;T 13,43,0/25,10,0/24,-20,0/29,-27,0/34,-22,0 1 w;O 7 22 0 3 .8 m xy
++binoculars|#46766E|#D8B774|#C4D5DA|.12,.42,.08|E -13 -3 0 10 26 10 a;E 13 -3 0 10 26 10 a;C -13 25 0 7 7 d;C 13 25 0 7 7 d;C -13 -29 0 11 5 m;C 13 -29 0 11 5 m;C -13 -32 0 8 1 v;C 13 -32 0 8 1 v;B 0 2 0 24 11 8 d;C 0 10 0 5 10 m
++lifebuoy|#D96B40|#E7D9B6|#C4D5D9|.10,.58,.08|O 0 0 0 25 8 w xz;B 0 0 25 10 14 13 a;B 0 0 -25 10 14 13 a;B 25 0 0 13 14 10 a;B -25 0 0 13 14 10 a;O 0 0 0 37 1.4 t xz
++ diving_fins|#5C69AB|#D5B56E|#C4D5D9|.08,.58,.10|Q -27,-35/-3,-35/-7,5/-11,30/-20,30/-24,5 3 a;Q 3,-35/27,-35/24,5/20,30/11,30/7,5 3 w;E -15 3 17 8 10 15 d;E 15 3 17 8 10 15 d;R -20 3 -28 -20 3 5 1.5 w;R -9 3 -28 -9 3 5 1.5 w;R 9 3 -28 9 3 5 1.5 a;R 20 3 -28 20 3 5 1.5 a
++scuba_tank|#D5AE43|#466F8D|#C3D4D9|-.15,.22,.08|L 0 0 0 0,-37/11,-37/14,-29/14,23/10,32/0,32 a;C 0 -36 0 14 4 d;C 0 36 0 4 9 m;R -7 39 0 7 39 0 2 m;O 8 39 0 4 1 d yz;B 0 -2 14 16 29 4 d;O 0 -14 0 14 2 w xz;O 0 16 0 14 2 w xz;T 0,35,0/17,35,0/23,14,0 1.5 d
++parachute|#B46093|#D9B96C|#C5D5D9|.05,.36,.08|C 0 -31 0 6 9 d;B 0 -25 0 18 9 12 w;A 0 27 0 38 21 a;R -32 24 -15 -6 -20 -3 1 w;R 32 24 -15 6 -20 -3 1 w;R -32 24 15 -6 -20 3 1 w;R 32 24 15 6 -20 3 1 w;R -16 28 -15 -4 -20 -3 1 w;R 16 28 15 4 -20 3 1 w
++ tent|#D19544|#457B91|#C4D5D9|-.04,.40,.08|Z 32 31 54 a;T -32,-19,27/0,31,27/32,-19,27 2 m;T -32,-19,-27/0,31,-27/32,-19,-27 2 m;R -32 -19 27 -43 -23 36 1 w;R 32 -19 27 43 -23 36 1 w;R -32 -19 -27 -43 -23 -36 1 w;R 32 -19 -27 43 -23 -36 1 w
++ table_tennis_paddle|#AD4E68|#D5A465|#C4D5D9|-.32,.22,.08|E 0 17 0 22 27 3 a;E 0 17 -3 21 26 1 d;E 0 -24 0 6 18 5 w;B 0 -8 0 9 10 5 w;B 0 -25 5 4 22 1 a
++squash_racket|#D0963B|#547B99|#C5D5DA|.30,.18,.08|T 0,-17,0/-15,5,0/-19,26,0/-13,40,0/0,46,0/13,40,0/19,26,0/15,5,0/0,-17,0 2 a;R 0 -17 0 0 -32 0 2 m;E 0 -40 0 4.5 11 4 d;N 0 22 0 16 22 .8 w;R -10 6 0 0 -15 0 .8 w;R 10 6 0 0 -15 0 .8 w
++cricket_bat|#C4995B|#4B8A96|#C4D5D9|-.55,.18,.08|P -10,-38/10,-38/11,4/5,14/-5,14/-11,4 8 a;R 0 14 0 0 42 0 3.5 w;B 0 -16 5 14 25 1 w;O 0 18 0 3.8 1 d xz
++hockey_stick|#4C7BA4|#D7B271|#C4D5D9|-.50,.25,.08|P -3,43/4,43/4,-22/23,-33/22,-39/12,-39/-4,-28 7 a;B 0 29 4 8 22 1 d;B 16 -35 4 15 6 1 w
++lacrosse_stick|#805B9F|#D8BB7E|#C4D5D9|-.28,.22,.08|R 0 -45 0 0 -5 0 3 a;T -3,-6,0/-17,24,0/-23,40,0/23,40,0/17,24,0/3,-6,0 2.5 w;R -13 14 0 13 14 0 1 d;R -18 26 0 18 26 0 1 d;R -21 36 0 21 36 0 1 d;T -15,25,0/-8,9,6/0,0,8/8,9,6/15,25,0 1 d;T -10,37,0/-5,15,7/0,1,8/5,15,7/10,37,0 1 d
++ rugby_ball|#A96A48|#D7BD8D|#C5D5D9|.16,.36,.08|E 0 0 0 35 20 20 a;T -29,10,0/-17,17,10/0,20,0/17,17,-10/29,10,0 1.4 w;R -12 19 6 12 19 6 1 w;G -10 20 6 7 1 3.3 0 1 1 7 w;T -29,-10,0/-17,-17,10/0,-20,0/17,-17,-10/29,-10,0 1.4 d
++sports_discus|#95607E|#D7AF6B|#C5D5D9|.12,.64,.08|E 0 0 0 31 5 31 a;O 0 0 0 30 2 m xz;C 0 5 0 11 1 w;O 0 6 0 17 .8 w xz
++shot_put|#7F8B93|#D7B46E|#C7D6DC|.08,.22,.08|E 0 0 0 25 25 25 m;O 0 0 0 25 .5 d xz;B 0 -6 25 13 5 .6 a
++javelin|#CFAD58|#527E96|#C5D5D9|-.90,.16,.06|R 0 -48 0 0 38 0 1.9 a;L 0 0 0 0,54/2,38/0,38 m;C 0 -3 0 3.3 23 w;S 0 7 0 3.5 14 1.5 .6 d
++vaulting_pole|#D9D4BC|#B36B87|#C5D5D9|.90,.24,.08|T 0,-50,0/-9,-24,0/-13,0,0/-9,24,0/0,50,0 2.4 a;C -12 0 0 3.5 22 w;C 0 -49 0 4 5 d;O -12 9 0 3.5 1 d xz
++'''
++_SPORT_MAP={}
++for row in _SPORT_ROWS.strip().splitlines():
++    key,main,second,metal,pose,recipe=row.strip().split('|');_SPORT_MAP[key]=(main,second,metal,tuple(map(float,pose.split(','))),recipe)
++assert set(_SPORT_MAP)==set(_GROUPS['sports'])
++for key,(main,*_) in _SPORT_MAP.items():COLORS[key]=main
++_PRE_SPORT_GEOMETRY=geometry
++
++def _sport_face(b,points,c):
++    p=np.array(points,dtype=float);vs=[];ix=[]
++    for i in range(1,len(p)-1):
++        q=p[[0,i,i+1]];n=np.cross(q[1]-q[0],q[2]-q[0]);n/=np.linalg.norm(n);start=len(vs);vs.extend([(*x,*n) for x in q]);ix.extend((start,start+1,start+2))
++    b.add((np.array(vs,dtype='f4'),np.array(ix,dtype='u4')),c=c)
++
++def _sport_geometry(spec):
++    main,second,metal,pose,recipe=_SPORT_MAP[spec.key];b=_Builder(_linear(main));b.colors.update(a=_linear(main),t=_linear('#B58A58'),w=_linear(second),b=_linear('#5089AB'),g=_linear('#C8A05B'),m=_linear(metal),d=_linear('#293E4C'),v=_linear('#82AEBB'),r=_linear('#C76C50'))
++    for command in recipe.split(';'):
++        a=command.split();op=a[0]
++        if op=='N':
++            x,y,z,rx,ry,t=map(float,a[1:7]);c=a[7];pts=[(x+rx*math.cos(t),y+ry*math.sin(t),z) for t in np.linspace(0,math.tau,60,endpoint=False)];
++            if spec.key!='squash_racket':b.add(b.tube(pts,t,True,10),c=c)
++            gap=4 if spec.key in ('snowshoe','fencing_mask') else 4.5
++            for xx in np.arange(-rx+gap,rx,gap):
++                length=ry*math.sqrt(max(0,1-(xx/rx)**2));b.R((x+xx,y-length,z),(x+xx,y+length,z),.65 if spec.key!='fencing_mask' else .45,'w' if spec.key!='fencing_mask' else 'm')
++            for yy in np.arange(-ry+gap,ry,gap):
++                length=rx*math.sqrt(max(0,1-(yy/ry)**2));b.R((x-length,y+yy,z),(x+length,y+yy,z),.65 if spec.key!='fencing_mask' else .45,'w' if spec.key!='fencing_mask' else 'm')
++        elif op=='H':
++            x,y,z,r,length=map(float,a[1:6]);c=a[6]
++            for angle in np.linspace(0,math.tau,12,endpoint=False):
++                p=(x+r*math.cos(angle),y,z+r*math.sin(angle));q=(x+r*.7*math.cos(angle+.25),y-length,z+r*.7*math.sin(angle+.25));b.R(p,q,.7,c)
++            b.O((x,y-length,z),r*.7,.8,c,'xz')
++        elif op=='U':_care_bowl(b,np.array(list(map(float,a[1:4]))),*map(float,a[4:7]),a[7],True)
++        elif op=='W':
++            xs=list(map(float,a[1].split(',')));y,z,r,t=map(float,a[2:6])
++            for x in xs:
++                for zz in (-z,z):b.O((x,y,zz),r,t,'d','xy');b.E((x,y,zz),(r*.45,r*.45,t*.8),'m')
++        elif op=='A':
++            x,y,z,width,depth=map(float,a[1:6]);c=a[6]
++            for i in range(9):b.E((x+(i-4)*width/4.5,y+4*(1-abs(i-4)/4),z),(width/8,6,depth),'a' if i%3 else 'w')
++        elif op=='Z':
++            width,height,length=map(float,a[1:4]);c=a[4];front=length/2;back=-front
++            _sport_face(b,[(-width,-19,front),(0,height,front),(0,height,back),(-width,-19,back)],c);_sport_face(b,[(0,height,front),(width,-19,front),(width,-19,back),(0,height,back)],c);_sport_face(b,[(-width,-19,back),(0,height,back),(width,-19,back)],'w');_sport_face(b,[(-width,-19,front),(width,-19,front),(width,-19,back),(-width,-19,back)],'d')
++        elif op in ('P','Q'):
++            _tool_prism(b,[tuple(map(float,p.split(','))) for p in a[1].split('/')],float(a[2]),a[3])
++            if op=='Q':
++                vv=b.parts[-1][0][0];rot=np.array(((1,0,0),(0,0,-1),(0,1,0)));vv[:,:3]=vv[:,:3]@rot.T;vv[:,3:]=vv[:,3:]@rot.T
++        elif op=='L':b.L(list(map(float,a[1:4])),[tuple(map(float,p.split(','))) for p in a[4].split('/')],a[5])
++        elif op=='T':b.add(b.tube([tuple(map(float,p.split(','))) for p in a[1].split('/')],float(a[2]),False,12),c=a[3])
++        elif op=='S':
++            x,y,z,r,turns,step,thick=map(float,a[1:8]);pts=[(x+r*math.cos(t),y-step*t/math.tau,z+r*math.sin(t)) for t in np.linspace(0,turns*math.tau,int(turns*20))];b.add(b.tube(pts,thick,False,10),c=a[8])
++        else:_parse(b,command)
++    roll,pitch,yaw=pose;cr,sr=math.cos(roll),math.sin(roll);cp,sp=math.cos(pitch),math.sin(pitch);cy,sy=math.cos(yaw),math.sin(yaw);matrix=np.array(((cy,0,sy),(0,1,0),(-sy,0,cy)))@np.array(((1,0,0),(0,cp,-sp),(0,sp,cp)))@np.array(((cr,-sr,0),(sr,cr,0),(0,0,1)))
++    out=[]
++    for (vv,ix),tint,mm,rr in b.parts:
++        vv=vv.copy();vv[:,:3]=vv[:,:3]@matrix.T;vv[:,3:]=vv[:,3:]@matrix.T
++        mm,rr=(.62,.29) if tint==b.colors['m'] else (.025,.53)
++        out.append(((vv,ix),tint,mm,rr))
++    return out
++
++def geometry(spec,color,base_parts):return _sport_geometry(spec) if spec.key in _SPORT_MAP else _PRE_SPORT_GEOMETRY(spec,color,base_parts)
++CANDIDATE_REVISION='46.visual.2.sports.complete'
++
++# Mechanics/electricity pass: teeth, windings, offset journals and open yokes.
++_PHYSICS_ROWS=r'''
++tesla_coil|#526C9C|#BF894B|#C4D6DD|-.10,.22,.08|B 0 -34 0 39 7 31 a;C 0 -5 0 8 49 w;S 0 18 0 9 25 1.8 1 g;O 0 25 0 20 6 m xz;R 0 18 0 0 25 0 3 m;B 0 -31 18 17 5 1 d
++van_de_graaff|#8A6FA7|#D5B16E|#C8D8DE|.08,.20,.08|B 0 -34 0 40 7 31 a;B 0 -9 0 10 47 15 w;E 0 28 0 23 23 23 m;R 0 -24 2 0 9 2 2 d;R 28 -30 0 28 -4 0 2 m;E 28 -1 0 7 7 7 m;T 28,-30,0/17,-34,0/4,-33,0 1.5 d
++orrery|#B58648|#4F7A8F|#C4D6DC|.08,.40,.10|C 0 -32 0 22 5 a;R 0 -29 0 0 13 0 3 m;E 0 14 0 10 10 10 g;O 0 3 0 21 1 m xz;O 0 0 0 32 1 m xz;O 0 -3 0 43 1 m xz;R 0 3 0 19 3 0 1.4 m;R 0 0 0 -23 0 20 1.4 m;R 0 -3 0 -20 -3 -36 1.4 m;E 19 4 0 4 4 4 r;E -23 1 20 6 6 6 b;E -20 -2 -36 8 8 8 w;O -20 -2 -36 12 .8 g xz
++ gyroscope|#4D9494|#CDA458|#C4D6DB|-.16,.35,.10|O 0 0 0 31 3 a xy;O 0 0 0 25 2.5 w yz;O 0 0 0 20 2.5 m xz;C 0 0 0 15 7 m;R 0 -33 0 0 33 0 2.3 m;C 0 -37 0 13 5 a;E 0 0 0 4 6 4 w
++newtons_cradle|#955C7E|#D8B76F|#C4D6DB|-.04,.28,.08|B 0 -32 0 65 7 32 a;T -29,-29,-12/-29,31,-12/29,31,-12/29,-29,-12 2.5 m;T -29,-29,12/-29,31,12/29,31,12/29,-29,12 2.5 m;N -20,-10,0,10,20 30 -14 10 w
++prism|#A6AEC9|#D0B478|#CBD9E0|.08,.38,.38|P -29,-24/29,-24/0,33 40 a;R -29 -24 21 29 -24 21 1 m;R 29 -24 21 0 33 21 1 m;R 0 33 21 -29 -24 21 1 m
++horseshoe_magnet|#AD4F63|#4E7D98|#CCD9DC|-.16,.22,.08|T -18,30,0/-18,-10,0/-11,-27,0/11,-27,0/18,-10,0/18,30,0 7 a;B -18 32 0 14 11 15 m;B 18 32 0 14 11 15 w;B -18 15 7 10 6 1 w;B 18 15 7 10 6 1 d
++ electromagnet|#68779F|#BC8947|#C5D6DC|.08,.24,.10|B 0 -30 0 49 7 28 a;B -18 0 0 12 55 15 m;B 18 0 0 12 55 15 m;B 0 -24 0 43 9 15 m;C -18 1 0 12 34 w;C 18 1 0 12 34 w;S -18 15 0 13 13 2.2 1.2 g;S 18 15 0 13 13 2.2 1.2 g;B -18 30 0 15 6 18 m;B 18 30 0 15 6 18 m;T -18,-16,8/-28,-23,13/-33,-29,11 1.5 r
++ electric_motor|#3F8E91|#D9B565|#C5D6DC|-.04,.34,.12|B 0 -25 0 57 6 34 a;D 0 0 0 18 43 a;D 0 0 0 6 77 m;O -22 0 0 16 2 m yz;O 22 0 0 16 2 m yz;B 0 21 0 20 10 20 a;G -17 0 18 9 1 4 0 1.3 27 2 a;B -12 -17 0 5 14 30 m;B 12 -17 0 5 14 30 m
++ transformer|#B17155|#576F89|#C4D5DB|.06,.30,.08|B 0 -29 0 54 6 35 m;B -21 0 0 10 50 23 m;B 21 0 0 10 50 23 m;B 0 23 0 48 8 23 m;B 0 -23 0 48 8 23 m;B -10 0 0 17 36 27 w;B 11 0 0 17 36 27 a;G -16 -15 15 1 13 0 2.5 15 1 1 g;G 5 -15 15 1 13 0 2.5 15 1 1 g;C -10 33 0 4 10 w;C 11 33 0 4 10 w
++oscilloscope|#4D88A0|#DCCAA0|#C5D6DB|-.06,.25,.08|B 0 0 0 64 43 35 a;B -12 2 19 33 31 3 d;B -12 2 21 28 25 1 v;T -24,2,23/-19,9,23/-14,-5,23/-8,11,23/-3,1,23 1 w;E 20 11 20 4 4 2 w;E 20 -2 20 4 4 2 w;E 20 -15 20 3 3 2 w;B 0 -24 0 57 4 31 d;G -24 16 -19 8 1 6 0 2 1 1 d
++multimeter|#D5A53E|#4D758D|#C5D6DA|-.12,.16,.08|P -19,-35/19,-35/21,28/16,36/-16,36/-21,28 13 a;B 0 21 8 31 16 2 v;O 0 -4 9 13 2 d xy;E 0 -4 9 9 9 2 w;R 0 -4 12 6 3 12 1 d;T -10,-32,0/-22,-45,0/-34,-34,0/-32,-13,0 1.6 r;R -32 -13 0 -32 4 0 2 d;T 10,-32,0/23,-40,0/34,-26,0/29,-11,0 1.6 d;R 29 -11 0 29 6 0 2 d
++geiger_counter|#81934E|#D4B675|#C4D5DA|.10,.25,.08|B -10 -7 0 42 33 23 a;O -10 1 13 12 1.5 m xy;E -10 1 13 10 10 1 w;R -10 1 15 -4 8 15 1 d;T 11,7,0/22,24,0/35,20,0/35,-5,0 1.7 d;C 35 -18 0 6 29 m;O 35 -4 0 6 1 d xz;O 35 -31 0 6 1 d xz;T -22,10,0/-22,21,0/-2,21,0/-2,10,0 2 w
++gears|#4B859B|#BA8547|#C5D6DA|.10,.25,.10|G -18 0 0 22 16 8 a;G 19 0 0 15 12 8 w;R -18 0 -12 -18 0 12 4 m;R 19 0 -12 19 0 12 3 m;O -18 0 5 7 1.3 m xy;O 19 0 5 5 1.2 m xy
++pulley|#A56D8A|#D6B878|#C4D5DA|-.08,.24,.08|E 0 1 0 27 27 4 a;O 0 1 -4 27 2.5 m xy;O 0 1 4 27 2.5 m xy;O 0 1 0 23 2 d xy;T -25,-37,0/-25,0,0/-18,19,0/0,27,0/18,19,0/25,0,0/25,-37,0 1.8 w;T -19,1,-10/-19,32,-10/19,32,-10/19,1,-10 2.7 m;R 0 1 -12 0 1 12 4 m;R -19 33 -10 19 33 -10 2 m
++piston|#C4D0D6|#5F839A|#C9D9DE|-.15,.25,.10|C 0 21 0 16 28 m;O 0 29 0 16 1.2 d xz;O 0 21 0 16 1.2 d xz;O 0 13 0 16 1.2 d xz;R 0 9 0 0 -17 0 4 w;O 0 -27 0 12 4 m xy;R -7 7 0 -4 -14 0 2 m;R 7 7 0 4 -14 0 2 m
++crankshaft|#4C7F98|#B38C58|#C5D6DB|.18,.25,.10|R 0 -39 0 0 -24 0 5 m;R 0 24 0 0 39 0 5 m;B 9 -25 0 25 7 15 a;B 9 -10 0 25 7 15 a;R 18 -24 0 18 -10 0 5 m;B -9 -7 0 25 7 15 a;B -9 8 0 25 7 15 a;R -18 -7 0 -18 8 0 5 m;B 9 11 0 25 7 15 a;B 9 26 0 25 7 15 a;R 18 11 0 18 26 0 5 m;R 0 -10 0 0 -7 0 5 m;R 0 8 0 0 11 0 5 m
++ ball_bearing|#BCC8CE|#6C8296|#CBD9DE|.08,.30,.08|O 0 0 -3 31 4 m xy;O 0 0 3 31 4 m xy;O 0 0 0 17 3.5 m xy;B 0 -39 0 39 3 15 w;Q 0 0 0 24 12 4 m
++ coil_spring|#A8754F|#507B91|#C4D5DB|-.18,.22,.08|S 0 32 0 17 8 8 2.8 a;O 0 32 0 17 2.8 m xz;O 0 -32 0 17 2.8 m xz
++ chain|#B69355|#5A7C91|#C5D5DB|-.18,.28,.10|K -30,-20,-10,0,10,20,30 11 7 2.2 m
++bolt|#B8C6CE|#597E95|#CCDADF|-.32,.22,.08|L 0 0 0 0,-37/6,-37/6,23/0,23 m;H 0 29 0 14 14 a;S 0 18 0 6.5 19 2.8 1 m;B 0 32 9 9 2 1 d
++ wing_nut|#A58A55|#517E94|#C5D5DB|.12,.38,.10|L 0 0 0 5,-7/11,-7/11,7/5,7 a;E -21 2 0 17 5 10 a;E 21 2 0 17 5 10 a;O 0 8 0 5 1.5 m xz;B -24 4 0 6 1 6 m;B 24 4 0 6 1 6 m
++lever|#C39050|#497C91|#C5D5DB|-.08,.40,.08|B 0 -25 0 43 5 27 w;P -13,-23/13,-23/0,0 17 a;R -43 3 0 43 3 0 3 a;B -31 10 0 13 14 15 m;E 0 0 0 4 4 10 m;G 10 6 3 6 1 5 0 1 1 1 d
++inclined_plane|#66948B|#D3AD6D|#C4D5DB|.08,.40,.10|B 0 -25 0 64 5 35 a;P -30,-22/30,-22/30,25 31 w;R -30 -20 -18 30 26 -18 2 m;R -30 -20 18 30 26 18 2 m;E 6 10 0 8 8 8 m;B 0 -20 18 42 3 2 d
++screw_jack|#765F97|#D3AC6B|#C5D5DB|-.08,.24,.10|B 0 -32 0 39 7 35 a;L 0 0 0 0,-28/14,-28/10,4/0,4 a;R 0 3 0 0 28 0 5 m;S 0 26 0 5.5 13 2 1 m;B 0 33 0 23 6 23 m;R -28 1 0 28 1 0 2 m;E -29 1 0 4 4 4 w;E 29 1 0 4 4 4 w
++hydraulic_jack|#BD6D4C|#D7B773|#C5D5DA|.08,.22,.08|B 0 -32 0 43 7 35 a;C -7 -10 0 12 37 a;C -7 19 0 5 21 m;B -7 32 0 20 5 20 m;C 13 -18 0 5 17 a;R 13 -11 0 32 33 0 2.5 m;E 33 35 0 4 8 4 d;E 10 -28 17 3 3 2 w
++flywheel|#4E8B83|#D6AB67|#C5D5DB|.12,.25,.10|O 0 0 0 32 6 a xy;O 0 0 5 31 1.2 m xy;R 0 0 -13 0 0 13 6 m;R -27 0 0 27 0 0 3.5 a;R 0 -27 0 0 27 0 3.5 a;R -19 -19 0 19 19 0 3.5 a;R -19 19 0 19 -19 0 3.5 a;O 0 0 0 8 2 w xy
++universal_joint|#5C7EA6|#C49B60|#C5D6DC|.12,.32,.12|R 0 -43 0 0 -22 0 6 m;R 0 22 0 0 43 0 6 m;B 0 -20 0 26 7 16 a;B -10 -8 0 7 23 16 a;B 10 -8 0 7 23 16 a;B 0 20 0 16 7 26 w;B 0 8 -10 16 23 7 w;B 0 8 10 16 23 7 w;R -17 0 0 17 0 0 4 m;R 0 0 -17 0 0 17 4 m;E 0 0 0 7 7 7 m
++rack_and_pinion|#6A9194|#CBA15C|#C5D5DB|.06,.28,.08|B 0 -24 0 75 9 14 a;J -33 -17 0 17 4 5 m;G 0 3 0 18 14 9 w;R 0 3 -14 0 3 14 4 m;B 0 -34 0 78 4 23 d
++worm_gear|#B68D4E|#577F98|#C5D5DB|-.08,.32,.10|G 0 14 0 25 24 9 a;D 0 -15 0 5 76 m;X -29 -15 0 8 12 5 m;B -27 -31 0 11 27 23 w;B 27 -31 0 11 27 23 w;R 0 14 -14 0 14 14 5 m;B 0 -44 0 76 4 31 w
++cam_follower|#A45E7A|#D0B16D|#C4D5DB|.12,.24,.08|E 0 -12 0 22 27 5 a;E 7 2 0 12 15 5 a;R 0 -12 -13 0 -12 13 5 m;R 6 17 0 6 40 0 3 m;B 6 42 0 22 5 17 w;O 6 24 0 7 1.2 m xz;O 6 33 0 7 1.2 m xz;B -27 27 0 8 33 11 w;R -23 30 0 5 30 0 2 m
++leaf_spring|#4C6A85|#D0AC6A|#C5D5DB|.06,.30,.12|T -43,9,0/-21,-6,0/0,-11,0/21,-6,0/43,9,0 3 a;T -34,1,0/-17,-10,0/0,-15,0/17,-10,0/34,1,0 3 a;T -25,-7,0/-13,-15,0/0,-19,0/13,-15,0/25,-7,0 3 a;T -16,-14,0/0,-23,0/16,-14,0 3 a;B 0 -17 0 11 25 14 m;O -43 9 0 5 2 m xy;O 43 9 0 5 2 m xy;B -22 -8 0 6 15 11 w;B 22 -8 0 6 15 11 w
++flange_coupling|#567C9D|#BA995C|#C5D5DB|.08,.40,.10|D 0 0 0 6 85 m;D -5 0 0 22 8 a;D 5 0 0 22 8 a;F 0 0 0 16 8 1.7 m;D -22 0 0 11 13 w;D 22 0 0 11 13 w
++capacitor|#4E6799|#D4B876|#C6D7DC|-.15,.20,.08|C 0 9 0 16 41 a;C 0 31 0 16 2 m;B 10 9 13 5 36 1 w;R -6 -12 0 -6 -40 0 1.4 m;R 6 -12 0 6 -34 0 1.4 m;R -9 32 0 9 32 0 1 d;R 0 32 -9 0 32 9 1 d
++vacuum_tube|#AF9A87|#4B7992|#C5D5DB|.12,.24,.08|L 0 0 0 0,-15/16,-15/16,11/12,31/0,36/0,33/10,30/14,11/14,-13/0,-13 a;C 0 -20 0 17 9 d;B 0 7 0 13 36 7 m;R -10 -24 0 -10 -37 0 1.2 m;R 0 -24 -10 0 -37 -10 1.2 m;R 10 -24 0 10 -37 0 1.2 m;R 0 -24 10 0 -37 10 1.2 m;S 0 19 0 7 13 2 .8 g
++knife_switch|#B18049|#3D718B|#C7D6DA|.10,.48,.08|B 0 -15 0 57 7 35 a;B -22 -6 0 8 15 12 g;B 22 -6 0 8 15 12 g;R -22 1 0 12 31 0 3 m;E 17 35 0 9 6 6 w;B -22 -5 15 11 9 4 w;B 22 -5 15 11 9 4 w;E -20 -13 18 3 2 1 m;E 20 -13 18 3 2 1 m
++electroscope|#B0C1BD|#A18151|#C5D6DB|-.08,.22,.08|B 0 -31 0 44 5 34 w;B -20 0 -13 3 57 4 w;B 20 0 -13 3 57 4 w;B -20 0 13 3 57 4 w;B 20 0 13 3 57 4 w;B 0 29 0 43 4 30 w;B 0 0 -13 38 55 1 a;R 0 42 0 0 -4 0 1.7 m;E 0 43 0 15 3 15 m;P -2,-3/0,-1/14,-21/9,-24 1 g;P 2,-3/0,-1/-14,-21/-9,-24 1 g;B 0 -27 0 37 1 27 m
++'''
++_PHYSICS_MAP={}
++for row in _PHYSICS_ROWS.strip().splitlines():
++    key,main,second,metal,pose,recipe=row.strip().split('|');_PHYSICS_MAP[key]=(main,second,metal,tuple(map(float,pose.split(','))),recipe)
++assert set(_PHYSICS_MAP)==set(_GROUPS['physics'])
++for key,(main,*_) in _PHYSICS_MAP.items():COLORS[key]=main
++_PRE_PHYSICS_GEOMETRY=geometry
++
++def _physics_gear(b,p,r,teeth,depth,c):
++    points=[]
++    for i in range(teeth*4):
++        angle=i*math.tau/(teeth*4);radius=r*(1 if i%4 in (1,2) else .87);points.append((radius*math.cos(angle),radius*math.sin(angle)))
++    vs=[];ix=[];n=len(points);hole=r*.22
++    for i in range(n):
++        j=(i+1)%n;ai=i*math.tau/n;aj=j*math.tau/n;outer0=np.array(points[i]);outer1=np.array(points[j]);inner0=np.array([hole*math.cos(ai),hole*math.sin(ai)]);inner1=np.array([hole*math.cos(aj),hole*math.sin(aj)])
++        quads=[[(outer0[0],outer0[1],-depth/2),(outer1[0],outer1[1],-depth/2),(outer1[0],outer1[1],depth/2),(outer0[0],outer0[1],depth/2)],[(inner1[0],inner1[1],-depth/2),(inner0[0],inner0[1],-depth/2),(inner0[0],inner0[1],depth/2),(inner1[0],inner1[1],depth/2)],[(inner0[0],inner0[1],depth/2),(outer0[0],outer0[1],depth/2),(outer1[0],outer1[1],depth/2),(inner1[0],inner1[1],depth/2)],[(inner1[0],inner1[1],-depth/2),(outer1[0],outer1[1],-depth/2),(outer0[0],outer0[1],-depth/2),(inner0[0],inner0[1],-depth/2)]]
++        for quad in quads:
++            q=np.array(quad);normal=np.cross(q[1]-q[0],q[2]-q[0]);normal/=np.linalg.norm(normal);start=len(vs);vs.extend([(*(x+np.array(p)),*normal) for x in q]);ix.extend((start,start+1,start+2,start,start+2,start+3))
++    b.add((np.array(vs,dtype='f4'),np.array(ix,dtype='u4')),c=c)
++
++def _physics_geometry(spec):
++    main,second,metal,pose,recipe=_PHYSICS_MAP[spec.key];b=_Builder(_linear(main));b.colors.update(a=_linear(main),t=_linear('#AF8351'),w=_linear(second),b=_linear('#457DA8'),g=_linear('#BF8B4B'),m=_linear(metal),d=_linear('#2A414E'),v=_linear('#8BB0C4'),r=_linear('#BC605E'))
++    for command in recipe.split(';'):
++        a=command.split();op=a[0]
++        if op=='G' and len(a)==8:
++            x,y,z,r,teeth,depth=map(float,a[1:7]);_physics_gear(b,(x,y,z),r,int(teeth),depth,a[7])
++        elif op=='H':
++            x,y,z,r,h=map(float,a[1:6]);b.add(b.lathe([(0,-h/2),(r,-h/2),(r,h/2),(0,h/2)],6),(x,y,z),c=a[6])
++        elif op=='J':
++            x,y,z,n,step,h=map(float,a[1:7])
++            for i in range(int(n)):b.P([(-1,0),(1,0),(1,h),(-1,h)],10,a[7]);b.parts[-1][0][0][:,:3]+=(x+i*step,y,z)
++        elif op=='N':
++            xs=list(map(float,a[1].split(',')));top,bottom,r=map(float,a[2:5]);c=a[5]
++            for x in xs:b.R((x,top,-12),(x,bottom,0),.7,c);b.R((x,top,12),(x,bottom,0),.7,c);b.E((x,bottom,0),(r*.48,r*.48,r*.48),'m')
++        elif op=='Q':
++            x,y,z,r,n,ballr=map(float,a[1:7])
++            for angle in np.linspace(0,math.tau,int(n),endpoint=False):b.E((x+r*math.cos(angle),y+r*math.sin(angle),z),(ballr,ballr,ballr),a[7])
++        elif op=='K':
++            ys=list(map(float,a[1].split(',')));rx,ry,t=map(float,a[2:5]);c=a[5]
++            for i,y in enumerate(ys):
++                pts=[(rx*math.cos(t),y+ry*math.sin(t),0) if i%2==0 else (0,y+ry*math.sin(t),rx*math.cos(t)) for t in np.linspace(0,math.tau,40,endpoint=False)];b.add(b.tube(pts,t,True,10),c=c)
++        elif op=='F':
++            x,y,z,r,n,t=map(float,a[1:7]);c=a[7]
++            for angle in np.linspace(0,math.tau,int(n),endpoint=False):b.R((x-12,y+r*math.cos(angle),z+r*math.sin(angle)),(x+12,y+r*math.cos(angle),z+r*math.sin(angle)),t,c)
++        elif op=='D':
++            x,y,z,r,length=map(float,a[1:6]);b.C((0,0,0),r,length,a[6]);vv=b.parts[-1][0][0];rot=np.array(((0,1,0),(-1,0,0),(0,0,1)));vv[:,:3]=vv[:,:3]@rot.T+(x,y,z);vv[:,3:]=vv[:,3:]@rot.T
++        elif op=='X':
++            x,y,z,r,turns,step=map(float,a[1:7]);pts=[(x+step*t/math.tau,y+r*math.cos(t),z+r*math.sin(t)) for t in np.linspace(0,turns*math.tau,int(turns*20))];b.add(b.tube(pts,1.6,False,10),c=a[7])
++        elif op=='S':
++            x,y,z,r,turns,step,thick=map(float,a[1:8]);pts=[(x+r*math.cos(t),y-step*t/math.tau,z+r*math.sin(t)) for t in np.linspace(0,turns*math.tau,int(turns*20))];b.add(b.tube(pts,thick,False,10),c=a[8])
++        elif op=='L':b.L(list(map(float,a[1:4])),[tuple(map(float,p.split(','))) for p in a[4].split('/')],a[5])
++        elif op=='P':_tool_prism(b,[tuple(map(float,p.split(','))) for p in a[1].split('/')],float(a[2]),a[3])
++        elif op=='T':b.add(b.tube([tuple(map(float,p.split(','))) for p in a[1].split('/')],float(a[2]),False,12),c=a[3])
++        else:_parse(b,command)
++    roll,pitch,yaw=pose;cr,sr=math.cos(roll),math.sin(roll);cp,sp=math.cos(pitch),math.sin(pitch);cy,sy=math.cos(yaw),math.sin(yaw);matrix=np.array(((cy,0,sy),(0,1,0),(-sy,0,cy)))@np.array(((1,0,0),(0,cp,-sp),(0,sp,cp)))@np.array(((cr,-sr,0),(sr,cr,0),(0,0,1)))
++    out=[]
++    for (vv,ix),tint,mm,rr in b.parts:
++        vv=vv.copy();vv[:,:3]=vv[:,:3]@matrix.T;vv[:,3:]=vv[:,3:]@matrix.T
++        mm,rr=(.65,.28) if tint==b.colors['m'] else (.4,.35) if tint==b.colors['g'] else (.025,.48)
++        out.append(((vv,ix),tint,mm,rr))
++    return out
++
++def geometry(spec,color,base_parts):return _physics_geometry(spec) if spec.key in _PHYSICS_MAP else _PRE_PHYSICS_GEOMETRY(spec,color,base_parts)
++CANDIDATE_REVISION='46.visual.2.physics.complete'
++
++# Tabletop play: readable top faces, real cavities, true puzzle outlines.
++_GAME_ROWS=r'''
++chess_knight|#A9784A|#D9BF86|#C5D6DC|.06,.24,.12|L 0 0 0 0,-37/20,-37/21,-31/15,-26/12,-17/0,-17 a;P -13,-17/-14,10/-9,26/-12,39/-4,35/2,27/17,17/16,7/8,5/3,9/7,-17 15 a;E 2 22 8 2 2 1 d;E 14 12 8 1.5 1.5 1 d;R -11 1 8 -9 22 8 1 w
++chess_rook|#D6D0B8|#4D7F91|#C5D6DA|-.06,.28,.08|L 0 0 0 0,-37/22,-37/22,-31/15,-27/13,-10/12,13/18,17/18,25/14,25/14,20/0,20 a;B -14 29 -10 9 13 9 a;B 14 29 -10 9 13 9 a;B -14 29 10 9 13 9 a;B 14 29 10 9 13 9 a;O 0 -27 0 16 1 w xz
++chess_bishop|#668A8B|#D3B36E|#C5D6DA|.08,.22,.08|L 0 0 0 0,-37/19,-37/21,-30/14,-24/10,-5/7,14/14,17/14,21/0,21 a;P -10,21/-12,30/-2,45/2,40/-5,27/2,23 12 a;P 5,26/8,22/12,30/4,43/1,45/8,30 12 a;E 0 48 0 3 3 3 w;O 0 -26 0 14 1 w xz
++chess_queen|#8E687B|#D7BA7E|#C5D6DA|-.06,.24,.08|L 0 0 0 0,-38/22,-38/22,-32/16,-27/10,-7/9,13/16,17/14,21/18,33/0,33 a;C 0 34 0 16 3 w;Q 0 35 0 15 7 4 a;E 0 43 0 5 6 5 w
++chess_king|#B49459|#E3D5AE|#C5D6DA|.06,.22,.08|L 0 0 0 0,-39/23,-39/23,-32/16,-27/12,-4/10,14/17,18/14,25/0,25 a;C 0 27 0 14 5 w;B 0 39 0 7 26 6 a;B 0 43 0 23 7 6 a;O 0 -27 0 17 1 w xz
++chess_pawn|#CDC3AE|#9C6D4C|#C5D6DA|-.06,.25,.08|L 0 0 0 0,-33/22,-33/23,-27/17,-22/13,-7/8,10/17,13/16,17/0,17 a;E 0 29 0 14 14 14 a;O 0 -23 0 17 1.2 w xz
++ domino|#E5D9B9|#527E96|#C5D6DA|-.12,.26,.08|B 0 0 0 32 66 11 a;B 0 0 6 29 2 1 d;E -8 18 6 3 3 1 d;E 8 18 6 3 3 1 d;E 0 9 6 3 3 1 d;E -8 -12 6 3 3 1 d;E 8 -12 6 3 3 1 d;E -8 -25 6 3 3 1 d;E 8 -25 6 3 3 1 d
++ die|#D1A950|#4E7993|#C5D6DA|-.08,.32,.32|B 0 0 0 42 42 42 a;PIP 0 0 22 5 xy d;PIP 22 0 0 2 yz d;PIP 0 22 0 3 xz d
++ spinning_top|#B86B72|#D3AC5D|#C4D5DA|-.16,.22,.08|L 0 0 0 0,-37/3,-30/23,-6/28,5/24,14/8,23/4,23/4,38/0,38 a;O 0 5 0 27 1.8 w xz;O 0 14 0 23 1.6 b xz;O 0 22 0 8 1 m xz
++ yo_yo|#548D9F|#D8B66D|#C4D5DA|.08,.28,.12|E 0 0 -7 28 28 6 a;E 0 0 7 28 28 6 a;R 0 0 -8 0 0 8 3 m;O 0 0 13 22 1.3 w xy;O 0 0 -13 22 1.3 w xy;T 0,3,0/4,34,0/1,49,0 1 w
++rubiks_cube|#497F9C|#E0BF6D|#C4D5DA|.12,.35,.25|RUBIK 36
++ go_board|#BD9457|#3C6B83|#C5D6DA|.04,.82,.08|B 0 -7 0 61 12 61 a;BOARDGO 19 54;B -22 -16 -22 8 9 8 t;B 22 -16 -22 8 9 8 t;B -22 -16 22 8 9 8 t;B 22 -16 22 8 9 8 t;E -9 1 6 3 1.5 3 d;E 3 1 -3 3 1.5 3 w;E -15 1 -12 3 1.5 3 d;E 12 1 9 3 1.5 3 w
++backgammon_board|#9F6578|#D8B374|#C4D5DA|.08,.84,.10|B 0 -4 0 73 8 51 a;B -36 1 0 3 7 53 a;B 36 1 0 3 7 53 a;B 0 1 -26 73 7 3 a;B 0 1 26 73 7 3 a;B 0 1 0 3 5 51 a;BACKGAMMON 61 44;E -27 3 -18 3.6 1.5 3.6 w;E -27 6 -18 3.6 1.5 3.6 w;E 27 3 18 3.6 1.5 3.6 d;E 27 6 18 3.6 1.5 3.6 d
++mancala_board|#AD8148|#587F91|#C4D5DA|-.04,.88,.10|MANCALA 6;B 0 -8 -13 71 4 5 a;B 0 -8 13 71 4 5 a;B 0 -13 0 90 3 33 a
++mahjong_tile|#DED6BD|#558E83|#C5D6DA|-.10,.28,.08|B 0 0 0 35 51 17 a;B 0 0 -10 35 51 4 w;R -12 12 9 12 12 9 2 r;R 0 23 9 0 -12 9 2 r;R -11 -2 9 11 -2 9 2 r;R -12 -18 9 12 -18 9 2 r
++playing_card|#E3D8BC|#9C5A77|#C4D5DA|.12,.16,.08|B 0 0 0 43 69 1.5 a;P -13,8/13,8/0,-17 1 r;E -7 13 1 9 9 1 r;E 7 13 1 9 9 1 r;E -13 25 1 3 4 1 r;E 13 -25 1 3 4 1 r;B 0 0 -1 40 65 .5 w
++ dice_cup|#8A5A79|#D4AE6D|#C4D5DA|.08,.54,.12|L 0 0 0 0,-28/16,-28/21,28/18,28/13,-24/0,-24 a;O 0 28 0 20 1.5 w xz;B 0 -6 20 21 18 1 w;PIP 0 -5 21 5 xy d
++ dice_tower|#547F9A|#D7B56D|#C4D5DA|-.06,.42,.10|B -18 2 -4 4 67 35 a;B 18 2 -4 4 67 35 a;B 0 2 -23 38 67 4 a;B 0 36 -4 40 4 37 w;B 0 -30 17 58 4 55 w;B 0 -17 1 31 3 29 a;B 0 8 -8 31 3 20 w;B 0 25 -4 31 3 26 a;B -27 -24 17 4 11 55 a;B 27 -24 17 4 11 55 a;B 0 -24 43 55 11 4 a;B 0 -22 25 10 10 10 w
++jigsaw_piece|#4B9994|#D7B56B|#C4D5DA|.12,.24,.08|JIGSAW 7
++ tangram|#BC8B4D|#D6BC7D|#C4D5DA|-.06,.90,.08|B -1 -4 5 73 4 77 a;Q -31,-27/-7,-27/-31,-3 3 b;Q 0,-27/24,-27/24,-3 3 r;Q -25,5/-8,5/-25,22 3 w;Q -2,4/10,4/-2,16 3 g;Q 15,6/27,6/27,18 3 d;Q -1,24/11,24/11,36/-1,36 3 r;Q -31,29/-19,29/-7,41/-19,41 3 b
++soma_cube|#697D9C|#D7B56C|#C4D5DA|.10,.55,.12|SOMA 11
++ pentomino|#AA6481|#D7B16A|#C4D5DA|-.16,.26,.08|P -18,-27/18,-27/18,9/0,9/0,27/-18,27 7 a;B -8 -18 4 13 13 1 w;B 8 0 4 13 13 1 w
++chinese_checkers_board|#BF9556|#5D8E9C|#C4D5DA|.04,.84,.08|STARBOARD 33;C 0 -6 0 38 4 a
++connect_four|#4F78A9|#DCA347|#C4D5DA|-.06,.24,.08|CONNECT 7 6 9;B -35 -32 0 8 7 35 a;B 35 -32 0 8 7 35 a;R -35 -31 0 -35 26 0 3 a;R 35 -31 0 35 26 0 3 a;E -27 -23 4 3.4 3.4 .6 r;E -18 -23 4 3.4 3.4 .6 w;E -9 -23 4 3.4 3.4 .6 r;E -18 -14 4 3.4 3.4 .6 w
++ tower_blocks|#BD8F57|#6A8B9D|#C4D5DA|.08,.30,.10|TOWER 12
++ cup_and_ball|#6B8C98|#C79955|#C4D5DA|-.15,.24,.08|R 0 -38 0 0 19 0 4 w;R -21 9 0 21 9 0 3 w;V -21 9 0 9 9 5 w;V 21 9 0 11 11 6 w;E 0 32 0 16 16 16 a;T 12,23,3/28,5,5/14,-9,0/0,-4,0 1.2 d;L 0 0 0 0,15/4,15/0,28 w
++ diabolo|#B66B8E|#D7B56E|#C4D5DA|.08,.35,.10|L 0 0 0 0,-12/4,-12/10,-6/23,6/25,10/22,11/8,-3/3,-7/0,-7 a;L 0 0 0 0,12/4,12/10,6/23,-6/25,-10/22,-11/8,3/3,7/0,7 a;R 0 -9 0 0 9 0 2 m;T -27,-6,-18/0,0,0/27,-6,18 1.2 w;R -27 -6 -18 -37 31 -18 2 t;R 27 -6 18 37 31 18 2 t
++jacobs_ladder|#B37C4E|#487F9A|#C4D5DA|-.12,.30,.08|JACOBS 7
++marble_run|#5C8C96|#D6AE6B|#C4D5DA|.04,.38,.10|B 0 -32 0 63 5 45 a;R -26 -29 -16 -26 35 -16 3 w;R 26 -29 16 26 31 16 3 w;R -26 28 -16 26 17 -16 2 m;R -26 28 -10 26 17 -10 2 m;R 26 14 -16 -26 -1 16 2 m;R 26 14 -10 -26 -1 22 2 m;R -26 -4 16 26 -22 16 2 m;R -26 -4 22 26 -22 22 2 m;E -10 26 -13 4 4 4 b;E 13 -17 19 4 4 4 r
++pinball_machine|#875D95|#D7AB5F|#C4D5DA|.06,.55,.10|B 0 -7 0 43 18 66 a;B 0 4 0 38 2 59 w;B 0 26 -31 43 43 5 a;B 0 27 -27 36 34 1 v;B -20 8 0 3 9 64 a;B 20 8 0 3 9 64 a;E -8 8 -12 5 3 5 r;E 8 8 -5 5 3 5 g;R -13 8 20 -2 8 15 2 r;R 13 8 20 2 8 15 2 r;E 5 8 14 2.5 2.5 2.5 m;R -15 -16 -24 -15 -39 -24 2 m;R 15 -16 -24 15 -39 -24 2 m;R -15 -16 24 -15 -39 24 2 m;R 15 -16 24 15 -39 24 2 m
++foosball_table|#9E6B50|#4D897C|#C4D5DA|.04,.64,.10|B 0 -6 0 69 17 45 a;B 0 4 0 61 2 37 w;R -44 10 -13 44 10 -13 1.6 m;R -44 10 0 44 10 0 1.6 m;R -44 10 13 44 10 13 1.6 m;PLAYERS -13 3 r;PLAYERS 0 4 b;PLAYERS 13 3 r;R -26 -14 -17 -26 -36 -17 3 t;R 26 -14 -17 26 -36 -17 3 t;R -26 -14 17 -26 -36 17 3 t;R 26 -14 17 26 -36 17 3 t;B -35 4 0 3 10 17 d;B 35 4 0 3 10 17 d
++ air_hockey_table|#537DA7|#E1D5B4|#C4D5DA|-.04,.70,.10|B 0 -5 0 76 15 47 a;B 0 4 0 67 2 39 w;B -37 8 0 3 9 47 a;B 37 8 0 3 9 47 a;B 0 8 -22 74 9 3 a;B 0 8 22 74 9 3 a;O 0 6 0 11 1 r xz;R 0 6 -19 0 6 19 1 r;C -22 7 0 7 3 r;C -22 11 0 3 5 r;C 22 7 0 7 3 b;C 22 11 0 3 5 b;C 4 7 5 4 1 d;R -29 -13 -16 -29 -37 -16 3 m;R 29 -13 -16 29 -37 -16 3 m;R -29 -13 16 -29 -37 16 3 m;R 29 -13 16 29 -37 16 3 m
++billiard_table|#A1794C|#487D70|#C4D5DA|.06,.70,.10|B 0 -7 0 79 17 49 a;B 0 3 0 69 2 39 w;B -39 7 0 6 8 49 a;B 39 7 0 6 8 49 a;B 0 7 -24 78 8 5 a;B 0 7 24 78 8 5 a;E -35 7 -20 4 2 4 d;E 35 7 -20 4 2 4 d;E -35 7 20 4 2 4 d;E 35 7 20 4 2 4 d;E 0 7 22 4 2 4 d;E 0 7 -22 4 2 4 d;E -8 7 0 3 3 3 r;E 8 7 0 3 3 3 w;R -33 9 15 31 9 -10 1 t;B -26 -27 0 11 27 32 a;B 26 -27 0 11 27 32 a
++'''
++_GAME_MAP={}
++for row in _GAME_ROWS.strip().splitlines():
++    key,main,second,metal,pose,recipe=row.strip().split('|');_GAME_MAP[key]=(main,second,metal,tuple(map(float,pose.split(','))),recipe)
++assert set(_GAME_MAP)==set(_GROUPS['games'])
++for key,(main,*_) in _GAME_MAP.items():COLORS[key]=main
++_PRE_GAME_GEOMETRY=geometry
++
++def _game_open_cell(b,x,y,half,r,depth):
++    vs=[];ix=[];n=32
++    for i in range(n):
++        p=[]
++        for angle in (i*math.tau/n,(i+1)*math.tau/n):
++            ca,sa=math.cos(angle),math.sin(angle);p.append((np.array([x+half*ca/max(abs(ca),abs(sa)),y+half*sa/max(abs(ca),abs(sa))]),np.array([x+r*ca,y+r*sa])))
++        (o0,i0),(o1,i1)=p
++        quads=[[(o0[0],o0[1],-depth/2),(o1[0],o1[1],-depth/2),(o1[0],o1[1],depth/2),(o0[0],o0[1],depth/2)],[(i1[0],i1[1],-depth/2),(i0[0],i0[1],-depth/2),(i0[0],i0[1],depth/2),(i1[0],i1[1],depth/2)],[(i0[0],i0[1],depth/2),(o0[0],o0[1],depth/2),(o1[0],o1[1],depth/2),(i1[0],i1[1],depth/2)],[(i1[0],i1[1],-depth/2),(o1[0],o1[1],-depth/2),(o0[0],o0[1],-depth/2),(i0[0],i0[1],-depth/2)]]
++        for quad in quads:
++            q=np.array(quad);norm=np.cross(q[1]-q[0],q[2]-q[0]);norm/=np.linalg.norm(norm);start=len(vs);vs.extend([(*p,*norm) for p in q]);ix.extend((start,start+1,start+2,start,start+2,start+3))
++    b.add((np.array(vs,dtype='f4'),np.array(ix,dtype='u4')),c='a')
++
++def _game_geometry(spec):
++    main,second,metal,pose,recipe=_GAME_MAP[spec.key];b=_Builder(_linear(main));b.colors.update(a=_linear(main),t=_linear('#AF8351'),w=_linear(second),b=_linear('#4D82AA'),g=_linear('#C79B4D'),m=_linear(metal),d=_linear('#2C414D'),v=_linear('#85ACBD'),r=_linear('#BB5F69'))
++    for command in recipe.split(';'):
++        a=command.split();op=a[0]
++        if op=='BOARDGO':
++            n,width=int(a[1]),float(a[2]);step=width/(n-1)
++            for i in range(n):u=-width/2+i*step;b.R((-width/2,0,u),(width/2,0,u),.35,'d');b.R((u,0,-width/2),(u,0,width/2),.35,'d')
++        elif op=='BACKGAMMON':
++            width,depth=map(float,a[1:3]);step=width/12
++            for i in range(12):
++                for sign in (-1,1):
++                    x=-width/2+i*step;_tool_prism(b,[(x,sign*depth/2),(x+step*.9,sign*depth/2),(x+step*.45,sign*3)],.7,'w' if i%2 else 'd');vv=b.parts[-1][0][0];rot=np.array(((1,0,0),(0,0,-1),(0,1,0)));vv[:,:3]=vv[:,:3]@rot.T+(0,1,0);vv[:,3:]=vv[:,3:]@rot.T
++        elif op=='MANCALA':
++            for x in (-25,-15,-5,5,15,25):
++                for z in (-7,7):_care_bowl(b,np.array((x,0,z)),5,5,9,'a');b.E((x,-6,z),(1.3,1,1.3),'w')
++            for x in (-39,39):_care_bowl(b,np.array((x,0,0)),7,14,9,'a');b.E((x,-6,0),(2,1,2),'b')
++        elif op=='PIP':
++            x,y,z,n=map(float,a[1:5]);plane,c=a[5:7];patterns={2:[(-9,-9),(9,9)

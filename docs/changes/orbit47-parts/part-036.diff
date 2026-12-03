@@ -1,0 +1,1343 @@
+sign in (-1,1):
++                for j in range(6):s.rod([(sign*10,-1+j*4,6),(sign*4,1+j*4,8)],.9,BROWN)
++                for j in range(3):s.rod([(sign*7,25+j*3,5),(sign*3,26+j*3,7)],.6,BROWN)
++        if k in ('meerkat','prairie_dog'):s.rod([(-3,-3,0),(-13,-8,0),(-21,-6,0)],1.3)
++        return s
++    if k in ('orangutan','gibbon','sloth','koala'):
++        s.ell((0,2,0),(8,12,6));s.face((7,8,6),(0,18,0),(4,3,3),(.72,.58,.44))
++        if k=='koala':
++            s.rod([(-11,-22,-2),(-11,30,-2)],3,(.57,.48,.36))
++            for sign in (-1,1):s.ell((sign*8,23,0),(6,5,3));s.rod([(sign*7,8,0),(-12,4+sign*6,3)],2.5)
++            s.ell((0,16,7),(2.5,4,2),DARK)
++        else:
++            s.rod([(-25,29,-2),(0,32,-2),(25,29,-2)],1.7,(.62,.52,.37))
++            for sign in (-1,1):
++                s.rod([(sign*7,10,0),(sign*18,19,0),(sign*21,30,0)],2.5 if k=='orangutan' else 1.8)
++                s.rod([(sign*5,-7,0),(sign*11,-16,4),(sign*5,-20,6)],2)
++                if k=='sloth':
++                    for j in range(3):s.rod([(sign*21,30,0),(sign*(21+j),33,2)],.5,CREAM)
++            if k=='orangutan':
++                for j in range(15):s.rod([((j%5-2)*3,8+j//5*4,5),((j%5-2)*3,2+j//5*4,5)],.65,(.77,.51,.32))
++        return s
++    if k in ('fox','dormouse'):
++        s.ell((0,0,0),(20,10,13));s.rod([(-12,4,0),(-20,9,0),(-8,12,11),(10,6,13)],4 if k=='fox' else 2.5)
++        s.ell((9,3,10),(8,5,5),CREAM);s.ell((15,3,12),(3,2,3));s.ell((19,3,13),(1.3,1,1),DARK)
++        for sign in (-1,1):s.ell((6+sign*4,10,9),(2,5,2));s.rod([(6+sign*3,5,14),(9+sign*3,4,14)],.35,DARK)
++        if k=='fox':s.ell((10,6,13),(5,3,3),CREAM)
++        return s
++    return None
++
++def _copy(parts):return [((v.copy(),ix.copy()),tuple(t),m,r) for (v,ix),t,m,r in parts]
++def _transform(parts,angle=0,scale=(1,1,1),offset=(0,0,0),axis='z'):
++    c=math.cos(angle);s=math.sin(angle)
++    mat=np.array([[c,-s,0],[s,c,0],[0,0,1]]) if axis=='z' else np.array([[c,0,s],[0,1,0],[-s,0,c]])
++    scale=np.asarray(scale,float);offset=np.asarray(offset,float)
++    result=[]
++    for (v,ix),t,m,r in parts:
++        v=v.copy();v[:,:3]=(v[:,:3]*scale)@mat.T+offset
++        normals=(v[:,3:]/scale)@mat.T;normals/=np.linalg.norm(normals,axis=1)[:,None];v[:,3:]=normals
++        result.append(((v,ix.copy()),t,m,r))
++    return result
++
++def _bounds(parts):
++    xyz=np.concatenate([p[0][0][:,:3] for p in parts]);return xyz.min(0),xyz.max(0)
++def _normalized(parts):
++    lo,hi=_bounds(parts);center=(lo+hi)*.5;factor=62/max(hi-lo)
++    return _transform(parts,scale=(factor,)*3,offset=-center*factor)
++
++def _eyes_with_glints(parts):
++    result=[];extra=Sculpture((.8,.8,.7))
++    for (v,ix),t,m,r in parts:
++        result.append(((v,ix),t,m,r))
++        if max(t)<.30:
++            lo=v[:,:3].min(0);hi=v[:,:3].max(0);size=hi-lo
++            if .25<max(size)<4 and min(size)>.15:
++                p=(lo+hi)*.5;extra.ell(p+np.array([.15,size[1]*.18,size[2]*.42]),(.27,.27,.2),(.97,.94,.84))
++    return result+extra.parts
++
++def _anatomical_recolour(parts,color,palette,mode):
++    primary,light,accent=map(_hex_rgb,palette);lo,hi=_bounds(parts);mid=(lo+hi)*.5
++    result=[]
++    for (v,ix),t,m,r in parts:
++        pmin=v[:,:3].min(0);pmax=v[:,:3].max(0);span=pmax-pmin;p=(pmin+pmax)*.5
++        # Keep authored eyes, ivory, gill patterns and species markings intact.
++        if np.allclose(t,color,atol=.015):
++            if mode=='bird':
++                tint=light if abs(p[2])>(hi[2]-lo[2])*.18 else (accent if p[1]>mid[1]+(hi[1]-lo[1])*.2 else primary)
++            elif mode=='bug':
++                tint=light if span[1]>span[2]*1.4 and abs(p[2])>(hi[2]-lo[2])*.15 else (accent if max(span)<8 else primary)
++            elif mode=='fungus':
++                tint=primary if span[0]>span[1]*1.7 else (light if p[1]<mid[1] else accent)
++            elif mode=='mineral':
++                tint=light if p[1]>mid[1]+(hi[1]-lo[1])*.12 else (accent if span[1]<span[0]*.45 else primary)
++            elif mode=='marine':
++                tint=light if p[1]<mid[1] or max(span)<5 else (accent if abs(p[2])>(hi[2]-lo[2])*.22 else primary)
++            else:tint=light if p[1]<mid[1]-(hi[1]-lo[1])*.18 else (accent if max(span)<6 else primary)
++            result.append(((v.copy(),ix.copy()),tint,m,r))
++        else:result.append(((v.copy(),ix.copy()),tuple(t),m,r))
++    return result
++
++_MORE_PRIMARY='''
++bearded_dragon D8B58D
++basilisk A8C99C
++sailfin_lizard 8ABBB0
++thorny_devil D9B097
++gila_monster C89F9A
++skink B9C3A2
++glass_lizard C4CDB7
++slowworm BCB2A1
++tuatara A0B7A7
++draco B8C7A0
++matamata B1AB92
++leatherback 8DAAB8
++mata_river_terrapin B9D0BA
++spiny_softshell C6CBA7
++gaboon_viper CBAE9E
++horned_viper D7BF9D
++vine_snake B4D2AB
++hognose CDB6A3
++caecilian B1ABC0
++surinam_toad C3B29D
++basket_star BFA2BE
++feather_star D5AF97
++sea_pen DCB8BB
++sea_pansy B7C3D9
++sea_pork DCC7A6
++sea_squirt D2A693
++salp B7D5CF
++pyrosome BDCCE0
++comb_jelly C9C0E1
++venus_girdle E3C6CF
++portuguese_manowar B6BBE0
++sea_angel CEDDD5
++sea_butterfly D7C7DF
++blue_dragon 92BFD7
++spanish_dancer DFA6A4
++sea_hare B0C6A3
++chiton 9FB9AF
++limpet D1BAA4
++razor_clam CDBD9D
++shipworm D2C3B8
++goose_barnacle C3CBBF
++acorn_barnacle BBC8C0
++mantis_shrimp B6C7A0
++isopod AABCCA
++quartz C6DDE0
++pyrite D9C47D
++fluorite BCB1D7
++calcite E0D2AF
++gypsum D8DFDC
++aragonite D7C7AB
++halite E0BDB8
++bismuth AEC6CF
++stibnite A1B6CA
++kyanite 96BBD2
++tourmaline A6C1B2
++beryl B1D5C6
++garnet CE9A9D
++magnetite 93A4AB
++malachite 91BCA3
++hematite ACB5BF
++sulfur E5D18D
++copper C99E82
++azurite 8DAED2
++cuprite CB9B93
++chrysocolla 8FC7BF
++goethite B8A179
++lepidocrocite C4A88E
++rutile CB9E85
++anatase ADBBCF
++brookite BFA992
++cassiterite C4AE8D
++sphalerite CBB480
++galena A8BCC6
++chalcopyrite D6C197
++bornite BBA7BE
++molybdenite AABBC5
++wulfenite E3BE8C
++vanadinite D9A793
++apatite B2CABB
++scheelite DDC49C
++celestine B7D4DE
++barite C7C9DD
++strontianite C9D9B5
++smithsonite B1D0C1
++rhodochrosite DBB4C2
++dioptase 98C3AC
++tyrannosaurus A8BC97
++allosaurus 9FB8C9
++spinosaurus B4B4CC
++baryonyx A1C1B7
++carnotaurus CEAD9D
++dilophosaurus B9C895
++ceratosaurus C0AE9E
++cryolophosaurus ACBECB
++velociraptor C8B78E
++deinonychus B6AB99
++microraptor 94ADC2
++archaeopteryx C8BA9F
++oviraptor A9C2BD
++gigantoraptor C9B8CD
++therizinosaurus A8C5AB
++deinocheirus B8BCA5
++gallimimus D5BD94
++compsognathus B8CEB0
++triceratops B4BEA0
++styracosaurus C8A9A7
++pachyrhinosaurus B6B8CD
++protoceratops D2BA98
++psittacosaurus BEC99E
++stegosaurus A1BBB3
++kentrosaurus B8B6CC
++ankylosaurus B4BDA6
++edmontonia C3B79B
++pachycephalosaurus B3CAD0
++parasaurolophus D2B797
++corythosaurus B3C9B1
++lambeosaurus C8B2BD
++tsintaosaurus B4C7B9
++edmontosaurus B6B6A6
++iguanodon A9C6A2
++ouranosaurus C8B791
++diplodocus 9FBEC6
++brachiosaurus B4C4AD
++apatosaurus B1B1C9
++amargasaurus C2B49A
++mamenchisaurus A8C4BB
++argentinosaurus BCC6C2
++pteranodon C7B8A9
++quetzalcoatlus B2C8C5
++rhamphorhynchus C1B1C8
++dimorphodon CCB49B
++plesiosaurus A4BBCD
++elasmosaurus B2C9C2
++mosasaurus 9AAFB8
++ichthyosaurus B4C7D1
++dunkleosteus B8B4AC
++dimetrodon B9BB9B
++lystrosaurus CCBBA5
++smilodon D3B689
++mammoth BDA28E
++woolly_rhino B1ACA4
++megatherium C4B59A
++glyptodon B6B6AA
++megaceros CDB28C
++dodo BDC5C2
++moa BFB399
++'''
++for row in _MORE_PRIMARY.strip().splitlines():
++    key,h=row.split();COLORS[key]='#'+h
++
++NATURE_STRUCTURE_PALETTES={
++ 'landforms':('#D2B894','#E7D7B0','#A5C7BD'),
++ 'volcanic':('#A9B6BF','#D8C6B1','#D8A394'),
++ 'astronomy':('#A4C9D4','#ECD8AB','#C7ACD4'),
++ 'microscopy':('#BCD6B6','#EAD8BF','#C4B5D8'),
++}
++_NEW_STRUCTURE_COLORS='''
++land_mesa D6AF94
++land_butte CBB79B
++land_inselberg B6C5BD
++land_tor C6BBB0
++land_hoodoo D1ACA0
++land_natural_arch DBC099
++land_balanced_rock B7B5BC
++land_canyon D3AA8C
++land_badlands C6AE9A
++land_karst_tower B3C4B5
++land_sinkhole B9CDBD
++land_cuesta D3BCA0
++land_alluvial_fan D9C29C
++land_river_delta B6C7A5
++land_meander B8D1B9
++land_oxbow B4C9C0
++land_braided_river C5D0B4
++land_waterfall B1C5C7
++land_rapids B9CCC5
++land_point_bar D2C7A6
++land_drumlin C1C9AD
++land_esker CDBDAA
++land_moraine B4C1C7
++land_cirque AEBFCC
++land_arete BBC8D4
++land_hanging_valley B1C6C3
++land_fjord A8C4CF
++land_tombolo D8CAA9
++land_spit D5BEA2
++land_lagoon B8D1BD
++land_barrier_island C8D0AD
++geo_shield_volcano A7B5B8
++geo_stratovolcano B8ADB8
++geo_cinder_cone C7A69B
++geo_maar B4C8B9
++geo_tuff_ring CCBEA7
++geo_caldera ADBAB7
++geo_lava_dome B6B0B8
++geo_spatter_cone C5A398
++geo_fissure_eruption BAA6A3
++geo_lava_fountain CBA89C
++geo_lava_lake B9A8AF
++geo_lava_tube A3B5BD
++geo_lava_skylight B7B7B0
++geo_pahoehoe ACB8B2
++geo_aa_lava B8ADAA
++geo_pillow_lava A5BFBC
++geo_columnar_joint AABAC6
++geo_volcanic_neck B6ACC1
++geo_dike ACB8BD
++geo_sill BDB8AF
++geo_laccolith C0B2BF
++geo_batholith B5B8AE
++geo_volcanic_bomb C3B0A1
++geo_lapilli_bed D1B99E
++geo_ignimbrite D1AFA6
++geo_volcanic_breccia C0B6A5
++geo_fumarole B6C5C0
++geo_geyser B1CCD0
++geo_hot_spring C3D1B7
++geo_mud_pot CABAA5
++geo_hydrothermal_terrace DED0AB
++astro_spiral_galaxy A3C4DB
++astro_barred_galaxy B8B6D7
++astro_elliptical_galaxy E1CCA5
++astro_lenticular_galaxy C0C9D5
++astro_irregular_galaxy C9B4D2
++astro_ring_galaxy A9CDD0
++astro_interacting_galaxies C5B8D9
++astro_globular_cluster E4D3AB
++astro_open_cluster B6D0DE
++astro_binary_star D8C6AD
++astro_contact_binary E2B9A2
++astro_protoplanetary_disk CDBAA8
++astro_black_hole_disk CBB3C3
++astro_crab_nebula CAA8BA
++astro_butterfly_nebula B4CDD0
++astro_ring_nebula B8C7DA
++astro_horsehead_nebula A5B1BB
++astro_creation_pillars B8BA9D
++astro_orion_nebula C7B8D7
++astro_comet B1D2D3
++astro_asteroid BEB7AA
++astro_saturn DCCAA5
++astro_lunar_crater BDC8D0
++astro_solar_prominence E4BEA0
++astro_sunspot DFCCA8
++astro_solar_corona EADBB7
++astro_cosmic_web B5C1DB
++astro_einstein_ring B5D4D4
++astro_einstein_cross DCC4D6
++astro_stellar_bow_shock BFD3B7
++astro_supernova_1987a D8BBC4
++micro_amoeba BED7B4
++micro_paramecium B5D1CD
++micro_stentor B7CADD
++micro_vorticella D2C0DC
++micro_didinium D3D7AD
++micro_euplotes C7D6C0
++micro_lacrymaria E1C9B3
++micro_suctorian BCC9DB
++micro_actinophrys DBD2AE
++micro_radiolarian B1CEDA
++micro_foraminifer DDCFB6
++micro_choanoflagellate C3D4B7
++micro_giardia BBD3C9
++micro_trichomonas D8C3D1
++micro_trypanosoma CCBAD6
++micro_leishmania D8CAA9
++micro_bacteriophage A9C6D6
++micro_tobacco_mosaic C7D2A3
++micro_adenovirus C8B1D5
++micro_coronavirus D8B6C8
++micro_ebola CCB6A6
++micro_rabies B9C5D8
++micro_poxvirus D4C4B6
++micro_spirillum B9D2BC
++micro_micrococcus DED2AD
++micro_streptococcus C6BDDB
++micro_staphylococcus DCC4B2
++micro_bacillus B4D0D0
++micro_vibrio C1D4B4
++micro_caulobacter D3C3DA
++micro_myxococcus DCC7A9
++'''
++for row in _NEW_STRUCTURE_COLORS.strip().splitlines():
++    key,h=row.split();COLORS[key]='#'+h
++
++BIRD_PORTRAITS={'owl','barn_owl','snowy_owl','toucan','hornbill','rooster','cockatoo','puffin','penguin','kiwi_bird','shoebill','ostrich','cassowary'}
++def bird_portrait(spec,color):
++    k=spec.key;s=Sculpture(color);pale=(.94,.89,.72)
++    head_y=19;headsize=(10,11,8)
++    if k=='ostrich':
++        s.rod([(0,-25,0),(0,3,0),(1,23,0)],3);headsize=(6,6,5);head_y=28
++    else:s.ell((0,-2,0),(12,15,8))
++    if k=='kiwi_bird':headsize=(6,6,5);head_y=6;s.ell((-4,-4,0),(18,15,12))
++    if k=='penguin':headsize=(8,9,7);s.ell((0,0,6),(8,13,3),pale)
++    s.ell((0,head_y,0),headsize)
++    for sign in (-1,1):
++        if k not in ('kiwi_bird','ostrich'):s.ell((sign*12,-1,-1),(4,11,3),pale if k=='cockatoo' else (.54,.64,.66),angle=sign*.25)
++        s.eye_front(sign*headsize[0]*.43,head_y+1,headsize[2]*.9,1.6 if k in ('owl','barn_owl','snowy_owl') else 1.3)
++    if k in ('owl','barn_owl','snowy_owl'):
++        for sign in (-1,1):
++            s.ell((sign*4.8,head_y,7),(5,6,2),pale);s.eye_front(sign*4.8,head_y+1,9,1.8)
++            if k=='owl':s.cone((sign*7,head_y+7,0),2,8)
++        s.cone((0,head_y-2,10),1.6,4,(.65,.52,.34),angle=math.pi)
++        if k=='barn_owl':s.fin([(-9,head_y+3,7),(0,head_y-10,8),(9,head_y+3,7)],.6,pale)
++    elif k in ('toucan','hornbill','shoebill'):
++        length=23 if k=='toucan' else (18 if k=='hornbill' else 14)
++        s.ell((length*.45,head_y-2,5),(length*.7,5 if k!='shoebill' else 7,4),(.86,.72,.42))
++        s.ell((length,head_y-3,5),(2.5,3.5,4),(.46,.50,.49))
++        if k=='hornbill':s.ell((7,head_y+6,2),(9,5,3),(.77,.63,.40))
++    elif k in ('rooster','cockatoo','cassowary'):
++        s.ell((0,head_y-4,10),(3,2,4),(.81,.67,.40))
++        for i in range(6):
++            if k=='rooster':s.ell((i*2-5,head_y+11,0),(2,4+i%2,2),(.83,.48,.45))
++            elif k=='cockatoo':s.rod([(i-3,head_y+6,0),(i*2-7,head_y+19-i*.5,0)],1.4,(.88,.77,.44))
++        if k=='cassowary':s.cone((0,head_y+8,-1),4,12,(.63,.63,.48))
++    elif k=='kiwi_bird':s.rod([(5,head_y,5),(16,head_y-2,8),(30,head_y-5,7)],.8,(.77,.66,.48))
++    else:s.ell((0,head_y-4,9),(3,2.4,4),(.86,.65,.41))
++    if k=='puffin':
++        for sign in (-1,1):s.ell((sign*5,head_y,6),(4,6,2),pale);s.eye_front(sign*5,head_y+1,8,1.3)
++        s.ell((0,head_y-2,10),(5,4,2),(.84,.59,.43))
++    return s
++
++def _bird_marks(spec,color,parts):
++    k=spec.key;s=Sculpture(color);lo,hi=_bounds(parts)
++    # Painted feather tracts are shallow physical overlays, never backdrop tiles.
++    if k in ('duck','mandarin_duck','peacock','parrot','kingfisher','robin','quetzal','bee_eater','roller_bird','golden_pheasant'):
++        head_candidates=[((v[:,:3].max(0)+v[:,:3].min(0))*.5,v[:,:3].max(0)-v[:,:3].min(0)) for (v,ix),t,m,r in parts if max(v[:,:3].max(0)-v[:,:3].min(0))<13 and min(t)>.25]
++        if head_candidates:
++            p,sz=max(head_candidates,key=lambda q:q[0][1]);s.ell(p,(max(2,sz[0]*.45),max(2,sz[1]*.45),max(1.4,sz[2]*.48)),(.39,.64,.61) if k in ('duck','peacock','quetzal') else (.83,.62,.43))
++    if k in ('eagle','falcon','vulture','albatross','crane','stork','swan','goose','woodpecker','magpie','gannet','cormorant','anhinga'):
++        for (v,ix),t,m,r in parts:
++            p=(v[:,:3].max(0)+v[:,:3].min(0))*.5;span=v[:,:3].max(0)-v[:,:3].min(0)
++            if abs(p[2])>(hi[2]-lo[2])*.22 and span[0]>4:
++                s.rod([(p[0]-span[0]*.25,p[1],p[2]),(p[0]+span[0]*.25,p[1]+1,p[2])],.6,(.42,.52,.58))
++    if k in ('flamingo','heron','crane','stork','ibis','spoonbill','secretary_bird','avocet','curlew','jacana'):
++        return _transform(parts+s.parts,angle=.10 if k in ('flamingo','avocet') else -.08)
++    if k in ('hummingbird','swallow','swift','frigatebird','bee_eater'):
++        return _transform(parts+s.parts,angle=.22,scale=(1.08,.87,1.07))
++    return parts+s.parts
++
++def _fish_marks(spec,color,parts):
++    k=spec.key;s=Sculpture(color);lo,hi=_bounds(parts);size=hi-lo
++    # The first body mesh establishes genuine anatomical placement of markings.
++    v=parts[0][0][0];a=v[:,:3].min(0);b=v[:,:3].max(0);c=(a+b)*.5;rad=(b-a)*.5
++    spot_species={'trout','pufferfish','porcupinefish','whale_shark','zebra_shark','grouper','garden_eel','moray'}
++    stripe_species={'angelfish','discus','clownfish','triggerfish','archerfish','boxfish','lionfish'}
++    if k in spot_species and rad[0]>4:
++        for i in range(28):
++            x=c[0]+rad[0]*(-.7+(i%7)*.23);y=c[1]+rad[1]*(i//7-1.5)*.35
++            z=c[2]+rad[2]*math.sqrt(max(.05,1-((x-c[0])/rad[0])**2-((y-c[1])/rad[1])**2))
++            s.ell((x,y,z),(.6,.6,.4),CREAM if k in ('whale_shark','moray') else (.45,.55,.51))
++    if k in stripe_species and rad[0]>4:
++        n=3 if k=='clownfish' else 6
++        for i in range(n):
++            x=c[0]+rad[0]*(-.65+i*1.3/max(n-1,1));z=c[2]+rad[2]*math.sqrt(max(.05,1-((x-c[0])/rad[0])**2))
++            s.rod([(x,c[1]-rad[1]*.6,z*.8),(x,c[1]+rad[1]*.7,z*.8)],.9,CREAM if k=='clownfish' else (.48,.58,.59))
++    if k in ('tuna','salmon','swordfish','marlin','flyingfish','sailfish','arowana','arapaima','gar','pike'):
++        s.rod([(c[0]-rad[0]*.65,c[1],c[2]+rad[2]*.85),(c[0]+rad[0]*.7,c[1],c[2]+rad[2]*.85)],.65,(.87,.88,.72))
++    if k in ('anglerfish','frogfish','catfish','pufferfish','sunfish'):
++        x=c[0]+rad[0]*.73;s.ell((x,c[1]-rad[1]*.1,c[2]+rad[2]*.8),(rad[0]*.15,rad[1]*.35,1),(.35,.43,.46))
++        s.ell((x,c[1]-rad[1]*.18,c[2]+rad[2]*.8+.7),(rad[0]*.1,rad[1]*.1,.6),(.85,.65,.60))
++    if k in ('seahorse','razorfish','snipefish'):return _transform(parts+s.parts,angle=-.12)
++    if k in ('manta','stingray','guitar_fish','electric_ray','skate'):return _transform(parts+s.parts,angle=.18,scale=(.9,1.1,1.04))
++    if k in ('betta','goldfish','discus'):return _transform(parts+s.parts,angle=.13)
++    return parts+s.parts
++
++BUTTERFLIES={'butterfly','moth','earless_moth','atlas_moth','luna_moth','glasswing','morpho'}
++def butterfly_geometry(spec,color):
++    k=spec.key;s=Sculpture(color);p=BUG_PALETTES[k];primary,light,accent=map(_hex_rgb,p)
++    width={'butterfly':25,'moth':21,'earless_moth':23,'atlas_moth':31,'luna_moth':24,'glasswing':23,'morpho':29}[k]
++    s.ell((0,0,0),(2.4,14,2.4),accent);s.ell((0,12,0),(3.2,3,2.8),primary)
++    for sign in (-1,1):
++        s.eye_front(sign*1.7,13,2.2,.8);s.rod([(sign*1.5,14,0),(sign*5,21,0),(sign*9,22,0)],.4,accent)
++        wing=[(sign*2,7,0),(sign*(width*.5),24,0),(sign*width,25 if k!='earless_moth' else 14,0),(sign*(width*.85),3,0),(sign*5,-4,0)]
++        s.fin(wing,1.2,primary)
++        hind=[(sign*2,-3,0),(sign*(width*.75),5,0),(sign*(width*.87),-14,0),(sign*(width*.45),-21,0),(sign*2,-10,0)]
++        s.fin(hind,1,light)
++        for outer in wing[1:4]:s.rod([(sign*2,6,1.4),(outer[0]*.95,outer[1]*.95,1.4)],.45,accent)
++        for outer in hind[1:4]:s.rod([(sign*2,-4,1.2),(outer[0]*.95,outer[1]*.95,1.2)],.4,accent)
++        if k in ('atlas_moth','moth','luna_moth'):
++            s.ell((sign*width*.54,10,1.7),(4,5,.8),accent);s.ell((sign*width*.54,10,2.4),(2.2,3,.5),light)
++        if k in ('butterfly','morpho'):
++            for j in range(6):s.ell((sign*(width*.72+j%2*2),18-j*4,1.8),(1.2,1.6,.6),light if k=='butterfly' else accent)
++        if k in ('luna_moth','butterfly'):
++            s.rod([(sign*width*.55,-15,0),(sign*width*.47,-27,0),(sign*width*.3,-35,0)],1.5 if k=='luna_moth' else .9,primary)
++        if k=='glasswing':
++            # Translucent areas are pale physical membranes bordered by veins.
++            s.fin([(sign*4,8,1.3),(sign*19,20,1.3),(sign*18,6,1.3)],.3,(.81,.89,.85))
++        if k=='earless_moth':s.ell((0,0,0),(4.5,13,3),primary)
++    return s
++
++def bug_details(spec,color,parts):
++    k=spec.key;s=Sculpture(color)
++    if k in ('dragonfly','damselfly'):
++        parts=_transform(parts,angle=math.pi/2,scale=(1,.9,1))
++    if k in ('bee','bumblebee','wasp','hoverfly'):
++        lo,hi=_bounds(parts);body=parts[0][0][0];a=body[:,:3].min(0);b=body[:,:3].max(0);p=(a+b)*.5;rad=(b-a)*.5
++        s.ell((p[0],p[1],p[2]+1),(rad[0]*1.05,rad[1]*1.3,rad[2]*1.05),_hex_rgb(BUG_PALETTES[k][0]))
++        if k in ('bee','bumblebee'):
++            for z in (-1,1):s.ell((0,-8,z*7),(2.3,2.5,2),(.88,.72,.39))
++            for j in range(22):
++                a=j*2.399;s.rod([(p[0]+rad[0]*math.cos(a),p[1]+rad[1]*math.sin(a),rad[2]*.6),(p[0]+rad[0]*math.cos(a)*1.13,p[1]+rad[1]*math.sin(a)*1.2,rad[2]*.75)],.3,CREAM)
++    if k in ('ladybird','scarab','jewel_beetle','weevil','longhorn_beetle','stag_beetle','rhinoceros_beetle'):
++        # Elytra highlights follow their actual two-shell longitudinal division.
++        body_parts=[p for p in parts if np.ptp(p[0][0][:,0])>8 and np.ptp(p[0][0][:,1])>5]
++        if body_parts:
++            v=max(body_parts,key=lambda p:len(p[0][0]))[0][0];lo=v[:,:3].min(0);hi=v[:,:3].max(0);center=(lo+hi)*.5
++            s.rod([(center[0]-(hi[0]-lo[0])*.3,hi[1],center[2]),(center[0]+(hi[0]-lo[0])*.3,hi[1],center[2])],.45,CREAM)
++    return parts+s.parts
++
++BUG_REBUILD={'ant','mantis','grasshopper','cricket','cicada','stick_insect','leaf_insect','earwig','silverfish','water_strider','flea','centipede','millipede','scorpion','spider','tarantula','tick','firefly','orchid_mantis','devils_flower_mantis','mole_cricket','katydid','lubber_grasshopper','velvet_ant','praying_leafhopper','lanternfly','peanut_bug','lacewing','antlion','dobsonfly','mayfly','stonefly','caddisfly','mosquito','horsefly','robber_fly'}
++def arthropod_geometry(spec,color):
++    k=spec.key;s=Sculpture(color);p=BUG_PALETTES[k];primary,light,accent=map(_hex_rgb,p)
++    if k in ('centipede','millipede'):
++        n=24 if k=='millipede' else 16
++        for j in range(n):
++            if k=='millipede':
++                a=j*.25;rr=9+j*.6;x=rr*math.cos(a);y=rr*math.sin(a)*.8
++            else:x=math.sin(j*.25)*9;y=j*3-24
++            s.ell((x,y,0),(3.5,3,3),primary if k=='centipede' else accent)
++            for sign in (-1,1):
++                s.rod([(x+sign*2,y,0),(x+sign*(6 if k=='centipede' else 4),y-2,2),(x+sign*(9 if k=='centipede' else 5),y-4,1)],.55,light)
++        for sign in (-1,1):s.rod([(x+sign*2,y+2,0),(x+sign*7,y+10,0)],.5,accent)
++        s.eye_front(x-1.5,y+2,2.5,.7);s.eye_front(x+1.5,y+2,2.5,.7);return s
++    if k in ('spider','tarantula','tick','scorpion'):
++        s.ell((0,-6,0),(9 if k!='tick' else 13,12 if k!='tick' else 14,7),primary)
++        s.ell((0,10,0),(6,7,5),accent)
++        for sign in (-1,1):
++            for j in range(4):
++                extent=23 if k in ('spider','tarantula') else (15 if k=='scorpion' else 13)
++                pts=[(sign*5,8-j*4,0),(sign*extent,16-j*10,1),(sign*(extent+4),6-j*11,3)]
++                s.rod(pts,1.7 if k=='tarantula' else .9,accent)
++                if k=='tarantula':
++                    for t in range(4):s.rod([(sign*(10+t*3),13-j*8,2),(sign*(11+t*3),16-j*8,3)],.3,light)
++            s.eye_front(sign*2,13,4.7,.9)
++        if k=='spider':
++            for j in range(4):s.ell((0,-10+j*4,6.6),(3-j*.4,1,.5),light)
++        if k=='scorpion':
++            tail=[(0,-14,0),(-10,-19,1),(-19,-8,3),(-18,10,3),(-12,21,2),(-4,23,2),(0,17,3)]
++            for j in range(len(tail)-1):s.rod([tail[j],tail[j+1]],1.9);s.ell(tail[j],(2.5,2.5,2.5),accent)
++            for sign in (-1,1):
++                s.rod([(sign*5,11,0),(sign*14,24,1)],1.7);s.ell((sign*17,27,1),(5,7,2),primary)
++                s.rod([(sign*17,27,1),(sign*21,36,1)],1.2);s.rod([(sign*17,27,1),(sign*12,34,1)],1.1)
++        return s
++    if k in ('mantis','orchid_mantis','devils_flower_mantis'):
++        s.ell((0,-10,0),(5,13,4));s.rod([(0,-5,0),(0,19,0)],2)
++        s.fin([(-7,24,0),(7,24,0),(0,16,0)],2,primary)
++        for sign in (-1,1):
++            s.eye_front(sign*5,23,2,1.2)
++            s.rod([(sign*2,12,0),(sign*13,20,0),(sign*15,8,2),(sign*8,12,3)],1.1,accent)
++            for y in (-14,-4):s.rod([(sign*3,y,0),(sign*17,y-4,0),(sign*20,y+4,2)],.7)
++            s.rod([(sign*3,24,0),(sign*7,35,0)],.35,accent)
++            if k!='mantis':
++                for y in (-12,0,12):s.ell((sign*(7 if y==12 else 12),y,1),(4,6,1),light)
++        if k=='devils_flower_mantis':s.cone((0,24,0),2,8,accent)
++        return s
++    if k in ('grasshopper','cricket','mole_cricket','katydid','lubber_grasshopper','flea'):
++        # Lateral view exposes the true enlarged jumping or digging hind legs.
++        s.ell((0,0,0),(14 if k!='flea' else 8,5 if k!='flea' else 12,4));s.ell((13,4,0),(5,5,4))
++        s.eye_side(15,6,3.7,1.2)
++        for sign in (-1,1):
++            if k=='mole_cricket':
++                s.ell((17,-2,sign*7),(5,2,5),accent)
++                for j in range(4):s.rod([(17+j,-2,sign*8),(19+j,-4,sign*12)],.7,light)
++            else:
++                s.rod([(-7,0,sign*3),(-12,13,sign*7),(-25,-5,sign*8)],1.8,accent)
++                s.rod([(-12,13,sign*7),(-4,8,sign*5)],1.1,light)
++            for x in (0,8):s.rod([(x,-2,sign*3),(x+4,-10,sign*7)],.65)
++            s.rod([(15,8,sign*2),(23,19,sign*5),(19,27,sign*6)],.35,accent)
++        if k in ('katydid','grasshopper'):
++            s.fin([(-12,2,3),(1,10,3),(12,3,3)],1,light)
++            for j in range(6):s.rod([(-10+j*3,3,4),(-4+j*2,8,4)],.3,accent)
++        if k=='flea':
++            for j in range(6):s.rod([(-7+j*2,-7,3),(-6+j*2,10,3)],.5,accent)
++        return s
++    if k in ('stick_insect','leaf_insect'):
++        s.ell((0,0,0),(2 if k=='stick_insect' else 13,23,2.5),primary)
++        if k=='leaf_insect':
++            for sign in (-1,1):
++                for j in range(6):s.fin([(0,-15+j*6,3),(sign*16,-13+j*6,2),(sign*10,-7+j*6,2)],.5,light)
++            s.rod([(0,-22,3),(0,21,3)],.55,accent)
++        for sign in (-1,1):
++            for y in (-13,0,13):s.rod([(0,y,0),(sign*18,y+6,0),(sign*23,y-3,2)],.65,accent)
++            s.rod([(sign,23,0),(sign*6,35,0)],.3,accent)
++        s.ell((0,24,0),(3,4,2));return s
++    # Remaining true insects have separately scaled head, thorax, abdomen,
++    # appendages, wing plans and species-specific terminal structures.
++    elongated=k in ('silverfish','earwig','mosquito','robber_fly','mayfly','stonefly','dobsonfly')
++    s.ell((0,-10,0),(4 if elongated else 8,13 if elongated else 11,4),primary)
++    s.ell((0,7,0),(5,6,4),accent);s.ell((0,17,0),(4,4,3),primary)
++    for sign in (-1,1):
++        s.eye_front(sign*2.2,18,2.6,1);s.rod([(sign*2,20,0),(sign*7,31,0)],.35,accent)
++        reach=29 if k=='water_strider' else 13
++        for j in range(3):s.rod([(sign*3,6-j*5,0),(sign*reach,13-j*11,0),(sign*(reach+3),7-j*11,1)],.5 if k in ('water_strider','mosquito') else .8,accent)
++    winged=k in ('cicada','firefly','praying_leafhopper','lanternfly','peanut_bug','lacewing','dobsonfly','mayfly','stonefly','caddisfly','mosquito','horsefly','robber_fly')
++    if winged:
++        width=24 if k in ('lacewing','mayfly','dobsonfly') else (15 if k in ('firefly','mosquito') else 20)
++        for sign in (-1,1):
++            s.fin([(sign*3,11,0),(sign*width,20,0),(sign*(width+3),-2,0),(sign*7,-19,0)],.7,light)
++            for j in range(5):s.rod([(sign*3,8,1),(sign*(width-j),15-j*6,1)],.3,accent)
++    if k=='firefly':s.ell((0,-16,3),(6,6,3),(.83,.86,.44))
++    if k=='praying_leafhopper':s.fin([(-6,11,0),(0,31,-1),(10,11,0)],2,primary)
++    if k=='peanut_bug':s.ell((0,28,0),(5,11,4))
++    if k=='lanternfly':
++        for sign in (-1,1):
++            for j in range(7):s.ell((sign*(9+j%2*3),13-j*3,1.4),(1,1,.4),accent)
++    if k in ('silverfish','mayfly','stonefly'):
++        for sign in (-1,0,1):s.rod([(0,-22,0),(sign*10,-37,0)],.35,accent)
++    if k in ('earwig','antlion','dobsonfly'):
++        for sign in (-1,1):
++            y=-22 if k=='earwig' else 20;end=-34 if k=='earwig' else 32
++            s.rod([(sign*2,y,0),(sign*9,(y+end)*.5,0),(sign*4,end,0)],1.2,accent)
++    if k=='mosquito':s.rod([(0,20,1),(0,35,3)],.3,accent)
++    if k=='ant':
++        s.ell((0,-10,0),(8,9,6));s.ell((0,0,0),(2.5,3,3));s.ell((0,17,0),(6,6,4))
++    if k=='velvet_ant':
++        for i in range(24):
++            a=i*2.399;s.rod([(7*math.cos(a),-10+8*math.sin(a),4),(9*math.cos(a),-10+10*math.sin(a),5)],.3,light)
++    return s
++
++SNAKES={'cobra','python','rattlesnake','sea_snake','gaboon_viper','horned_viper','vine_snake','hognose','glass_lizard','slowworm','caecilian'}
++def snake_geometry(spec,color):
++    k=spec.key;s=Sculpture(color)
++    if k=='cobra':
++        pts=[(-26,-17,0),(-20,-7,0),(-6,-8,0),(2,-18,0),(16,-17,0),(19,-7,0),(9,2,0),(7,18,0),(11,29,0)]
++    elif k in ('python','rattlesnake'):
++        pts=[((8+i*.6)*math.cos(i*.28),(8+i*.6)*math.sin(i*.28)*.55-5,math.sin(i*.2)*2) for i in range(35)]
++        pts.extend(((15,13,0),(10,24,0)))
++    elif k in ('gaboon_viper','horned_viper'):
++        pts=[(-25,-7,0),(-18,3,0),(-7,2,0),(-8,-9,0),(7,-11,0),(17,-4,0),(11,10,0),(0,15,3)]
++    elif k=='hognose':pts=[(-23,-14,0),(-16,-6,0),(-4,-12,0),(9,-9,0),(13,3,0),(4,14,0),(6,24,1)]
++    else:pts=[(math.sin(i*.32)*12,i*2.1-30,math.sin(i*.16)*3) for i in range(30)]
++    thick=4.5 if k=='gaboon_viper' else (3 if k in ('python','horned_viper') else (1.5 if k in ('vine_snake','caecilian') else 2.2))
++    for j in range(len(pts)-1):s.rod([pts[j],pts[j+1]],thick*(.4+.6*min(1,(j+2)/6)))
++    p=np.asarray(pts[-1]);s.ell(p,(5 if k=='gaboon_viper' else 4,3.5,3.5))
++    for sign in (-1,1):s.eye_front(p[0]+sign*1.8,p[1]+1,p[2]+3,1)
++    if k=='cobra':s.ell((p[0]-3,p[1]-10,p[2]-1),(8,11,1.5));s.ell((p[0]-3,p[1]-10,p[2]+.5),(4,8,.6),CREAM)
++    if k=='gaboon_viper':s.fin([(p[0],p[1]+5,p[2]),(p[0]-9,p[1]-2,p[2]),(p[0]+9,p[1]-2,p[2])],2)
++    if k=='horned_viper':
++        for sign in (-1,1):s.cone((p[0]+sign*2,p[1]+3,p[2]),.7,5)
++    if k=='rattlesnake':
++        for j in range(6):s.ell((pts[0][0]-j*1.7,pts[0][1],0),(1.4,1.5,1.3),CREAM)
++    if k=='sea_snake':s.ell(pts[0],(4,6,1),(.65,.74,.69))
++    if k=='hognose':s.ell(p+np.array([0,3,3]),(2,3,2),CREAM)
++    if k in ('python','gaboon_viper','rattlesnake','sea_snake','caecilian'):
++        for j in range(2,len(pts)-2,2):
++            q=np.array(pts[j]);s.ell(q+np.array([0,0,thick*.85]),(thick,thick*.6,.5),(.55,.61,.48) if k!='sea_snake' else (.85,.85,.67))
++    s.rod([p+np.array([0,-1,3]),p+np.array([0,-5,8])],.3,PINK)
++    return s
++
++def amphibian_geometry(spec,color):
++    k=spec.key;s=Sculpture(color)
++    if k=='axolotl':
++        s.ell((0,0,0),(11,17,7));s.face((13,8,8),(0,20,0),(7,2,2),(.91,.77,.76))
++        for sign in (-1,1):
++            for j in range(3):
++                a=(sign*(15+j*3),20+j*5,0);s.rod([(sign*10,20,0),a],1.2,(.78,.49,.61))
++                for t in range(4):s.rod([(a[0]-sign*t,a[1]-t*2,0),(a[0]+sign*4,a[1]-t*2+2,0)],.45,(.87,.61,.70))
++            s.rod([(sign*7,-5,0),(sign*16,-12,2)],1.6)
++        s.rod([(0,-12,0),(5,-27,0),(16,-33,0)],3);return s
++    s.ell((0,2,0),(13,13,8));s.ell((0,16,0),(16,8,9));s.ell((0,0,6),(10,10,3),CREAM)
++    for sign in (-1,1):
++        s.ell((sign*9,23,1),(5,5,4));s.eye_front(sign*9,23,4,1.8)
++        s.ell((sign*15,-7,0),(9,6,5));s.rod([(sign*10,7,2),(sign*11,-8,6)],1.7)
++        for j in range(4):
++            p=(sign*(9+j*2),-11,8+j*.8);s.rod([(sign*11,-7,6),p],.55)
++            if k=='tree_frog':s.ell(p,(1.5,1.2,.8),(.81,.71,.42))
++    s.rod([(-8,13,8),(0,11,10),(8,13,8)],.45,(.51,.59,.43))
++    if k in ('toad','surinam_toad'):
++        for i in range(30):
++            a=i*2.399;rr=10*math.sqrt((i+.5)/30);s.ell((rr*math.cos(a),rr*math.sin(a),8),(.8,.8,.6),(.62,.63,.45))
++    return s
++
++TURTLES={'tortoise','sea_turtle','snapping_turtle','softshell','matamata','leatherback','mata_river_terrapin','spiny_softshell'}
++REPTILE_NEW={'crocodile','alligator','chameleon','iguana','gecko','komodo','frilled_lizard','horned_lizard','salamander','newt','bearded_dragon','basilisk','sailfin_lizard','thorny_devil','gila_monster','skink','tuatara','draco'}|TURTLES
++def reptile_geometry(spec,color):
++    k=spec.key;s=Sculpture(color);scute=(.49,.61,.49);warm=(.88,.77,.54)
++    if k in TURTLES:
++        sea=k in ('sea_turtle','leatherback','mata_river_terrapin');flat=k in ('softshell','spiny_softshell','matamata')
++        w=17 if k!='leatherback' else 13;h=19 if k!='leatherback' else 24
++        s.ell((0,2,0),(w,h,4 if flat else 9));s.ell((0,-h-2,1),(7 if k=='snapping_turtle' else 5,7,4))
++        for sign in (-1,1):
++            s.eye_front(sign*3,-h-2,4,1.1)
++            if sea:
++                s.ell((sign*(w+5),12,0),(12,4,2),angle=sign*.6)
++                s.ell((sign*(w*.8),-13,0),(6,3,2),angle=-sign*.4)
++            else:
++                for y in (-11,12):
++                    s.rod([(sign*w*.7,y,0),(sign*(w+6),y-4,2)],2)
++                    for j in range(3):s.rod([(sign*(w+5),y-4+j,2),(sign*(w+9),y-5+j,2)],.5,warm)
++        if k=='leatherback':
++            for j in range(7):
++                x=(j-3)*3;s.rod([(x,-17,5),(x,3,9),(x,21,5)],.7,warm)
++        elif not flat:
++            for j in range(3):
++                y=-11+j*11
++                for x in (-7,7):
++                    pts=[(x+6*math.cos(a),y+6*math.sin(a),7.5) for a in np.linspace(0,math.tau,7)];s.rod(pts,.6,warm)
++        if flat:
++            s.rod([(0,-h,0),(0,-h-13,3)],2 if k!='matamata' else 3)
++            s.ell((0,-h-15,3),(3,2,2),warm)
++            if k=='matamata':
++                s.fin([(-11,-h+1,1),(0,-h-12,2),(11,-h+1,1)],1.7)
++                for j in range(10):s.cone((-16+j*3.5,0,4),1.5,6,angle=(j-5)*.12)
++        if k=='mata_river_terrapin':s.ell((0,-h-7,4),(4,3,3),warm)
++        if k=='snapping_turtle':
++            s.ell((0,-h-4,5),(5,4,1),DARK)
++            for sign in (-1,1):s.cone((sign*3,-h-2,6),1,4,warm,angle=math.pi)
++        return s
++    if k in ('alligator','frilled_lizard','bearded_dragon','horned_lizard','thorny_devil'):
++        s.ell((0,-7,0),(10,13,7));s.face((13 if k=='alligator' else 11,9,8),(0,17,0),(9 if k=='alligator' else 6,4,4),warm)
++        if k=='alligator':
++            s.ell((0,5,10),(11,5,8));s.ell((0,11,11),(10,4,1.4),DARK)
++            for sign in (-1,1):
++                for j in range(5):s.cone((sign*(2+j*1.8),13,12),.6,3,CREAM,angle=math.pi)
++        if k=='frilled_lizard':
++            for j in range(26):
++                a=j*math.tau/26;p=(24*math.cos(a),15+24*math.sin(a),-2)
++                s.fin([(0,15,-3),p,(24*math.cos(a+.24),15+24*math.sin(a+.24),-2)],.7,(.79,.61,.43))
++                s.rod([(0,15,-1),p],.5,warm)
++        if k=='bearded_dragon':
++            s.fin([(-10,13,6),(0,0,8),(10,13,6)],1.5)
++            for j in range(15):s.cone((-10+j*1.4,11-abs(j-7)*.7,8),.6,4,warm,angle=math.pi)
++        if k in ('horned_lizard','thorny_devil'):
++            for j in range(30):
++                a=j*2.399;s.rod([(math.cos(a)*9,14+math.sin(a)*7,5),(math.cos(a)*15,14+math.sin(a)*13,7)],.9,warm)
++        for sign in (-1,1):s.rod([(sign*7,-9,0),(sign*16,-20,3)],2)
++        return s
++    # Full bodies have an upright or diagonal anatomical display with complete
++    # toes, varied tail gestures and genuine crest/membrane/skin landmarks.
++    width={'gecko':7,'komodo':12,'gila_monster':11,'skink':6,'salamander':7,'newt':6,'draco':6}.get(k,8)
++    height=22 if k in ('komodo','sailfin_lizard','skink') else 17
++    s.ell((0,0,0),(width,height,5));s.face((7 if k!='komodo' else 10,7,5),(0,height+3,0),(4,2.5,3),warm)
++    tail=[(0,-height+3,0),(-6,-height-13,0),(5,-height-23,0),(17,-height-20,0)]
++    if k=='chameleon':tail=[(0,-14,0),(-16,-21,0),(-24,-12,0),(-19,-3,0),(-11,-6,0),(-13,-13,0)]
++    if k=='skink':tail=[(0,-height+3,0),(7,-height-15,0),(0,-height-30,0)]
++    s.rod(tail,2.5)
++    for sign in (-1,1):
++        for y in (-8,9):
++            length=17 if k in ('gecko','draco','basilisk') else (10 if k=='skink' else 13)
++            s.rod([(sign*width*.7,y,0),(sign*length,y-3,2),(sign*(length+3),y+3,3)],1.3 if k!='komodo' else 2)
++            for j in range(4):
++                p=(sign*(length+3+j*.7),y+5+j,3);s.rod([(sign*(length+3),y+3,3),p],.4)
++                if k=='gecko':s.ell(p,(1.2,1.2,.6),(.78,.67,.43))
++    if k in ('iguana','basilisk','sailfin_lizard','tuatara','newt'):
++        for j in range(15):
++            y=-height+j*(height*2/14);h=8 if k in ('basilisk','sailfin_lizard') else 4
++            s.fin([(-width*.3,y,-3),(-width-h,y+2,-3),(-width*.3,y+4,-3)],.7,(.62,.75,.55))
++        if k=='iguana':s.ell((0,height-5,5),(5,7,1.5),(.76,.67,.45))
++    if k=='chameleon':
++        for sign in (-1,1):s.ell((sign*5,height+3,3),(3,3,3));s.eye_front(sign*5,height+3,5.7,1.1)
++        s.rod([(0,height,7),(5,height+2,16),(1,height+5,23)],.55,PINK)
++    if k=='draco':
++        for sign in (-1,1):
++            s.fin([(sign*4,10,-1),(sign*25,14,-2),(sign*29,-7,-1),(sign*5,-12,-1)],.7,(.83,.66,.43))
++            for j in range(5):s.rod([(sign*4,4,-.2),(sign*(24+j),12-j*5,-.2)],.4,warm)
++    if k in ('gila_monster','salamander'):
++        for j in range(40):
++            a=j*2.399;rr=math.sqrt((j+.5)/40);s.ell((rr*width*math.cos(a),rr*height*math.sin(a),4.6),(1.5 if k=='gila_monster' else 2,1.4,.7),(.82,.63,.45) if k=='gila_monster' else (.87,.74,.42))
++    if k=='newt':s.ell((0,0,4.7),(4,height*.8,1),(.82,.63,.45))
++    if k in ('skink','komodo'):s.rod([(0,height,7),(0,height-3,15),(-3,height-7,18)],.65,(.47,.61,.75) if k=='skink' else PINK)
++    return s
++
++MARINE_REBUILT={'beluga','walrus','seal','sea_lion','manatee','orca','dolphin'}
++def marine_portrait(spec,color):
++    k=spec.key;s=Sculpture(color)
++    if k=='dolphin':
++        s.rod([(-20,-16,0),(-17,0,0),(-5,15,0),(12,18,0)],6)
++        s.ell((14,17,0),(9,6,5));s.ell((25,14,0),(10,2.5,3));s.eye_side(18,19,4.6,1.3)
++        for sign in (-1,1):s.fin([(-8,9,sign*4),(-15,0,sign*19),(1,5,sign*5)],1.1,(.62,.77,.80))
++        s.fin([(-19,-12,0),(-31,-20,0),(-21,-23,0),(-9,-19,0)],1.5)
++        s.fin([(-13,10,0),(-21,20,0),(-1,16,0)],1)
++        return s
++    if k=='orca':
++        s.ell((0,-3,0),(17,24,10));s.ell((0,12,0),(15,13,11));s.ell((0,4,9),(10,15,3),CREAM)
++        for sign in (-1,1):
++            s.ell((sign*11,17,7),(5,3,2),CREAM);s.eye_front(sign*9,16,9,1.2)
++            s.ell((sign*20,-3,0),(12,4,2),angle=sign*.4)
++        s.cone((0,18,-6),4,22)
++        return s
++    if k=='sea_lion':
++        s.ell((0,-10,0),(16,11,9));s.rod([(0,-2,0),(0,14,0),(3,29,0)],5);s.face((7,7,6),(3,31,0),(5,3,4),CREAM)
++        for sign in (-1,1):s.ell((sign*15,-11,0),(12,3,4));s.ell((sign*7,32,0),(1.5,2.4,1))
++    elif k=='walrus':
++        s.ell((0,0,0),(20,18,12));s.face((17,12,10),(0,19,0),(11,5,5),(.83,.72,.57))
++        for sign in (-1,1):
++            s.rod([(sign*8,14,13),(sign*9,2,17),(sign*7,-6,17)],2.2,CREAM)
++            for j in range(8):s.rod([(sign*4,14+j*.5,13),(sign*(13+j*.7),13+j*.6,16)],.3,CREAM)
++            s.ell((sign*20,-12,0),(10,3,5))
++    else:
++        s.ell((0,-6,0),(16 if k!='manatee' else 20,20,10));s.face((13,11,9),(0,20,0),(9 if k=='manatee' else 7,4,5),(.83,.85,.73))
++        if k=='beluga':s.ell((0,29,1),(12,9,9));s.ell((0,16,11),(8,3,5))
++        for sign in (-1,1):s.ell((sign*17,-2,0),(9,4,3),angle=sign*.5)
++        if k=='seal':
++            for j in range(25):
++                a=j*2.399;s.ell((math.cos(a)*12,math.sin(a)*14-5,8),(.9,.7,.4),(.52,.64,.65))
++        if k=='manatee':
++            for sign in (-1,1):
++                for j in range(7):s.rod([(sign*6,15+j*.5,13),(sign*(14+j*.4),15+j,15)],.3,CREAM)
++    return s
++
++MINERAL_LAYOUTS={
++ 'quartz':'cluster','pyrite':'three cubes','fluorite':'single octahedron','calcite':'rhombo twins',
++ 'gypsum':'fan blades','aragonite':'radial needles','halite':'stepped pair','bismuth':'hopper monument',
++ 'stibnite':'needle fountain','kyanite':'blade spread','tourmaline':'single fluted column','beryl':'single flat column',
++ 'garnet':'faceted pair','magnetite':'stacked octahedra','malachite':'rounded crust','hematite':'iron rose',
++ 'sulfur':'three crystals','copper':'branch specimen','azurite':'blue rosette','cuprite':'single ruby octahedron',
++ 'chrysocolla':'broad crust','goethite':'stalactite group','lepidocrocite':'plate spray','rutile':'twinned needles',
++ 'anatase':'single bipyramid','brookite':'tabular pair','cassiterite':'knee twins','sphalerite':'tetrahedron group',
++ 'galena':'cleavage block pair','chalcopyrite':'wedge trio','bornite':'massive nugget','molybdenite':'hexagonal flakes',
++ 'wulfenite':'thin square stack','vanadinite':'hexagonal barrels','apatite':'two hexagonal columns',
++ 'scheelite':'single bipyramid','celestine':'long prism group','barite':'tabular fan',
++ 'strontianite':'branching needles','smithsonite':'botryoidal dome','rhodochrosite':'pink rhombo pair','dioptase':'short emerald prisms',
++}
++def mineral_composition(spec,color,parts):
++    k=spec.key;layout=MINERAL_LAYOUTS[k];s=Sculpture(color)
++    # Single crystals, twins and groups are materially different viewing choices.
++    if layout.startswith('single'):
++        ranked=sorted(parts,key=lambda p:np.prod(np.maximum(np.ptp(p[0][0][:,:3],axis=0),.1)),reverse=True)
++        parts=ranked[:1]
++    elif any(word in layout for word in ('pair','twins','trio','three','two')):
++        count=3 if 'three' in layout or 'trio' in layout else 2
++        ranked=sorted(parts,key=lambda p:np.ptp(p[0][0][:,1]),reverse=True)[:count]
++        arranged=[]
++        for j,p in enumerate(ranked):
++            lo,hi=_bounds([p]);center=(lo+hi)*.5
++            arranged+=_transform([p],angle=(j-(count-1)*.5)*.23,offset=np.array([(j-(count-1)*.5)*13,0,0])-center)
++        parts=arranged
++    if k=='tourmaline':
++        lo,hi=_bounds(parts);x=(lo[0]+hi[0])*.5
++        for j in range(7):s.rod([(x-2+j*.65,lo[1]+2,hi[2]),(x-2+j*.65,hi[1]-2,hi[2])],.25,(.71,.83,.73))
++    if k in ('malachite','smithsonite','chrysocolla'):
++        for j,p in enumerate(parts):
++            v=p[0][0];lo=v[:,:3].min(0);hi=v[:,:3].max(0);c=(lo+hi)*.5
++            if hi[0]-lo[0]>5:
++                for a in np.linspace(0,math.pi,3):s.ell((c[0]+math.cos(a)*2,c[1]+math.sin(a)*2,hi[2]),(.6,.6,.3),(.77,.84,.67))
++    return parts+s.parts
++
++_GILLED={'fly_agaric','shiitake','oyster_mushroom','enoki','king_oyster','shaggy_inkcap','saffron_milkcap','shaggy_parasol','amanita_caesarea','destroying_angel','inkcap','blewit'}
++def fungus_details(spec,color,parts):
++    k=spec.key;s=Sculpture(color)
++    if k in _GILLED:
++        caps=[]
++        for p in parts:
++            v=p[0][0];lo=v[:,:3].min(0);hi=v[:,:3].max(0);span=hi-lo
++            if span[0]>span[1]*1.6 and span[0]>6:caps.append((lo,hi))
++        for lo,hi in caps[:5]:
++            c=(lo+hi)*.5;rx=(hi[0]-lo[0])*.43;rz=(hi[2]-lo[2])*.43;y=lo[1]+.2
++            for j in range(18):
++                a=j*math.tau/18;s.rod([(c[0]+rx*.22*math.cos(a),y,c[2]+rz*.22*math.sin(a)),(c[0]+rx*math.cos(a),y,c[2]+rz*math.sin(a))],.23,(.73,.68,.53))
++    if k in ('fly_agaric','shaggy_parasol','amanita_caesarea'):parts=_transform(parts,angle=.13)
++    if k in ('morel','black_trumpet','stinkhorn'):parts=_transform(parts,angle=-.10,scale=(.91,1.08,.95))
++    return parts+s.parts
++
++def marine_details(spec,color,parts):
++    k=spec.key;s=Sculpture(color)
++    if k in ('orca','dolphin','blue_whale','humpback','sperm_whale','beluga','narwhal','seal','sea_lion','manatee','dugong','walrus'):
++        v=parts[0][0][0];lo=v[:,:3].min(0);hi=v[:,:3].max(0);c=(lo+hi)*.5;rad=(hi-lo)*.5
++        s.ell((c[0]+rad[0]*.15,c[1]-rad[1]*.38,c[2]+rad[2]*.5),(rad[0]*.65,rad[1]*.5,rad[2]*.43),(.87,.89,.77))
++        if k=='orca':s.ell((c[0]+rad[0]*.62,c[1]+rad[1]*.32,c[2]+rad[2]*.69),(rad[0]*.1,rad[1]*.24,.7),CREAM)
++        if k=='humpback':
++            for j in range(14):s.ell((c[0]+rad[0]*(.32+(j%7)*.08),c[1]+(j//7)*2,hi[2]*.85),(.6,.6,.5),CREAM)
++        if k in ('dolphin','beluga'):parts=_transform(parts,angle=.17)
++        elif k in ('blue_whale','sperm_whale'):parts=_transform(parts,angle=-.08,scale=(1.06,.93,1))
++    if k in ('octopus','squid','cuttlefish'):
++        for p in parts[1:11]:
++            v=p[0][0];lo=v[:,:3].min(0);hi=v[:,:3].max(0)
++            if max(hi-lo)>10 and min(hi-lo)>1:
++                c=(lo+hi)*.5
++                for j in range(3):s.ell((c[0],c[1]-j*2,c[2]+2),(1,.7,.5),CREAM)
++    if k in ('jellyfish','comb_jelly','portuguese_manowar','sea_angel','sea_butterfly','blue_dragon'):parts=_transform(parts,angle=-.12)
++    if k in ('conch','whelk','nautilus','scallop','oyster','clam','mussel','abalone','limpet','razor_clam'):parts=_transform(parts,angle=.16)
++    return parts+s.parts
++
++def mammal_details(spec,color,parts):
++    k=spec.key;s=Sculpture(color)
++    body=parts[0][0][0];lo=body[:,:3].min(0);hi=body[:,:3].max(0);c=(lo+hi)*.5;rad=(hi-lo)*.5
++    if k in ('red_panda','raccoon','lemur','skunk','snow_leopard','numbat','paca','squirrel','hyena'):
++        if k in ('paca','snow_leopard','hyena'):
++            for j in range(32):
++                x=c[0]+rad[0]*(-.75+(j%8)*.21);y=c[1]+rad[1]*(j//8-1.5)*.34
++                z=c[2]+rad[2]*math.sqrt(max(.1,1-((x-c[0])/max(rad[0],.1))**2-((y-c[1])/max(rad[1],.1))**2))
++                if k=='snow_leopard':
++                    for a in (0,math.pi*.5,math.pi,math.pi*1.5):s.ell((x+math.cos(a)*.6,y+math.sin(a)*.6,z),(.4,.4,.3),(.50,.54,.52))
++                else:s.ell((x,y,z),(.7,.6,.4),CREAM if k=='paca' else BROWN)
++        elif k in ('squirrel','numbat'):
++            for j in range(5):
++                if k=='numbat':s.rod([(c[0]-rad[0]*.7+j*rad[0]*.3,c[1]-rad[1]*.4,hi[2]*.8),(c[0]-rad[0]*.7+j*rad[0]*.3,hi[1],c[2])],.7,CREAM)
++                else:s.rod([(lo[0]*.75,c[1]+(j-2)*1.2,hi[2]*.7),(hi[0]*.75,c[1]+(j-2)*1.2,hi[2]*.7)],.55,CREAM if j%2 else BROWN)
++        elif k=='skunk':
++            for z in (-2,2):s.rod([(lo[0]*.7,hi[1]-.5,z),(c[0],hi[1]+.5,z),(hi[0]*.7,hi[1]-.5,z)],1,CREAM)
++        elif k in ('red_panda','lemur'):
++            gl,gh=_bounds(parts)
++            for j in range(7):s.ell((gl[0]+3+j*2,gl[1]+7+j*.4,0),(1,2,2),CREAM if j%2 else BROWN)
++    if k=='wolf':
++        hinge=np.array([hi[0]*.75,c[1]+rad[1]*.4,0]);result=[]
++        for p in parts:
++            v=p[0][0];center=(v[:,:3].min(0)+v[:,:3].max(0))*.5
++            if center[0]>hinge[0]:
++                shifted=_transform([p],offset=-hinge);shifted=_transform(shifted,angle=.63,offset=hinge);result+=shifted
++            else:result.append(p)
++        parts=result
++    if k in ('kangaroo','jerboa','springhare','gerbil'):parts=_transform(parts,angle=.13,scale=(1.08,.95,1))
++    if k in ('microbat','colugo','flying_squirrel'):parts=_transform(parts,angle=.10,scale=(1.08,.94,1.06))
++    if k=='otter':parts=_transform(parts,angle=.12,scale=(1,.9,1.1),axis='y')
++    if k=='red_panda':
++        gl,gh=_bounds(parts);s.rod([(gl[0],gl[1]+2,-2),(gh[0]*.65,gl[1]+2,-2)],1.5,(.64,.52,.37))
++    return parts+s.parts
++
++def _paleo_details(spec,color,parts):
++    k=spec.key;s=Sculpture(color);lo,hi=_bounds(parts)
++    # Bony crests, dorsal plates and flight membranes receive a distinct tissue.
++    if k in ('spinosaurus','ouranosaurus','dimetrodon','amargasaurus','stegosaurus','kentrosaurus'):
++        transformed=[]
++        for (v,ix),t,m,r in parts:
++            center=(v[:,:3].min(0)+v[:,:3].max(0))*.5;extent=np.ptp(v[:,:3],axis=0)
++            if extent[2]<3 and center[1]>(lo[1]+hi[1])*.5:t=(.77,.54,.52)
++            transformed.append(((v,ix),t,m,r))
++        parts=transformed
++    if k in ('velociraptor','deinonychus','microraptor','archaeopteryx','pteranodon','quetzalcoatlus','rhamphorhynchus','dimorphodon'):
++        parts=_transform(parts,angle=.12)
++    if k in ('triceratops','styracosaurus','pachyrhinosaurus','protoceratops'):
++        # Existing complete frill anatomy is viewed from the front quarter.
++        parts=_transform(parts,angle=-.47,axis='y')
++    if k in ('tyrannosaurus','allosaurus','carnotaurus','baryonyx'):
++        body=parts[0][0][0];bl=body[:,:3].min(0);bh=body[:,:3].max(0);c=(bl+bh)*.5
++        for j in range(7):s.rod([(bl[0]*.6+j*(bh[0]-bl[0])*.1,bh[1]*.9,1),(bl[0]*.6+j*(bh[0]-bl[0])*.1,c[1],bh[2]*.9)],.6,(.52,.61,.51))
++    return parts+s.parts
++
++def _structural_materials(spec,color,parts,family):
++    palette=NATURE_STRUCTURE_PALETTES[family]
++    primary=_hex_rgb(COLORS[spec.key]);light=_hex_rgb(palette[1]);accent=_hex_rgb(palette[2])
++    result=[]
++    for (v,ix),t,m,r in parts:
++        if not np.allclose(t,color,atol=.015):
++            # Existing lava, liquid, nuclei, dust and starlight remain separate.
++            result.append(((v.copy(),ix.copy()),tuple(t),m,r));continue
++        if family in ('landforms','volcanic') and len(v)>700:
++            # Exposed faces and upper relief become separate geological surfaces.
++            tri=ix.reshape(-1,3);cent=v[tri,:3].mean(1);lo=v[:,1].min();hi=v[:,1].max()
++            normal=v[tri,3:].mean(1);classes=np.where(normal[:,1]<.1,0,np.where(cent[:,1]>(lo+hi)*.55,2,1))
++            for code,tint in ((0,accent),(1,primary),(2,light)):
++                chosen=tri[classes==code]
++                if len(chosen):result.append(((v.copy(),chosen.reshape(-1).copy()),tint,m,r))
++        else:
++            span=np.ptp(v[:,:3],axis=0)
++            tint=accent if max(span)<6 else (light if min(span)<max(span)*.12 else primary)
++            result.append(((v.copy(),ix.copy()),tint,m,r))
++    return result
++
++# Saturated pigments are used where the named species supplies them. Other
++# subjects retain naturally quiet skin, fur, shell and stone materials.
++COLORS.update({'peacock':'#459EAB','parrot':'#CF7D69','flamingo':'#DE8EA9','hummingbird':'#59AA94',
++ 'kingfisher':'#569FC4','quetzal':'#53A68F','roller_bird':'#67AACA','ladybird':'#D77F70',
++ 'morpho':'#629FC9','bee':'#D2AE65','bumblebee':'#CEAC68','fly_agaric':'#D88781',
++ 'chanterelle':'#DCB267','saffron_milkcap':'#D8A373'})
++for k,p in list(BUG_PALETTES.items()):BUG_PALETTES[k]=(COLORS[k],p[1],p[2])
++for k,p in list(FUNGUS_PALETTES.items()):FUNGUS_PALETTES[k]=(COLORS[k],p[1],p[2])
++
++def geometry(spec,color,base_parts):
++    """Core hook: return actual parts for every registered natural-history key."""
++    k=spec.key
++    if k not in ALL:return base_parts
++    family,row=RECIPES[k]
++    if k in INVENTORY_REVIEW24:return _normalized(inventory_review24(spec,color).parts)
++    if k in MARINE_LAST11:return _normalized(marine_last11(spec,color,base_parts))
++    if k in FUNGUS_REVIEW2:return _normalized(fungus_review2(spec,color).parts)
++    if k in BIRD_LAST29:return _normalized(bird_last29(spec,color).parts)
++    if k in BIRD_FOREST11:return _normalized(bird_forest11(spec,color).parts)
++    if k in FUNGUS_LAST15:return _normalized(fungus_last15(spec,color).parts)
++    if k in MAMMAL_REVIEW5:return _normalized(mammal_review5(spec,color).parts)
++    if k in FISH_LAST14:return _normalized(fish_last14(spec,color).parts)
++    if k in BIRD_REVIEW6:return _normalized(bird_review6(spec,color).parts)
++    if k in MAMMAL_V4:return _normalized(mammal_composition_v4(spec,color).parts)
++    if k in BIRD_V4:return _normalized(bird_composition_v4(spec,color).parts)
++    if k in MARINE_V4:return _normalized(marine_composition_v4(spec,color).parts)
++    if k in FISH_V4:return _normalized(fish_composition_v4(spec,color).parts)
++    if k in MINERAL_V4:return _normalized(mineral_composition_v4(spec,color).parts)
++    if k in REPTILE_V4:return _normalized(reptile_composition_v4(spec,color).parts)
++    if k in ARTHROPOD_V4:return _normalized(arthropod_composition_v4(spec,color).parts)
++    if k in PRIORITY:return _normalized(priority_mammal(spec,color).parts)
++    if family=='mammal':
++        if k in PORTRAITS:return _normalized(portrait_mammal(spec,color).parts)
++        rebuilt=arboreal_mammal(spec,color)
++        if rebuilt is not None:return _normalized(rebuilt.parts)
++    if family=='bird' and k in BIRD_PORTRAITS:return _normalized(bird_portrait(spec,color).parts)
++    if k in BUTTERFLIES:return _normalized(butterfly_geometry(spec,color).parts)
++    if k in BUG_REBUILD:return _normalized(arthropod_geometry(spec,color).parts)
++    if k in SNAKES:return _normalized(snake_geometry(spec,color).parts)
++    if k in ('frog','toad','tree_frog','axolotl','surinam_toad'):return _normalized(amphibian_geometry(spec,color).parts)
++    if k in REPTILE_NEW:return _normalized(reptile_geometry(spec,color).parts)
++    if k in B03_ART:return _normalized(b03_direction(spec,color))
++    if k in FUNGI_REBUILT_V3:return _normalized(fungal_composition(spec,color).parts)
++    if k in MARINE_MAMMAL_COMPOSITIONS:return _normalized(marine_mammal_composition(spec,color).parts)
++    if k in FISH_REBUILT:return _normalized(fish_redesign(spec,color).parts)
++    if k in MARINE_REDESIGNED:return _normalized(marine_redesign(spec,color,base_parts).parts)
++    if k in MARINE_REBUILT:return _normalized(marine_portrait(spec,color).parts)
++    if family in NATURE_STRUCTURE_PALETTES:return _normalized(_structural_materials(spec,color,base_parts,family))
++    if family=='bug':palette=BUG_PALETTES[k]
++    elif family=='fungus':palette=FUNGUS_PALETTES[k]
++    elif family=='reptile':palette=REPTILE_PALETTES.get(k,(COLORS[k],'E6D4AF','95B3A2'))
++    elif family=='marine':palette=MARINE_PALETTES.get(k,(COLORS[k],'E8DDC0','A6C8BD'))
++    elif family=='mineral':palette=(COLORS[k],'E1DCC4','99B9C1')
++    elif family=='bird':palette=(COLORS[k],'E7DFC5','7EACB4')
++    elif family=='fish':palette=(COLORS[k],'E1DCC0','87ADBF')
++    elif family=='paleo':palette=(COLORS[k],'E5D3AE','ACB9C8')
++    else:palette=(COLORS[k],'E6D5B8','9FAEA8')
++    palette=tuple(p if p.startswith('#') else '#'+p for p in palette)
++    parts=_anatomical_recolour(base_parts,color,palette,family)
++    if family=='mammal':parts=mammal_details(spec,color,parts)
++    elif family=='bird':parts=_bird_marks(spec,color,parts)
++    elif family=='fish':parts=_fish_marks(spec,color,parts)
++    elif family=='bug':parts=bug_details(spec,color,parts)
++    elif family=='fungus':parts=fungus_details(spec,color,parts)
++    elif family=='marine':parts=marine_details(spec,color,parts)
++    elif family=='mineral':parts=mineral_composition(spec,color,parts)
++    elif family=='paleo':parts=_paleo_details(spec,color,parts)
++    return _normalized(_eyes_with_glints(parts))
++
++def treatment(key):
++    """Honest key-level provenance for the parent visual inspection record."""
++    family,row=RECIPES[key]
++    if key in INVENTORY_REVIEW24:return {'level':'reconstructed','form':INVENTORY_REVIEW24[key]}
++    if key in MARINE_LAST11:return {'level':'recomposed' if key in ('conch','whelk') else 'reconstructed','form':MARINE_LAST11[key]}
++    if key in FUNGUS_REVIEW2:return {'level':'reconstructed','form':FUNGUS_REVIEW2[key]}
++    if key in BIRD_LAST29:return {'level':'reconstructed','form':BIRD_LAST29[key]}
++    if key in BIRD_FOREST11:return {'level':'reconstructed','form':BIRD_FOREST11[key]}
++    if key in FUNGUS_LAST15:return {'level':'reconstructed','form':FUNGUS_LAST15[key]}
++    if key in MAMMAL_REVIEW5:return {'level':'reconstructed','form':MAMMAL_REVIEW5[key]}
++    if key in FISH_LAST14:return {'level':'reconstructed','form':FISH_LAST14[key]}
++    if key in BIRD_REVIEW6:return {'level':'reconstructed','form':BIRD_REVIEW6[key]}
++    if key in MAMMAL_V4:return {'level':'reconstructed','form':MAMMAL_V4[key]}
++    if key in BIRD_V4:return {'level':'reconstructed','form':BIRD_V4[key]}
++    if key in MARINE_V4:return {'level':'reconstructed','form':MARINE_V4[key]}
++    if key in FISH_V4:return {'level':'reconstructed','form':FISH_V4[key]}
++    if key in MINERAL_V4:return {'level':'reconstructed','form':MINERAL_V4[key]}
++    if key in REPTILE_V4:return {'level':'reconstructed','form':REPTILE_V4[key]}
++    if key in ARTHROPOD_V4:return {'level':'reconstructed','form':ARTHROPOD_V4[key]}
++    if key in PRIORITY:return {'level':'reconstructed','form':PRIORITY[key]}
++    if key in PORTRAITS:return {'level':'reconstructed','form':MAMMAL_LAYOUTS[key]+'; new head/ears/muzzle/cheeks anatomy'}
++    if key in ('gorilla','bear','panda','meerkat','prairie_dog','marmot','tiger','orangutan','gibbon','sloth','koala','fox','dormouse'):
++        return {'level':'reconstructed','form':MAMMAL_LAYOUTS[key]+'; new torso, grasping limbs and facial layout'}
++    if key in BIRD_PORTRAITS:return {'level':'reconstructed','form':'folded-wing upper-body portrait with species-specific beak, face disc, crest or casque'}
++    if key in BUTTERFLIES:return {'level':'reconstructed','form':'raised bilateral forewings/hindwings, veins, antennae and real diagnostic tails/eyespots'}
++    if key in BUG_REBUILD:return {'level':'reconstructed','form':'new '+key+' anatomy: explicit body segmentation, wing plan, mouthparts, true limb arrangement and terminal structures'}
++    if key in SNAKES:return {'level':'reconstructed','form':'species-specific tapering coil/raised neck, head, hood/rattle/horns/paddle'}
++    if key in ('frog','toad','tree_frog','axolotl','surinam_toad'):return {'level':'reconstructed','form':'front-facing crouch or external gill display, separate belly, toes and prominent eyes'}
++    if key in REPTILE_NEW:return {'level':'reconstructed','form':'new full reptile anatomy: shell/scutes/flippers or frill/crest/dewlap/toes, articulated tail and face; no source body mesh reused'}
++    if key in B03_ART:return {'level':'recomposed','form':B03_FORM[key]}
++    if key in FUNGI_REBUILT_V3:return {'level':'reconstructed','form':FUNGI_REBUILT_V3[key]+'; separately authored fruiting body and diagnostic fertile surfaces'}
++    if key in MARINE_MAMMAL_COMPOSITIONS:return {'level':'reconstructed','form':MARINE_MAMMAL_COMPOSITIONS[key]}
++    if key in FISH_REBUILT:return {'level':'reconstructed','form':'GPU-review redesign: species-specific front/vertical/profile composition, diagnostic fins, mouth and true anatomical markings; deep pigment and contrasting tissues'}
++    if key in MARINE_REDESIGNED:return {'level':'recomposed' if key=='nautilus' else 'reconstructed','form':'GPU-review redesign: diagnostic '+key+' body plan, limbs, shell or mouth; deep pigment and contrasting tissues; parent nautilus shell geometry preserved' if key=='nautilus' else 'GPU-review redesign: new '+key+' body, articulated appendages and representative display pose with deep pigment and contrasting tissues'}
++    if key in MARINE_REBUILT:return {'level':'reconstructed','form':'new '+key+' composition: head portrait, upright pinniped or leaping body with muzzle, flippers and diagnostic skin/teeth'}
++    if family=='mammal':return {'level':'augmented','form':MAMMAL_LAYOUTS[key]+'; existing anatomy retained, anatomical markings/pose and tissue materials amended'}
++    if family=='bird':return {'level':'augmented','form':'existing species anatomy retained; separate head/wing/primary feather materials and feather tracts, flight/wading presentation'}
++    if family=='fish':return {'level':'augmented' if key in ('trout','pufferfish','porcupinefish','whale_shark','zebra_shark','garden_eel','moray','angelfish','discus','clownfish','triggerfish','archerfish','boxfish','lionfish','tuna','salmon','swordfish','marlin','flyingfish','arowana','arapaima','gar','pike','anglerfish','frogfish','catfish','sunfish','seahorse','razorfish','snipefish','manta','stingray','guitar_fish','electric_ray','skate','betta','goldfish') else 'materials_only','form':'existing '+row[-1]+' anatomy; fin/body materials, true flank markings and mouth details where applicable'}
++    if family=='bug':return {'level':'augmented' if key in ('dragonfly','damselfly','bee','bumblebee','wasp','hoverfly','ladybird','scarab','jewel_beetle','weevil','longhorn_beetle','stag_beetle','rhinoceros_beetle') else 'materials_only','form':'existing '+row[-1]+' anatomy; wing membranes/veins, elytra, legs and body tissues separated'}
++    if family=='fungus':return {'level':'augmented' if key in _GILLED or key in ('morel','black_trumpet','stinkhorn') else 'materials_only','form':'existing '+row[-1]+' fruiting body; cap/stipe material separation and actual gills when present'}
++    if family=='mineral':return {'level':'recomposed' if any(w in MINERAL_LAYOUTS[key] for w in ('single','pair','twins','three','trio','two')) or key in ('tourmaline','malachite','smithsonite','chrysocolla') else 'materials_only','form':MINERAL_LAYOUTS[key]+'; original crystal habit retained'}
++    if family=='marine':return {'level':'augmented' if key in ('orca','dolphin','blue_whale','humpback','sperm_whale','beluga','narwhal','seal','sea_lion','manatee','dugong','walrus','octopus','squid','cuttlefish','jellyfish','comb_jelly','portuguese_manowar','sea_angel','sea_butterfly','blue_dragon','conch','whelk','nautilus','scallop','oyster','clam','mussel','abalone','limpet','razor_clam') else 'materials_only','form':'existing '+row[-1]+' body plan; belly, tentacles/suckers, shell and soft tissues separated'}
++    if family=='paleo':return {'level':'augmented' if key in ('spinosaurus','ouranosaurus','dimetrodon','amargasaurus','stegosaurus','kentrosaurus','velociraptor','deinonychus','microraptor','archaeopteryx','pteranodon','quetzalcoatlus','rhamphorhynchus','dimorphodon','triceratops','styracosaurus','pachyrhinosaurus','protoceratops','tyrannosaurus','allosaurus','carnotaurus','baryonyx') else 'materials_only','form':'existing '+row[-1]+' silhouette; interpretive skin, membrane, plate and horn materials'}
++    return {'level':'materials_only','form':'existing '+row[-1]+' structure; substrate/relief or cytoplasm/capsid/appendage materials separated'}
++
++# GPU review refinement: deliberately deep base pigments and clear secondary
++# tissue colours. RGB hex values are decoded to linear light by _hex_rgb.
++_FISH_ART={
++ 'shark':('#386886','#DCE9DE','#183F5C'),'hammerhead':('#2A8F9A','#CBE4C8','#1B526E'),
++ 'sawfish':('#B9A04E','#E9DB9D','#387A75'),'manta':('#233D72','#D7DDD2','#356DA9'),
++ 'stingray':('#9B7348','#D9BC87','#4C6357'),'swordfish':('#296AA1','#DAE4D5','#14456B'),
++ 'marlin':('#2057A8','#D2DDD2','#6C4EA7'),'tuna':('#245B9E','#CBDDD9','#E0B447'),
++ 'salmon':('#658C5C','#D9CBA0','#D77765'),'trout':('#4D9B8A','#DBCE95','#C95772'),
++ 'pike':('#658841','#DDCE81','#BB923A'),'catfish':('#52658F','#C9CCA4','#9C8AB3'),
++ 'carp':('#C28D32','#E5C66A','#7C5C28'),'goldfish':('#ED8825','#F3CA69','#C95323'),
++ 'angelfish':('#D1D4AF','#F0E5BC','#263E4D'),'discus':('#22A9B0','#DBB75C','#E27634'),
++ 'betta':('#278A9F','#DC5C66','#2F4F92'),'seahorse':('#DBAD36','#F2D073','#8B7132'),
++ 'pipefish':('#5FAD80','#D7D884','#42775C'),'eel':('#566E4E','#C2C284','#303F38'),
++ 'moray':('#8C9F29','#D7CA75','#3B6046'),'pufferfish':('#D8BE39','#EEE0A0','#2B8791'),
++ 'porcupinefish':('#A67B43','#E7CF91','#6E512F'),'sunfish':('#5A8F9C','#C9D9C4','#2D6478'),
++ 'lionfish':('#A54B3D','#EAD5AA','#634B68'),'anglerfish':('#4B6075','#B7BA84','#E6C548'),
++ 'flyingfish':('#369DB6','#D2E5CC','#2D608E'),'flatfish':('#94844F','#D6C28A','#5E663E'),
++ 'triggerfish':('#7DB9A0','#E4BE5E','#2D6684'),'parrotfish':('#249F8D','#D3768D','#315CA4'),
++ 'clownfish':('#E77D28','#F1DFC0','#263D4B'),'sturgeon':('#4D7D8A','#CED0AE','#8A9E87'),
++ 'oarfish':('#A8B8B7','#E5D9AF','#C95E55'),'coelacanth':('#426CA5','#A8C6BB','#233F75'),
++}
++for _k,_p in _FISH_ART.items():COLORS[_k]=_p[0]
++
++def _fan_fin(s,anchor,radius,start,end,tint,stretch=1.,ribs=10):
++    a=np.asarray(anchor,float);outline=[]
++    for t in np.linspace(start,end,28):outline.append(tuple(a+np.array([math.cos(t)*radius,math.sin(t)*radius*stretch,0])))
++    s.fin([anchor,*outline],.75,tint)
++    for i in range(0,len(outline),max(1,len(outline)//ribs)):
++        p=outline[i];s.rod([tuple(a+np.array([0,0,.8])),(p[0],p[1],p[2]+.8)],.28,tuple(min(1,c*1.35+.015) for c in tint))
++
++def _side_fish(s,L,H,depth,body,belly,fin,eye=1.15,tail=12):
++    s.ell((0,0,0),(L,H,depth),body)
++    s.ell((L*.1,-H*.3,depth*.55),(L*.68,H*.47,depth*.48),belly)
++    s.eye_side(L*.67,H*.25,depth*.81,eye)
++    s.fin([(-L*.75,0,0),(-L-tail,H*.8,0),(-L-tail*.72,0,0),(-L-tail,-H*.8,0)],1,fin)
++    s.fin([(-L*.2,H*.7,0),(L*.05,H*1.8,0),(L*.35,H*.6,0)],.7,fin)
++    s.fin([(-L*.15,-H*.7,0),(-L*.4,-H*1.45,0),(L*.3,-H*.6,0)],.7,fin)
++    s.fin([(L*.4,0,depth*.5),(0,-H*.7,depth+5),(-L*.2,0,depth*.5)],.7,fin)
++    s.rod([(L*.5,H*.45,depth*.78),(L*.45,-H*.5,depth*.8)],.45,tuple(c*.65 for c in fin))
++
++FISH_REBUILT=set(_FISH_ART)
++def fish_redesign(spec,color):
++    k=spec.key;s=Sculpture(color);body,belly,fin=map(_hex_rgb,_FISH_ART[k]);ink=_hex_rgb('#263D4B')
++    if k in ('hammerhead','sawfish','manta','stingray'):
++        if k=='hammerhead':
++            s.ell((0,-2,0),(6,21,5),body);s.ell((0,20,1),(20,4,4),body)
++            for sign in (-1,1):s.eye_front(sign*18,21,4,1.4)
++            s.fin([(-4,8,0),(-20,-3,0),(-5,-4,0)],1,fin);s.fin([(4,8,0),(20,-3,0),(5,-4,0)],1,fin)
++            s.fin([(-2,-18,0),(-10,-36,0),(0,-29,0),(6,-37,0),(3,-18,0)],1,fin)
++            s.ell((0,14,4),(5,6,1.5),belly)
++        elif k=='sawfish':
++            s.ell((0,-9,0),(10,17,4),body);s.rod([(0,3,0),(0,35,0)],2,body)
++            for sign in (-1,1):
++                s.fin([(sign*3,-4,0),(sign*22,-14,0),(sign*6,-18,0)],1,fin)
++                for j in range(11):s.rod([(sign*1.8,6+j*2.5,0),(sign*5,6+j*2.5+.5,0)],.6,belly)
++                s.eye_front(sign*4,1,3.4,1)
++            s.fin([(-2,-23,0),(-9,-38,0),(0,-31,0),(5,-38,0),(3,-23,0)],.8,fin)
++        else:
++            if k=='manta':
++                s.fin([(0,14,0),(-31,8,0),(-17,-10,0),(0,-18,0),(17,-10,0),(31,8,0)],2.7,body)
++                s.ell((0,-1,1),(9,17,3),body)
++                for sign in (-1,1):s.rod([(sign*5,12,1),(sign*7,20,0),(sign*12,21,0)],1.5,body);s.eye_front(sign*8,12,2.5,1.1)
++                s.ell((0,-1,3.2),(7,11,.6),belly)
++                s.rod([(0,-16,0),(0,-30,0),(6,-39,0)],.65,fin)
++            else:
++                s.ell((0,3,0),(21,22,3.5),body)
++                s.fin([(-16,17,0),(-27,2,0),(-7,-18,0)],1.3,fin);s.fin([(16,17,0),(27,2,0),(7,-18,0)],1.3,fin)
++                s.rod([(0,-16,0),(-5,-30,0),(6,-38,0),(18,-30,0)],.65,fin)
++                for sign in (-1,1):s.eye_front(sign*5,13,3.5,1.2)
++                for j in range(32):
++                    a=j*2.399;rr=17*math.sqrt((j+.5)/32);s.ell((rr*math.cos(a),3+rr*math.sin(a),3.4),(.65,.65,.35),belly)
++        return s
++    if k in ('goldfish','betta'):
++        if k=='goldfish':
++            _side_fish(s,12,10,6,body,belly,fin,1.3,tail=3)
++            for z in (-2,2):
++                _fan_fin(s,(-10,0,z),24,math.pi*.55,math.pi*1.45,body,stretch=.85)
++                _fan_fin(s,(-9,-2,z),18,math.pi*.9,math.pi*1.7,belly,stretch=.8)
++            _fan_fin(s,(0,5,0),14,.6,2.5,fin,.7)
++        else:
++            _side_fish(s,12,5,4,body,_hex_rgb('#76C7B2'),fin,1.2,tail=2)
++            _fan_fin(s,(-8,0,0),27,math.pi*.45,math.pi*1.55,belly,.92,14)
++            _fan_fin(s,(0,2,0),18,.2,2.7,_hex_rgb('#2F8FAF'),.85)
++            _fan_fin(s,(0,-2,0),18,3.4,6.1,_hex_rgb('#A73F61'),.85)
++        return s
++    if k in ('angelfish','discus','sunfish','flatfish','triggerfish'):
++        if k=='angelfish':
++            s.ell((0,0,0),(12,17,3.3),body)
++            s.fin([(-5,-10,0),(-9,-32,0),(10,-7,0)],.7,body);s.fin([(-6,9,0),(-7,32,0),(10,8,0)],.7,body)
++            s.fin([(-10,0,0),(-25,10,0),(-25,-10,0)],1,fin)
++            for x in (-8,0,8):s.rod([(x,-13,2.9),(x,13,2.9)],1.3,fin)
++            for x in (5,9):s.rod([(x,-11,0),(x+3,-34,0)],.4,fin)
++            s.eye_side(8,4,3,1.35)
++        elif k=='discus':
++            s.ell((0,0,0),(23,24,4),body);s.fin([(-20,0,0),(-32,9,0),(-32,-9,0)],.8,fin)
++            for j in range(9):
++                x=-18+j*4.2;limit=21*math.sqrt(max(.03,1-(x/23)**2))
++                s.rod([(x+math.sin(y*.3)*1.2,y,3.6) for y in np.linspace(-limit,limit,23)],.65,fin)
++            s.eye_side(15,4,3.8,1.5);s.ell((22,0,0),(3,2,2),belly)
++        elif k=='sunfish':
++            s.ell((0,0,0),(16,24,7),body);s.ell((1,-2,5),(12,18,3),belly)
++            s.fin([(-5,17,0),(-13,41,0),(5,20,0)],1.6,fin);s.fin([(-5,-17,0),(-13,-38,0),(5,-20,0)],1.6,fin)
++            s.ell((-16,-1,0),(3,17,4),fin);s.eye_side(10,7,6.4,1.7);s.ell((16,1,0),(2.5,2.5,3),belly)
++        elif k=='flatfish':
++            s.ell((0,0,0),(28,15,2.8),body)
++            for j in range(42):
++                a=j*math.tau/42;s.rod([(26*math.cos(a),14*math.sin(a),0),(30*math.cos(a),18*math.sin(a),0)],.6,fin)
++            for p in ((16,5,2.8),(19,-1,2.8)):s.eye_front(*p,1.3)
++            for j in range(40):
++                a=j*2.399;rr=math.sqrt((j+.5)/40);s.ell((rr*24*math.cos(a),rr*11*math.sin(a),2.8),(1.3,.7,.4),belly if j%2 else fin)
++        else:
++            s.fin([(-16,0,0),(0,24,0),(20,4,0),(12,-15,0),(-6,-19,0)],3.5,body)
++            s.fin([(-14,0,0),(-31,11,0),(-29,-10,0)],1,fin)
++            s.rod([(3,18,0),(3,33,0)],1,fin);s.ell((21,4,0),(4,2,2),belly);s.eye_side(12,9,3.2,1.3)
++            s.rod([(-9,-8,3.7),(7,4,3.7),(12,12,3.7)],2,fin)
++            s.rod([(-4,-15,3.7),(11,-1,3.7)],1.2,belly)
++        return s
++    if k in ('catfish','moray','pufferfish','porcupinefish','anglerfish','trout'):
++        if k=='moray':
++            s.rod([(-12,-27,0),(-13,-7,0),(-3,12,0),(7,23,0)],7,body)
++            s.ell((9,24,0),(12,10,8),body);s.ell((10,17,7),(9,7,1.5),ink)
++            for j in range(7):s.cone((4+j*2,23,8),.7,4,belly,angle=math.pi)
++            s.eye_front(5,28,7,1.3);s.eye_front(15,28,6,1.3)
++            for j in range(24):
++                a=j*2.4;s.ell((math.cos(a)*9,math.sin(a)*19+2,6),(.9,.9,.5),fin)
++        elif k=='catfish':
++            s.ell((0,-14,0),(9,17,6),body);s.ell((0,13,0),(20,12,8),body);s.ell((0,6,7),(13,4,3),belly)
++            for sign in (-1,1):
++                s.eye_front(sign*11,19,6,1.5)
++                for j in range(3):s.rod([(sign*8,8+j,8),(sign*(20+j*3),8-j*5,7),(sign*(28+j*2),-2-j*6,6)],.45,belly)
++            s.fin([(-6,-24,0),(-12,-39,0),(0,-34,0),(12,-39,0),(6,-24,0)],1,fin)
++        elif k in ('pufferfish','porcupinefish'):
++            s.ell((0,0,0),(21,21,16),body);s.ell((0,-7,11),(15,12,7),belly)
++            for sign in (-1,1):s.eye_front(sign*9,8,13,2);s.ell((sign*23,-1,0),(7,3,2),fin,angle=sign*.3)
++            s.ell((0,0,17),(3.5,2,1),fin)
++            if k=='porcupinefish':
++                for j in range(62):
++                    a=j*2.399;phi=math.acos(1-2*(j+.5)/62);p=np.array([math.sin(phi)*math.cos(a),math.cos(phi),math.sin(phi)*math.sin(a)])
++                    s.rod([p*np.array([20,20,15]),p*np.array([28,28,23])],.65,fin)
++            else:
++                for j in range(25):
++                    a=j*2.399;rr=17*math.sqrt((j+.5)/25);s.ell((rr*math.cos(a),rr*math.sin(a),14),(.9,.9,.6),fin)
++        elif k=='anglerfish':
++            s.ell((0,0,0),(24,22,15),body);s.ell((0,-3,13),(18,16,3),ink);s.ell((0,-9,16),(12,5,1),_hex_rgb('#A96B71'))
++            for j in range(18):
++                a=j*math.tau/18;p=(17*math.cos(a),-3+15*math.sin(a),16)
++                s.rod([p,(p[0]*.65,-3+(p[1]+3)*.65,18)],.7,belly)
++            for sign in (-1,1):s.eye_front(sign*15,15,11,1.6)
++            s.rod([(0,19,0),(-3,35,0),(12,40,0),(19,31,2)],.7,fin);s.ell((19,30,2),(3,4,3),_hex_rgb('#E7CF47'))
++        else:
++            s.ell((0,1,0),(19,22,12),body);s.ell((0,-8,9),(16,9,5),belly)
++            for sign in (-1,1):s.eye_front(sign*9,11,10,1.6);s.rod([(sign*17,0,0),(sign*28,-9,0)],1.3,fin)
++            for j in range(24):
++                a=j*2.399;rr=15*math.sqrt((j+.5)/24);s.ell((rr*math.cos(a),3+rr*math.sin(a),11),(.65,.65,.4),ink)
++            s.rod([(-16,-1,7),(0,-4,13),(16,-1,7)],1.5,fin)
++        return s
++    if k in ('seahorse','pipefish','eel','oarfish'):
++        if k=='seahorse':
++            pts=[(-10,-18,0),(-17,-20,0),(-20,-14,0),(-14,-9,0),(-4,-13,0),(1,-5,0),(-2,9,0),(5,23,0)]
++            for j in range(len(pts)-1):s.rod([pts[j],pts[j+1]],1+j*.45,body)
++            s.ell((8,24,0),(7,5,4),body);s.ell((17,21,0),(9,2,2),belly);s.eye_side(10,26,3.6,1.4)
++            for j in range(13):s.rod([(-3+math.sin(j*.5)*2,-9+j*2.5,3),(3+math.sin(j*.5)*2,-9+j*2.5,3)],.45,fin)
++            s.fin([(-3,4,0),(-14,13,0),(-8,-4,0)],.8,fin)
++            for j in range(4):s.cone((4+j*2,27,0),.8,4,fin)
++        elif k=='pipefish':
++            s.rod([(-7,-34,0),(-2,-4,0),(0,24,0)],1.8,body);s.ell((1,25,0),(4,3,3));s.rod([(3,25,0),(19,25,0)],1,belly);s.eye_side(1,26,2.7,1)
++            s.fin([(-1,4,0),(-8,8,0),(-6,-3,0)],.4,fin)
++        else:
++            pts=[(math.sin(j*.25)*17,j*1.6-32,math.sin(j*.13)*2) for j in range(41)]
++            for j in range(40):s.rod([pts[j],pts[j+1]],(2.5 if k=='eel' else 1.7)*(.35+.65*min(1,j/8)),body)
++            s.ell(pts[-1],(4,3,3),body);s.eye_front(pts[-1][0]+1,pts[-1][1]+1,3,1)
++            for j in range(0,40,2):
++                p=pts[j];s.fin([p,pts[min(j+2,40)],(p[0]-5,p[1]+2,p[2])],.5,fin)
++        return s
++    if k in ('lionfish','flyingfish'):
++        if k=='lionfish':
++            _side_fish(s,15,9,5,body,belly,fin,1.3,8)
++            for j in range(13):
++                a=.2+j*math.pi*.85/12;p=(-5+math.cos(a)*30,math.sin(a)*30,0)
++                s.rod([(-2,0,0),p],.8,body);s.rod([(-2,0,1),(p[0]*.7,p[1]*.7,1)],.3,belly)
++            _fan_fin(s,(3,-2,5),23,3.5,6.4,fin,.65)
++            for x in (-9,-3,3,9):s.rod([(x,-6,4),(x,7,4)],1,belly)
++        else:
++            s.ell((0,0,0),(5,25,4),body);s.eye_front(-2,18,3.3,1.1);s.eye_front(2,18,3.3,1.1)
++            for sign in (-1,1):
++                s.fin([(sign*3,12,0),(sign*32,8,0),(sign*29,-10,0),(sign*3,-5,0)],1,fin)
++                for j in range(7):s.rod([(sign*3,10-j*2,1),(sign*30,7-j*2.5,1)],.3,belly)
++            s.fin([(-3,-21,0),(-10,-39,0),(0,-29,0),(6,-36,0),(3,-21,0)],.8,fin)
++        return s
++    # The remaining named fish retain side profiles, but each has a different
++    # body proportion, anatomical fin plan and strongly separated tissue colours.
++    shapes={'shark':(28,9,6),'swordfish':(24,7,5),'marlin':(22,8,5),'tuna':(27,11,7),
++      'salmon':(24,9,6),'pike':(32,5,4),'carp':(19,14,7),'parrotfish':(22,13,7),
++      'clownfish':(19,11,6),'sturgeon':(30,6,5),'coelacanth':(23,13,8)}
++    L,H,D=shapes[k];_side_fish(s,L,H,D,body,belly,fin,1.3,12 if k not in ('carp','clownfish') else 7)
++    if k=='shark':
++        s.ell((L*.8,-H*.23,D*.55),(7,2,1),ink)
++        for j in range(7):s.cone((L*.55+j*1.2,-1,D*.8),.5,2.4,belly,angle=math.pi)
++        s.parts=_transform(s.parts,angle=.26)
++    if k in ('swordfish','marlin'):
++        s.rod([(L*.8,1,0),(L+25,4,0)],1 if k=='swordfish' else 1.5,body)
++        if k=='marlin':
++            s.fin([(-L*.5,H*.7,0),(-L*.3,26,0),(8,28,0),(L*.6,H*.4,0)],1,fin)
++            s.parts=_transform(s.parts,angle=.57)
++        else:s.parts=_transform(s.parts,angle=-.18)
++    if k=='tuna':
++        for j in range(6):
++            x=-L*.7+j*3
++            for sign in (-1,1):s.fin([(x,sign*H*.45,0),(x-2,sign*(H*.45+3),0),(x+2,sign*H*.45,0)],.5,fin)
++    if k in ('carp','parrotfish','coelacanth'):
++        for j in range(42):
++            x=-L*.65+(j%7)*L*.2;y=(j//7-2.5)*H*.25;z=D*math.sqrt(max(.1,1-(x/L)**2-(y/H)**2))
++            s.ell((x,y,z),(1.7,1.3,.35),belly if k=='carp' else fin)
++        if k=='parrotfish':s.ell((L,0,0),(4,4,4),_hex_rgb('#D0D3AF'))
++        if k=='carp':s.parts=_transform(s.parts,angle=.32)
++    if k=='salmon':s.rod([(-L*.6,0,D*.85),(L*.7,0,D*.85)],1.2,fin);s.ell((L*.95,-H*.2,0),(6,1.5,2),body)
++    if k=='pike':
++        s.ell((L*.9,0,0),(12,2,3),body)
++        for j in range(18):s.ell((-22+(j%9)*5,(j//9-.5)*3,3.7),(.7,1.4,.4),belly)
++    if k=='clownfish':
++        for x in (-12,0,12):
++            z=D*math.sqrt(max(.1,1-(x/L)**2));pts=[(x,-H*.76,z*.7),(x,0,z),(x,H*.77,z*.7)]
++            s.rod(pts,2.1,fin);s.rod([(a,b,c+.5) for a,b,c in pts],1.4,belly)
++    if k=='sturgeon':
++        for j in range(13):s.cone((-L*.7+j*3,H*.8,0),1,3,belly)
++    return s
++
++_MARINE_ART={
++ 'blue_whale':('#285E97','#9EC9CD','#173A68'),'humpback':('#354D68','#D3DED3','#6A9BA6'),
++ 'sperm_whale':('#586074','#B5C5B6','#334251'),'orca':('#172B3A','#EEE5CE','#214E72'),
++ 'dolphin':('#25949B','#B4D9C5','#1D5A7D'),'narwhal':('#718BA0','#CCD8C5','#3D566D'),
++ 'beluga':('#B7DCD6','#E4E7CE','#729FA8'),'walrus':('#986547','#E2C893','#604435'),
++ 'seal':('#638794','#C0D1B7','#385D70'),'sea_lion':('#956839','#D1AE75','#58482E'),
++ 'manatee':('#6C947E','#C8D2AA','#417064'),'dugong':('#589C8B','#B8D4AF','#366F6C'),
++ 'octopus':('#93529D','#DC8F95','#5D3B87'),'squid':('#CC674A','#E7BC86','#833A48'),
++ 'cuttlefish':('#408F84','#DDCD91','#254F66'),'nautilus':('#C68E49','#E8D3A1','#85543B'),
++ 'jellyfish':('#627CC1','#B7CADD','#9D71BB'),'starfish':('#D66E53','#E7AB77','#99484E'),
++ 'brittle_star':('#755796','#BB96B6','#433A6F'),'sea_urchin':('#485D9C','#78ABB4','#292F65'),
++ 'sand_dollar':('#C7B67A','#E2D5A3','#8F8151'),'sea_cucumber':('#648A4C','#BFC486','#3D633E'),
++ 'crab':('#D2633F','#EBC28A','#9F3E34'),'lobster':('#346F98','#C7B783','#183F69'),
++ 'shrimp':('#D48A7D','#E8CBA9','#8F5C69'),'hermit_crab':('#C16A42','#DCB578','#445F91'),
++ 'horseshoe_crab':('#80714B','#B7B383','#4A5E59'),'scallop':('#CB7B8C','#E4B39E','#934E72'),
++ 'clam':('#AFAE8B','#DDCCA7','#6E8178'),'mussel':('#2E5088','#92B9BA','#503D75'),
++}
++for _k,_p in _MARINE_ART.items():COLORS[_k]=_p[0];MARINE_PALETTES[_k]=_p
++MARINE_REDESIGNED=set(_MARINE_ART)
++
++def marine_redesign(spec,color,base_parts):
++    k=spec.key;s=Sculpture(color);body,light,accent=map(_hex_rgb,_MARINE_ART[k])
++    if k in ('orca','dolphin','beluga','walrus','seal','sea_lion','manatee'):
++        s=marine_portrait(spec,color)
++        # Source reconstruction already has a unique composition; strengthen its
++        # small secondary tissues without flooding the entire animal in white.
++        converted=[]
++        for (v,ix),t,m,r in s.parts:
++            t=np.array(t,float)
++            if np.allclose(t,color,atol=.01):t=body
++            elif t.mean()>.55 and not(k in ('orca','beluga') and t.min()>.65):t=light
++            converted.append(((v,ix),tuple(t),m,.40))
++        s.parts=converted;return s
++    if k=='blue_whale':
++        s.rod([(-26,-3,0),(-11,7,0),(9,9,0),(26,3,0)],8,body)
++        s.ell((26,2,0),(12,9,8),body);s.eye_side(29,5,7.3,1.3)
++        s.ell((17,-2,5),(18,4,4),light)
++        for j in range(7):s.rod([(7+j*3,-3,7),(8+j*3,2,7.4)],.45,accent)
++        for sign in (-1,1):s.fin([(-2,2,sign*4),(7,-12,sign*12),(10,0,sign*4)],1,accent)
++        s.fin([(-24,-2,0),(-38,9,0),(-31,-3,0),(-38,-12,0)],1.6,body)
++        return s
++    if k=='humpback':
++        s.ell((0,0,0),(11,27,9),body);s.ell((0,5,7),(8,23,3),light);s.ell((0,24,0),(10,9,9),body)
++        for sign in (-1,1):
++            s.rod([(sign*7,8,0),(sign*19,2,0),(sign*32,-13,0)],3,light)
++            s.eye_front(sign*6,26,7.4,1.3)
++            for j in range(7):s.ell((sign*(j%3*2+2),21+j*1.5,8),(.7,.7,.5),accent)
++        s.fin([(-2,-22,0),(-17,-34,0),(0,-29,0),(17,-34,0),(2,-22,0)],1.4,body)
++        return s
++    if k=='sperm_whale':
++        s.add(_transformed(box((29,23,20),5,5),(12,4,0)),body)
++        s.rod([(5,1,0),(-15,-3,0),(-27,-15,0)],7,body)
++        s.rod([(25,-7,7),(1,-8,7),(-7,-6,6)],1,light);s.eye_side(4,3,9,1.2)
++        s.fin([(-24,-12,0),(-39,-10,0),(-29,-20,0),(-20,-29,0)],1.5,accent)
++        s.fin([(-2,-2,6),(-8,-14,15),(3,-7,7)],1.2,light)
++        return s
++    if k in ('narwhal','dugong'):
++        s.ell((0,-6,0),(12,24,9),body);s.ell((0,15,0),(11,10,9),body)
++        for sign in (-1,1):
++            s.eye_front(sign*5,17,7.7,1.3);s.ell((sign*17,0,0),(10,3,2),accent,angle=sign*.5)
++        s.ell((0,4,7),(8,16,2),light)
++        s.fin([(-2,-25,0),(-17,-35,0),(0,-30,0),(17,-35,0),(2,-25,0)],1.7,accent)
++        if k=='narwhal':
++            s.rod([(1,18,8),(23,42,8)],1.3,light)
++            for j in range(12):s.ell((2+j*1.7,19+j*1.8,8),(1.3,.5,1.3),accent)
++            for j in range(30):
++                a=j*2.399;s.ell((math.cos(a)*9,math.sin(a)*20,7),(.7,.7,.4),accent)
++        else:
++            s.ell((0,10,8),(9,5,5),light)
++            for sign in (-1,1):s.rod([(sign*5,10,12),(sign*10,8,15)],.3,accent)
++        return s
++    i
