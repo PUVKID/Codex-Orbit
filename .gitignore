@@ -1,8 +1,0 @@
-__pycache__/
-*.pyc
-.venv/
-venv/
-work/
-evidence/
-배포/
-.codex/
