@@ -1,0 +1,3445 @@
+    {
++      "name": "set_calendar_country",
++      "line": 409,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "set_calendar_city_ref",
++      "line": 416,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "refresh_calendar_city_catalog",
++      "line": 422,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "get_calendar_city_ref",
++      "line": 427,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "set_calendar_utc_offset",
++      "line": 434,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "get_calendar_utc_offset",
++      "line": 440,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "get_calendar_date",
++      "line": 445,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "set_calendar_observatory_scene",
++      "line": 450,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "set_calendar_motion_options",
++      "line": 458,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "set_calendar_motion_size",
++      "line": 470,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "record_calendar_presentation",
++      "line": 478,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "get_calendar_error",
++      "line": 487,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "calendar_motion_status",
++      "line": 494,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "close_calendar_motion",
++      "line": 527,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "__init__",
++      "line": 70,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_render_options",
++      "line": 86,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "configure",
++      "line": 94,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "stop",
++      "line": 134,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "reap",
++      "line": 143,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_check_initialization_cancelled",
++      "line": 151,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "run",
++      "line": 155,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "__init__",
++      "line": 257,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_dispatch_frame",
++      "line": 266,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_configure_size",
++      "line": 276,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "visible",
++      "line": 279,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "frame",
++      "line": 292,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "close",
++      "line": 331,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "gone",
++      "line": 283,
++      "kind": "FunctionDef"
++    }
++  ],
++  "calendar_renderer.py": [
++    {
++      "name": "rotation",
++      "line": 26,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "sphere_mesh",
++      "line": 34,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "finish",
++      "line": 50,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "box",
++      "line": 60,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "lathe",
++      "line": 86,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "tube",
++      "line": 106,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_transformed",
++      "line": 138,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_object_geometry",
++      "line": 147,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_ring_geometry",
++      "line": 457,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "build_geometry",
++      "line": 468,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "matrices",
++      "line": 500,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_crescent_geometry",
++      "line": 515,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "build_observatory_geometry",
++      "line": 542,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "CalendarRenderer",
++      "line": 605,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "render_date",
++      "line": 875,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "add",
++      "line": 162,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "orb",
++      "line": 182,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "rod",
++      "line": 183,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "petal",
++      "line": 184,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "stem",
++      "line": 189,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "radial",
++      "line": 192,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "add",
++      "line": 549,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "__init__",
++      "line": 607,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_assert_thread",
++      "line": 712,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "set_output_size",
++      "line": 715,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_set_species_texture",
++      "line": 726,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "set_date",
++      "line": 743,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_draw_observatory",
++      "line": 754,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "render_observatory",
++      "line": 796,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_draw",
++      "line": 806,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_image",
++      "line": 833,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "render",
++      "line": 839,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "render_original",
++      "line": 847,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_clear_meshes",
++      "line": 860,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "close",
++      "line": 865,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "leaf_front",
++      "line": 387,
++      "kind": "FunctionDef"
++    }
++  ],
++  "calendar_special_geometry.py": [
++    {
++      "name": "special_geometry",
++      "line": 6,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "add",
++      "line": 16,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "block",
++      "line": 19,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "ball",
++      "line": 22,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "stroke",
++      "line": 25,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "face",
++      "line": 28,
++      "kind": "FunctionDef"
++    }
++  ],
++  "calendar_specials.py": [
++    {
++      "name": "special_for_date",
++      "line": 43,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "subject_for_id",
++      "line": 68,
++      "kind": "FunctionDef"
++    }
++  ],
++  "city_festival_geometry.py": [
++    {
++      "name": "city_festival_geometry",
++      "line": 6,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "add",
++      "line": 11,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "block",
++      "line": 13,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "ball",
++      "line": 15,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "stroke",
++      "line": 17,
++      "kind": "FunctionDef"
++    }
++  ],
++  "city_festival_updates.py": [
++    {
++      "name": "allowed_url",
++      "line": 16,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "validate_download",
++      "line": 22,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "CityFestivalUpdater",
++      "line": 40,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "__init__",
++      "line": 45,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "refresh",
++      "line": 55,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_request",
++      "line": 74,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_read",
++      "line": 87,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_finished",
++      "line": 92,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_commit",
++      "line": 117,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_timeout",
++      "line": 129,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_fail",
++      "line": 132,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "close",
++      "line": 138,
++      "kind": "FunctionDef"
++    }
++  ],
++  "city_festivals.py": [
++    {
++      "name": "_root",
++      "line": 22,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "normalize_country",
++      "line": 26,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_text",
++      "line": 34,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_qid",
++      "line": 40,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_read",
++      "line": 44,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "validate_index",
++      "line": 61,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "validate_country_file",
++      "line": 92,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_index",
++      "line": 136,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_country",
++      "line": 141,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_load_country",
++      "line": 147,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "clear_cache",
++      "line": 163,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "configure_city_cache",
++      "line": 169,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_cached_country",
++      "line": 176,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "activate_country_cache",
++      "line": 198,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "get_city_catalog_revision",
++      "line": 214,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_city_context",
++      "line": 229,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_matches",
++      "line": 245,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "series_for_city",
++      "line": 254,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "city_events_for_date",
++      "line": 264,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "city_coverage",
++      "line": 281,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "announced_events_for_year",
++      "line": 303,
++      "kind": "FunctionDef"
++    }
++  ],
++  "city_ui33.py": [
++    {
++      "name": "city_summary",
++      "line": 11,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "CityEventsDialog",
++      "line": 20,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "__init__",
++      "line": 21,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "retranslate",
++      "line": 48,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "request_update",
++      "line": 53,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "catalog_changed",
++      "line": 57,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "update_failed",
++      "line": 61,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "refresh",
++      "line": 65,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "show_details",
++      "line": 93,
++      "kind": "FunctionDef"
++    }
++  ],
++  "core.py": [
++    {
++      "name": "digest",
++      "line": 15,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "read_jsonl_tail",
++      "line": 19,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "session_titles",
++      "line": 49,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "title_catalog",
++      "line": 56,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "resolve_title",
++      "line": 86,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "clamp_position",
++      "line": 100,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "safe_path",
++      "line": 110,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "read_text_strict",
++      "line": 123,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "InstructionStore",
++      "line": 130,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "__init__",
++      "line": 131,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_target",
++      "line": 134,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "preview",
++      "line": 144,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_unchanged",
++      "line": 168,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_replace",
++      "line": 174,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "apply",
++      "line": 188,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "restore",
++      "line": 207,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "receipts",
++      "line": 221,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "confirmed_time",
++      "line": 71,
++      "kind": "FunctionDef"
++    }
++  ],
++  "element_frames.py": [
++    {
++      "name": "ElementAssetError",
++      "line": 24,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "asset_directory",
++      "line": 28,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_number",
++      "line": 32,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_identity",
++      "line": 39,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_object",
++      "line": 44,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "ElementFrames",
++      "line": 52,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "close_element_frames",
++      "line": 126,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "preflight_element_frames",
++      "line": 132,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "get_element_frame",
++      "line": 142,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "__init__",
++      "line": 53,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_prepare",
++      "line": 63,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_check_unchanged",
++      "line": 88,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_decode",
++      "line": 93,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "frame",
++      "line": 105,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "cache_bytes",
++      "line": 115,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "close",
++      "line": 117,
++      "kind": "FunctionDef"
++    }
++  ],
++  "element_visuals.py": [
++    {
++      "name": "colorize_atom",
++      "line": 5,
++      "kind": "FunctionDef"
++    }
++  ],
++  "elements.py": [
++    {
++      "name": "Element",
++      "line": 12,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "daily_element",
++      "line": 43,
++      "kind": "FunctionDef"
++    }
++  ],
++  "frame_pacing.py": [
++    {
++      "name": "validate_motion_speed",
++      "line": 7,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "MotionClock",
++      "line": 20,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "FrameWaiter",
++      "line": 38,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "__init__",
++      "line": 22,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "sample",
++      "line": 27,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "set_speed",
++      "line": 32,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "__init__",
++      "line": 39,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "wait",
++      "line": 65,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "close",
++      "line": 81,
++      "kind": "FunctionDef"
++    }
++  ],
++  "fruit_surface.py": [
++    {
++      "name": "surface_tube",
++      "line": 6,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "instrument_body",
++      "line": 37,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "petal_mesh",
++      "line": 58,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "fruit_mesh",
++      "line": 81,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "organic_shaders",
++      "line": 136,
++      "kind": "FunctionDef"
++    }
++  ],
++  "holiday_calendar.py": [
++    {
++      "name": "_root",
++      "line": 10,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_read",
++      "line": 13,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_index",
++      "line": 18,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "normalize_country",
++      "line": 32,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "available_countries",
++      "line": 38,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "find_countries",
++      "line": 43,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_country",
++      "line": 52,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "country_status",
++      "line": 61,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_kind",
++      "line": 69,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "event_for_date",
++      "line": 80,
++      "kind": "FunctionDef"
++    }
++  ],
++  "i18n.py": [
++    {
++      "name": "get_language",
++      "line": 101,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "set_language",
++      "line": 105,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "translate",
++      "line": 111,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "remember_translations",
++      "line": 123,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "retranslate_widgets",
++      "line": 138,
++      "kind": "FunctionDef"
++    }
++  ],
++  "material_catalog32.py": [
++    {
++      "name": "tile_rectangle",
++      "line": 11,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "load_catalog",
++      "line": 24,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "extract_tile",
++      "line": 54,
++      "kind": "FunctionDef"
++    }
++  ],
++  "motion_label.py": [
++    {
++      "name": "MotionImageLabel",
++      "line": 6,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "__init__",
++      "line": 8,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "setPixmap",
++      "line": 14,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "pixmap",
++      "line": 25,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "setText",
++      "line": 31,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "clear",
++      "line": 39,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "paintEvent",
++      "line": 45,
++      "kind": "FunctionDef"
++    }
++  ],
++  "notice_format.py": [
++    {
++      "name": "notice_model_label",
++      "line": 6,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "notice_previous_model",
++      "line": 14,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "notice_reason",
++      "line": 21,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "notice_reason_original",
++      "line": 66,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "friendly_effort",
++      "line": 75,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "previous_field",
++      "line": 85,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "short_reason",
++      "line": 95,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "public_text",
++      "line": 120,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "public_reason_original",
++      "line": 132,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "notice_reason_caption",
++      "line": 137,
++      "kind": "FunctionDef"
++    }
++  ],
++  "notifier.py": [
++    {
++      "name": "stamp",
++      "line": 29,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "atomic_json",
++      "line": 33,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "source_datetime",
++      "line": 63,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "append_log",
++      "line": 74,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "Watcher",
++      "line": 82,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "powershell",
++      "line": 666,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "NativeToast",
++      "line": 693,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "InstanceLock",
++      "line": 740,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "main",
++      "line": 764,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "__init__",
++      "line": 83,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "drain_lifecycle",
++      "line": 150,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "diagnostic",
++      "line": 155,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "event",
++      "line": 166,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "duplicate_record",
++      "line": 223,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "settings_record",
++      "line": 234,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "record",
++      "line": 269,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "public_reason",
++      "line": 355,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "lookup_parent_reason",
++      "line": 397,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_lookup_parent_reason",
++      "line": 404,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "enrich_event",
++      "line": 444,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "replay_activity_prefix",
++      "line": 466,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "read_file",
++      "line": 506,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "poll",
++      "line": 566,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "__init__",
++      "line": 694,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "__call__",
++      "line": 697,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "__init__",
++      "line": 741,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "__enter__",
++      "line": 745,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "__exit__",
++      "line": 760,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "units",
++      "line": 699,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "limited",
++      "line": 702,
++      "kind": "FunctionDef"
++    }
++  ],
++  "observatory_panel.py": [
++    {
++      "name": "tr",
++      "line": 15,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "present_event",
++      "line": 19,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "pause_notice",
++      "line": 33,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "resume_notice",
++      "line": 38,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "mask_details",
++      "line": 43,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "style_notice",
++      "line": 58,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "SceneCanvas",
++      "line": 68,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "WrappedAgents",
++      "line": 106,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "ObservatoryPanel",
++      "line": 118,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "OrbitExperience",
++      "line": 208,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "__init__",
++      "line": 70,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "showEvent",
++      "line": 73,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "hideEvent",
++      "line": 77,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "resizeEvent",
++      "line": 80,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "calendar_frame_ready",
++      "line": 85,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "paintEvent",
++      "line": 87,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "mouseMoveEvent",
++      "line": 97,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "mouseReleaseEvent",
++      "line": 100,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "resizeEvent",
++      "line": 108,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "fit_rows",
++      "line": 110,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "__init__",
++      "line": 119,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "refresh",
++      "line": 145,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "select_agent",
++      "line": 185,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "pin_agent",
++      "line": 187,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "bookmark_event",
++      "line": 191,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "copy_id",
++      "line": 196,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "seek",
++      "line": 200,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "__init__",
++      "line": 209,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "install_navigation",
++      "line": 217,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "update_navigation",
++      "line": 239,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "open_page",
++      "line": 243,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "install_controls",
++      "line": 246,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "update_labels",
++      "line": 303,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "retranslate",
++      "line": 308,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "show_appearance",
++      "line": 334,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "apply_appearance",
++      "line": 342,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "option",
++      "line": 365,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "apply_text_size",
++      "line": 393,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "ingest",
++      "line": 409,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "animate",
++      "line": 418,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "feed_scene",
++      "line": 421,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "open_target",
++      "line": 433,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "hit",
++      "line": 437,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "show_bookmarks",
++      "line": 444,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "show_all",
++      "line": 449,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "diagnostics",
++      "line": 452,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "check_update",
++      "line": 458,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "health",
++      "line": 461,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "dock",
++      "line": 471,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "expand",
++      "line": 481,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "setting",
++      "line": 168,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "group",
++      "line": 252,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "menu_heading",
++      "line": 274,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "menu_row",
++      "line": 278,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "menu_labels",
++      "line": 314,
++      "kind": "FunctionDef"
++    }
++  ],
++  "observatory_scene.py": [
++    {
++      "name": "_number",
++      "line": 10,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "normalize_scene",
++      "line": 22,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "model_family",
++      "line": 69,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "particle_count",
++      "line": 74,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "scene_fps",
++      "line": 79,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "scene_time",
++      "line": 83,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "world_matrix",
++      "line": 88,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "transform_point",
++      "line": 100,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "project_point",
++      "line": 105,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "agent_world_positions",
++      "line": 112,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "observatory_positions",
++      "line": 136,
++      "kind": "FunctionDef"
++    }
++  ],
++  "operations37.py": [
++    {
++      "name": "tr",
++      "line": 9,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "NotificationPolicy",
++      "line": 13,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "health_snapshot",
++      "line": 97,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "freshness",
++      "line": 126,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "install_workspace",
++      "line": 134,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "refresh_workspace",
++      "line": 163,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "__init__",
++      "line": 15,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_validated",
++      "line": 32,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "set_options",
++      "line": 45,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "focus",
++      "line": 59,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "resume",
++      "line": 64,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "mute_target",
++      "line": 67,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "clear_mutes",
++      "line": 75,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "allows",
++      "line": 78,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "summary",
++      "line": 87,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "open_workspace",
++      "line": 152,
++      "kind": "FunctionDef"
++    }
++  ],
++  "orbit_entry.py": [
++    {
++      "name": "main",
++      "line": 5,
++      "kind": "FunctionDef"
++    }
++  ],
++  "orbit_features.py": [
++    {
++      "name": "clean_chat_title",
++      "line": 29,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "changed_fields",
++      "line": 41,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "task_hint",
++      "line": 47,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_instant",
++      "line": 53,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_atomic",
++      "line": 67,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_lifecycle_row",
++      "line": 78,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "FeatureStore",
++      "line": 105,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "__init__",
++      "line": 107,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "pins",
++      "line": 139,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "bookmarks",
++      "line": 143,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_preference",
++      "line": 146,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "set_pin",
++      "line": 161,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "set_bookmark",
++      "line": 164,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "ingest",
++      "line": 167,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "load_history",
++      "line": 200,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_time",
++      "line": 206,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "snapshot",
++      "line": 214,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "mark_seen",
++      "line": 254,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "away_summary",
++      "line": 260,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "write_diagnostics",
++      "line": 272,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "metrics",
++      "line": 277,
++      "kind": "FunctionDef"
++    }
++  ],
++  "percentage_display.py": [
++    {
++      "name": "percentage_text",
++      "line": 7,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "percentage_tooltip",
++      "line": 16,
++      "kind": "FunctionDef"
++    }
++  ],
++  "safe_update.py": [
++    {
++      "name": "UpdateError",
++      "line": 27,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "_version",
++      "line": 31,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_newer",
++      "line": 40,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_secure_url",
++      "line": 59,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "validate_download_redirect",
++      "line": 67,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_asset_url",
++      "line": 74,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_OfficialRedirect",
++      "line": 82,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "fetch_bytes",
++      "line": 91,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_local_root",
++      "line": 114,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_stage_root",
++      "line": 121,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_digest",
++      "line": 129,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_description",
++      "line": 137,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_stage_path",
++      "line": 149,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_installed",
++      "line": 160,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_write_json",
++      "line": 169,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_result_path",
++      "line": 185,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_validated_result",
++      "line": 198,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "read_update_result",
++      "line": 217,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_record_update_result",
++      "line": 234,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_replace_file",
++      "line": 246,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "SafeUpdater",
++      "line": 259,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "_wait_for_parent",
++      "line": 346,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_smoke",
++      "line": 367,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_restart",
++      "line": 388,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "apply_update_plan",
++      "line": 398,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "handle_update_cli",
++      "line": 460,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "redirect_request",
++      "line": 83,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "__init__",
++      "line": 260,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "check",
++      "line": 264,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "stage",
++      "line": 291,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "apply",
++      "line": 319,
++      "kind": "FunctionDef"
++    }
++  ],
++  "theme.py": [
++    {
++      "name": "MonochromeStyle",
++      "line": 57,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "KoreanDialogs",
++      "line": 83,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "DialogLayout",
++      "line": 99,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "normalize_theme_mode",
++      "line": 132,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "effective_theme",
++      "line": 137,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "colors",
++      "line": 142,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "configure_appearance",
++      "line": 153,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "theme_style",
++      "line": 166,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "unscaled_font_size",
++      "line": 186,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "set_ui_style",
++      "line": 199,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "ambient_surface",
++      "line": 219,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "themed_stylesheet",
++      "line": 233,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_apply_colors",
++      "line": 292,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_system_changed",
++      "line": 311,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "apply_theme",
++      "line": 315,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "__init__",
++      "line": 59,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "standardIcon",
++      "line": 63,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "translate",
++      "line": 95,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "eventFilter",
++      "line": 101,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "prepare",
++      "line": 107,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "color",
++      "line": 171,
++      "kind": "FunctionDef"
++    }
++  ],
++  "typography.py": [
++    {
++      "name": "register_fonts",
++      "line": 8,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "app_font",
++      "line": 30,
++      "kind": "FunctionDef"
++    }
++  ],
++  "ui_appearance_smoke35.py": [
++    {
++      "name": "check_appearance",
++      "line": 6,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "inspect_opened",
++      "line": 27,
++      "kind": "FunctionDef"
++    }
++  ],
++  "ui_layout.py": [
++    {
++      "name": "OrbitComboBox",
++      "line": 7,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "ResponsiveRow",
++      "line": 27,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "PageStack",
++      "line": 46,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "__init__",
++      "line": 8,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "paintEvent",
++      "line": 16,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "__init__",
++      "line": 29,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "resizeEvent",
++      "line": 34,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "reflow",
++      "line": 36,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "hasHeightForWidth",
++      "line": 48,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "heightForWidth",
++      "line": 49,
++      "kind": "FunctionDef"
++    }
++  ],
++  "ui_smoke32.py": [
++    {
++      "name": "prepare_directory",
++      "line": 9,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_run_ui_scenario",
++      "line": 26,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "run_ui_smoke",
++      "line": 301,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "execute",
++      "line": 308,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "SyntheticSearch",
++      "line": 58,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "blocked_network",
++      "line": 72,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "__init__",
++      "line": 61,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "search",
++      "line": 63,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "close",
++      "line": 65,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "set_language",
++      "line": 67,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "set_country",
++      "line": 69,
++      "kind": "FunctionDef"
++    }
++  ],
++  "ui_workspace_smoke37.py": [
++    {
++      "name": "check_workspace",
++      "line": 8,
++      "kind": "FunctionDef"
++    }
++  ],
++  "update_widgets.py": [
++    {
++      "name": "UpdateBridge",
++      "line": 16,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "UpdateDialog",
++      "line": 21,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "show_update",
++      "line": 199,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "__init__",
++      "line": 22,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "open_release",
++      "line": 67,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "copy_sha",
++      "line": 71,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "closeEvent",
++      "line": 75,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "reject",
++      "line": 81,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "set_phase",
++      "line": 85,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "next_step",
++      "line": 90,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "handle_result",
++      "line": 129,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "retranslate",
++      "line": 141,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "emit_phase",
++      "line": 110,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "work",
++      "line": 116,
++      "kind": "FunctionDef"
++    }
++  ],
++  "usage.py": [
++    {
++      "name": "number",
++      "line": 16,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "reset_label",
++      "line": 26,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "normalize_limits",
++      "line": 35,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "discover_codex",
++      "line": 69,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "UsageClient",
++      "line": 84,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "__init__",
++      "line": 87,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_publish",
++      "line": 125,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "start",
++      "line": 129,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_launch",
++      "line": 137,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_send",
++      "line": 159,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_started",
++      "line": 176,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "refresh",
++      "line": 182,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_stdout",
++      "line": 192,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_stderr",
++      "line": 203,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "feed_bytes",
++      "line": 213,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_accept",
++      "line": 235,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_message",
++      "line": 255,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_check_age",
++      "line": 302,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_timeout",
++      "line": 307,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "manual_refresh",
++      "line": 310,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_process_error",
++      "line": 318,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_finished",
++      "line": 322,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_failed",
++      "line": 326,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_retry",
++      "line": 338,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "close",
++      "line": 344,
++      "kind": "FunctionDef"
++    }
++  ],
++  "usage_frames.py": [
++    {
++      "name": "UsageAssetError",
++      "line": 27,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "asset_directory",
++      "line": 31,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_identity",
++      "line": 36,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_json_object",
++      "line": 41,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "UsageFrames",
++      "line": 50,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "close_usage_frames",
++      "line": 183,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "preflight_usage_frames",
++      "line": 194,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "get_usage_frame",
++      "line": 207,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "__init__",
++      "line": 52,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_prepare",
++      "line": 66,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_decode",
++      "line": 115,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_check_unchanged",
++      "line": 131,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "frame_index",
++      "line": 137,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "frame",
++      "line": 148,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "cache_bytes",
++      "line": 167,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "close",
++      "line": 170,
++      "kind": "FunctionDef"
++    }
++  ],
++  "usage_widgets.py": [
++    {
++      "name": "CalendarHero",
++      "line": 9,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "__init__",
++      "line": 11,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "set_active",
++      "line": 23,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_refresh_error",
++      "line": 33,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "calendar_frame_ready",
++      "line": 37,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_request_motion_size",
++      "line": 40,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "resizeEvent",
++      "line": 45,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "refresh_frame",
++      "line": 49,
++      "kind": "FunctionDef"
++    }
++  ],
++  "visuals.py": [
++    {
++      "name": "rotate_point",
++      "line": 14,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "project_point",
++      "line": 23,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "axis_rotate",
++      "line": 42,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "ring_normal",
++      "line": 54,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "ring_points",
++      "line": 59,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "orbit_segments",
++      "line": 65,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "gray",
++      "line": 77,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "status_label",
++      "line": 82,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "element_labels",
++      "line": 87,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "usage_bar",
++      "line": 101,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_frame_for_element",
++      "line": 113,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "draw_orbit",
++      "line": 119,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_wrapped_lines",
++      "line": 176,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "desktop_widget_layout",
++      "line": 195,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "draw_desktop_orbit",
++      "line": 237,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_draw_desktop_information",
++      "line": 252,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "DesktopOverlayCache",
++      "line": 315,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "label",
++      "line": 143,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "surface",
++      "line": 150,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "surface",
++      "line": 255,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "__init__",
++      "line": 317,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "draw",
++      "line": 322,
++      "kind": "FunctionDef"
++    }
++  ],
++  "weather.py": [
++    {
++      "name": "localized_region",
++      "line": 28,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_region_identity",
++      "line": 68,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_selected_geocoded_region",
++      "line": 83,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "select_geocoded_region",
++      "line": 127,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "select_geocoded_city_ref",
++      "line": 133,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "weather_description",
++      "line": 164,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "weather_sun_time",
++      "line": 172,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "normalize_city",
++      "line": 183,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "parse_city_results",
++      "line": 227,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "CitySearchClient",
++      "line": 249,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "parse_place_results",
++      "line": 344,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "PlaceSearchClient",
++      "line": 381,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "WeatherClient",
++      "line": 437,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "clean",
++      "line": 32,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "korean",
++      "line": 44,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "valid",
++      "line": 91,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "identity",
++      "line": 139,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "__init__",
++      "line": 256,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_cancel",
++      "line": 268,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "set_language",
++      "line": 275,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "search",
++      "line": 282,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_search_url",
++      "line": 302,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_parse_response",
++      "line": 305,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_size",
++      "line": 308,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_finish",
++      "line": 314,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_timeout",
++      "line": 334,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "close",
++      "line": 339,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "__init__",
++      "line": 385,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "set_country",
++      "line": 391,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "search",
++      "line": 397,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_search_url",
++      "line": 416,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_parse_response",
++      "line": 422,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "close",
++      "line": 431,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "__init__",
++      "line": 443,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_configure_override",
++      "line": 480,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "set_location_override",
++      "line": 493,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_guard",
++      "line": 515,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_abort_request",
++      "line": 522,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "set_language",
++      "line": 530,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_publish",
++      "line": 560,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "start",
++      "line": 566,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "refresh",
++      "line": 573,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_get",
++      "line": 586,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_check_size",
++      "line": 598,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_finish",
++      "line": 602,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_valid_number",
++      "line": 626,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_location_done",
++      "line": 629,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_request_weather",
++      "line": 661,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_cache_key",
++      "line": 670,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_lookup_region",
++      "line": 674,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_geocode_done",
++      "line": 692,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_accept_geocoded_region",
++      "line": 713,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_identity_done",
++      "line": 724,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_request_failed",
++      "line": 736,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_weather_done",
++      "line": 747,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_check_age",
++      "line": 795,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_fail",
++      "line": 805,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_timeout",
++      "line": 813,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "close",
++      "line": 816,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "accept",
++      "line": 517,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "sun_value",
++      "line": 777,
++      "kind": "FunctionDef"
++    }
++  ],
++  "windows_job.py": [
++    {
++      "name": "_BasicLimit",
++      "line": 21,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "_IoCounters",
++      "line": 28,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "_ExtendedLimit",
++      "line": 33,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "_Accounting",
++      "line": 39,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "_ThreadEntry",
++      "line": 46,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "_require",
++      "line": 52,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "WindowsJob",
++      "line": 60,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "__init__",
++      "line": 62,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "__enter__",
++      "line": 111,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "__exit__",
++      "line": 114,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_assign_process",
++      "line": 117,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_resume_process",
++      "line": 125,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "start",
++      "line": 157,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_accounting",
++      "line": 174,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_active_processes",
++      "line": 180,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_member_pids",
++      "line": 183,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_capture_members",
++      "line": 197,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_track_members",
++      "line": 221,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_remaining",
++      "line": 240,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "finish",
++      "line": 246,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_release_resources",
++      "line": 296,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "close",
++      "line": 312,
++      "kind": "FunctionDef"
++    }
++  ],
++  "workspace37.py": [
++    {
++      "name": "tr",
++      "line": 18,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "event_time",
++      "line": 22,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "title",
++      "line": 33,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "filter_events",
++      "line": 37,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "group_events",
++      "line": 70,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "export_rows",
++      "line": 81,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "csv_text",
++      "line": 98,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "summary_text",
++      "line": 109,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "WorkspacePanel",
++      "line": 119,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "__init__",
++      "line": 120,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_button",
++      "line": 208,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_check",
++      "line": 215,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_private",
++      "line": 222,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_reset",
++      "line": 225,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "refresh",
++      "line": 233,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_selected",
++      "line": 274,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_select",
++      "line": 279,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_copy",
++      "line": 285,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_event_action",
++      "line": 290,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_sync_policy",
++      "line": 295,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_error",
++      "line": 304,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_set_option",
++      "line": 309,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_policy",
++      "line": 312,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_mute",
++      "line": 319,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_export",
++      "line": 324,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "retranslate",
++      "line": 336,
++      "kind": "FunctionDef"
++    }
++  ]
++}
+diff --git "a/history/42\354\260\250/docs/\354\260\250\354\210\230\353\271\204\352\265\220.md" "b/history/42\354\260\250/docs/\354\260\250\354\210\230\353\271\204\352\265\220.md"
+new file mode 100644
+index 0000000..e9b7aba
+--- /dev/null
++++ "b/history/42\354\260\250/docs/\354\260\250\354\210\230\353\271\204\352\265\220.md"
+@@ -0,0 +1,9 @@
++# 41차 → 42차
++
++| 항목 / Item | 이전 / Before | 이번 / After |
++|---|---|---|
++| 원본 소스 / Source | 41차 UI | app·observatory_panel·theme 수정, astryx_theme 추가 |
++| 표시 / Presentation | 기존 기능 경로 / existing routes | 공통 간격·상태·Rust QSS / common spacing, states and Rust QSS |
++| 현재 공개본 / Current public source | 44차 main | 그대로 보존 / preserved |
++
++[41→42 실제 전체 소스 비교](41-to-42-full.md) · [이번 공개 반영 전체 비교](../../../docs/changes/orbit42-full.md)
+diff --git "a/history/42\354\260\250/docs/\354\260\250\354\210\230\354\204\244\353\252\205.md" "b/history/42\354\260\250/docs/\354\260\250\354\210\230\354\204\244\353\252\205.md"
+new file mode 100644
+index 0000000..256af61
+--- /dev/null
++++ "b/history/42\354\260\250/docs/\354\260\250\354\210\230\354\204\244\353\252\205.md"
+@@ -0,0 +1,64 @@
++# 42차 · Astryx 네이티브 UI 소스
++
++[English](../../../en/docs/round42.md)
++
++<a id="reading-level-1"></a>
++
++## LEVEL 1 - Beginner
++
++**이력 소스와 현재 실행 앱은 구분합니다.**
++
++| 항목 | 변경과 동작 | 확인 범위 |
++|---|---|---|
++| 공개 대상 | 빠져 있던 42차 Astryx UI 소스 | 현재 공개44차와 설치된 앱을 교체하지 않음 |
++| 화면 | 기존 탐색·작업·설정·기록 경로 보존 | 기능 추가 실험이나 성능 개선 주장 아님 |
++| 테마 | 기존 팔레트·라이트/다크/시스템 선택·저장 | 글꼴은 Nanum Gothic Bold700 |
++
++<a id="reading-level-2"></a>
++
++## LEVEL 2 - Explorer
++
++**이력 소스와 현재 실행 앱은 구분합니다.**
++
++| 항목 | 변경과 동작 | 확인 범위 |
++|---|---|---|
++| 순서 | 현재 팔레트 → Rust QSS compiler → Qt stylesheet → 위젯 | 기동·테마 전환에서 실제 subprocess 호출 |
++| 간격 | 4px 단위, 화면24px·패널20px·컨트롤8~12px | 44px 최소 컨트롤·10px 반경 |
++| 작은 창 | 관측 패널의 탐색을 QScrollArea로 표시 | 작은 높이는 스크롤 필요, 탐색 가시성 확인 |
++
++<a id="reading-level-3"></a>
++
++## LEVEL 3 - Practitioner
++
++**이력 소스와 현재 실행 앱은 구분합니다.**
++
++| 항목 | 변경과 동작 | 확인 범위 |
++|---|---|---|
++| 공개 소스 | source/src의55 Python 파일과 선언 위치 색인 | 실행 프로그램·설치 프로그램이 아닌 차수 소스 사본 |
++| 의존성 | 원래 requirements.txt와 글꼴·라이선스 보존 | 사용자 설정·기본 지침·대형 모션 캐시·모델 자산은 복제하지 않음 |
++| Rust 경로 | ASTRYX_THEME_ENGINE 환경변수 또는 PATH의 astryx-theme.exe | 호환 Rust compiler가 없으면 오류를 전달 |
++
++<a id="reading-level-4"></a>
++
++## LEVEL 4 - Advanced
++
++**이력 소스와 현재 실행 앱은 구분합니다.**
++
++| 항목 | 변경과 동작 | 확인 범위 |
++|---|---|---|
++| 상태 | hover/focus/선택/비활성 컨트롤을 QSS로 연결 | 기존 실행 중 프로세스·알림·설치 상태는 수정하지 않음 |
++| 캐시 | 팔레트별 lru_cache maxsize24 | 실패를 정상 테마로 가장하지 않음 |
++| 오류 | 비정상 종료·빈 stdout·TimeoutExpired를 RuntimeError로 전달 | 기존 독립 제어 주입3건은 자연 발생 결함과 구분 |
++
++<a id="reading-level-5"></a>
++
++## LEVEL 5 - Expert
++
++**이력 소스와 현재 실행 앱은 구분합니다.**
++
++| 항목 | 변경과 동작 | 확인 범위 |
++|---|---|---|
++| 원본 변경 | 41차 대비 app·observatory_panel·theme 수정, astryx_theme 추가 | Python 삭제0; 공개 어댑터 경로1곳 이식 별도 |
++| 기존 Qt 근거 | 격리 Settings 저장2모드, QTest/offscreen·1120/740폭·양테마 | OS 물리 입력·트레이·알림 전달·GPU전체·설치 검증 아님 |
++| 동결 | 55원본 해시·실제 소스 비교·독립 UI 검토 | 공통 Rust 루트는 당시 미동결; 전체 배포 승인 아님 |
++| 차수 관계 | 42는41 기반의 별도 UI 가지,43의 당시 비교 기준41 보존 | 42를43/44의 전부에 적용된 코드로 바꾸어 설명하지 않음 |
+diff --git "a/history/42\354\260\250/source/assets/Astryx-MIT-LICENSE.txt" "b/history/42\354\260\250/source/assets/Astryx-MIT-LICENSE.txt"
+new file mode 100644
+index 0000000..72c89ba
+--- /dev/null
++++ "b/history/42\354\260\250/source/assets/Astryx-MIT-LICENSE.txt"
+@@ -0,0 +1,21 @@
++MIT License
++
++Copyright (c) 2026 Meta Platforms, Inc.
++
++Permission is hereby granted, free of charge, to any person obtaining a copy
++of this software and associated documentation files (the "Software"), to deal
++in the Software without restriction, including without limitation the rights
++to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
++copies of the Software, and to permit persons to whom the Software is
++furnished to do so, subject to the following conditions:
++
++The above copyright notice and this permission notice shall be included in all
++copies or substantial portions of the Software.
++
++THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
++IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
++FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
++AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
++LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
++OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
++SOFTWARE.
+diff --git "a/history/42\354\260\250/source/assets/NanumGothic-Bold.ttf" "b/history/42\354\260\250/source/assets/NanumGothic-Bold.ttf"
+new file mode 100644
+index 0000000000000000000000000000000000000000..79a9bdc1fa190b5786b247bb5db6a00893e620fb
+GIT binary patch
+literal 2073868
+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
+zju-(O#p(rUJ;wpcm&%htPeAr}z$bvt)`

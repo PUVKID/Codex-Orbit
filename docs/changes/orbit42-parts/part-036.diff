@@ -1,0 +1,1483 @@
+ects, to support the font creation
++efforts of academic and linguistic communities, and to provide a free and
++open framework in which fonts may be shared and improved in partnership
++with others.
++
++The OFL allows the licensed fonts to be used, studied, modified and
++redistributed freely as long as they are not sold by themselves. The
++fonts, including any derivative works, can be bundled, embedded, 
++redistributed and/or sold with any software provided that any reserved
++names are not used by derivative works. The fonts and derivatives,
++however, cannot be released under any other type of license. The
++requirement for fonts to remain under this license does not apply
++to any document created using the fonts or their derivatives.
++
++DEFINITIONS
++"Font Software" refers to the set of files released by the Copyright
++Holder(s) under this license and clearly marked as such. This may
++include source files, build scripts and documentation.
++
++"Reserved Font Name" refers to any names specified as such after the
++copyright statement(s).
++
++"Original Version" refers to the collection of Font Software components as
++distributed by the Copyright Holder(s).
++
++"Modified Version" refers to any derivative made by adding to, deleting,
++or substituting -- in part or in whole -- any of the components of the
++Original Version, by changing formats or by porting the Font Software to a
++new environment.
++
++"Author" refers to any designer, engineer, programmer, technical
++writer or other person who contributed to the Font Software.
++
++PERMISSION & CONDITIONS
++Permission is hereby granted, free of charge, to any person obtaining
++a copy of the Font Software, to use, study, copy, merge, embed, modify,
++redistribute, and sell modified and unmodified copies of the Font
++Software, subject to the following conditions:
++
++1) Neither the Font Software nor any of its individual components,
++in Original or Modified Versions, may be sold by itself.
++
++2) Original or Modified Versions of the Font Software may be bundled,
++redistributed and/or sold with any software, provided that each copy
++contains the above copyright notice and this license. These can be
++included either as stand-alone text files, human-readable headers or
++in the appropriate machine-readable metadata fields within text or
++binary files as long as those fields can be easily viewed by the user.
++
++3) No Modified Version of the Font Software may use the Reserved Font
++Name(s) unless explicit written permission is granted by the corresponding
++Copyright Holder. This restriction only applies to the primary font name as
++presented to the users.
++
++4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
++Software shall not be used to promote, endorse or advertise any
++Modified Version, except to acknowledge the contribution(s) of the
++Copyright Holder(s) and the Author(s) or with their explicit written
++permission.
++
++5) The Font Software, modified or unmodified, in part or in whole,
++must be distributed entirely under this license, and must not be
++distributed under any other license. The requirement for fonts to
++remain under this license does not apply to any document created
++using the Font Software.
++
++TERMINATION
++This license becomes null and void if any of the above conditions are
++not met.
++
++DISCLAIMER
++THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
++EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
++MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
++OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
++COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
++INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
++DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
++FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
++OTHER DEALINGS IN THE FONT SOFTWARE.
+diff --git "a/history/42\354\260\250/source/requirements.txt" "b/history/42\354\260\250/source/requirements.txt"
+new file mode 100644
+index 0000000..8fff11d
+--- /dev/null
++++ "b/history/42\354\260\250/source/requirements.txt"
+@@ -0,0 +1,6 @@
++PySide6-Essentials==6.12.0
++PyInstaller==6.22.3
++moderngl==5.13.0
++glcontext==3.1.0
++numpy==2.5.4
++Pillow==13.0.0
+diff --git "a/history/42\354\260\250/source/src/activity.py" "b/history/42\354\260\250/source/src/activity.py"
+new file mode 100644
+index 0000000..e5ad3e5
+--- /dev/null
++++ "b/history/42\354\260\250/source/src/activity.py"
+@@ -0,0 +1,325 @@
++"""공개 협업 호출과 소유자가 확인된 native 활동을 연결합니다."""
++from datetime import datetime, timezone
++import hashlib
++import json
++import re
++
++MAX_ACTIVITY_EVENTS = 128
++MAX_ACTIVITY_SEEN = 8192
++MAX_ACTIVITY_CALLS = 32
++MAX_PUBLIC_CALLS = 128
++MAX_DEFERRED_ACTIVITIES = 32
++MAX_CONFIGURATION_SNAPSHOTS = 256
++
++
++def explicit_lifecycle(record, info):
++    """소유자가 확인된 명시 이벤트의 상태만 반환하며 메시지 본문은 복제하지 않습니다."""
++    payload = record.get('payload')
++    sid = _text(info.get('sid'))
++    if (not sid or not info.get('owner_active') or not isinstance(payload, dict)
++            or payload.get('thread_id') not in (None, sid)):
++        return None
++    event_type = payload.get('type')
++    states = {'task_started': 'running', 'task_complete': 'completed',
++              'turn_aborted': 'aborted', 'error': 'error', 'request_user_input': 'waiting'}
++    status = states.get(event_type) if record.get('type') == 'event_msg' else None
++    if (record.get('type') == 'response_item' and event_type == 'function_call'
++            and payload.get('name') in ('request_user_input', 'functions.request_user_input',
++                                        'request_user_input_async', 'functions.request_user_input_async')):
++        event_type, status = 'request_user_input', 'waiting'
++    if status is None:
++        return None
++    source_time = record.get('timestamp') if _instant(record.get('timestamp')) is not None else None
++    turn_id = _text(payload.get('turn_id'), 256)
++    identity = [sid, event_type, turn_id, source_time, _text(payload.get('call_id'), 128)]
++    if not source_time and not turn_id and not identity[-1]:
++        identity.append(info.get('offset', 0))
++    digest = hashlib.sha256(json.dumps(identity, ensure_ascii=False).encode('utf-8')).hexdigest()
++    return {'id': 'lifecycle-' + digest, 'kind': 'lifecycle', 'target': sid,
++            'status': status, 'source_time': source_time, 'turn_id': turn_id,
++            'role': _text(info.get('role'), 64), 'parent': _text(info.get('parent')),
++            'agent_path': _text(info.get('agent_path')), 'evidence': '명시 ' + event_type + ' 기록'}
++
++
++def safe_public_text(value, limit=12000):
++    """보호문·비공개 표식·긴 인코딩 덩어리는 해석하거나 노출하지 않습니다."""
++    if not isinstance(value, str) or not value.strip():
++        return ''
++    if (re.search(r'gAAAA[A-Za-z0-9_=-]{24,}', value)
++            or re.search(r'[A-Za-z0-9+/_-]{160,}={0,2}', value)
++            or re.search(r'<\s*(?:private|encrypted|reasoning)\b', value, re.I)):
++        return ''
++    if any(ord(character) < 32 and character not in '\n\r\t' for character in value):
++        return ''
++    return value.strip()[:limit]
++
++
++def _text(value, limit=256):
++    return (value if isinstance(value, str) and value.strip() and len(value) <= limit
++            and safe_public_text(value, limit) == value else None)
++
++
++def _instant(value):
++    if not isinstance(value, str):
++        return None
++    try:
++        result = datetime.fromisoformat(value.replace('Z', '+00:00'))
++        return result.astimezone(timezone.utc) if result.tzinfo is not None else None
++    except (ValueError, OverflowError):
++        return None
++
++
++def _failed(value):
++    return bool(value.get('error') or value.get('isError') is True
++                or value.get('status') in ('error', 'failed', 'cancelled', 'canceled'))
++
++
++def _trim(mapping, limit):
++    while len(mapping) > limit:
++        del mapping[next(iter(mapping))]
++
++
++class ActivityTracker:
++    def __init__(self, state):
++        self.state = state
++        self.data = state.setdefault('activity', {'schema_version': 1, 'seen': [],
++            'events': {}, 'latest': {}, 'agents': {}, 'first_observations': {}})
++        if (not isinstance(self.data, dict) or self.data.get('schema_version') != 1
++                or not isinstance(self.data.get('seen'), list)
++                or any(not isinstance(self.data.get(key), dict)
++                       for key in ('events', 'latest', 'agents', 'first_observations'))):
++            raise ValueError('활동 상태 구조 오류입니다. 원본을 자동 초기화하지 않습니다.')
++        self.data.setdefault('calls', {})
++        self.data.setdefault('deferred', [])
++        self.data.setdefault('configurations', [])
++        if not isinstance(self.data['calls'], dict) or not isinstance(self.data['deferred'], list):
++            raise ValueError('활동 호출/지연 상태 구조 오류입니다. 원본을 자동 초기화하지 않습니다.')
++        if not isinstance(self.data['configurations'], list):
++            raise ValueError('활동 관측 시각 구조 오류입니다. 원본을 자동 초기화하지 않습니다.')
++        self.seen = set(self.data['seen'])
++
++    def note_meta(self, sid, info):
++        self.data['agents'][sid] = {key: info.get(key) for key in ('parent', 'agent_path', 'role')}
++        _trim(self.data['agents'], MAX_ACTIVITY_SEEN)
++
++    def configuration(self, sid, value, info, source_time):
++        """원본 시각이 있는 자기 관측만 전역 256개로 제한해 보존합니다."""
++        if not info.get('owner_active'):
++            return
++        rows = self.data['configurations']
++        if _instant(source_time) is None:
++            # 시각 없는 새 값 뒤에서 과거 캐시를 현재 과거값인 것처럼 재사용하지 않습니다.
++            rows[:] = [row for row in rows if row['target'] != sid]
++            return
++        row = {'target': sid, 'value': dict(value), 'source_time': source_time,
++               'parent': info.get('parent'), 'agent_path': info.get('agent_path')}
++        if row not in rows:
++            rows.append(row)
++            del rows[:-MAX_CONFIGURATION_SNAPSHOTS]
++
++    def configuration_pair(self, target, parent, path, source_time):
++        instant = _instant(source_time)
++        rows = [row for row in self.data['configurations']
++                if row.get('target') == target and row.get('parent') == parent
++                and row.get('agent_path') == path and _instant(row.get('source_time')) is not None]
++        earlier = [row for row in rows if _instant(row['source_time']) < instant]
++        later = [row for row in rows if _instant(row['source_time']) >= instant]
++        before = max(earlier, key=lambda row: _instant(row['source_time'])) if earlier else None
++        after = min(later, key=lambda row: _instant(row['source_time'])) if later else None
++        return before, after
++
++    def response(self, payload, info):
++        kind = payload.get('type')
++        if kind == 'message' and payload.get('role') == 'assistant' and payload.get('phase') == 'commentary':
++            parts = [part.get('text', '') for part in payload.get('content', [])
++                     if isinstance(part, dict) and part.get('type') in ('output_text', 'text')
++                     and isinstance(part.get('text'), str)]
++            info['activity_commentary'] = safe_public_text('\n'.join(parts))
++            return
++        calls = self.data['calls']
++        parent = str(info.get('sid'))
++        if kind == 'function_call_output':
++            call_id = payload.get('call_id')
++            key = parent + '|' + str(call_id)
++            if key in calls:
++                try:
++                    result = json.loads(payload.get('output', '{}'))
++                except (ValueError, TypeError):
++                    return
++                if isinstance(result, dict) and _failed(result):
++                    del calls[key]
++            return
++        if kind != 'function_call':
++            return
++        commentary = info.pop('activity_commentary', '')
++        name, namespace = payload.get('name'), payload.get('namespace')
++        if isinstance(name, str) and name.startswith('collaboration.'):
++            name = name[len('collaboration.'):]
++            namespace = namespace or 'collaboration'
++        call_id = _text(payload.get('call_id'), 128)
++        if namespace != 'collaboration' or name not in ('spawn_agent', 'followup_task') or not call_id:
++            return
++        raw = payload.get('arguments')
++        if not isinstance(raw, str) or len(raw) > 20000:
++            return
++        try:
++            arguments = json.loads(raw)
++        except (ValueError, TypeError):
++            return
++        if not isinstance(arguments, dict):
++            return
++        target = _text(arguments.get('target'))
++        task = _text(arguments.get('task_name'))
++        if name == 'followup_task' and not target:
++            return
++        if name == 'spawn_agent' and (not task or '/' in task or '\\' in task):
++            return
++        message = safe_public_text(arguments.get('message'))
++        reason = safe_public_text(commentary)
++        summary = reason or message
++        calls[parent + '|' + call_id] = {'operation': name, 'target': target, 'task_name': task,
++            'reason': reason, 'task_summary': re.sub(r'\s+', ' ', summary)[:600],
++            'task_source': ('정확한 호출 직전 공개 commentary' if reason else
++                            '읽을 수 있는 공개 호출 message' if message else '확인 불가'),
++            'requested': {'model': _text(arguments.get('model')),
++                          'effort': _text(arguments.get('reasoning_effort'), 64),
++                          'role': _text(arguments.get('agent_type'), 64)}}
++        _trim(calls, MAX_PUBLIC_CALLS)
++
++    def defer(self, record, info):
++        """원본 본문 없이 검증에 필요한 native 필드만 전역 32개까지 기다립니다."""
++        payload, item = record['payload'], record['payload']['item']
++        minimal = {'type': 'event_msg', 'timestamp': record.get('timestamp'), 'payload': {
++            'type': 'item_completed', 'thread_id': info['sid'], 'item': {
++                key: _text(item.get(key)) for key in
++                ('type', 'id', 'kind', 'agent_thread_id', 'agent_path', 'model', 'reasoning_effort')}}}
++        queue = self.data['deferred']
++        if any(value['record'] == minimal for value in queue):
++            return True
++        if len(queue) >= MAX_DEFERRED_ACTIVITIES:
++            return False
++        queue.append({'record': minimal, 'owner': {'sid': info['sid'], 'owner_active': True}})
++        return True
++
++    def retry_deferred(self, finished_parents=()):
++        for value in list(self.data['deferred']):
++            result = self.complete(value['record'], value['owner'], False)
++            if result != 'unmatched' or value['owner']['sid'] in finished_parents:
++                self.data['deferred'].remove(value)
++
++    def complete(self, record, info, baseline):
++        payload = record['payload']
++        if not info.get('owner_active') or payload.get('thread_id') != info.get('sid'):
++            return
++        item = payload.get('item')
++        if not isinstance(item, dict) or item.get('type') != 'SubAgentActivity':
++            return
++        call_id = _text(item.get('id'), 128)
++        target, path = _text(item.get('agent_thread_id')), _text(item.get('agent_path'))
++        parent = info['sid']
++        if (not call_id or not target or not re.fullmatch(r'[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}', target)
++                or target == parent or not path or not path.startswith('/')
++                or _failed(item) or _failed(payload) or _instant(record.get('timestamp')) is None):
++            return
++        if item.get('kind') not in ('started', 'interacted'):
++            return
++        call_key = parent + '|' + call_id
++        call = self.data['calls'].get(call_key)
++        if not call:
++            return 'unmatched'
++        assigned = call['operation'] == 'spawn_agent'
++        if item.get('kind') != ('started' if assigned else 'interacted'):
++            return
++        if assigned:
++            if path.rsplit('/', 1)[-1] != call['task_name']:
++                return
++        elif call['target'] not in (target, path):
++            return
++        del self.data['calls'][call_key]
++        identity = [parent, target, 'assigned' if assigned else 'resumed', call_id]
++        event_id = hashlib.sha256(json.dumps(identity).encode('utf-8')).hexdigest()[:32]
++        if event_id in self.seen:
++            return
++        self.seen.add(event_id)
++        self.data['seen'].append(event_id)
++        if len(self.data['seen']) > MAX_ACTIVITY_SEEN:
++            self.seen.discard(self.data['seen'].pop(0))
++        if baseline:
++            return
++        previous = self.data['latest'].get(target)
++        if previous in self.data['events']:
++            self.data['events'][previous]['waiting'] = False
++        previous_configuration, next_configuration = self.configuration_pair(target, parent, path, record['timestamp'])
++        unknown = {'model': None, 'effort': None}
++        known_before = dict(previous_configuration['value']) if previous_configuration else dict(unknown)
++        known_after = (dict(next_configuration['value']) if next_configuration else
++                       None if assigned else dict(known_before))
++        metadata = self.data['agents'].get(target, {})
++        metadata = metadata if metadata.get('parent') == parent and metadata.get('agent_path') == path else {}
++        requested = dict(call['requested'])
++        native_request = {'model': _text(item.get('model')),
++                          'effort': _text(item.get('reasoning_effort'), 64)}
++        evidence = ('소유 parent/thread_id와 collaboration.' + call['operation']
++                    + ' call_id 및 native SubAgentActivity.' + item['kind'] + ' target의 정확 연결; '
++                    + ('새 작업자 배정 완료 기록' if assigned else '기존 작업자에게 재개 요청 전달 기록; 새 turn 시작 보장 아님'))
++        event = {'id': event_id, 'time': datetime.now(timezone.utc).isoformat(),
++            'source_time': record['timestamp'], 'kind': 'activity',
++            'activity_type': 'assigned' if assigned else 'resumed', 'parent': parent,
++            'target': target, 'agent_path': path, 'task_name': path.rsplit('/', 1)[-1],
++            'role': metadata.get('role') or requested.get('role') or '확인 불가',
++            'call_id': call_id, 'reason_call_id': call_id,
++            'before': None if assigned else known_before, 'after': known_after,
++            'requested': requested, 'native_request': native_request,
++            'reason': call['reason'] or '확인 불가', 'reason_raw': call['reason'] or '확인 불가',
++            'reason_source': '정확한 호출 직전 공개 commentary' if call['reason'] else '확인 불가',
++            'task_summary': call['task_summary'] or '확인 불가', 'task_source': call['task_source'],
++            'assignment_evidence': evidence, 'evidence': evidence,
++            'model_evidence': '활동 원본시각 전 마지막/후 첫 소유 채팅 설정·실행 관측만 연결; 시각 근거 없는 필드는 확인 불가'}
++        first = self.data['first_observations'].get(target)
++        if assigned and first and self._matches(first, event):
++            event.update(after=first['after'], role=first.get('role') or event['role'],
++                         first_observation_id=first['id'], observation_source_time=first['source_time'])
++            pending = self.state['pending']
++            original = next((value for value in pending if value['id'] == first['id']), None)
++            if original is not None:
++                pending.remove(original)
++            else:
++                event['first_observation_already_delivered'] = True
++        self.data['events'][event_id] = {'event': event, 'waiting': not bool(
++            next_configuration or (first and assigned and self._matches(first, event)))}
++        self.data['latest'][target] = event_id
++        _trim(self.data['events'], MAX_ACTIVITY_EVENTS)
++        _trim(self.data['latest'], MAX_ACTIVITY_SEEN)
++        self.state['pending'].append(event)
++
++    @staticmethod
++    def _matches(observation, event):
++        observed_at, assigned_at = _instant(observation.get('source_time')), _instant(event.get('source_time'))
++        return (observation.get('parent') == event.get('parent')
++                and observation.get('agent_path') == event.get('agent_path')
++                and observed_at is not None and assigned_at is not None and observed_at >= assigned_at)
++
++    def observe(self, sid, after, before, **extra):
++        """그 활동의 첫 관측만 보강하며 이후 모델 변경은 별도 감지를 유지합니다."""
++        latest = self.data['events'].get(self.data['latest'].get(sid))
++        if not latest or not latest['waiting']:
++            return False
++        event = latest['event']
++        if not self._matches(extra, event):
++            return False
++        event.update(after=dict(after), observation_source_time=extra['source_time'],
++                     model_evidence='해당 활동 뒤 첫 로컬 설정/실행 관측; 서버 실행 신원 인증 아님')
++        if extra.get('role') not in (None, 'main', '확인 불가'):
++            event['role'] = extra['role']
++        latest['waiting'] = False
++        return event['activity_type'] == 'assigned' and before is None
++
++    def note_first_observation(self, event):
++        if event.get('before') is None and event.get('parent') and event.get('agent_path'):
++            self.data['first_observations'][event['target']] = {key: event.get(key) for key in
++                ('id', 'after', 'source_time', 'parent', 'agent_path', 'role')}
++            _trim(self.data['first_observations'], MAX_ACTIVITY_SEEN)
++
++    def enrich(self, event):
++        stored = self.data['events'].get(event.get('id')) if event.get('kind') == 'activity' else None
++        return dict(stored['event']) if stored else dict(event)
+diff --git "a/history/42\354\260\250/source/src/app.py" "b/history/42\354\260\250/source/src/app.py"
+new file mode 100644
+index 0000000..34174aa
+--- /dev/null
++++ "b/history/42\354\260\250/source/src/app.py"
+@@ -0,0 +1,2902 @@
++"""Codex Orbit: 독립 회전 위젯과 로컬 변경 기록·사용 한도."""
++import argparse
++import hashlib
++import math
++import json
++import os
++from pathlib import Path
++import sys
++import time
++import threading
++from datetime import datetime, timezone, timedelta
++import re
++from collections import deque
++from shiboken6 import isValid
++
++from i18n import translate as t, get_language, set_language, remember_translations, retranslate_widgets
++from notice_format import (friendly_effort, previous_field, short_reason, public_text,
++                           public_reason_original, notice_model_label, notice_previous_model,
++                           notice_reason, notice_reason_original, notice_reason_caption)
++from PySide6.QtCore import QEvent, QObject, QLockFile, Qt, QSize, QThread, QTimer, Signal, Slot, QPropertyAnimation, QEasingCurve
++from PySide6.QtGui import QIcon, QPainter, QPixmap, QColor, QImage, QPen, QPainterPath
++from PySide6.QtWidgets import (QApplication, QDialog,
++                             QFrame, QGridLayout, QHBoxLayout, QLabel, QComboBox,
++                             QListWidget, QListWidgetItem, QMenu, QMessageBox,
++                             QPlainTextEdit, QPushButton, QSplitter, QTabWidget,
++                             QProgressBar, QScrollArea, QSizePolicy, QSlider, QLayout, QVBoxLayout, QWidget, QLineEdit)
++
++from core import clamp_position, read_jsonl_tail, read_text_strict, title_catalog, resolve_title
++from notifier import Watcher, append_log, atomic_json, stamp, POLL_INTERVAL_SECONDS, MAX_PENDING
++from usage import UsageClient, reset_label
++from weather import WeatherClient, CitySearchClient, PlaceSearchClient, normalize_city
++from holiday_calendar import available_countries, find_countries, country_status, normalize_country
++from visuals import draw_orbit, draw_desktop_orbit, desktop_widget_layout, status_label, usage_bar
++from atom_frames import get_atom_frames
++from calendar_art import design_for_date, current_date
++from brand import brand_image, AnimatedBrand, brand_clock, symbol_icon, with_symbol, validate_symbols
++from theme import apply_theme, set_ui_style, themed_stylesheet
++from ui_layout import OrbitComboBox as QComboBox
++from typography import app_font
++from elements import daily_element
++from usage_widgets import CalendarHero
++
++
++EMPTY_HISTORY_GUIDANCE = '변경을 감지하면 이곳에서 전후 값과 공개 이유를 확인할 수 있습니다.\n첫 실행은 과거 기록을 기준선으로 읽으며 과거 알림을 만들지 않습니다.'
++
++
++def validated_motion_speed(value):
++    """설정과 UI의 속도는 유한한 실제 숫자 범위로 제한합니다."""
++    if type(value) not in (int, float) or not .25 <= value <= 3.0 or not math.isfinite(value):
++        raise ValueError(t('회전 속도는 0.25~3배의 유한한 숫자여야 합니다.'))
++    return float(value)
++
++
++def _application_gui_root():
++    """Python 순환 수집과 무관하게 살아 있는 GUI 소유자를 앱에 보관합니다."""
++    application = QApplication.instance()
++    if application is None or QThread.currentThread() != application.thread():
++        raise RuntimeError('GUI 소유자는 QApplication의 메인 스레드에서 생성해야 합니다.')
++    root = getattr(application, '_codex_orbit_gui_root', None)
++    if root is None or not isValid(root):
++        root = QWidget()
++        root.setObjectName('codexOrbitGuiRoot')
++        application._codex_orbit_gui_root = root
++    return root
++
++
++def asset(name):
++    root = Path(getattr(sys, '_MEIPASS', Path(__file__).resolve().parents[1]))
++    return root / 'assets' / name
++
++
++def operation_record(directory, stage, sessions=None, error=None, **details):
++    """대화 본문 없이 시작·감시 단계와 실제 프로세스 경로를 기록합니다."""
++    value = {'time': stamp(), 'kst': datetime.now(timezone(timedelta(hours=9))).isoformat(),
++             'pid': os.getpid(), 'executable': sys.executable, 'cwd': str(Path.cwd()),
++             'data_dir': str(Path(directory).absolute()),
++             'sessions': str(Path(sessions).absolute()) if sessions is not None else None,
++             'stage': stage, **details}
++    if error is not None:
++        value['error'] = str(error)[:2000]
++    try:
++        append_log(Path(directory) / 'startup.jsonl', value)
++    except Exception as log_error:
++        return str(log_error)
++    return None
++
++
++def model_label(value):
++    if value is None:
++        return t('모델·추론 확인 불가')
++    return str(value.get('model') or t('확인 불가')) + " / " + str(value.get('effort') or t('확인 불가'))
++
++
++def model_card_label(value):
++    if value is None:
++        return t('모델·추론 확인 불가')
++    return str(value.get('model') or t('확인 불가')) + " · " + t('추론') + " " + (friendly_effort(value['effort']) if value.get('effort') else t('확인 불가'))
++
++
++def friendly_model(value):
++    return {'gpt-6.1-sol': 'Sol', 'gpt-6-sol': 'Sol', 'gpt-6-astra': 'Astra',
++            'gpt-6-luna': 'Luna'}.get(value, str(value or t('확인 불가')))
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++ROLE_LABELS = {'main': '부모 조율', 'triage': '작업 분류', 'quick': '간단한 수정',
++               'build': '구현', 'deep': '심층 검토·구현', 'verifier': '독립 검증', 'escalate': '판단 재검토·수리'}
++
++
++def kst_label(value):
++    try:
++        parsed = datetime.fromisoformat(str(value).replace('Z', '+00:00'))
++        if parsed.tzinfo is None:
++            return str(value) + t(' (시간대 미기록)')
++        return parsed.astimezone(timezone(timedelta(hours=9))).strftime('%Y.%m.%d %H:%M:%S KST')
++    except ValueError:
++        return str(value or t('확인 불가'))
++
++
++
++
++def event_kind(event):
++    if event.get('kind') == 'activity':
++        return {'assigned':t('새 작업 배정'), 'resumed':t('작업 재개')}.get(event.get('activity_type'), t('작업 활동 관측'))
++    if event.get('kind') == 'settings':
++        if event.get('before') is None:
++            return t('자식 작업자 첫 선택 설정 관측') if event.get('parent') else t('채팅 선택 설정 첫 관측')
++        return configuration_change_label(event) + ' · ' + t('선택 설정')
++    if event.get('assignment_type') == 'replacement':
++        return t('새 작업자 배정 · 이전 작업자 교체')
++    if event.get('before') is None:
++        return t('자식 작업자 첫 관측') if event.get('parent') else t('첫 관측')
++    return configuration_change_label(event)
++
++
++def configuration_change_label(event):
++    before, after = event.get('before'), event.get('after')
++    if before is None or after is None:
++        return t('설정 관측 · 현재 값 확인 불가')
++    model_changed = before.get('model') != after.get('model')
++    effort_changed = before.get('effort') != after.get('effort')
++    if model_changed and effort_changed:
++        return t('모델 · 추론 강도 변경')
++    if model_changed:
++        return t('모델 변경')
++    return t('추론 강도 변경') if effort_changed else t('설정 유지')
++
++
++
++
++def task_explanation(event, limit=360):
++    fallback = '공개된 작업 설명이 기록되지 않았습니다.'
++    if event.get('task_summary'):
++        return public_text(event['task_summary'], fallback, limit)
++    if event.get('reason'):
++        return public_text(short_reason(event, limit), fallback, limit)
++    return t(fallback)
++
++
++def selection_explanation(event):
++    """공개된 작업 목적을 모델 선택 이유로 바꾸어 말하지 않습니다."""
++    text = public_text(event.get('reason'), '', 1200)
++    match = re.search(r'(?:모델(?:·추론 강도)? 선택 이유|선택 이유)\s*[:：]\s*([^\n]+)', text)
++    return (t('선택 이유: ')+match.group(1).strip()) if match else t('모델·추론 강도 선택 이유는 공개되지 않았습니다.')
++
++
++def event_accent(event):
++    if event.get('kind') == 'activity':
++        return '#11764f' if event.get('activity_type') == 'assigned' else '#915024'
++    before, after = event.get('before') or {}, event.get('after') or {}
++    if event.get('before') is None:
++        return '#496578'
++    if before.get('model') != after.get('model'):
++        return '#70499d'
++    return '#1a6b83' if before.get('effort') != after.get('effort') else '#496578'
++
++
++def activity_message(event):
++    if event.get('kind') != 'activity':
++        return ''
++    role = t(ROLE_LABELS.get(event.get('role'), '담당'))
++    return (t('기존 {role} 작업자에게 다시 맡겼어요.', role=role) if event.get('activity_type') == 'resumed'
++            else t('{role} 작업자에게 새 작업을 맡겼어요.', role=role))
++
++
++def history_label(event):
++    from orbit_features import clean_chat_title
++    title = clean_chat_title(str(event.get('chat_name') or t('채팅 제목 확인 불가')))
++    if event.get('kind') == 'activity':
++        return title+'\n'+event_kind(event)+'\n'+task_explanation(event, 70)
++    return title+'\n'+model_label(event.get('after'))
++
++
++def event_icon(event):
++    image = QImage(16,16,QImage.Format.Format_ARGB32_Premultiplied)
++    image.fill(Qt.GlobalColor.transparent)
++    painter = QPainter(image)
++    painter.setRenderHint(QPainter.RenderHint.Antialiasing)
++    painter.setPen(Qt.PenStyle.NoPen)
++    painter.setBrush(QColor(event_accent(event)))
++    painter.drawEllipse(3,3,10,10)
++    painter.end()
++    return QIcon(QPixmap.fromImage(image))
++
++
++
++
++def event_description(event):
++    return '\n'.join([
++        t('채팅') + ': ' + str(event.get('chat_name') or event.get('target', t('확인 불가'))),
++        t('채팅 ID') + ': ' + str(event.get('parent') or event.get('target') or t('확인 불가')),
++        t('작업자 ID') + ': ' + str(event.get('target') if event.get('parent') else t('해당 없음')),
++        t('구분') + ': ' + (t('자식 작업') if event.get('parent') else t('main 또는 부모 정보 미기록')),
++        t('역할') + ': ' + str(event.get('role', t('확인 불가'))),
++        t('작업 이름') + ': ' + str(event.get('task_name') or t('기록 없음')),
++        t('부모 ID') + ': ' + str(event.get('parent') or t('기록 없음')),
++        t('작업 경로') + ': ' + str(event.get('agent_path') or t('기록 없음')),
++        t('제목 출처') + ': ' + str(event.get('title_source') or t('확인 불가')),
++        t('제목 확인 시각') + ': ' + kst_label(event.get('title_checked_at')),
++        t('호출 ID') + ': ' + str(event.get('call_id') or t('기록 없음')),
++        t('활동 종류') + ': ' + str(event.get('activity_type') or t('해당 없음')),
++        t('맡긴 일') + ': ' + task_explanation(event, 2000),
++        t('작업 설명 출처') + ': ' + str(event.get('task_source') or t('기록 없음')),
++        t('활동 근거') + ': ' + str(event.get('assignment_evidence') or t('해당 없음')),
++        t('요청 설정') + ': ' + str(event.get('requested') or t('기록 없음')),
++        t('이유 호출 ID') + ': ' + str(event.get('reason_call_id') or t('기록 없음')),
++        t('변경 전') + ': ' + (t('이전 기록 없음') if event.get('before') is None else model_label(event['before'])),
++        t('변경 후') + ': ' + model_label(event.get('after')),
++        t('감지 시각') + ': ' + kst_label(event.get('time')),
++        t('원본 기록 시각') + ': ' + kst_label(event.get('source_time')),
++        t('기록 종류') + ': ' + str(event.get('kind', t('확인 불가'))),
++        '', t('공개 이유 원문'), public_reason_original(event),
++        '', t('모델·추론 강도 선택 이유'), selection_explanation(event),
++        '', t('근거 수준'), str(event.get('evidence') or t('확인 불가')),
++        '', t('선택 설정 관측 근거'), str(event.get('configuration_evidence') or t('해당 없음')),
++        '', t('표시 기록'), str(event.get('delivery') or t('앱 표시 요청; 사용자 수신 미확인')),
++        '', t('로컬 기록과 공개 이유의 연결 근거입니다. 서버 모델 신원이나 비공개 추론을 증명하지 않습니다.')
++    ])
++
++
++def weather_number_text(value):
++    """표시만 소수 둘째 자리 아래를 버리고 저장된 관측값은 바꾸지 않습니다."""
++    from decimal import Decimal, ROUND_DOWN, localcontext
++    if type(value) not in (int, float) or not math.isfinite(value):
++        return '—'
++    with localcontext() as context:
++        context.prec = 330
++        text = format(Decimal(str(value)).quantize(Decimal('0.01'), rounding=ROUND_DOWN), 'f')
++    return text.rstrip('0').rstrip('.') if '.' in text else text
++
++
++def percentage_text(value):
++    from percentage_display import percentage_text as display
++    return display(value)
++
++
++def percentage_tooltip(value):
++    from percentage_display import percentage_tooltip as display
++    return display(value)
++
++
++def remaining_text(value):
++    return t('{percent} 남음',percent=percentage_text(value)) if value is not None else t('잔량 미확인')
++
++
++def weather_widget_text(value):
++    """기온과 부가정보를 분리하고 일출·일몰은 제공된 지역 시간대로만 표시합니다."""
++    temperature = value.get('temperature')
++    code = value.get('weather_code')
++    if code is None:
++        description = t('날씨 미확인')
++    else:
++        from weather import weather_description
++        description = weather_description(code, get_language())
++    primary = (weather_number_text(temperature)+'℃' if type(temperature) in (int,float) and math.isfinite(temperature) else t('기온 미확인')) + ' · ' + description
++    stale = bool(value.get('stale')) and temperature is not None
++    if stale:primary = t('이전 정보: ') + primary
++    humidity = value.get('humidity')
++    humidity_text = percentage_text(humidity)
++    offset = value.get('utc_offset_seconds')
++    from weather import weather_sun_time
++    def local_time(key):return weather_sun_time(value.get(key), offset)
++    rain = value.get('precipitation')
++    interval = value.get('precipitation_interval_seconds')
++    valid_rain = (type(rain) in (int, float) and math.isfinite(rain) and rain >= 0
++                  and type(interval) is int and interval > 0)
++    rain_text = weather_number_text(rain)+' mm' if valid_rain else '—'
++    interval_text = (t('직전 {minutes:g}분').format(minutes=interval // 60) if interval % 60 == 0
++                     else t('직전 {seconds}초').format(seconds=interval)) if valid_rain else ''
++    rain_label = t('이전 강수 ') if stale else t('강수 ')
++    extras = ((t('이전 습도 ') if stale else t('습도 '))+humidity_text+' · '+rain_label+rain_text+
++              (' ('+interval_text+')' if interval_text else ''),
++              t('일출 ')+local_time('sunrise')+' · '+t('일몰 ')+local_time('sunset'))
++    return primary, extras
++
++
++def regional_calendar_date():
++    """제목과 그림에 같은 공통 지역 날짜를 사용합니다."""
++    from calendar_motion import get_calendar_date
++    return get_calendar_date()
++
++
++def validated_theme_country(value):
++    """검색 목록에 실제로 존재하는 국가·지역 코드만 사용합니다."""
++    code = normalize_country(value)
++    if not any(row['code'] == code for row in available_countries()):
++        raise ValueError(t('국가 목록에서 선택해 주세요.'))
++    return code
++
++
++class Settings:
++    def __init__(self, directory):
++        self.directory = Path(directory)
++        self.directory.mkdir(parents=True, exist_ok=True)
++        self.path = self.directory / 'settings.json'
++        home = Path(os.environ.get('CODEX_HOME') or (Path.home() / '.codex'))
++        self.values = {'sessions': str(home / 'sessions'), 'theme': '자동', 'popup': True, 'notice_timeout_ms': 30000, 'language': 'ko', 'motion_speed': 1.0, 'weather_location': None, 'theme_country_mode': 'auto', 'theme_country': 'KR'}
++        if self.path.exists():
++            value = json.loads(read_text_strict(self.path))
++            if not isinstance(value, dict):
++                raise ValueError('앱 설정은 JSON 객체여야 합니다.')
++            self.values.update(value)
++        if self.values.get('language') not in ('ko', 'en'):
++            self.values['language'] = 'ko'
++        try:
++            self.values['motion_speed'] = validated_motion_speed(self.values['motion_speed'])
++        except ValueError:
++            self.values['motion_speed'] = 1.0
++
++    def save(self):
++        atomic_json(self.path, self.values)
++
++
++class NoticeDelivery:
++    """Qt 예약 호출을 포함한 미처리 전달 수를 스레드 사이에서 제한합니다."""
++    def __init__(self):
++        self.lock = threading.Lock()
++        self.tickets = set()
++        self.closed = False
++
++    def acquire(self):
++        with self.lock:
++            if self.closed or len(self.tickets) >= MAX_PENDING:
++                raise RuntimeError('알림 전달 대기 한도 또는 종료 상태: 다음 감시 주기에 재시도합니다.')
++            ticket = NoticeTicket(self)
++            self.tickets.add(ticket)
++            return ticket
++
++    def available(self):
++        with self.lock:
++            return MAX_PENDING - len(self.tickets)
++
++    def close(self):
++        with self.lock:
++            self.closed = True
++            self.tickets.clear()
++
++
++class NoticeTicket:
++    """중복 반환과 종료 뒤 도착한 신호도 같은 한도를 다시 늘리지 않습니다."""
++    def __init__(self, gate):
++        self.gate = gate
++
++    def release(self):
++        with self.gate.lock:
++            self.gate.tickets.discard(self)
++
++
++class Monitor(QThread):
++    event = Signal((dict,), (object, dict))
++    status = Signal(dict)
++    enriched = Signal(list)
++    lifecycle_event = Signal(dict)
++
++    def __init__(self, sessions, directory):
++        super().__init__()
++        self.sessions = Path(sessions)
++        key = hashlib.sha256(str(self.sessions.absolute()).encode('utf-8')).hexdigest()[:16]
++        self.work = Path(directory) / 'watches' / key
++        self.directory = Path(directory)
++        self.cache_path = Path(directory) / 'title-cache.json'
++        self.titles = {}
++        self.recent_errors = deque(maxlen=5)
++        self.delivery_gate = None
++
++    def send(self, event):
++        value = resolve_title(event, self.titles)
++        value['delivery'] = '앱 표시 요청; 사용자 수신 미확인'
++        if self.delivery_gate is None:
++            self.event.emit(value)
++        else:
++            ticket = self.delivery_gate.acquire()
++            try:
++                self.event[object, dict].emit(ticket, value)
++            except Exception:
++                ticket.release()
++                raise
++        return value['delivery']
++
++    def run(self):
++        watcher = None
++        try:
++            watcher = Watcher(self.sessions, self.work, self.send)
++            last_enriched = None
++            while not self.isInterruptionRequested():
++                try:
++                    watcher.diagnostic_failures.clear()
++                    if not self.sessions.is_dir():
++                        raise FileNotFoundError('세션 폴더가 없거나 접근할 수 없습니다: ' + str(self.sessions))
++                    self.titles = title_catalog(self.sessions.parent / 'session_index.jsonl', self.cache_path)
++                    watcher.poll()
++                    for lifecycle in watcher.drain_lifecycle():
++                        self.lifecycle_event.emit(resolve_title(lifecycle, self.titles))
++                    history, _ = read_jsonl_tail(self.work / 'history.jsonl')
++                    values = []
++                    for event in history:
++                        if event.get('reason') == '확인 불가':
++                            watcher.lookup_parent_reason(event)
++                        values.append(resolve_title(watcher.enrich_event(event), self.titles))
++                    # 감지·오류·상태 주기는 유지하고 같은 이력의 GUI 예약 호출만 반복하지 않습니다.
++                    if values != last_enriched:
++                        self.enriched.emit(values)
++                        last_enriched = values
++                    atomic_json(watcher.state_path, watcher.state)
++                    diagnostics, problems = read_jsonl_tail(self.work / 'diagnostics.jsonl', max_records=5)
++                    remaining = sum(max(0, info.get('baseline_end', 0) - info['offset'])
++                                    for info in watcher.state['files'].values())
++                    remaining += max(0, watcher.state.get('activity_replay_remaining_bytes', 0))
++                    status = {'time': stamp(), 'state': '기준선 준비 중' if remaining else '감시 중', 'sessions': str(self.sessions),
++                              'files': len(watcher.state['files']), 'pending': len(watcher.state['pending']),
++                              'chats': len(watcher.state['models']),
++                              'baseline_remaining_bytes': remaining,
++                              'diagnostics': diagnostics, 'read_problems': problems,
++                              'recent_errors': list(self.recent_errors)}
++                    if watcher.diagnostic_failures:
++                        status['state'] = '오류 · 진단 기록 실패 · 다음 주기 재시도'
++                        status['diagnostic_write_failures'] = list(watcher.diagnostic_failures)
++                        self.recent_errors.extend(watcher.diagnostic_failures)
++                        status['recent_errors'] = list(self.recent_errors)
++                        for failure in watcher.diagnostic_failures:
++                            log_error = operation_record(self.directory, 'monitor-diagnostic-failed', self.sessions,
++                                                         failure['error'], diagnostic_error=failure['diagnostic_error'])
++                            if log_error:
++                                status['operation_log_error'] = log_error
++                    self.status.emit(status)
++                    atomic_json(self.work / 'heartbeat.json', status)
++                except Exception as error:
++                    self.report_failure(error, watcher)
++                for _ in range(max(1, round(POLL_INTERVAL_SECONDS / 0.1))):
++                    if self.isInterruptionRequested():
++                        break
++                    self.msleep(100)
++        except Exception as error:
++            self.report_failure(error, watcher, stopped=True)
++
++    def report_failure(self, error, watcher, stopped=False):
++        value = {'time': stamp(), 'state': '감시 중단 · 상태 점검 필요' if stopped else '오류 · 다음 주기 재시도',
++                 'error': str(error), 'sessions': str(self.sessions)}
++        if watcher is not None:
++            try:
++                diagnostic_failure = watcher.diagnostic(error)
++                if diagnostic_failure:
++                    value['diagnostic_error'] = diagnostic_failure['diagnostic_error']
++                    value['state'] += ' · 진단 기록 실패'
++            except Exception as diagnostic_error:
++                value['diagnostic_error'] = str(diagnostic_error)
++                value['state'] += ' · 진단 기록 실패'
++        log_error = operation_record(self.directory, 'monitor-stopped' if stopped else 'monitor-retry',
++                                     self.sessions, error, diagnostic_error=value.get('diagnostic_error'))
++        if log_error:
++            value['operation_log_error'] = log_error
++        self.recent_errors.append(dict(value))
++        self.status.emit(value)
++
++
++class OrbitWidget(QWidget):
++    def showEvent(self, event):
++        super().showEvent(event)
++        from calendar_motion import set_calendar_motion_visible
++        set_calendar_motion_visible(self, True)
++        self._request_motion_size()
++        if hasattr(self,'timer'):self.timer.start()
++
++    def hideEvent(self, event):
++        from calendar_motion import set_calendar_motion_visible
++        set_calendar_motion_visible(self, False)
++        if hasattr(self,'timer'):self.timer.stop()
++        super().hideEvent(event)
++
++    def closeEvent(self, event):
++        from calendar_motion import set_calendar_motion_visible
++        set_calendar_motion_visible(self, False)
++        if hasattr(self,'timer'):self.timer.stop()
++        super().closeEvent(event)
++
++    def __init__(self, settings, details, quit_app, parent=None):
++        super().__init__(parent if parent is not None else _application_gui_root(),
++                         Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint | Qt.WindowType.Tool)
++        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
++        self.setWindowTitle('Codex Orbit')
++        self.setMinimumSize(180, 250)
++        self.settings, self.details = settings, details
++        self.theme_country = validated_theme_country(settings.values.get('theme_country', 'KR'))
++        self.city_ref = None
++        self.language_changed = lambda language: None
++        self.motion_speed_changed = lambda value: None
++        size = settings.values.get('size', [220, 432])
++        if not isinstance(size, (list, tuple)) or len(size) != 2 or any(type(v) is not int for v in size):
++            size = [220, 432]
++        self.resize(max(180, min(size[0], 4096)), max(250, min(size[1], 4096)))
++        self.quit_app = quit_app
++        self.origin_time = brand_clock().origin
++        self.render_time = None
++        self.healthy = False
++        self.unread = False
++        self.usage_badge = '—'
++        self.usage_fraction = None
++        self.usage_state = 'unknown'
++        self.weather_text = t('기온 미확인')
++        self.weather_extras = ()
++        self.location_text = t('위치 정보 없음')
++        self.weather_tooltip = ''
++        self.usage_tooltip = ''
++        self.press_global = None
++        self.dragged = False
++        self.resize_edges = (False, False)
++        self.setCursor(Qt.CursorShape.OpenHandCursor)
++        self.setMouseTracking(True)
++        self.setToolTip(t('Codex Orbit · 클릭: 상세 · 드래그: 이동 · 오른쪽/아래 가장자리: 크기 조절 · 우클릭: 기록/종료'))
++        self.timer = QTimer(self)
++        self.timer.timeout.connect(self._refresh_static_clock)
++        self.timer.start(1000)
++        self.restore_position()
++        for screen in QApplication.screens():
++            screen.availableGeometryChanged.connect(self.restore_position)
++        QApplication.instance().screenRemoved.connect(self.restore_position)
++
++    def restore_position(self, *_):
++        screens = [screen.availableGeometry() for screen in QApplication.screens()]
++        value = self.settings.values.get('position', [900000, 900000])
++        if not isinstance(value, (list, tuple)) or len(value) != 2 or any(type(v) is not int for v in value):
++            value = [900000, 900000]
++        if not screens:
++            self.move(24, 24)
++            return
++        screen = next((r for r in screens if r.contains(value[0], value[1])), None)
++        if screen is None:
++            screen = screens[0]
++            value = [screen.left() + 24, screen.top() + 24]
++        self.resize(min(self.width(), max(self.minimumWidth(), screen.width())),
++                    min(self.height(), max(self.minimumHeight(), screen.height())))
++        x = max(screen.left(), min(value[0], screen.right() + 1 - self.width()))
++        y = max(screen.top(), min(value[1], screen.bottom() + 1 - self.height()))
++        self.move(x, y)
++
++    def clock_text(self):
++        from calendar_motion import get_calendar_utc_offset
++        offset=get_calendar_utc_offset()
++        return datetime.now(timezone(timedelta(seconds=9*3600 if offset is None else offset))).strftime('%H:%M:%S')
++
++    def _refresh_static_clock(self):
++        from calendar_motion import calendar_motion_status
++        status=calendar_motion_status()
++        self.update()  # 모션이 정지되어도 시각·기온·잔량 표시는 갱신합니다.
++
++    @Slot()
++    def calendar_frame_ready(self):
++        if self.isVisible():self.update()
++
++    def _request_motion_size(self):
++        if not hasattr(self,'timer') or not self.isVisible():return
++        from calendar_motion import set_calendar_motion_size
++        design=design_for_date(regional_calendar_date(),country=self.theme_country,city_ref=self.city_ref)
++        layout=desktop_widget_layout(self.width(),self.height(),t(design.title),True,True,text_scale=self.settings.values.get('text_scale',100)/100,weather_extras=self.weather_extras,clock_text=self.clock_text(),weather_text=self.weather_text,fraction=self.usage_fraction,state=self.usage_state,calendar_date=design.date.strftime('%Y/%m/%d'))
++        if self.weather_extras and self.minimumHeight()!=layout['minimum_height']:
++            self.setMinimumHeight(layout['minimum_height'])
++        size=max(32,min(2160,round(layout['art'].width()*self.devicePixelRatioF())))
++        set_calendar_motion_size(self,size)
++
++    def resizeEvent(self,event):
++        super().resizeEvent(event)
++        self._request_motion_size()
++
++    def refresh_tooltip(self):
++        self.setToolTip(self.usage_tooltip + '\n' + self.weather_tooltip +
++                        t('\n감시 상태: ') + status_label(self.healthy, self.unread))
++        if hasattr(self, 'health37'):
++            self.setToolTip(self.toolTip() + '\n' + self.health37['label'])
++
++    def paintEvent(self, _):
++        self.refresh_tooltip()
++        elapsed = self.render_time if self.render_time is not None else time.monotonic() - self.origin_time
++        painter = QPainter(self)
++        try:
++            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
++            from calendar_motion import get_calendar_frame,record_calendar_presentation
++            design = design_for_date(regional_calendar_date(),country=self.theme_country,city_ref=self.city_ref)
++            if hasattr(self,'experience') and self.settings.values.get('scene_mode','calendar')=='observatory':
++                from dataclasses import replace
++                model=self.experience.scene.get('model')
++                name={'gpt-6.1-sol':'Sol','gpt-6-sol':'Sol','gpt-6-astra':'Astra','gpt-6.1-terra':'Terra','gpt-6-luna':'Luna'}.get(model,t('모델 확인 불가'))
++                design=replace(design,title=name,accent='#77c9aa')
++            source=get_calendar_frame(elapsed)
++            from visuals import DesktopOverlayCache
++            if not hasattr(self, '_desktop_overlay_cache'):
++                self._desktop_overlay_cache = DesktopOverlayCache()
++            draw_desktop_orbit(painter, self.width(), self.height(), source, design,
++                               self.usage_fraction, self.usage_state, self.clock_text(), self.weather_text, self.location_text,
++                               cache=self._desktop_overlay_cache,text_scale=self.settings.values.get('text_scale',100)/100,weather_extras=self.weather_extras)
++            record_calendar_presentation(self,source)
++            health = getattr(self, 'health37', None)
++            if health:
++                painter.save()
++                painter.setPen(Qt.PenStyle.NoPen)
++                painter.setBrush(QColor({'ok': '#32b781', 'error': '#e26868', 'delayed': '#d7a34b',
++                                        'waiting': '#7699b8', 'off': '#7c8790'}.get(health['kind'], '#7c8790')))
++                painter.drawEllipse(8, 8, 9, 9)
++                painter.restore()
++            from theme import colors
++            painter.setPen(QColor(colors()['muted']))
++            painter.drawLine(self.width()-4, self.height()//2-12, self.width()-4, self.height()//2+12)
++            painter.drawLine(self.width()//2-12, self.height()-4, self.width()//2+12, self.height()-4)
++            for offset in (5, 9, 13):
++                painter.drawLine(self.width()-offset, self.height()-3, self.width()-3, self.height()-offset)
++        finally:
++            # 그리기 구간을 벗어나기 전에 모의 호출이 보관한 참조도 비활성화합니다.
++            painter.end()
++
++    def mousePressEvent(self, event):
++        if event.button() == Qt.MouseButton.LeftButton:
++            self.press_global = event.globalPosition().toPoint()
++            self.press_position = self.pos()
++            self.press_size = self.size()
++            point = event.position()
++            self.resize_edges = (point.x() >= self.width()-14, point.y() >= self.height()-14)
++            self.dragged = False
++            self.setCursor(Qt.CursorShape.SizeFDiagCursor if all(self.resize_edges) else
++                           Qt.CursorShape.SizeHorCursor if self.resize_edges[0] else
++                           Qt.CursorShape.SizeVerCursor if self.resize_edges[1] else Qt.CursorShape.ClosedHandCursor)
++
++    def mouseMoveEvent(self, event):
++        if self.press_global is None:
++            point = event.position()
++            if hasattr(self,'experience'):
++                self.experience.pointer=[point.x()/max(1,self.width())*2-1,point.y()/max(1,self.height())*2-1]
++                self.experience.feed_scene()
++            right = point.x() >= self.width()-14
++            bottom = point.y() >= self.height()-14
++            self.setCursor(Qt.CursorShape.SizeFDiagCursor if right and bottom else
++                           Qt.CursorShape.SizeHorCursor if right else
++                           Qt.CursorShape.SizeVerCursor if bottom else Qt.CursorShape.OpenHandCursor)
++        if self.press_global is not None and event.buttons() & Qt.MouseButton.LeftButton:
++            delta = event.globalPosition().toPoint() - self.press_global
++            if delta.manhattanLength() > QApplication.startDragDistance():
++                self.dragged = True
++            if self.dragged:
++                if any(self.resize_edges):
++                    screen = QApplication.screenAt(self.pos()) or QApplication.primaryScreen()
++                    rect = screen.availableGeometry() if screen else None
++                    width = self.press_size.width() + (delta.x() if self.resize_edges[0] else 0)
++                    height = self.press_size.height() + (delta.y() if self.resize_edges[1] else 0)
++                    if rect:
++                        width = min(width, rect.right()+1-self.x())
++                        height = min(height, rect.bottom()+1-self.y())
++                    self.resize(max(self.minimumWidth(), width), max(self.minimumHeight(), height))
++                else:
++                    self.move(self.press_position + delta)
++
++    def mouseReleaseEvent(self, event):
++        if event.button() == Qt.MouseButton.LeftButton and self.press_global is not None:
++            self.press_global = None
++            self.setCursor(Qt.CursorShape.OpenHandCursor)
++            if self.dragged:
++                self.settings.values['position'] = [self.x(), self.y()]
++                if any(self.resize_edges):
++                    self.settings.values['size'] = [self.width(), self.height()]
++                self.restore_position()
++                self.settings.values['position'] = [self.x(), self.y()]
++                try:
++                    self.settings.save()
++                except Exception as error:
++                    QMessageBox.warning(self, '위젯 설정 저장 실패', str(error))
++            elif not any(self.resize_edges):
++                self.unread = False
++                if hasattr(self,'experience') and self.settings.values.get('scene_mode','calendar')=='observatory':
++                    layout=desktop_widget_layout(self.width(),self.height(),'',True,True,text_scale=self.settings.values.get('text_scale',100)/100,weather_extras=self.weather_extras,clock_text=self.clock_text(),weather_text=self.weather_text,fraction=self.usage_fraction,state=self.usage_state)
++                    art=layout['art'];point=event.position()
++                    self.experience.hit((point.x()-art.x())/max(1,art.width()),(point.y()-art.y())/max(1,art.height()))
++                else:self.details()
++            self.resize_edges = (False, False)
++
++    def enterEvent(self, event):
++        if hasattr(self,'experience'):self.experience.expand()
++        super().enterEvent(event)
++
++    def leaveEvent(self, event):
++        if hasattr(self,'experience'):QTimer.singleShot(900, self._dock_if_outside)
++        super().leaveEvent(event)
++
++    def _dock_if_outside(self):
++        if not self.underMouse() and hasattr(self,'experience'):self.experience.dock()
++
++    def contextMenuEvent(self, event):
++        menu = self.create_menu()
++        menu.exec(event.globalPos())
++
++    def create_menu(self):
++        menu = QMenu(self)
++        menu.addAction(t('상세 이력 열기'), self.details)
++        languages = menu.addMenu(t('언어'))
++        for language, label in (('ko', '한국어'), ('en', 'English')):
++            action = languages.addAction(label)
++            action.setCheckable(True)
++            action.setChecked(get_language() == language)
++            action.triggered.connect(lambda checked=False, value=language: self.language_changed(value))
++        speeds = menu.addMenu(t('회전 속도'))
++        speeds.setObjectName('motionSpeedMenu')
++        for value in (.25, .5, 1.0, 1.5, 2.0, 3.0):
++            action = speeds.addAction(t('{speed:g}배', speed=value))
++            action.setData(value)
++            action.setCheckable(True)
++            action.setChecked(self.settings.values['motion_speed'] == value)
++            action.triggered.connect(lambda checked=False, speed=value: self.motion_speed_changed(speed))
++        menu.addSeparator()
++        if hasattr(self,'experience'):
++            menu.addMenu(self.experience.menu)
++        menu.addAction(t('종료'), self.quit_app)
++        return menu
++
++
++def notice_plain(value):
++    """알림 장식 문자만 그림으로 분리하며 저장 원문은 그대로 둡니다."""
++    return re.sub(r'[\U0001f000-\U0001faff\u2600-\u27ff\ufe0f\u200d]', '', str(value)).strip()
++
++
++def notice_symbol(kind, size=20):
++    """글꼴 설치 여부와 관계없이 동일하게 보이는 고해상도 알림 아이콘입니다."""
++    image=QPixmap(size*3,size*3);image.fill(Qt.GlobalColor.transparent)
++    painter=QPainter(image);painter.setRenderHint(QPainter.RenderHint.Antialiasing)
++    painter.scale(size*3/24,size*3/24)
++    color=QColor({'sol':'#d6a73e','astra':'#a18be5','terra':'#57b8af','luna':'#90a9d7'}.get(kind,'#759e91'))
++    painter.setPen(QPen(color,1.9,Qt.PenStyle.SolidLine,Qt.PenCapStyle.RoundCap,Qt.PenJoinStyle.RoundJoin))
++    if kind.startswith('effort:'):
++        count={'none':0,'minimal':1,'low':2,'medium':3,'high':4,'xhigh':5,'ultra':6}.get(kind[7:],-1)
++        for i in range(6):
++            painter.setPen(Qt.PenStyle.NoPen);painter.setBrush(QColor('#56af93') if i<count else QColor('#7d8c88'))
++            painter.setOpacity(1 if i<count else .24);painter.drawRoundedRect(2+i*3.5,18-i*2,2.4,4+i*2,1,1)
++        if count<0:
++            painter.setOpacity(1);painter.setPen(QPen(color,1.9));painter.drawLine(3,3,21,21)
++    elif kind=='sol':
++        painter.drawEllipse(7,7,10,10)
++        for i in range(8):
++            a=i*math.pi/4;painter.drawLine(round(12+8*math.cos(a)),round(12+8*math.sin(a)),round(12+10*math.cos(a)),round(12+10*math.sin(a)))
++    elif kind=='astra':
++        path=QPainterPath();path.moveTo(12,2)
++        for x,y in [(15,9),(22,12),(15,15),(12,22),(9,15),(2,12),(9,9),(12,2)]:path.lineTo(x,y)
++        painter.drawPath(path)
++    elif kind=='terra':
++        painter.drawEllipse(3,3,18,18);painter.drawEllipse(8,3,8,18);painter.drawLine(3,12,21,12)
++    elif kind=='luna':
++        path=QPainterPath();path.moveTo(16,3);path.cubicTo(-2,1,-2,23,16,21);path.cubicTo(5,17,5,7,16,3);painter.drawPath(path)
++    elif kind=='close':painter.drawLine(6,6,18,18);painter.drawLine(18,6,6,18)
++    elif kind=='pin':
++        painter.drawLine(8,4,16,4);painter.drawLine(9,4,9,10);painter.drawLine(15,4,15,10)
++        painter.drawLine(9,10,6,14);painter.drawLine(6,14,18,14);painter.drawLine(18,14,15,10);painter.drawLine(12,14,12,21)
++    elif kind=='bookmark':
++        path=QPainterPath();path.moveTo(6,3);path.lineTo(18,3);path.lineTo(18,21);path.lineTo(12,17);path.lineTo(6,21);path.closeSubpath();painter.drawPath(path)
++    elif kind=='arrow':painter.drawLine(3,12,21,12);painter.drawLine(16,7,21,12);painter.drawLine(16,17,21,12)
++    else:
++        painter.drawRoundedRect(4,4,16,16,4,4);painter.drawLine(8,9,16,9);painter.drawLine(8,14,14,14)
++    painter.end();image.setDevicePixelRatio(3)
++    return image
++
++
++class NoticeValue(QLabel):
++    """값과 독립된 그림을 함께 그려 글자 누락과 아이콘 겹침을 방지합니다."""
++    def __init__(self, text=''):
++        super().__init__(text);self.symbol_kind='';self.setContentsMargins(26,0,0,0);self.setMinimumHeight(24)
++
++    def set_symbol(self, kind):
++        self.symbol_kind=kind;self.update()
++
++    def paintEvent(self, event):
++        super().paintEvent(event)
++        if self.symbol_kind:
++            side=round(20*float(self.property('orbit_text_scale31') or 1))
++            painter=QPainter(self);painter.drawPixmap(2,max(0,(self.height()-side)//2),notice_symbol(self.symbol_kind,side));painter.end()
++
++
++class Notice(QFrame):
++    completed = Signal(str)
++
++    def __init__(self, open_details, parent=None):
++        super().__init__(parent if parent is not None else _application_gui_root(),
++                         Qt.WindowType.Tool | Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint)
++        self.open_details = open_details
++        self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
++        self.setObjectName('notice')
++        set_ui_style(self,'#notice {background:#f9fffc;border:1px solid #bad8ce;border-radius:16px;} QLabel {color:#193c36;background:transparent;border:none;font-weight:700;}')
++        self.setFixedWidth(500)
++        layout = QVBoxLayout(self)
++        layout.setContentsMargins(18, 14, 18, 14)
++        layout.setSpacing(8)
++        self.title = QLabel(t('모델 · 추론 강도 변경'))
++        self.text = QLabel()
++        self.title.setTextFormat(Qt.TextFormat.PlainText)
++        self.title.setWordWrap(True)
++        set_ui_style(self.title,'font-size:19px;color:#193c36;padding-bottom:4px;')
++        self.text.setTextFormat(Qt.TextFormat.PlainText)
++        self.text.setWordWrap(True)
++        heading = QHBoxLayout()
++        self.brand_mark = AnimatedBrand(32)
++        self.brand_mark.hide()
++        self.title_marker = QLabel('')
++        self.title_marker.setAccessibleName(t('채팅 제목'))
++        set_ui_style(self.title_marker,'font-size:16px;')
++        heading.addWidget(self.title_marker, 0, Qt.AlignmentFlag.AlignTop)
++        heading.addWidget(self.title, 1)
++        close = QPushButton(t('닫기'))
++        self.close_button = close
++        close.setIcon(QIcon(notice_symbol('close',16)))
++        close.setToolTip(t('알림 닫기 · 이력은 유지됩니다'))
++        set_ui_style(close,'padding:0;font-size:12px;min-height:28px;max-height:28px;border-width:1px;')
++        close.setFixedSize(64, 30)
++        close.clicked.connect(self.dismiss)
++        heading.addWidget(close, 0, Qt.AlignmentFlag.AlignTop)
++        layout.addLayout(heading)
++        self.category = QLabel()
++        self.category.setContentsMargins(0,0,0,0)
++        set_ui_style(self.category,'font-size:13px;color:#193c36;padding:2px 0;')
++        self.category.setWordWrap(True)
++        self.category.setTextFormat(Qt.TextFormat.PlainText)
++        layout.addWidget(self.category)
++        self.task_value = QLabel()
++        set_ui_style(self.task_value,'font-size:13px;color:#193c36;padding:0;')
++        self.task_value.setWordWrap(True)
++        self.task_value.setTextFormat(Qt.TextFormat.PlainText)
++        self.task_value.hide()
++        self.comparison = QFrame()
++        self.comparison.setObjectName('noticeComparison')
++        set_ui_style(self.comparison,'QFrame#noticeComparison {background:#edf8f2;border:1px solid #c4dfd0;border-radius:10px;}')
++        values = QGridLayout(self.comparison)
++        self.values_layout = values
++        values.setContentsMargins(10,10,10,10)
++        values.setHorizontalSpacing(8)
++        values.setVerticalSpacing(8)
++        self.model_previous = NoticeValue()
++        self.model_current = NoticeValue()
++        self.effort_previous = NoticeValue()
++        self.effort_current = NoticeValue()
++        self.notice_after_heading = QLabel(t('변경 후'))
++        for column, text in ((1, t('이전')), (2, ''), (3, t('현재'))):
++            label = self.notice_after_heading if column == 3 else QLabel(text)
++            if column==2:label.setPixmap(notice_symbol('arrow',16))
++            set_ui_style(label,'font-size:12px;color:#193c36;')
++            values.addWidget(label, 0, column)
++        self.comparison_labels=[]
++        for row, caption in ((1,'모델'),(2,'추론 강도')):
++            label=QLabel(t(caption));label.setWordWrap(True)
++            label.setMinimumWidth(60)
++            label.setMaximumWidth(66)
++            set_ui_style(label,'font-size:12px;color:#193c36;padding-right:4px;')
++            values.addWidget(label,row,0);self.comparison_labels.append(label)
++        for row, (previous, current) in enumerate(((self.model_previous, self.model_current),
++                                                    (self.effort_previous, self.effort_current)), 1):
++            for column, label in ((1, previous), (3, current)):
++                label.setWordWrap(True)
++                label.setTextFormat(Qt.TextFormat.PlainText)
++                set_ui_style(label,'font-size:16px;font-weight:700;color:#193c36;padding:3px;')
++                values.addWidget(label, row, column)
++        values.setColumnStretch(1, 1)
++        values.setColumnStretch(3, 1)
++        layout.addWidget(self.comparison)
++        # 기존 필드는 실제 보이는 이전 행과 연결하며 숨김 호환 라벨은 만들지 않습니다.
++        self.before_value = self.model_previous
++        self.transition = self.model_previous
++        self.after_value = QLabel()
++        self.after_value.setWordWrap(True)
++        self.after_value.setTextFormat(Qt.TextFormat.PlainText)
++        set_ui_style(self.after_value,'font-size:10px;color:#193c36;padding:0;')
++        self.after_value.hide()
++        set_ui_style(self.text,'font-size:14px;color:#193c36;padding:10px 0;')
++        layout.addWidget(self.text)
++        self.selection_reason = QLabel()
++        set_ui_style(self.selection_reason,'font-size:10px;color:#193c36;padding:0;')
++        self.selection_reason.setWordWrap(True)
++        self.selection_reason.setTextFormat(Qt.TextFormat.PlainText)
++        self.selection_reason.hide()
++        hint = QPushButton(t('자세히 보기'))
++        hint.clicked.connect(lambda: (self.open_details(self.event_id),self.dismiss()))
++        self.detail_hint = hint
++        set_ui_style(hint,'QPushButton {font-size:12px;padding:4px 0;min-height:20px;text-align:right;background:transparent;border:0;color:#193c36;} QPushButton:focus {border:1px solid #9bdbc9;}')
++        self.reason_disclosure = QPushButton(t('설명 더 보기'))
++        self.reason_disclosure.setCheckable(True)
++        self.reason_disclosure.toggled.connect(self.show_reason_original)
++        set_ui_style(self.reason_disclosure,'QPushButton {font-size:12px;padding:4px 0;min-height:20px;text-align:left;background:transparent;border:0;} QPushButton:focus {border:1px solid #9bdbc9;}')
++        explanation_actions=QHBoxLayout()
++        explanation_actions.addWidget(self.reason_disclosure)
++        explanation_actions.addStretch()
++        explanation_actions.addWidget(hint)
++        layout.addLayout(explanation_actions)
++        self.reason_original = QPlainTextEdit()
++        self.reason_original.setReadOnly(True)
++        self.reason_dialog = QDialog(self)
++        self.reason_dialog.setWindowTitle(t('공개 이유 원문'))
++        reason_layout = QVBoxLayout(self.reason_dialog)
++        reason_layout.addWidget(self.reason_original)
++        self.reason_dialog.finished.connect(lambda _: self.reason_disclosure.setChecked(False))
++        self.queue_hint = QLabel('')
++        self.queue_hint.setWordWrap(True)
++        self.queue_hint.setTextFormat(Qt.TextFormat.PlainText)
++        layout.addWidget(self.queue_hint)
++        self.timer = QTimer(self)
++        self.timer.setSingleShot(True)
++        self.timer.timeout.connect(self.dismiss)
++        self.pinned = False
++        self.hold = QPushButton(t('고정'))
++        self.hold.setIcon(QIcon(notice_symbol('pin',18)))
++        self.hold.setCheckable(True)
++        self.hold.toggled.connect(self.set_pinned)
++        actions = QHBoxLayout()
++        actions.setSpacing(8)
++        actions.addWidget(self.hold)
++        self.bookmark_callback = lambda key: None
++        self.bookmark_button = QPushButton(t('기록 보관'))
++        self.bookmark_button.setIcon(QIcon(notice_symbol('bookmark',18)))
++        self.bookmark_button.clicked.connect(lambda: self.bookmark_callback(self.event_id))
++        actions.addWidget(self.bookmark_button)
++        layout.addLayout(actions)
++        remember_translations(self)
++
++    def apply_text_scale(self, scale):
++        """독립 알림 창도 같은 기준 글꼴에서만 배율을 계산합니다."""
++        from theme import unscaled_font_size
++        widgets = [self, *self.findChildren(QWidget)]
++        bases = [unscaled_font_size(widget) for widget in widgets]
++        self.setFixedWidth(round(500*min(scale,1.25)))
++        for label in self.comparison_labels:
++            label.setMinimumWidth(round(60*scale));label.setMaximumWidth(round(66*scale))
++        for widget,base in zip(widgets,bases):
++            widget.setFont(app_font(round(base*scale)))
++            widget.setProperty('orbit_text_scale31',scale)
++            if isinstance(widget,NoticeValue):
++                widget.setContentsMargins(round(26*scale),0,0,0);widget.setMinimumHeight(round(24*scale)+(6 if scale>1 else 0))
++            source = widget.property('orbit_style_source')
++            set_ui_style(widget,widget.styleSheet() if source is None else source)
++        height=round(30*scale)
++        # 폴리시가 전역 최소 높이로 낮추지 않도록 실제 테두리 안쪽 높이도 명시합니다.
++        set_ui_style(self.close_button,f'padding:0;font-size:12px;min-height:{height-2}px;max-height:{height-2}px;border-width:1px;')
++        self.close_button.setFixedSize(round(64*scale),height)
++        self._last_fit_signature = None
++        if hasattr(self,'notice_event'):self.fit_content()
++
++    def show_reason_original(self, expanded):
++        # 긴 설명은 독립된 스크롤 창에서 읽어 알림의 배치와 높이를 유지합니다.
++        from observatory_panel import pause_notice, resume_notice
++        if expanded:
++            pause_notice(self)
++            screen = self.screen() or QApplication.primaryScreen()
++            available = getattr(self, 'available_rect', screen.availableGeometry())
++            self.reason_dialog.resize(min(self.width(), available.width()), min(360, available.height()))
++            self.reason_dialog.move(max(available.left(), min(self.x(), available.right()-self.reason_dialog.width()+1)),
++                                    max(available.top(), min(self.y(), available.bottom()-self.reason_dialog.height()+1)))
++            self.reason_dialog.show()
++            # 창 테두리와 제목 표시줄까지 포함해 실제 가용 화면 안에 배치합니다.
++            frame = self.reason_dialog.frameGeometry()
++            extra_width = max(0, frame.width() - available.width())
++            extra_height = max(0, frame.height() - available.height())
++            if extra_width or extra_height:
++                self.reason_dialog.resize(max(1,self.reason_dialog.width()-extra_width),
++                                          max(1,self.reason_dialog.height()-extra_height))
++                frame = self.reason_dialog.frameGeometry()
++            target_x = max(available.left(),min(frame.x(),available.right()-frame.width()+1))
++            target_y = max(available.top(),min(frame.y(),available.bottom()-frame.height()+1))
++            position = self.reason_dialog.pos()
++            self.reason_dialog.move(position.x()+target_x-frame.x(),position.y()+target_y-frame.y())
++            self.reason_dialog.raise_()
++        else:
++            self.reason_dialog.hide()
++            if self.isVisible() and not self.underMouse():resume_notice(self)
++        self.reason_disclosure.setText(t('설명 접기') if expanded else t('설명 더 보기'))
++
++    def enterEvent(self, event):
++        from observatory_panel import pause_notice
++        pause_notice(self)
++        super().enterEvent(event)
++
++    def leaveEvent(self, event):
++        from observatory_panel import resume_notice
++        if not self.reason_dialog.isVisible():resume_notice(self)
++        super().leaveEvent(event)
++
++    def set_pinned(self, value):
++        from observatory_panel import pause_notice, resume_notice
++        self.pinned = bool(value)
++        if value:pause_notice(self)
++        elif not self.underMouse() and not self.reason_dialog.isVisible():resume_notice(self)
++
++    def dismiss(self):
++        if not self.isVisible():
++            return
++        self.timer.stop()
++        self.hide()
++        self.reason_dialog.hide()
++        self.completed.emit(str(getattr(self, 'event_id', '')))
++
++    def closeEvent(self, event):
++        self.dismiss()
++        super().closeEvent(event)
++
++    def _content_fit_signature(self):
++        """말줄임 전 제목과 실제 높이에 영향을 주는 표시 조건만 비교합니다."""
++        available = getattr(self, 'available_rect', None)
++        compact = available is not None and available.height() <= 400
++        margins = self.layout().contentsMargins()
++        width = max(1, self.contentsRect().width() - margins.left() - margins.right())
++        labels = []
++        queue_height = 0
++        for label in self.findChildren(QLabel):
++            if label is self.title:
++                content = (str(getattr(self, 'notice_event', {}).get('chat_name') or t('채팅 제목 확인 불가')), label.text())
++            elif label is self.queue_hint:
++                queue_height = 0 if compact else label.heightForWidth(width)
++                content = bool(label.text().strip())
++            else:
++                content = label.text()
++            labels.append((content, label.font().toString(), label.styleSheet(), label.isHidden(),
++                           label.minimumHeight(), label.maximumHeight(), label.wordWrap()))
++        buttons = tuple((button.text(), button.font().toString(), button.styleSheet(),
++                         button.minimumSize().toTuple(), button.maximumSize().toTuple())
++                        for button in self.findChildren(QPushButton))
++        return (self.width(), self.title.width(), self.brand_mark.size().toTuple(),
++                available.getRect() if available is not None else None,
++                self.logicalDpiX(), self.logicalDpiY(), self.devicePixelRatioF(), self.font().toString(),
++                self.styleSheet(), QApplication.instance().styleSheet(), self.style().objectName(), tuple(labels), buttons, queue_height)
++
++    def _adjust_content_size(self):
++        """고정된 실제 폭의 줄바꿈 높이를 반영해 값 행이 압축되지 않게 합니다."""
++        self.adjustSize()
++        required = self.layout().totalHeightForWidth(self.width())
++        if required >= 0:
++            self.resize(self.width(), max(self.minimumSizeHint().height(), required))
++        self

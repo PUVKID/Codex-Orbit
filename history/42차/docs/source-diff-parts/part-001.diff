@@ -1,0 +1,124 @@
+diff --git a/src/app.py b/src/app.py
+index 94e3471..34174aa 100644
+--- a/src/app.py
++++ b/src/app.py
+@@ -1425,8 +1425,8 @@ class Details(QDialog):
+         self.resize(1120, 780)
+         self.setMinimumSize(740, 540)
+         layout = QVBoxLayout(self)
+-        layout.setContentsMargins(24, 16, 24, 20)
+-        layout.setSpacing(10)
++        layout.setContentsMargins(24, 24, 24, 24)
++        layout.setSpacing(12)
+         header = QHBoxLayout()
+         self.brand_mark = AnimatedBrand(40)
+         header.addWidget(self.brand_mark)
+@@ -1563,7 +1563,7 @@ class Details(QDialog):
+         self.usage_panel = panel
+         self.usage_page_layout = layout
+         box = QVBoxLayout(panel)
+-        box.setContentsMargins(22, 20, 22, 20)
++        box.setContentsMargins(20, 20, 20, 20)
+         box.setSpacing(12)
+         heading = QHBoxLayout()
+         title = QLabel(t('계정 사용 한도'))
+@@ -1584,7 +1584,7 @@ class Details(QDialog):
+         set_ui_style(self.usage_status,'color:#355c50;font-size:13px;')
+         box.addWidget(self.usage_status)
+         content = QHBoxLayout()
+-        content.setSpacing(14)
++        content.setSpacing(16)
+         self.usage_scroll = QScrollArea()
+         self.usage_scroll.setWidgetResizable(True)
+         self.usage_scroll.setMinimumHeight(120)
+@@ -1594,7 +1594,7 @@ class Details(QDialog):
+         set_ui_style(self.usage_scroll,'QScrollArea {background:transparent;border:0;} QScrollArea > QWidget {background:transparent;}')
+         self.usage_rows_layout = QVBoxLayout(self.usage_rows)
+         self.usage_rows_layout.setContentsMargins(0, 0, 0, 0)
+-        self.usage_rows_layout.setSpacing(10)
++        self.usage_rows_layout.setSpacing(12)
+         self.usage_values = QLabel(t('계정 한도 미확인'))
+         self.usage_values.setWordWrap(True)
+         self.usage_values.setTextFormat(Qt.TextFormat.PlainText)
+diff --git a/src/astryx_theme.py b/src/astryx_theme.py
+new file mode 100644
+index 0000000..daf764a
+--- /dev/null
++++ b/src/astryx_theme.py
+@@ -0,0 +1,25 @@
++from pathlib import Path
++from functools import lru_cache
++import subprocess
++import os
++
++ENGINE = Path(os.environ.get('ASTRYX_THEME_ENGINE', 'astryx-theme.exe'))
++
++@lru_cache(maxsize=24)
++def compile_qss(mode, accent, background, surface, text, muted, border):
++    """Rust에서 현재 팔레트의 실제 Qt 테마를 생성하며 실패를 숨기지 않습니다."""
++    argv = [str(ENGINE), '--format', 'qss', '--mode', mode]
++    for name, value in (('accent', accent), ('background', background), ('surface', surface),
++                        ('text', text), ('muted', muted), ('border', border)):
++        argv.extend(['--' + name, value])
++    try:
++        result = subprocess.run(argv, capture_output=True, text=True, encoding='utf-8',
++                                errors='strict', timeout=10, check=False,
++                                creationflags=subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0)
++    except (OSError, subprocess.TimeoutExpired, UnicodeError) as error:
++        raise RuntimeError('Astryx 테마 엔진 실행을 확인해 주세요: ' + str(ENGINE)) from error
++    if result.returncode:
++        raise RuntimeError('Astryx 테마 생성 실패: ' + result.stderr.strip())
++    if not result.stdout.strip():
++        raise RuntimeError('Astryx 테마 생성 결과가 비어 있습니다.')
++    return result.stdout
+diff --git a/src/observatory_panel.py b/src/observatory_panel.py
+index ceaf834..12b8b66 100644
+--- a/src/observatory_panel.py
++++ b/src/observatory_panel.py
+@@ -6,7 +6,7 @@ import time
+ from PySide6.QtCore import Qt,QTimer,QSize,QRect
+ from PySide6.QtGui import QPainter,QColor,QActionGroup
+ from PySide6.QtWidgets import (QWidget,QFrame,QVBoxLayout,QHBoxLayout,QLabel,QPushButton,
+-    QListWidget,QListWidgetItem,QSlider,QComboBox,QFileDialog,QMessageBox,QApplication,QStackedWidget,QScrollArea,QSizePolicy,QWidgetAction,QCheckBox,QRadioButton)
++    QListWidget,QListWidgetItem,QSlider,QComboBox,QFileDialog,QMessageBox,QApplication,QStackedWidget,QScrollArea,QSizePolicy,QWidgetAction,QCheckBox,QRadioButton,QLayout)
+ from i18n import translate as t,get_language
+ from typography import app_font
+ from ui_layout import OrbitComboBox as QComboBox,ResponsiveRow,PageStack as QStackedWidget
+@@ -217,7 +217,17 @@ class OrbitExperience:
+     def install_navigation(self):
+         window=self.controller.window;layout=window.layout();tabs=window.tabs
+         layout.removeWidget(tabs);wrapper=QWidget();row=QHBoxLayout(wrapper);row.setContentsMargins(0,0,0,0)
+-        navigation=QFrame();navigation.setObjectName('navigationSurface');nav=QVBoxLayout(navigation);nav.setContentsMargins(8,12,8,12);nav.setSpacing(4);row.addWidget(navigation);self.stack=QStackedWidget();self.stack.setSizePolicy(QSizePolicy.Policy.Expanding,QSizePolicy.Policy.Ignored);self.stack.addWidget(self.panel);self.stack.addWidget(tabs);self.stack.setCurrentIndex(1);row.addWidget(self.stack,1);tabs.tabBar().hide()
++        navigation=QFrame();navigation.setObjectName('navigationSurface')
++        nav=QVBoxLayout(navigation);nav.setContentsMargins(8,12,8,12);nav.setSpacing(4)
++        # 작은 창에서도 항목을 압축하지 않고 원래 탐색 프레임을 스크롤합니다.
++        nav.setSizeConstraint(QLayout.SizeConstraint.SetMinimumSize)
++        self.navigation_scroll=QScrollArea();self.navigation_scroll.setObjectName('navigationScroll')
++        self.navigation_scroll.setWidgetResizable(True);self.navigation_scroll.setFrameShape(QFrame.Shape.NoFrame)
++        self.navigation_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
++        self.navigation_scroll.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
++        self.navigation_scroll.setMinimumWidth(172);self.navigation_scroll.setMaximumWidth(204)
++        self.navigation_scroll.setWidget(navigation);row.addWidget(self.navigation_scroll)
++        self.stack=QStackedWidget();self.stack.setSizePolicy(QSizePolicy.Policy.Expanding,QSizePolicy.Policy.Ignored);self.stack.addWidget(self.panel);self.stack.addWidget(tabs);self.stack.setCurrentIndex(1);row.addWidget(self.stack,1);tabs.tabBar().hide()
+         self.observatory_button=QPushButton(tr('작업 현황','Overview'));self.observatory_button.setCheckable(True);self.observatory_button.clicked.connect(lambda:(self.stack.setCurrentIndex(0),self.update_navigation()));nav.addWidget(self.observatory_button)
+         self.nav_buttons=[]
+         for index,ko,en in ((0,'변경 기록','Activity'),(1,'사용 한도','Usage')):
+diff --git a/src/theme.py b/src/theme.py
+index 2e20e07..376af77 100644
+--- a/src/theme.py
++++ b/src/theme.py
+@@ -278,6 +278,14 @@ def themed_stylesheet():
+     QToolTip {background:SURFACE;color:TEXT;border:1px solid BORDER;}
+     """
+     for token,key in [('RAISED','raised'),('BORDER','border'),('SURFACE','surface'),('SELECTED','selected'),('MUTED','muted'),('FOCUS','focus'),('TEXT','text'),('BG','bg')]:style=style.replace(token,c[key])
++    from astryx_theme import compile_qss
++    style += compile_qss(effective_theme(), c['accent'], c['bg'], c['surface'],
++                         c['text'], c['muted'], c['border'])
++    style += ('QFrame#navigationSurface,QFrame#controlsBar,QFrame#observationCard,'
++              'QFrame#eventCard,QFrame#usagePanel {border-radius:16px;}'
++              'QFrame#navigationSurface QPushButton {padding:0 12px;min-height:44px;border-radius:10px;}'
++              'QTabBar::tab {padding:12px 16px;}'
++              'QListWidget::item {padding:12px;border-radius:10px;}')
+     return style
+ 
+ 

@@ -1,3 +1,25 @@
+# Codex-Orbit
+
+[한국어](../README.md)
+
+**Preserve current public revision44 and restore omitted revision42 as a separate historical branch.**
+The Astryx UI branch is based on41; this does not replace the installed or running app.
+
+| Reading level | Focus |
+|---|---|
+| [LEVEL 1 - Beginner](docs/levels/level1.md) | Purpose and outcome |
+| [LEVEL 2 - Explorer](docs/levels/level2.md) | Data and flow |
+| [LEVEL 3 - Practitioner](docs/levels/level3.md) | Implementation and setup |
+| [LEVEL 4 - Advanced](docs/levels/level4.md) | Contracts and failure boundaries |
+| [LEVEL 5 - Expert](docs/levels/level5.md) | Evaluation and reproduction limits |
+
+| Revision | Detailed explanation |
+|---|---|
+| 42차 | [Read](docs/round42.md) |
+
+<details>
+<summary>Earlier revision descriptions</summary>
+
 <!-- readme-header32:start -->
 <p align="center"><img src="../assets/readme/icon.svg" alt="" width="72" height="72" /></p>
 <h1 align="center" id="project-title">Codex Orbit</h1>
@@ -446,3 +468,5 @@ Ordinary Korean text, **actual inline emoji**, and **custom-drawn graphics** for
 Notifications default to the lower-right corner of the widget monitor. Choose any of four corners in Display settings → Notification position. They slide up on arrival and down on dismissal; Reduce motion skips movement. Earlier read diagnostics remain available in a collapsed detail panel.
 
 Entry now takes one second and dismissal takes 0.85 seconds, with gentle acceleration at both ends. Multiple notifications share the same horizontal alignment in a vertical stack, including when overlapping on a full screen.
+
+</details>
