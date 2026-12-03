@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "repository": "PUVKID/Codex-Orbit",
+  "entries": [
+    {
+      "id": "orbit42-ui-source",
+      "date": "2026-12-04",
+      "not_before": "2026-12-04T09:00:00+09:00",
+      "payload_commit": "8e8ffa5403597f50e63a9b6f2523d227d3a5136e",
+      "payload_sha256": "b706ecda727c93a14dc9d539c6c03c3462c1742ad18752d3a6c63881642151f0"
+    }
+  ]
+}
