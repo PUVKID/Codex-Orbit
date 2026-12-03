@@ -8,6 +8,13 @@
       "not_before": "2026-12-04T09:00:00+09:00",
       "payload_commit": "8e8ffa5403597f50e63a9b6f2523d227d3a5136e",
       "payload_sha256": "b706ecda727c93a14dc9d539c6c03c3462c1742ad18752d3a6c63881642151f0"
+    },
+    {
+      "id": "orbit47-source",
+      "date": "2026-12-06",
+      "not_before": "2026-12-06T09:00:00+09:00",
+      "payload_commit": "6ba033ea06f570cee2facd1b5cee39228b8c7e7b",
+      "payload_sha256": "172b692bbc6d4f0c04bafeddbf975a54b7e0f36819eefed69d71ca37d23cd8e0"
     }
   ]
 }
