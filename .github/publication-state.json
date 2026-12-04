@@ -1,0 +1,11 @@
+{
+  "published": {
+    "orbit42-ui-source": {
+      "published_at": "2026-12-04T13:11:29.188425+00:00",
+      "allocated_date": "2026-12-04",
+      "payload_commit": "8e8ffa5403597f50e63a9b6f2523d227d3a5136e",
+      "files": 129,
+      "source_parent": "7f739605f5ee95d9bb0c3413b3ecab777337a119"
+    }
+  }
+}

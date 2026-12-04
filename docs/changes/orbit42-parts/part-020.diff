@@ -1,0 +1,2336 @@
+�능"></a>
++## Optional revision 29 observatory features
++
++- Three silver metal rings move on different axes. Distinguishes Sol's sun, Astra's crystal, Terra's sphere, and Luna's crescent core, with particle density by reasoning effort. Unconfirmed models use a neutral form.
++- Satellites display task states explicitly observed in records. Offers pinned chats, record bookmarks, away summaries, and time-slider playback; playback does not change actual model settings.
++- Notifications compare the chat title, previous model/reasoning effort, current model/reasoning effort, and recorded reason. Preserves exact model IDs/original records while tidying decorative emoji in displayed titles. Hovering pauses auto-dismiss, and notifications can be pinned.
++- Broadcast mode masks open notifications, titles, tasks, and tooltips. Diagnostic ZIPs are saved locally with conversation, authentication, paths, and original event text excluded. Updates query official releases when the user clicks Check, prepare after SHA-256 comparison, and restore the previous executable if startup confirmation fails after replacement.
++- Uses mint/white screens and Nanum Gothic Bold. Supports text size, edge docking, expansion, play/pause, reduced motion, and resource quality; notification monitoring continues while paused.
++
++The actual limit is the **percentage of remaining usage allowance**, not remaining tokens. Unknown is distinct from 0%. Observing selected settings is distinct from observing execution records, and local records do not guarantee server model identity. Unrecorded reasons and task states are not invented.
++
++<a id="달력-모드와-기존-기능"></a>
++## Calendar mode and existing features
++
++Preserves [888 monthly themes (Korean source)](../docs/연도별_월별_테마_전체.md), their [CSV (Korean source)](../docs/연도별_월별_테마_전체.csv), and actual date-specific mesh sculptures for 2026–2099 in calendar mode.
++
++Shared generation rules are reused; this does not mean 888 hand-crafted models.
++
++Retains Korean/English selection, weather, IP-based location, clock, and speed controls.
++
++One GPU worker renders a 3840×2160 source image; observatory quality uses 20/30/60fps caps.
++
++Actual generation rate and monitor display rate are separate; constant 240fps is not claimed.
++
++<a id="모든-차수와-실제-자료"></a>
++## All revisions and actual materials
++
++<details>
++<summary>View all revisions and actual materials in detail</summary>
++
++[Complete index (Korean source)](../docs/REVISION_INDEX.md) · [Revision supplements, designs, and exclusion correspondence (Korean source)](../docs/ARCHIVE_FILES.md)
++
++| Revision | Main changes | Materials |
++| --- | --- | --- |
++| Revision 1 | Codex Orbit·Revision 1 | **Material folder/original:** [Material folder (Korean source)](../history/01%EC%B0%A8) · **Detailed description:** [Detailed description (Korean source)](../history/01%EC%B0%A8/README.md) · **Preceding comparison/scope:** [Full comparison/scope (Korean source)](../history/01%EC%B0%A8/%EC%A7%81%EC%A0%84%EC%B0%A8%EC%88%98.diff) |
++| Revision 2 | Codex Orbit·Revision 2 | **Material folder/original:** [Material folder (Korean source)](../history/02%EC%B0%A8) · **Detailed description:** [Detailed description (Korean source)](../history/02%EC%B0%A8/README.md) · **Preceding comparison/scope:** [Full comparison/scope (Korean source)](../history/02%EC%B0%A8/%EC%A7%81%EC%A0%84%EC%B0%A8%EC%88%98.diff) |
++| Revision 3 | Codex Orbit·Revision 3 | **Material folder/original:** [Material folder (Korean source)](../history/03%EC%B0%A8) · **Detailed description:** [Detailed description (Korean source)](../history/03%EC%B0%A8/README.md) · **Preceding comparison/scope:** [Full comparison/scope (Korean source)](../history/03%EC%B0%A8/%EC%A7%81%EC%A0%84%EC%B0%A8%EC%88%98.diff) |
++| Revision 4 | Codex Orbit·Revision 4 | **Material folder/original:** [Material folder (Korean source)](../history/04%EC%B0%A8) · **Detailed description:** [Detailed description (Korean source)](../history/04%EC%B0%A8/README.md) · **Preceding comparison/scope:** [Full comparison/scope (Korean source)](../history/04%EC%B0%A8/%EC%A7%81%EC%A0%84%EC%B0%A8%EC%88%98.diff) |
++| Revision 5 | Codex Orbit·Revision 5 | **Material folder/original:** [Material folder (Korean source)](../history/05%EC%B0%A8) · **Detailed description:** [Detailed description (Korean source)](../history/05%EC%B0%A8/README.md) · **Preceding comparison/scope:** [Full comparison/scope (Korean source)](../history/05%EC%B0%A8/%EC%A7%81%EC%A0%84%EC%B0%A8%EC%88%98.diff) |
++| Revision 6 | Codex Orbit·Revision 6 | **Material folder/original:** [Material folder (Korean source)](../history/06%EC%B0%A8) · **Detailed description:** [Detailed description (Korean source)](../history/06%EC%B0%A8/README.md) · **Preceding comparison/scope:** [Full comparison/scope (Korean source)](../history/06%EC%B0%A8/%EC%A7%81%EC%A0%84%EC%B0%A8%EC%88%98-%EC%97%B4%EB%9E%8C.md) |
++| Revision 7 | Codex Orbit·Revision 7 | **Material folder/original:** [Material folder (Korean source)](../history/07%EC%B0%A8) · **Detailed description:** [Detailed description (Korean source)](../history/07%EC%B0%A8/README.md) · **Preceding comparison/scope:** [Full comparison/scope (Korean source)](../history/07%EC%B0%A8/%EC%A7%81%EC%A0%84%EC%B0%A8%EC%88%98.diff) |
++| Revision 8 | Codex Orbit·Revision 8 | **Material folder/original:** [Material folder (Korean source)](../history/08%EC%B0%A8) · **Detailed description:** [Detailed description (Korean source)](../history/08%EC%B0%A8/README.md) · **Preceding comparison/scope:** [Full comparison/scope (Korean source)](../history/08%EC%B0%A8/%EC%A7%81%EC%A0%84%EC%B0%A8%EC%88%98.diff) |
++| Revision 9 | Codex Orbit·Revision 9 | **Material folder/original:** [Material folder (Korean source)](../history/09%EC%B0%A8) · **Detailed description:** [Detailed description (Korean source)](../history/09%EC%B0%A8/README.md) · **Preceding comparison/scope:** [Full comparison/scope (Korean source)](../history/09%EC%B0%A8/%EC%A7%81%EC%A0%84%EC%B0%A8%EC%88%98.diff) |
++| Revision 10 | Codex Orbit·Revision 10 | **Material folder/original:** [Material folder (Korean source)](../history/10%EC%B0%A8) · **Detailed description:** [Detailed description (Korean source)](../history/10%EC%B0%A8/README.md) · **Preceding comparison/scope:** [Full comparison/scope (Korean source)](../history/10%EC%B0%A8/%EC%A7%81%EC%A0%84%EC%B0%A8%EC%88%98.diff) |
++| Revision 11 | Codex Orbit·Revision 11 | **Material folder/original:** [Material folder (Korean source)](../history/11%EC%B0%A8) · **Detailed description:** [Detailed description (Korean source)](../history/11%EC%B0%A8/README.md) · **Preceding comparison/scope:** [Full comparison/scope (Korean source)](../history/11%EC%B0%A8/%EC%A7%81%EC%A0%84%EC%B0%A8%EC%88%98.diff) |
++| Revision 12 | Codex Orbit·Revision 12 | **Material folder/original:** [Material folder (Korean source)](../history/12%EC%B0%A8) · **Detailed description:** [Detailed description (Korean source)](../history/12%EC%B0%A8/README.md) · **Preceding comparison/scope:** [Full comparison/scope (Korean source)](../history/12%EC%B0%A8/%EC%A7%81%EC%A0%84%EC%B0%A8%EC%88%98.diff) |
++| Revision 13 | Codex Orbit·Revision 13 | **Material folder/original:** [Material folder (Korean source)](../history/13%EC%B0%A8) · **Detailed description:** [Detailed description (Korean source)](../history/13%EC%B0%A8/README.md) · **Preceding comparison/scope:** [Full comparison/scope (Korean source)](../history/13%EC%B0%A8/%EC%A7%81%EC%A0%84%EC%B0%A8%EC%88%98.diff) |
++| Revision 14 | Codex Orbit·Revision 14 | **Material folder/original:** [Material folder (Korean source)](../history/14%EC%B0%A8) · **Detailed description:** [Detailed description (Korean source)](../history/14%EC%B0%A8/README.md) · **Preceding comparison/scope:** [Full comparison/scope (Korean source)](../history/14%EC%B0%A8/%EC%A7%81%EC%A0%84%EC%B0%A8%EC%88%98.diff) |
++| Revision 15 | Codex Orbit·Revision 15 | **Material folder/original:** [Material folder (Korean source)](../history/15%EC%B0%A8) · **Detailed description:** [Detailed description (Korean source)](../history/15%EC%B0%A8/README.md) · **Preceding comparison/scope:** [Full comparison/scope (Korean source)](../history/15%EC%B0%A8/%EC%A7%81%EC%A0%84%EC%B0%A8%EC%88%98.diff) |
++| Revision 16 | Codex Orbit·Revision 16 | **Material folder/original:** [Material folder (Korean source)](../history/16%EC%B0%A8) · **Detailed description:** [Detailed description (Korean source)](../history/16%EC%B0%A8/README.md) · **Preceding comparison/scope:** [Full comparison/scope (Korean source)](../history/16%EC%B0%A8/%EC%A7%81%EC%A0%84%EC%B0%A8%EC%88%98.diff) |
++| Revision 17 | Codex Orbit·Revision 17 | **Material folder/original:** [Material folder (Korean source)](../history/17%EC%B0%A8) · **Detailed description:** [Detailed description (Korean source)](../history/17%EC%B0%A8/README.md) · **Preceding comparison/scope:** [Full comparison/scope (Korean source)](../history/17%EC%B0%A8/%EC%A7%81%EC%A0%84%EC%B0%A8%EC%88%98.diff) |
++| Revision 18 | Codex Orbit·Revision 18 | **Material folder/original:** [Material folder (Korean source)](../history/18%EC%B0%A8) · **Detailed description:** [Detailed description (Korean source)](../history/18%EC%B0%A8/README.md) · **Preceding comparison/scope:** [Full comparison/scope (Korean source)](../history/18%EC%B0%A8/%EC%A7%81%EC%A0%84%EC%B0%A8%EC%88%98-%EC%97%B4%EB%9E%8C.md) |
++| Revision 19 | Codex Orbit·Revision 19 | **Material folder/original:** [Material folder (Korean source)](../history/19%EC%B0%A8) · **Detailed description:** [Detailed description (Korean source)](../history/19%EC%B0%A8/README.md) · **Preceding comparison/scope:** [Full comparison/scope (Korean source)](../history/19%EC%B0%A8/%EC%A7%81%EC%A0%84%EC%B0%A8%EC%88%98.diff) |
++| Revision 20 | Codex Orbit·Revision 20 | **Material folder/original:** [Material folder (Korean source)](../docs/20%EC%B0%A8) · **Detailed description:** [Detailed description (Korean source)](../docs/20%EC%B0%A8/README.md) · **Preceding comparison/scope:** [Full comparison/scope (Korean source)](../docs/20%EC%B0%A8/README.md) |
++| Revision 21 | Codex Orbit·Revision 21 | **Material folder/original:** [Material folder (Korean source)](../history/21%EC%B0%A8) · **Detailed description:** [Detailed description (Korean source)](../history/21%EC%B0%A8/README.md) · **Preceding comparison/scope:** [Full comparison/scope (Korean source)](../history/21%EC%B0%A8/%EC%A7%81%EC%A0%84%EC%B0%A8%EC%88%98.diff) |
++| Revision 22 | Codex Orbit·Revision 22 | **Material folder/original:** [Material folder (Korean source)](../history/22%EC%B0%A8) · **Detailed description:** [Detailed description (Korean source)](../history/22%EC%B0%A8/README.md) · **Preceding comparison/scope:** [Full comparison/scope (Korean source)](../history/22%EC%B0%A8/%EC%A7%81%EC%A0%84%EC%B0%A8%EC%88%98-%EC%97%B4%EB%9E%8C.md) |
++| Revision 23 | Codex Orbit·Revision 23 | **Material folder/original:** [Material folder (Korean source)](../history/23%EC%B0%A8) · **Detailed description:** [Detailed description (Korean source)](../history/23%EC%B0%A8/README.md) · **Preceding comparison/scope:** [Full comparison/scope (Korean source)](../history/23%EC%B0%A8/%EC%A7%81%EC%A0%84%EC%B0%A8%EC%88%98-%EC%97%B4%EB%9E%8C.md) |
++| Revision 24 | Codex Orbit·Revision 24 | **Material folder/original:** [Material folder (Korean source)](../history/24%EC%B0%A8) · **Detailed description:** [Detailed description (Korean source)](../history/24%EC%B0%A8/README.md) · **Preceding comparison/scope:** [Full comparison/scope (Korean source)](../history/24%EC%B0%A8/%EC%A7%81%EC%A0%84%EC%B0%A8%EC%88%98.diff) |
++| Revision 25 | Codex Orbit·Revision 25 | **Material folder/original:** [Material folder (Korean source)](../history/25) · **Detailed description:** [Detailed description (Korean source)](../history/25/README.md) · **Preceding comparison/scope:** [Full comparison/scope (Korean source)](../history/25/%EC%A7%81%EC%A0%84%EC%B0%A8%EC%88%98-%EC%97%B4%EB%9E%8C.md) |
++| Revision 26 | Codex Orbit·Revision 26 | **Material folder/original:** [Material folder (Korean source)](../history/26) · **Detailed description:** [Detailed description (Korean source)](../history/26/README.md) · **Preceding comparison/scope:** [Full comparison/scope (Korean source)](../history/26/%EC%A7%81%EC%A0%84%EC%B0%A8%EC%88%98.diff) |
++| Revision 27 | Codex Orbit·Revision 27 | **Material folder/original:** [Material folder (Korean source)](../history/27) · **Detailed description:** [Detailed description (Korean source)](../history/27/README.md) · **Preceding comparison/scope:** [Full comparison/scope (Korean source)](../docs/27%EC%B0%A8_%EC%A0%84%EC%B2%B4%EB%B3%80%EA%B2%BD.diff) |
++| Revision 28 | Codex Orbit·Revision 28 | **Material folder/original:** [Material folder (Korean source)](../history/28) · **Detailed description:** [Detailed description (Korean source)](../history/28/README.md) · **Preceding comparison/scope:** [Full comparison/scope (Korean source)](../docs/28%EC%B0%A8_%EC%A0%84%EC%B2%B4%EB%B3%80%EA%B2%BD-%EC%97%B4%EB%9E%8C.md) |
++| Final | Codex Orbit · Final | **Material folder/original:** [Material folder (Korean source)](../docs/%EC%B5%9C%EC%A2%85) · **Detailed description:** [Detailed description (Korean source)](../docs/%EC%B5%9C%EC%A2%85/README.md) · **Preceding comparison/scope:** [Full comparison/scope (Korean source)](../docs/%EC%B5%9C%EC%A2%85/README.md) |
++| Revision 29 | Codex Orbit·Revision 29 | **Material folder/original:** [Material folder (Korean source)](../history/29%EC%B0%A8) · **Detailed description:** [Detailed description (Korean source)](../history/29%EC%B0%A8/README.md) · **Preceding comparison/scope:** [Full comparison/scope (Korean source)](../docs/29%EC%B0%A8_%EC%A0%84%EC%B2%B4%EB%B3%80%EA%B2%BD-%EC%97%B4%EB%9E%8C.md) · [Source comparison (Korean source)](../history/29%EC%B0%A8/%EC%A7%81%EC%A0%84%EC%B0%A8%EC%88%98-%EC%97%B4%EB%9E%8C.md) |
++| Revision 30 | Codex Orbit·Revision 30 | **Material folder/original:** [Material folder (Korean source)](../history/30%EC%B0%A8) · **Detailed description:** [Detailed description (Korean source)](../history/30%EC%B0%A8/README.md) · **Preceding comparison/scope:** [Full comparison/scope (Korean source)](../history/30%EC%B0%A8/%EC%A7%81%EC%A0%84%EC%B0%A8%EC%88%98.diff) |
++| Revision 31 | Screen finishing and theme selection | **Material folder/original:** [Material folder (Korean source)](../history/31%EC%B0%A8) · **Detailed description:** [Detailed description (Korean source)](../history/31%EC%B0%A8/README.md) · **Preceding comparison/scope:** [Full comparison/scope (Korean source)](../history/31%EC%B0%A8/%EC%A7%81%EC%A0%84%EC%B0%A8%EC%88%98.diff) |
++| Revision 32 | Location search and date-specific 3D sculptures | **Material folder/original:** [Material folder (Korean source)](../history/32차) · **Detailed description:** [Detailed description (Korean source)](../history/32차/README.md) · **Preceding comparison/scope:** [Full comparison/scope (Korean source)](../docs/32%EC%B0%A8_%EC%A0%84%EC%B2%B4%EB%B3%80%EA%B2%BD-%EC%97%B4%EB%9E%8C.md) |
++| Revision 33 | Automatic location, precipitation, and city-event work-in-progress materials | **Material folder:** [Material folder (Korean source)](../history/33차) · **Detailed description:** [Detailed description (Korean source)](../history/33차/README.md) · **Preceding comparison/scope:** [Full comparison/scope (Korean source)](../history/33%EC%B0%A8/%EC%A7%81%EC%A0%84%EC%B0%A8%EC%88%98-%EC%97%B4%EB%9E%8C.md) |
++| Revision 34 | Pixel 3D sculptures and city events | **Material folder:** [Material folder (Korean source)](../history/34차) · **Detailed description:** [Detailed description (Korean source)](../history/34차/README.md) · **Preceding comparison/scope:** [Full comparison/scope (Korean source)](../docs/34%EC%B0%A8_%EC%A0%84%EC%B2%B4%EB%B3%80%EA%B2%BD-%EC%97%B4%EB%9E%8C.md) |
++| Revision 35 | Developer colors and lighting | **Material folder:** [Material folder (Korean source)](../history/35차) · **Detailed description:** [Detailed description (Korean source)](../history/35차/README.md) · **Preceding comparison/scope:** [Full comparison/scope (Korean source)](../docs/35%EC%B0%A8_%EC%A0%84%EC%B2%B4%EB%B3%80%EA%B2%BD-%EC%97%B4%EB%9E%8C.md) |
++| Revision 36 | Installer option cleanup | **Material folder:** [Material folder (Korean source)](../history/36차) · **Detailed description:** [Detailed description (Korean source)](../history/36차/README.md) · **Preceding comparison/scope:** [Full comparison/scope (Korean source)](../history/36차/직전차수.diff) |
++| Revision 37 | Notification center, monitoring status, and update information | **Material folder:** [Material folder (Korean source)](../history/37차) · **Detailed description:** [Detailed description (Korean source)](../history/37차/README.md) · **Preceding comparison/scope:** [Full comparison/scope (Korean source)](../history/37차/비교/README.md) |
++| Revision 38 | Readable notifications and dates including the year | **Material folder:** [Material folder (Korean source)](../history/38차) · **Detailed description:** [Detailed description (Korean source)](../history/38차/README.md) · **Preceding comparison/scope:** [Full comparison/scope (Korean source)](../history/38차/비교.md) |
++| Revision 39 | Graphic icons and clear change notifications | Material folder: [Material folder (Korean source)](../history/39차) · Detailed description: [Detailed description (Korean source)](../history/39차/README.md) · Preceding comparison/scope: [Full comparison/scope (Korean source)](../history/39차/비교.md) |
++| Revision 40 | Restored emoji and readable change reasons | Material folder: [Material folder (Korean source)](../history/40차) · Detailed description: [Detailed description (Korean source)](../history/40차/README.md) · Preceding comparison/scope: [Full comparison/scope (Korean source)](../history/40차/비교.md) |
++| Revision 41 | Selected notification design | Material folder: [Material folder (Korean source)](../history/41차) · Details: [Details (Korean source)](../history/41차/README.md) · Previous comparison and scope: [Full comparison and scope (Korean source)](../history/41차/비교.md) |
++| Revision 43 | One-minute weather · connection-scoped city correction | Material folder: [Material folder (Korean source)](../history/43차) · Details: [Details (Korean source)](../history/43차/README.md) · Previous comparison and scope: [Full comparison and scope (Korean source)](../history/43차/비교.md) |
++| Revision 44 | Consistent internal comparisons and date-specific widget checks | [Files](../history/44차) · [Details](../history/44차/README.md) · [Full comparison](../history/44차/비교.md) |
++
++Original source comparisons include comments, whitespace, line endings, and added/deleted states. Revision 20 preserves 38 designs without executable source; revision 21 preserves 110 designs. Original personal operational-verification text in the final folder is not published. Revision-specific links cover preservation, sanitization, exclusion reasons, and original/public SHAs for 2,281 historical items.
++
++</details>
++
++<a id="실행소스와-권리"></a>
++## Execution, source, and rights
++
++Requires Windows 10/11 x64 and a graphics driver supporting OpenGL 3.3. The standalone EXE runs without Python installation; the installer provides current-user shortcuts and uninstalling. GPU readiness/failure is distinguished with a static indicator or error explanation.
++
++Obtain public source from GitHub's automatic Source code ZIP or this repository.
++
++Private full-development ZIPs, personal conversations, instructions, and authentication materials are not distributed.
++
++Existing license notices are retained; no new source license is assigned arbitrarily.
++
++Rebuild using `python -B -X utf8 tools/build_distribution.py`.
++
++No paper PDF was created for this app work because there is no manuscript.
++
++<a id="이전-29차-합성-예시-화면"></a>
++## Earlier revision 29 synthetic example screens
++
++The following images show the actual Qt app with synthetic events and example values, not personal chats or real account figures.
++
++![A synthetic demonstration displayed through actual Qt/GPU. The example title and 72% do not prove actual account allowance or actual model changes. (Korean source)](../docs/images/observatory-29.png)
++
++![An actual Qt screen checking previous/current models and reasoning effort with synthetic records. (Korean source)](../docs/images/history-29.png)
++
++![A synthetic transparent-widget demonstration displaying an actual ModernGL frame. (Korean source)](../docs/images/widget-29.png)
++
++**Revision 37 pixel-motion repair:** Rotation was checked for 133 date-specific subjects and 8 city-event forms. Read [actual check scope and scene-preparation repairs (Korean source)](../docs/37차_3D초기화.md) as well.
++
++<a id="문장-속-체크경고-기호-보완"></a>
++## Check and warning symbols within sentences
++
++| Display | Handling |
++| --- | --- |
++| ✅ ❌ ⚠️ ☑ → 🔥 🌙 | Retains the Korean font and displays symbols using emoji/symbol fonts. |
++| Status and reasons | Displays check symbols in the status line and preserves symbols in disclosed reason sentences. |
++| Platform | Prefers Windows' default Segoe UI Emoji; Microsoft font files are not redistributed. |
++
++Ordinary Korean text, **actual inline emoji**, and **custom-drawn graphics** for models/buttons are displayed distinctly. Symbols were checked on Windows screens; font lists/results from headless Qt checks are distinguished separately.
++
++### Notification placement and motion
++
++Notifications default to the lower-right corner of the widget monitor. Choose any of four corners in Display settings → Notification position. They slide up on arrival and down on dismissal; Reduce motion skips movement. Earlier read diagnostics remain available in a collapsed detail panel.
++
++Entry now takes one second and dismissal takes 0.85 seconds, with gentle acceleration at both ends. Multiple notifications share the same horizontal alignment in a vertical stack, including when overlapping on a full screen.
++
++</details>
+diff --git a/en/docs/levels/level1.md b/en/docs/levels/level1.md
+new file mode 100644
+index 0000000..ca8f084
+--- /dev/null
++++ b/en/docs/levels/level1.md
+@@ -0,0 +1,13 @@
++# LEVEL 1 - Beginner
++
++[Project home](../../README.md) · [한국어](../../../docs/읽기안내/레벨1.md)
++
++[LEVEL 2](level2.md) · [LEVEL 3](level3.md) · [LEVEL 4](level4.md) · [LEVEL 5](level5.md)
++
++**Read the new revisions at the selected level.**
++
++| Revision | Same-level explanation |
++|---|---|
++| 42차 | [Read](../round42.md#reading-level-1) |
++
++Earlier revisions remain available in the [Korean historical guide](../../../docs/읽기안내/레벨1.md). New source validation is distinct from completed research performance.
+diff --git a/en/docs/levels/level2.md b/en/docs/levels/level2.md
+new file mode 100644
+index 0000000..7d43d5d
+--- /dev/null
++++ b/en/docs/levels/level2.md
+@@ -0,0 +1,13 @@
++# LEVEL 2 - Explorer
++
++[Project home](../../README.md) · [한국어](../../../docs/읽기안내/레벨2.md)
++
++[LEVEL 1](level1.md) · [LEVEL 3](level3.md) · [LEVEL 4](level4.md) · [LEVEL 5](level5.md)
++
++**Read the new revisions at the selected level.**
++
++| Revision | Same-level explanation |
++|---|---|
++| 42차 | [Read](../round42.md#reading-level-2) |
++
++Earlier revisions remain available in the [Korean historical guide](../../../docs/읽기안내/레벨2.md). New source validation is distinct from completed research performance.
+diff --git a/en/docs/levels/level3.md b/en/docs/levels/level3.md
+new file mode 100644
+index 0000000..78d00f6
+--- /dev/null
++++ b/en/docs/levels/level3.md
+@@ -0,0 +1,13 @@
++# LEVEL 3 - Practitioner
++
++[Project home](../../README.md) · [한국어](../../../docs/읽기안내/레벨3.md)
++
++[LEVEL 1](level1.md) · [LEVEL 2](level2.md) · [LEVEL 4](level4.md) · [LEVEL 5](level5.md)
++
++**Read the new revisions at the selected level.**
++
++| Revision | Same-level explanation |
++|---|---|
++| 42차 | [Read](../round42.md#reading-level-3) |
++
++Earlier revisions remain available in the [Korean historical guide](../../../docs/읽기안내/레벨3.md). New source validation is distinct from completed research performance.
+diff --git a/en/docs/levels/level4.md b/en/docs/levels/level4.md
+new file mode 100644
+index 0000000..50e8c09
+--- /dev/null
++++ b/en/docs/levels/level4.md
+@@ -0,0 +1,13 @@
++# LEVEL 4 - Advanced
++
++[Project home](../../README.md) · [한국어](../../../docs/읽기안내/레벨4.md)
++
++[LEVEL 1](level1.md) · [LEVEL 2](level2.md) · [LEVEL 3](level3.md) · [LEVEL 5](level5.md)
++
++**Read the new revisions at the selected level.**
++
++| Revision | Same-level explanation |
++|---|---|
++| 42차 | [Read](../round42.md#reading-level-4) |
++
++Earlier revisions remain available in the [Korean historical guide](../../../docs/읽기안내/레벨4.md). New source validation is distinct from completed research performance.
+diff --git a/en/docs/levels/level5.md b/en/docs/levels/level5.md
+new file mode 100644
+index 0000000..4f803d8
+--- /dev/null
++++ b/en/docs/levels/level5.md
+@@ -0,0 +1,13 @@
++# LEVEL 5 - Expert
++
++[Project home](../../README.md) · [한국어](../../../docs/읽기안내/레벨5.md)
++
++[LEVEL 1](level1.md) · [LEVEL 2](level2.md) · [LEVEL 3](level3.md) · [LEVEL 4](level4.md)
++
++**Read the new revisions at the selected level.**
++
++| Revision | Same-level explanation |
++|---|---|
++| 42차 | [Read](../round42.md#reading-level-5) |
++
++Earlier revisions remain available in the [Korean historical guide](../../../docs/읽기안내/레벨5.md). New source validation is distinct from completed research performance.
+diff --git a/en/docs/round42.md b/en/docs/round42.md
+new file mode 100644
+index 0000000..d500dce
+--- /dev/null
++++ b/en/docs/round42.md
+@@ -0,0 +1,64 @@
++# Round 42 · Astryx native UI source
++
++[한국어](../../history/42차/docs/차수설명.md)
++
++<a id="reading-level-1"></a>
++
++## LEVEL 1 - Beginner
++
++**Historical source and the running app are distinct.**
++
++| Item | Change and behavior | Evidence scope |
++|---|---|---|
++| Publication | Previously omitted revision42 Astryx UI source | Does not replace public revision44 or the installed app |
++| UI | Preserve navigation, tasks, settings and history routes | No new functional experiment or performance-improvement claim |
++| Theme | Retain palette and persistent light/dark/system selection | Nanum Gothic Bold700 font |
++
++<a id="reading-level-2"></a>
++
++## LEVEL 2 - Explorer
++
++**Historical source and the running app are distinct.**
++
++| Item | Change and behavior | Evidence scope |
++|---|---|---|
++| Flow | Current palette → Rust QSS compiler → Qt stylesheet → widgets | Actual subprocess call on startup and theme switching |
++| Spacing | 4px scale, page24px, panel20px, control gaps8–12px | 44px minimum controls and10px radius |
++| Small window | Put observatory navigation in QScrollArea | Short windows require scrolling; navigation visibility checked |
++
++<a id="reading-level-3"></a>
++
++## LEVEL 3 - Practitioner
++
++**Historical source and the running app are distinct.**
++
++| Item | Change and behavior | Evidence scope |
++|---|---|---|
++| Source | 55 Python files under source/src and a symbol-location index | Revision source copy, not an executable or installer |
++| Dependencies | Preserve original requirements, font and licenses | Do not copy user settings, default instructions, large motion caches or model assets |
++| Rust path | ASTRYX_THEME_ENGINE or astryx-theme.exe on PATH | Propagate errors when a compatible compiler is unavailable |
++
++<a id="reading-level-4"></a>
++
++## LEVEL 4 - Advanced
++
++**Historical source and the running app are distinct.**
++
++| Item | Change and behavior | Evidence scope |
++|---|---|---|
++| States | Connect hover, focus, selected and disabled controls through QSS | Do not modify running processes, notifications or installation state |
++| Cache | Palette-specific lru_cache with maxsize24 | Do not disguise compiler failures as a successful theme |
++| Errors | Propagate nonzero exit, empty stdout and TimeoutExpired as RuntimeError | Three inherited controlled failures differ from naturally occurring defects |
++
++<a id="reading-level-5"></a>
++
++## LEVEL 5 - Expert
++
++**Historical source and the running app are distinct.**
++
++| Item | Change and behavior | Evidence scope |
++|---|---|---|
++| Original delta | Modify app, observatory_panel and theme; add astryx_theme relative to41 | Zero Python deletions; separately disclose one public compiler-path adjustment |
++| Inherited Qt evidence | Two-mode isolated Settings persistence; QTest/offscreen at1120/740 widths and both themes | Not physical OS input, tray, notification delivery, full-GPU or installer validation |
++| Freeze | 55 source hashes, actual source diff and independent UI review | The shared Rust root was not frozen then; not a full-distribution approval |
++| Revision relation | 42 is a separate UI branch from41; preserve43’s historical comparison against41 | Do not claim42 was incorporated into all of43/44 |
+diff --git "a/history/42\354\260\250/README.md" "b/history/42\354\260\250/README.md"
+new file mode 100644
+index 0000000..d085dfb
+--- /dev/null
++++ "b/history/42\354\260\250/README.md"
+@@ -0,0 +1,13 @@
++# 42차 · Astryx 네이티브 UI 소스
++
++[English](../../en/docs/round42.md)
++
++| 읽기 수준 | 설명 |
++|---|---|
++| [LEVEL 1 - Beginner](docs/차수설명.md#reading-level-1) | 문제·결과 |
++| [LEVEL 2 - Explorer](docs/차수설명.md#reading-level-2) | 자료·순서 |
++| [LEVEL 3 - Practitioner](docs/차수설명.md#reading-level-3) | 구현·실행 조건 |
++| [LEVEL 4 - Advanced](docs/차수설명.md#reading-level-4) | 실패·경계 |
++| [LEVEL 5 - Expert](docs/차수설명.md#reading-level-5) | 설계·해석 한계 |
++
++[코드 구조](docs/code-map.md) · [직전 비교](docs/차수비교.md)
+diff --git "a/history/42\354\260\250/docs/41-to-42-full.md" "b/history/42\354\260\250/docs/41-to-42-full.md"
+new file mode 100644
+index 0000000..e830b23
+--- /dev/null
++++ "b/history/42\354\260\250/docs/41-to-42-full.md"
+@@ -0,0 +1,9 @@
++# 41차 → 42차 소스 전체 비교 / Complete source comparison
++
++Python 소스 전체를 같은 `src/` 경로로 비교했습니다. 공개 사본의 Rust 경로 이식 1곳을 명시적으로 포함합니다. / Compare all Python source under identical portable src paths, including the disclosed public compiler-path adjustment.
++
++SHA-256 `d5e78e11eec00670e5323362363c929be067cbf4e11291a08c791e029356e9d1`.
++
++| Part | Bytes |
++|---|---:|
++| [part-001.diff](source-diff-parts/part-001.diff) | 7721 |
+diff --git "a/history/42\354\260\250/docs/code-map.md" "b/history/42\354\260\250/docs/code-map.md"
+new file mode 100644
+index 0000000..d73d9b6
+--- /dev/null
++++ "b/history/42\354\260\250/docs/code-map.md"
+@@ -0,0 +1,65 @@
++# 42차 구현 구조 / Source map
++
++| 파일 / File | 함수·클래스 수 / Symbols |
++|---|---:|
++| [src/activity.py](../source/src/activity.py) | 19 |
++| [src/app.py](../source/src/app.py) | 171 |
++| [src/appearance35.py](../source/src/appearance35.py) | 24 |
++| [src/astryx_theme.py](../source/src/astryx_theme.py) | 1 |
++| [src/atom_frames.py](../source/src/atom_frames.py) | 15 |
++| [src/botanical_surface.py](../source/src/botanical_surface.py) | 2 |
++| [src/brand.py](../source/src/brand.py) | 20 |
++| [src/calendar_art.py](../source/src/calendar_art.py) | 8 |
++| [src/calendar_catalog.py](../source/src/calendar_catalog.py) | 6 |
++| [src/calendar_city.py](../source/src/calendar_city.py) | 2 |
++| [src/calendar_gpu_child.py](../source/src/calendar_gpu_child.py) | 8 |
++| [src/calendar_gpu_process.py](../source/src/calendar_gpu_process.py) | 38 |
++| [src/calendar_gpu_windows.py](../source/src/calendar_gpu_windows.py) | 21 |
++| [src/calendar_instruments.py](../source/src/calendar_instruments.py) | 8 |
++| [src/calendar_motion.py](../source/src/calendar_motion.py) | 39 |
++| [src/calendar_renderer.py](../source/src/calendar_renderer.py) | 36 |
++| [src/calendar_special_geometry.py](../source/src/calendar_special_geometry.py) | 6 |
++| [src/calendar_specials.py](../source/src/calendar_specials.py) | 2 |
++| [src/city_festival_geometry.py](../source/src/city_festival_geometry.py) | 5 |
++| [src/city_festival_updates.py](../source/src/city_festival_updates.py) | 12 |
++| [src/city_festivals.py](../source/src/city_festivals.py) | 21 |
++| [src/city_ui33.py](../source/src/city_ui33.py) | 9 |
++| [src/core.py](../source/src/core.py) | 18 |
++| [src/element_frames.py](../source/src/element_frames.py) | 16 |
++| [src/element_visuals.py](../source/src/element_visuals.py) | 1 |
++| [src/elements.py](../source/src/elements.py) | 2 |
++| [src/frame_pacing.py](../source/src/frame_pacing.py) | 9 |
++| [src/fruit_surface.py](../source/src/fruit_surface.py) | 5 |
++| [src/holiday_calendar.py](../source/src/holiday_calendar.py) | 10 |
++| [src/i18n.py](../source/src/i18n.py) | 5 |
++| [src/material_catalog32.py](../source/src/material_catalog32.py) | 3 |
++| [src/motion_label.py](../source/src/motion_label.py) | 7 |
++| [src/notice_format.py](../source/src/notice_format.py) | 10 |
++| [src/notifier.py](../source/src/notifier.py) | 30 |
++| [src/observatory_panel.py](../source/src/observatory_panel.py) | 55 |
++| [src/observatory_scene.py](../source/src/observatory_scene.py) | 11 |
++| [src/operations37.py](../source/src/operations37.py) | 16 |
++| [src/orbit_entry.py](../source/src/orbit_entry.py) | 1 |
++| [src/orbit_features.py](../source/src/orbit_features.py) | 21 |
++| [src/percentage_display.py](../source/src/percentage_display.py) | 2 |
++| [src/safe_update.py](../source/src/safe_update.py) | 31 |
++| [src/theme.py](../source/src/theme.py) | 21 |
++| [src/typography.py](../source/src/typography.py) | 2 |
++| [src/ui_appearance_smoke35.py](../source/src/ui_appearance_smoke35.py) | 2 |
++| [src/ui_layout.py](../source/src/ui_layout.py) | 10 |
++| [src/ui_smoke32.py](../source/src/ui_smoke32.py) | 11 |
++| [src/ui_workspace_smoke37.py](../source/src/ui_workspace_smoke37.py) | 1 |
++| [src/update_widgets.py](../source/src/update_widgets.py) | 14 |
++| [src/usage.py](../source/src/usage.py) | 25 |
++| [src/usage_frames.py](../source/src/usage_frames.py) | 16 |
++| [src/usage_widgets.py](../source/src/usage_widgets.py) | 8 |
++| [src/visuals.py](../source/src/visuals.py) | 22 |
++| [src/weather.py](../source/src/weather.py) | 61 |
++| [src/windows_job.py](../source/src/windows_job.py) | 22 |
++| [src/workspace37.py](../source/src/workspace37.py) | 26 |
++
++[전체 선언명·줄 번호 / All declaration names and lines](symbol-index.json)
++
++`app`은 주 화면, `observatory_panel`은 관측 패널 탐색, `theme`은 팔레트/스타일 연결, `astryx_theme`은 Rust 호출과 오류 전파를 담당합니다. 나머지 기능 모듈은 이력 소스로 보존하며 전체 기능을 다시 실행한 것으로 설명하지 않습니다.
++
++app handles the main window, observatory_panel its navigation, theme palette/style integration, and astryx_theme Rust invocation and error propagation. Other modules are preserved historical source; this publication does not rerun every feature.
+diff --git "a/history/42\354\260\250/docs/source-diff-parts/part-001.diff" "b/history/42\354\260\250/docs/source-diff-parts/part-001.diff"
+new file mode 100644
+index 0000000..05570b5
+--- /dev/null
++++ "b/history/42\354\260\250/docs/source-diff-parts/part-001.diff"
+@@ -0,0 +1,124 @@
++diff --git a/src/app.py b/src/app.py
++index 94e3471..34174aa 100644
++--- a/src/app.py
+++++ b/src/app.py
++@@ -1425,8 +1425,8 @@ class Details(QDialog):
++         self.resize(1120, 780)
++         self.setMinimumSize(740, 540)
++         layout = QVBoxLayout(self)
++-        layout.setContentsMargins(24, 16, 24, 20)
++-        layout.setSpacing(10)
+++        layout.setContentsMargins(24, 24, 24, 24)
+++        layout.setSpacing(12)
++         header = QHBoxLayout()
++         self.brand_mark = AnimatedBrand(40)
++         header.addWidget(self.brand_mark)
++@@ -1563,7 +1563,7 @@ class Details(QDialog):
++         self.usage_panel = panel
++         self.usage_page_layout = layout
++         box = QVBoxLayout(panel)
++-        box.setContentsMargins(22, 20, 22, 20)
+++        box.setContentsMargins(20, 20, 20, 20)
++         box.setSpacing(12)
++         heading = QHBoxLayout()
++         title = QLabel(t('계정 사용 한도'))
++@@ -1584,7 +1584,7 @@ class Details(QDialog):
++         set_ui_style(self.usage_status,'color:#355c50;font-size:13px;')
++         box.addWidget(self.usage_status)
++         content = QHBoxLayout()
++-        content.setSpacing(14)
+++        content.setSpacing(16)
++         self.usage_scroll = QScrollArea()
++         self.usage_scroll.setWidgetResizable(True)
++         self.usage_scroll.setMinimumHeight(120)
++@@ -1594,7 +1594,7 @@ class Details(QDialog):
++         set_ui_style(self.usage_scroll,'QScrollArea {background:transparent;border:0;} QScrollArea > QWidget {background:transparent;}')
++         self.usage_rows_layout = QVBoxLayout(self.usage_rows)
++         self.usage_rows_layout.setContentsMargins(0, 0, 0, 0)
++-        self.usage_rows_layout.setSpacing(10)
+++        self.usage_rows_layout.setSpacing(12)
++         self.usage_values = QLabel(t('계정 한도 미확인'))
++         self.usage_values.setWordWrap(True)
++         self.usage_values.setTextFormat(Qt.TextFormat.PlainText)
++diff --git a/src/astryx_theme.py b/src/astryx_theme.py
++new file mode 100644
++index 0000000..daf764a
++--- /dev/null
+++++ b/src/astryx_theme.py
++@@ -0,0 +1,25 @@
+++from pathlib import Path
+++from functools import lru_cache
+++import subprocess
+++import os
+++
+++ENGINE = Path(os.environ.get('ASTRYX_THEME_ENGINE', 'astryx-theme.exe'))
+++
+++@lru_cache(maxsize=24)
+++def compile_qss(mode, accent, background, surface, text, muted, border):
+++    """Rust에서 현재 팔레트의 실제 Qt 테마를 생성하며 실패를 숨기지 않습니다."""
+++    argv = [str(ENGINE), '--format', 'qss', '--mode', mode]
+++    for name, value in (('accent', accent), ('background', background), ('surface', surface),
+++                        ('text', text), ('muted', muted), ('border', border)):
+++        argv.extend(['--' + name, value])
+++    try:
+++        result = subprocess.run(argv, capture_output=True, text=True, encoding='utf-8',
+++                                errors='strict', timeout=10, check=False,
+++                                creationflags=subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0)
+++    except (OSError, subprocess.TimeoutExpired, UnicodeError) as error:
+++        raise RuntimeError('Astryx 테마 엔진 실행을 확인해 주세요: ' + str(ENGINE)) from error
+++    if result.returncode:
+++        raise RuntimeError('Astryx 테마 생성 실패: ' + result.stderr.strip())
+++    if not result.stdout.strip():
+++        raise RuntimeError('Astryx 테마 생성 결과가 비어 있습니다.')
+++    return result.stdout
++diff --git a/src/observatory_panel.py b/src/observatory_panel.py
++index ceaf834..12b8b66 100644
++--- a/src/observatory_panel.py
+++++ b/src/observatory_panel.py
++@@ -6,7 +6,7 @@ import time
++ from PySide6.QtCore import Qt,QTimer,QSize,QRect
++ from PySide6.QtGui import QPainter,QColor,QActionGroup
++ from PySide6.QtWidgets import (QWidget,QFrame,QVBoxLayout,QHBoxLayout,QLabel,QPushButton,
++-    QListWidget,QListWidgetItem,QSlider,QComboBox,QFileDialog,QMessageBox,QApplication,QStackedWidget,QScrollArea,QSizePolicy,QWidgetAction,QCheckBox,QRadioButton)
+++    QListWidget,QListWidgetItem,QSlider,QComboBox,QFileDialog,QMessageBox,QApplication,QStackedWidget,QScrollArea,QSizePolicy,QWidgetAction,QCheckBox,QRadioButton,QLayout)
++ from i18n import translate as t,get_language
++ from typography import app_font
++ from ui_layout import OrbitComboBox as QComboBox,ResponsiveRow,PageStack as QStackedWidget
++@@ -217,7 +217,17 @@ class OrbitExperience:
++     def install_navigation(self):
++         window=self.controller.window;layout=window.layout();tabs=window.tabs
++         layout.removeWidget(tabs);wrapper=QWidget();row=QHBoxLayout(wrapper);row.setContentsMargins(0,0,0,0)
++-        navigation=QFrame();navigation.setObjectName('navigationSurface');nav=QVBoxLayout(navigation);nav.setContentsMargins(8,12,8,12);nav.setSpacing(4);row.addWidget(navigation);self.stack=QStackedWidget();self.stack.setSizePolicy(QSizePolicy.Policy.Expanding,QSizePolicy.Policy.Ignored);self.stack.addWidget(self.panel);self.stack.addWidget(tabs);self.stack.setCurrentIndex(1);row.addWidget(self.stack,1);tabs.tabBar().hide()
+++        navigation=QFrame();navigation.setObjectName('navigationSurface')
+++        nav=QVBoxLayout(navigation);nav.setContentsMargins(8,12,8,12);nav.setSpacing(4)
+++        # 작은 창에서도 항목을 압축하지 않고 원래 탐색 프레임을 스크롤합니다.
+++        nav.setSizeConstraint(QLayout.SizeConstraint.SetMinimumSize)
+++        self.navigation_scroll=QScrollArea();self.navigation_scroll.setObjectName('navigationScroll')
+++        self.navigation_scroll.setWidgetResizable(True);self.navigation_scroll.setFrameShape(QFrame.Shape.NoFrame)
+++        self.navigation_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+++        self.navigation_scroll.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
+++        self.navigation_scroll.setMinimumWidth(172);self.navigation_scroll.setMaximumWidth(204)
+++        self.navigation_scroll.setWidget(navigation);row.addWidget(self.navigation_scroll)
+++        self.stack=QStackedWidget();self.stack.setSizePolicy(QSizePolicy.Policy.Expanding,QSizePolicy.Policy.Ignored);self.stack.addWidget(self.panel);self.stack.addWidget(tabs);self.stack.setCurrentIndex(1);row.addWidget(self.stack,1);tabs.tabBar().hide()
++         self.observatory_button=QPushButton(tr('작업 현황','Overview'));self.observatory_button.setCheckable(True);self.observatory_button.clicked.connect(lambda:(self.stack.setCurrentIndex(0),self.update_navigation()));nav.addWidget(self.observatory_button)
++         self.nav_buttons=[]
++         for index,ko,en in ((0,'변경 기록','Activity'),(1,'사용 한도','Usage')):
++diff --git a/src/theme.py b/src/theme.py
++index 2e20e07..376af77 100644
++--- a/src/theme.py
+++++ b/src/theme.py
++@@ -278,6 +278,14 @@ def themed_stylesheet():
++     QToolTip {background:SURFACE;color:TEXT;border:1px solid BORDER;}
++     """
++     for token,key in [('RAISED','raised'),('BORDER','border'),('SURFACE','surface'),('SELECTED','selected'),('MUTED','muted'),('FOCUS','focus'),('TEXT','text'),('BG','bg')]:style=style.replace(token,c[key])
+++    from astryx_theme import compile_qss
+++    style += compile_qss(effective_theme(), c['accent'], c['bg'], c['surface'],
+++                         c['text'], c['muted'], c['border'])
+++    style += ('QFrame#navigationSurface,QFrame#controlsBar,QFrame#observationCard,'
+++              'QFrame#eventCard,QFrame#usagePanel {border-radius:16px;}'
+++              'QFrame#navigationSurface QPushButton {padding:0 12px;min-height:44px;border-radius:10px;}'
+++              'QTabBar::tab {padding:12px 16px;}'
+++              'QListWidget::item {padding:12px;border-radius:10px;}')
++     return style
++ 
++ 
+diff --git "a/history/42\354\260\250/docs/symbol-index.json" "b/history/42\354\260\250/docs/symbol-index.json"
+new file mode 100644
+index 0000000..018f674
+--- /dev/null
++++ "b/history/42\354\260\250/docs/symbol-index.json"
+@@ -0,0 +1,4947 @@
++{
++  "activity.py": [
++    {
++      "name": "explicit_lifecycle",
++      "line": 15,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "safe_public_text",
++      "line": 44,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_text",
++      "line": 57,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_instant",
++      "line": 62,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_failed",
++      "line": 72,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_trim",
++      "line": 77,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "ActivityTracker",
++      "line": 82,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "__init__",
++      "line": 83,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "note_meta",
++      "line": 101,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "configuration",
++      "line": 105,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "configuration_pair",
++      "line": 120,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "response",
++      "line": 131,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "defer",
++      "line": 189,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "retry_deferred",
++      "line": 204,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "complete",
++      "line": 210,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_matches",
++      "line": 296,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "observe",
++      "line": 302,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "note_first_observation",
++      "line": 317,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "enrich",
++      "line": 323,
++      "kind": "FunctionDef"
++    }
++  ],
++  "app.py": [
++    {
++      "name": "validated_motion_speed",
++      "line": 47,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_application_gui_root",
++      "line": 54,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "asset",
++      "line": 67,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "operation_record",
++      "line": 72,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "model_label",
++      "line": 88,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "model_card_label",
++      "line": 94,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "friendly_model",
++      "line": 100,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "kst_label",
++      "line": 121,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "event_kind",
++      "line": 133,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "configuration_change_label",
++      "line": 147,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "task_explanation",
++      "line": 162,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "selection_explanation",
++      "line": 171,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "event_accent",
++      "line": 178,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "activity_message",
++      "line": 189,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "history_label",
++      "line": 197,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "event_icon",
++      "line": 205,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "event_description",
++      "line": 219,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "weather_number_text",
++      "line": 252,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "percentage_text",
++      "line": 263,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "percentage_tooltip",
++      "line": 268,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "remaining_text",
++      "line": 273,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "weather_widget_text",
++      "line": 277,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "regional_calendar_date",
++      "line": 308,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "validated_theme_country",
++      "line": 314,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "Settings",
++      "line": 322,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "NoticeDelivery",
++      "line": 345,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "NoticeTicket",
++      "line": 370,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "Monitor",
++      "line": 380,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "OrbitWidget",
++      "line": 487,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "notice_plain",
++      "line": 742,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "notice_symbol",
++      "line": 747,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "NoticeValue",
++      "line": 786,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "Notice",
++      "line": 801,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "WeatherLocationDialog",
++      "line": 1204,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "DiagnosticLabel",
++      "line": 1394,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "Details",
++      "line": 1419,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "QuitGuard",
++      "line": 1908,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "Controller",
++      "line": 1922,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "usage_smoke_state",
++      "line": 2696,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "motion_smoke_stage",
++      "line": 2720,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "main",
++      "line": 2734,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "local_time",
++      "line": 293,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "__init__",
++      "line": 323,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "save",
++      "line": 341,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "__init__",
++      "line": 347,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "acquire",
++      "line": 352,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "available",
++      "line": 360,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "close",
++      "line": 364,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "__init__",
++      "line": 372,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "release",
++      "line": 375,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "__init__",
++      "line": 386,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "send",
++      "line": 397,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "run",
++      "line": 411,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "report_failure",
++      "line": 467,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "showEvent",
++      "line": 488,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "hideEvent",
++      "line": 495,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "closeEvent",
++      "line": 501,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "__init__",
++      "line": 507,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "restore_position",
++      "line": 549,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "clock_text",
++      "line": 567,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_refresh_static_clock",
++      "line": 572,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "calendar_frame_ready",
++      "line": 578,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_request_motion_size",
++      "line": 581,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "resizeEvent",
++      "line": 591,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "refresh_tooltip",
++      "line": 595,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "paintEvent",
++      "line": 601,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "mousePressEvent",
++      "line": 640,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "mouseMoveEvent",
++      "line": 652,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "mouseReleaseEvent",
++      "line": 680,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "enterEvent",
++      "line": 703,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "leaveEvent",
++      "line": 707,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_dock_if_outside",
++      "line": 711,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "contextMenuEvent",
++      "line": 714,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "create_menu",
++      "line": 718,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "__init__",
++      "line": 788,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "set_symbol",
++      "line": 791,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "paintEvent",
++      "line": 794,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "__init__",
++      "line": 804,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "apply_text_scale",
++      "line": 943,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "show_reason_original",
++      "line": 965,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "enterEvent",
++      "line": 994,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "leaveEvent",
++      "line": 999,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "set_pinned",
++      "line": 1004,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "dismiss",
++      "line": 1010,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "closeEvent",
++      "line": 1018,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_content_fit_signature",
++      "line": 1022,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_adjust_content_size",
++      "line": 1048,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "fit_content",
++      "line": 1056,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "display",
++      "line": 1117,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "update_event",
++      "line": 1135,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "setting_label",
++      "line": 1189,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "mouseReleaseEvent",
++      "line": 1198,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "__init__",
++      "line": 1206,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "refresh_city_summary",
++      "line": 1285,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "show_city_events",
++      "line": 1292,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "update_search_enabled",
++      "line": 1299,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "change_location_mode",
++      "line": 1305,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "retranslate",
++      "line": 1312,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "close_search",
++      "line": 1321,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "change_search_kind",
++      "line": 1324,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "search",
++      "line": 1344,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "show_results",
++      "line": 1357,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "show_error",
++      "line": 1370,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "apply_selection",
++      "line": 1374,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "apply_city",
++      "line": 1385,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "__init__",
++      "line": 1396,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "setPlainText",
++      "line": 1404,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "toPlainText",
++      "line": 1415,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "__init__",
++      "line": 1420,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "resizeEvent",
++      "line": 1492,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "update_history_layout",
++      "line": 1496,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "update_motion_speed",
++      "line": 1516,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "show_motion_speed_error",
++      "line": 1523,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "retranslate",
++      "line": 1530,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "update_usage_motion",
++      "line": 1549,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "showEvent",
++      "line": 1552,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "hideEvent",
++      "line": 1556,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "build_usage",
++      "line": 1560,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "display_usage",
++      "line": 1612,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "build_history",
++      "line": 1671,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "select_event",
++      "line": 1799,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "toggle_evidence",
++      "line": 1843,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_history_items_by_id",
++      "line": 1847,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "update_event",
++      "line": 1857,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "promote_first_observation",
++      "line": 1877,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "add_event",
++      "line": 1895,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "__init__",
++      "line": 1910,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "eventFilter",
++      "line": 1914,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "__init__",
++      "line": 1923,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "retry_monitor37",
++      "line": 2022,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "dismiss_unpinned37",
++      "line": 2030,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "preview_notice37",
++      "line": 2035,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "change_motion_speed",
++      "line": 2062,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "set_motion_speed",
++      "line": 2074,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "set_language",
++      "line": 2099,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "show_weather_location",
++      "line": 2137,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "set_theme_country",
++      "line": 2146,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "set_weather_location",
++      "line": 2158,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_apply_theme_country",
++      "line": 2178,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "city_catalog_changed",
++      "line": 2192,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_sync_calendar_city",
++      "line": 2199,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_sync_calendar_timezone",
++      "line": 2213,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "refresh_region_summary",
++      "line": 2221,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "update_weather",
++      "line": 2235,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "restart_usage",
++      "line": 2269,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "update_usage",
++      "line": 2278,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "stop_monitor",
++      "line": 2299,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "start_monitor",
++      "line": 2308,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "check_monitor_health",
++      "line": 2357,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "restart_dead_monitor",
++      "line": 2379,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "queue_receive",
++      "line": 2388,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "queue_delivery",
++      "line": 2393,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "deliver_next_notice",
++      "line": 2402,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "close_notice_delivery",
++      "line": 2413,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "receive_lifecycle",
++      "line": 2419,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "receive",
++      "line": 2424,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "update_notice_count",
++      "line": 2452,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "layout_notices",
++      "line": 2462,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "enqueue_notice",
++      "line": 2489,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "display_notice",
++      "line": 2513,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "remove_notice",
++      "line": 2539,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "replay_event",
++      "line": 2546,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "refresh_history",
++      "line": 2557,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "status",
++      "line": 2578,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "show",
++      "line": 2596,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "request_quit",
++      "line": 2616,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "finish_quit",
++      "line": 2644,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "close",
++      "line": 2651,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_finish_closed_gui",
++      "line": 2688,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "finish_usage",
++      "line": 2816,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "finish",
++      "line": 2857,
++      "kind": "FunctionDef"
++    }
++  ],
++  "appearance35.py": [
++    {
++      "name": "_preset",
++      "line": 25,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_hex",
++      "line": 40,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "normalize_config",
++      "line": 52,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_rgb",
++      "line": 69,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_luminance",
++      "line": 74,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "contrast_ratio",
++      "line": 82,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_mix",
++      "line": 88,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_best_text",
++      "line": 93,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_safe_surface",
++      "line": 97,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_readable",
++      "line": 106,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "palette_for",
++      "line": 115,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "AmbientPreviewCard",
++      "line": 140,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "AppearanceDialog",
++      "line": 177,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "__init__",
++      "line": 143,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "set_ambient",
++      "line": 148,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "paintEvent",
++      "line": 153,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "__init__",
++      "line": 180,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "tr_text",
++      "line": 321,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "load_values",
++      "line": 324,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "select_preset",
++      "line": 340,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "candidate",
++      "line": 344,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "choose_color",
++      "line": 348,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "update_preview",
++      "line": 360,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "apply_candidate",
++      "line": 390,
++      "kind": "FunctionDef"
++    }
++  ],
++  "astryx_theme.py": [
++    {
++      "name": "compile_qss",
++      "line": 9,
++      "kind": "FunctionDef"
++    }
++  ],
++  "atom_frames.py": [
++    {
++      "name": "AtomAssetError",
++      "line": 27,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "asset_directory",
++      "line": 31,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_identity",
++      "line": 36,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_json_object",
++      "line": 41,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "AtomFrames",
++      "line": 50,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "close_runtime_frames",
++      "line": 172,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "get_atom_frames",
++      "line": 183,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "__init__",
++      "line": 52,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_prepare",
++      "line": 66,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_decode",
++      "line": 115,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_check_unchanged",
++      "line": 131,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "frame_index",
++      "line": 137,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "frame",
++      "line": 142,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "cache_bytes",
++      "line": 156,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "close",
++      "line": 159,
++      "kind": "FunctionDef"
++    }
++  ],
++  "botanical_surface.py": [
++    {
++      "name": "leaf_surface",
++      "line": 6,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "cup_petal",
++      "line": 76,
++      "kind": "FunctionDef"
++    }
++  ],
++  "brand.py": [
++    {
++      "name": "brand_image",
++      "line": 20,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "motion_brand_source",
++      "line": 32,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "BrandClock",
++      "line": 40,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "brand_clock",
++      "line": 99,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "AnimatedBrand",
++      "line": 106,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "validate_symbols",
++      "line": 137,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "symbol_image",
++      "line": 181,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "symbol_icon",
++      "line": 205,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "with_symbol",
++      "line": 209,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "__init__",
++      "line": 42,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "active_count",
++      "line": 52,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "watch",
++      "line": 55,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "unwatch",
++      "line": 64,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "prune",
++      "line": 70,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "tick",
++      "line": 74,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "__init__",
++      "line": 108,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "showEvent",
++      "line": 117,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "calendar_frame_ready",
++      "line": 121,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "hideEvent",
++      "line": 124,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "closeEvent",
++      "line": 128,
++      "kind": "FunctionDef"
++    }
++  ],
++  "calendar_art.py": [
++    {
++      "name": "Design",
++      "line": 18,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "current_date",
++      "line": 34,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_seed_for_date",
++      "line": 42,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_raw_accent",
++      "line": 46,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_month_palette",
++      "line": 54,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_design_for_date",
++      "line": 82,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "design_for_date",
++      "line": 107,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "all_designs",
++      "line": 121,
++      "kind": "FunctionDef"
++    }
++  ],
++  "calendar_catalog.py": [
++    {
++      "name": "ObjectSpec",
++      "line": 11,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "_objects",
++      "line": 162,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "Collection",
++      "line": 198,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "joining_particle",
++      "line": 208,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "collection_for_month",
++      "line": 215,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "all_collections",
++      "line": 232,
++      "kind": "FunctionDef"
++    }
++  ],
++  "calendar_city.py": [
++    {
++      "name": "normalize_calendar_city",
++      "line": 6,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "city_key",
++      "line": 31,
++      "kind": "FunctionDef"
++    }
++  ],
++  "calendar_gpu_child.py": [
++    {
++      "name": "_renderer_factory",
++      "line": 15,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_catalog",
++      "line": 22,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "serve",
++      "line": 40,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "main",
++      "line": 148,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "stopped",
++      "line": 45,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "check",
++      "line": 47,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "progress",
++      "line": 49,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "initialization_check",
++      "line": 54,
++      "kind": "FunctionDef"
++    }
++  ],
++  "calendar_gpu_process.py": [
++    {
++      "name": "GpuCancelled",
++      "line": 35,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "GpuProtocolError",
++      "line": 39,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "bounded_text",
++      "line": 43,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "encode_control",
++      "line": 47,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "decode_control",
++      "line": 53,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "SharedChannel",
++      "line": 62,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "source_child_executable",
++      "line": 206,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "child_argv",
++      "line": 214,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "ProcessCalendarRenderer",
++      "line": 220,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "__init__",
++      "line": 64,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "event",
++      "line": 94,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "signal",
++      "line": 100,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "reset",
++      "line": 101,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "locked",
++      "line": 104,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_write",
++      "line": 126,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_read",
++      "line": 127,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_write_header",
++      "line": 129,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_header",
++      "line": 133,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "send_request",
++      "line": 143,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "read_request",
++      "line": 150,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "respond",
++      "line": 157,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "read_response",
++      "line": 168,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "read_terminal_error",
++      "line": 184,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "close",
++      "line": 197,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "__init__",
++      "line": 222,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_raise_committed_error",
++      "line": 234,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_cancel",
++      "line": 247,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "request_stop",
++      "line": 258,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_start",
++      "line": 266,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_exchange",
++      "line": 280,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "set_output_size",
++      "line": 316,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_catalog",
++      "line": 320,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_render",
++      "line": 326,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "render",
++      "line": 353,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "render_observatory",
++      "line": 362,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "close",
++      "line": 367,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "status",
++      "line": 383,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "progress_status",
++      "line": 391,
++      "kind": "FunctionDef"
++    }
++  ],
++  "calendar_gpu_windows.py": [
++    {
++      "name": "_Security",
++      "line": 10,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "_Startup",
++      "line": 14,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "_ProcessInfo",
++      "line": 22,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "_BasicLimit",
++      "line": 26,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "_Io",
++      "line": 33,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "_Limits",
++      "line": 38,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "_Accounting",
++      "line": 43,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "require",
++      "line": 49,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "kernel",
++      "line": 57,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "UserSecurity",
++      "line": 93,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "OwnedGpuProcess",
++      "line": 127,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "__init__",
++      "line": 95,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "close",
++      "line": 122,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "__init__",
++      "line": 129,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "start",
++      "line": 141,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "poll",
++      "line": 160,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_capture_members",
++      "line": 171,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "active_processes",
++      "line": 197,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "terminate",
++      "line": 206,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "wait_empty",
++      "line": 215,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "release",
++      "line": 232,
++      "kind": "FunctionDef"
++    }
++  ],
++  "calendar_instruments.py": [
++    {
++      "name": "instrument_geometry",
++      "line": 7,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "add",
++      "line": 12,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "block",
++      "line": 17,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "rod",
++      "line": 19,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "orb",
++      "line": 20,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "circle",
++      "line": 21,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "bell",
++      "line": 23,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "slab",
++      "line": 26,
++      "kind": "FunctionDef"
++    }
++  ],
++  "calendar_motion.py": [
++    {
++      "name": "_RenderInitializationCancelled",
++      "line": 23,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "next_frame_deadline",
++      "line": 27,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "fallback_image",
++      "line": 32,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_Worker",
++      "line": 66,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "CalendarMotion",
++      "line": 256,
++      "kind": "ClassDef"
++    },
++    {
++      "name": "_main_thread",
++      "line": 348,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "_get_service",
++      "line": 353,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "get_calendar_frame",
++      "line": 368,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "prepare_calendar_motion",
++      "line": 372,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "set_calendar_motion_visible",
++      "line": 398,
++      "kind": "FunctionDef"
++    },
++    {
++      "name": "set_calendar_motion_speed",
++      "line": 403,
++      "kind": "FunctionDef"
++    },
++
