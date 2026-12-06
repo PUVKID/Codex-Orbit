@@ -6,6 +6,13 @@
       "payload_commit": "8e8ffa5403597f50e63a9b6f2523d227d3a5136e",
       "files": 129,
       "source_parent": "7f739605f5ee95d9bb0c3413b3ecab777337a119"
+    },
+    "orbit47-source": {
+      "published_at": "2026-12-06T06:21:58.404018+00:00",
+      "allocated_date": "2026-12-06",
+      "payload_commit": "6ba033ea06f570cee2facd1b5cee39228b8c7e7b",
+      "files": 357,
+      "source_parent": "e5b7a64d6266a2c91a930f7284821c89d5b77d79"
     }
   }
 }

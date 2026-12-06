@@ -1,0 +1,1337 @@
++ elif k=='candlenut':
++  b.ball((-13,5,0),(18,21,16));ridges(b,(-13,5,0),(18,21,16),8,rgb('#8B7459'))
++  b.ball((17,-11,5),(11,15,5),cream)
++  for j in range(14):a=j*2.399;r=math.sqrt((j+.5)/14);b.ball((17+8*r*math.cos(a),-11+12*r*math.sin(a),9),(1.3,1,1),rgb('#B9AA8B'))
++ poses={'walnut':(.15,.23,-.12),'cashew':(.13,-.2,.32),'macadamia':(.12,-.2,-.14),'acorn':(.12,.24,-.29),'pili_nut':(.5,-.3,.32),'nutmeg':(.1,-.22,-.2),'coco_de_mer':(.12,.23,.14),'water_caltrop':(.18,-.18,-.1),'foxnut':(.1,.15,.31),'flax_capsule':(.12,.12,-.32),'castor_capsule':(.18,-.23,.24),'candlenut':(.08,.22,.23)}
++ return _copy_pose(b.finish(),poses[k])
+diff --git "a/history/47\354\260\250/source/src/spacecraft_focal_followup46.py" "b/history/47\354\260\250/source/src/spacecraft_focal_followup46.py"
+new file mode 100644
+index 0000000..4dcfda4
+--- /dev/null
++++ "b/history/47\354\260\250/source/src/spacecraft_focal_followup46.py"
+@@ -0,0 +1,183 @@
++"""Work-only NASA mesh view/readability overlay. No mission is a new subject.
++
++All triangles come from the frozen NASA-derived NPZ arrays. Only the explicitly
++listed thin instrument booms use a diagrammatic length adaptation. Solar wings,
++reflectors, bodies, landing gear and mission-specific equipment are retained.
++"""
++from functools import lru_cache
++import copy,math
++import numpy as np
++import decade_objects_b06_46 as B
++
++REVISION='46.spacecraft.readability.1'
++COLORS=dict(B.COLORS)
++SUBJECTS=B.SUBJECTS
++
++def matrix(pose):
++    rx,ry,rz=pose;cx,sx=math.cos(rx),math.sin(rx);cy,sy=math.cos(ry),math.sin(ry);cz,sz=math.cos(rz),math.sin(rz)
++    return np.array(((cz,-sz,0),(sz,cz,0),(0,0,1)))@np.array(((cy,0,sy),(0,1,0),(-sy,0,cy)))@np.array(((1,0,0),(0,cx,-sx),(0,sx,cx)))
++
++# Absolute NASA-array Euler poses, in radians; chosen from the actual eight-view
++# source review and the principal faces of the native antenna / optical meshes.
++POSES={
++ 'apollo_lunar_module':(.55,.2,.12),
++ 'cassini_orbiter':(1.12,-.34,-.23),
++ 'chandra_observatory':(.95,.40,-.3),
++ 'dawn_probe':(2.93,.22,.12),
++ 'deep_impact_probe':(.48,2.55,-.15),
++ 'deep_space_one':(.7,-.1,.3),
++ 'galileo_probe':(.95,-.15,-.3),
++ 'hubble_telescope':(.2,.3,-.35),
++ 'insight_lander':(1.12,.18,-.12),
++ 'webb_telescope':(.24,-1.26,-.2),
++ 'juno_probe':(1.22,.18,.28),
++ 'kepler_telescope':tuple(B.DATA['kepler_telescope']['pose']),
++ 'ladee_probe':tuple(B.DATA['ladee_probe']['pose']),
++ 'lro_probe':tuple(B.DATA['lro_probe']['pose']),
++ 'messenger_probe':(.15,1.12,-.22),
++ 'magellan_probe':tuple(B.DATA['magellan_probe']['pose']),
++ 'perseverance_rover':tuple(B.DATA['perseverance_rover']['pose']),
++ 'near_shoemaker':tuple(B.DATA['near_shoemaker']['pose']),
++ 'osiris_rex_probe':(.4,.85,.18),
++ 'parker_solar_probe':(.3,2.8,.15),
++ 'pioneer_ten':tuple(B.DATA['pioneer_ten']['pose']),
++ 'spitzer_telescope':tuple(B.DATA['spitzer_telescope']['pose']),
++ 'stardust_probe':(.4,.75,.2),
++ 'ulysses_probe':(1.15,.25,-.28),
++ 'viking_lander':tuple(B.DATA['viking_lander']['pose']),
++ 'voyager_probe':(1.15,-.25,.3),
++ 'ingenuity_helicopter':tuple(B.DATA['ingenuity_helicopter']['pose']),
++ 'fermi_telescope':(1.3,.2,1.3),
++ 'wmap_probe':tuple(B.DATA['wmap_probe']['pose']),
++ 'swift_observatory':tuple(B.DATA['swift_observatory']['pose']),
++ 'tess_telescope':tuple(B.DATA['tess_telescope']['pose']),
++}
++VIEW_NOTES={
++ 'cassini_orbiter':'Large high-gain dish with visible gold bus; side magnetometer boom shortened.',
++ 'chandra_observatory':'Optical tube shown obliquely with solar wings separated in projection.',
++ 'dawn_probe':'Solar-cell face rather than silver panel backs; bus and ion-engine end remain visible.',
++ 'deep_impact_probe':'Three-quarter instrument/bus view instead of dark circular end-on silhouette.',
++ 'webb_telescope':'Gold segmented primary faces the viewer while five-layer shield remains oblique.',
++ 'juno_probe':'Three solar wings open toward the viewer; no solar-panel scaling.',
++ 'messenger_probe':'Panel faces and gold/thermal-shield bus shown together.',
++ 'parker_solar_probe':'Heat-shield face and offset bus separate in a three-quarter view.',
++ 'ulysses_probe':'Dish and box bus enlarged by shortening only the exceptionally long transverse antenna.',
++ 'voyager_probe':'High-gain dish and asymmetric bus/RTG assembly; outer magnetometer boom shortened.',
++ 'fermi_telescope':'Detector box and broad solar-cell faces instead of edge-on wing silhouette.',
++ 'insight_lander':'Higher view opens two circular solar arrays and lander deck.',
++ 'galileo_probe':'Umbrella antenna and main bus shown separately from observation boom.',
++ 'stardust_probe':'Collector/bus and solar faces shown together.',
++ 'osiris_rex_probe':'Sampling spacecraft bus and solar wings retain a three-quarter view.',
++}
++# Native-coordinate hinge, outer-length multiplier. Central vertices do not move.
++# Units refer to the frozen NPZ normalization, not metres.
++BOOM_ADAPTATIONS={
++ 'ulysses_probe':dict(axes=[(0,0.,1.35,.065),(1,3.6,2.5,.15)],reason='Long transverse wire antenna and thin axial antenna; central dish/bus unchanged'),
++ 'cassini_orbiter':dict(axes=[(0,0.,12.,.20),(1,9.,12.,.20),(2,16.,12.,.20)],reason='Thin instrument appendages outside central dish/bus protected native box; retained 20% of outer length'),
++ 'voyager_probe':dict(axes=[(2,-4.,16.,.36)],reason='Outer magnetometer boom, beyond main dish/bus extent'),
++}
++# Only dark source materials on these spacecraft receive an exposure floor.
++# Colour ratios survive; gold, white blankets, solar blue and copper stay local.
++DARK_LIFT={
++ 'cassini_orbiter':.075,'chandra_observatory':.075,'dawn_probe':.085,
++ 'deep_impact_probe':.065,'webb_telescope':.085,'juno_probe':.075,
++ 'messenger_probe':.07,'parker_solar_probe':.085,'ulysses_probe':.095,
++ 'voyager_probe':.07,'fermi_telescope':.085,'insight_lander':.065,
++ 'stardust_probe':.07,'osiris_rex_probe':.065,
++}
++
++SOURCE_INFO=copy.deepcopy(B.SOURCE_INFO)
++for key,row in SOURCE_INFO.items():
++    row['attribution']=B.SOURCE_INFO[key]['attribution']+' Readability view/material adaptation: Codex Orbit.'
++    row['readability_pose_radians']=POSES[key]
++    row['readability_note']=VIEW_NOTES.get(key,'Preserve the already readable source-review pose and material relationships.')
++    row['readability_boom_adaptation']=BOOM_ADAPTATIONS.get(key)
++    row['readability_framing']='Uniform 96-unit bounding-sphere diameter' if key in DARK_LIFT else 'Preserve original framing' if key not in VIEW_NOTES else 'Uniform 76-unit bounding-sphere diameter'
++    row['geometry_origin']='All source triangles remain NASA-derived; this overlay does not substitute authored spacecraft geometry.'
++
++@lru_cache(maxsize=31)
++def _parts(key):
++    # The base owns integrity checking and its immutable source-pose cache.
++    original=B._parts(key);undo=matrix(B.DATA[key]['pose']);rot=matrix(POSES[key]);parts=[]
++    if key not in VIEW_NOTES:
++        return [((v.copy(),idx.copy()),c,m,r) for (v,idx),c,m,r in original]
++    adaptation=BOOM_ADAPTATIONS.get(key)
++    for (old,idx),tint,metal,rough in original:
++        v=old.copy();v[:,:3]=v[:,:3]@undo;v[:,3:]=v[:,3:]@undo
++        if adaptation:
++            for axis,origin,hinge,ratio in adaptation['axes']:
++                d=v[:,axis]-origin;outer=np.abs(d)>hinge;derivative=np.where(outer,ratio,1.)
++                v[:,axis]=origin+np.sign(d)*(np.minimum(np.abs(d),hinge)+np.maximum(np.abs(d)-hinge,0)*ratio)
++                v[:,3+axis]/=derivative
++            v[:,3:]/=np.linalg.norm(v[:,3:],axis=1)[:,None]
++        v[:,:3]=v[:,:3]@rot.T;v[:,3:]=v[:,3:]@rot.T
++        c=np.array(tint,float);floor=DARK_LIFT.get(key,0);lum=float(c@[.2126,.7152,.0722])
++        if floor and lum<.085:
++            c=np.clip(c+(floor-lum)*np.array([.94,.99,1.04]),0,1)
++            # Dark foils stay satin charcoal and cannot disappear into backdrop.
++            rough=max(rough,.43);metal=min(metal,.55)
++        parts.append(((v,idx.copy()),tuple(c),metal,rough))
++    a=np.concatenate([p[0][0][:,:3] for p in parts]);lo=a.min(0);hi=a.max(0);center=(lo+hi)*.5
++    # A uniform camera-framing enlargement preserves physical panel/body ratios.
++    # Bounding sphere, rather than frontal extent, guarantees every yaw fits.
++    target=96. if key in DARK_LIFT else 76.
++    scale=target/(2*np.linalg.norm(a-center,axis=1).max())
++    for (v,idx),c,m,r in parts:v[:,:3]=(v[:,:3]-center)*scale
++    return parts
++
++def geometry(spec,color,base_parts=None):
++    if spec.key not in COLORS:return base_parts
++    return _parts(spec.key)
++
++# Four-key focal follow-up. The 27 previously reviewed spacecraft remain exact.
++REVISION='46.spacecraft.focal.2'
++FOCAL_POSES={
++ 'webb_telescope':(.08,-math.pi/2,0.),
++ 'dawn_probe':(math.pi,.16,.10),
++ 'chandra_observatory':(1.18,.12,-.22),
++ 'ulysses_probe':(math.pi/2,.12,-.15),
++}
++FOCAL_BOOMS={
++ 'ulysses_probe':[(0,0.,1.35,.025),(1,3.8,1.25,.08),(2,2.,1.5,.10)],
++}
++FOCAL_NOTES={
++ 'webb_telescope':'Native gold part7 lies in YZ with ±X normals. Rotate +X exactly onto camera +Z, showing the segmented primary face rather than an oblique rim. Uniform 128-unit bounding sphere preserves shield-to-mirror ratio.',
++ 'dawn_probe':'Native photovoltaic part41 front has -Z normal; rotate X by pi so cell side faces the camera. Local indigo photovoltaic interpretation replaces only the near-black cell material; silver rear part50 is untouched. Full original wing/body ratio retained.',
++ 'chandra_observatory':'Native optical tube runs along X. Keep X nearly transverse to view; pitch the solar wings into view and lift only dark thermal-cover material into satin graphite. Uniform framing increases the whole spacecraft without scaling wings separately.',
++ 'ulysses_probe':'Native dish part0 axis is +Y; rotate it toward +Z. Only vertices outside the central protected bus/dish box undergo explicit wire/axial/radial boom compression. Metallic dish and gold body stay separate local materials.',
++}
++for key,note in FOCAL_NOTES.items():
++    SOURCE_INFO[key]['readability_pose_radians']=FOCAL_POSES[key]
++    SOURCE_INFO[key]['readability_note']=note
++    SOURCE_INFO[key]['readability_framing']='Uniform 128-unit bounding-sphere diameter; camera-facing principal surface'
++    SOURCE_INFO[key]['readability_boom_adaptation']=FOCAL_BOOMS.get(key)
++    SOURCE_INFO[key]['readability_material_note']='Local contrast interpretation; original NASA geometry, texture-group boundaries and unchanged light materials are retained.'
++
++@lru_cache(maxsize=4)
++def _focal_parts(key):
++    original=B._parts(key);undo=matrix(B.DATA[key]['pose']);rot=matrix(FOCAL_POSES[key]);result=[]
++    for part_index,((old,idx),tint,metal,rough) in enumerate(original):
++        v=old.copy();v[:,:3]=v[:,:3]@undo;v[:,3:]=v[:,3:]@undo
++        for axis,origin,hinge,ratio in FOCAL_BOOMS.get(key,[]):
++            d=v[:,axis]-origin;outside=np.abs(d)>hinge
++            v[:,axis]=origin+np.sign(d)*(np.minimum(np.abs(d),hinge)+np.maximum(np.abs(d)-hinge,0)*ratio)
++            v[:,3+axis]/=np.where(outside,ratio,1.)
++        v[:,3:]/=np.linalg.norm(v[:,3:],axis=1)[:,None]
++        v[:,:3]=v[:,:3]@rot.T;v[:,3:]=v[:,3:]@rot.T
++        c=np.array(tint,float);lum=float(c@[.2126,.7152,.0722])
++        floor=.18 if key=='chandra_observatory' else .13
++        if lum<.085:
++            c=np.clip(c+(floor-lum)*np.array([.94,.99,1.04]),0,1);metal=min(metal,.45);rough=max(rough,.48)
++        if key=='dawn_probe' and part_index==41:
++            c=np.array([.055,.14,.30]);metal=.22;rough=.39
++        elif key=='ulysses_probe' and part_index==0:
++            c=np.array([.32,.35,.39]);metal=.46;rough=.38
++        result.append(((v,idx.copy()),tuple(c),metal,rough))
++    a=np.concatenate([x[0][0][:,:3] for x in result]);center=(a.min(0)+a.max(0))*.5;scale=128/(2*np.linalg.norm(a-center,axis=1).max())
++    for (v,idx),c,m,r in result:v[:,:3]=(v[:,:3]-center)*scale
++    return result
++
++def geometry(spec,color,base_parts=None):
++    if spec.key in FOCAL_POSES:return _focal_parts(spec.key)
++    if spec.key not in COLORS:return base_parts
++    return _parts(spec.key)
+diff --git "a/history/47\354\260\250/source/src/spacecraft_readability46.py" "b/history/47\354\260\250/source/src/spacecraft_readability46.py"
+new file mode 100644
+index 0000000..eadaaae
+--- /dev/null
++++ "b/history/47\354\260\250/source/src/spacecraft_readability46.py"
+@@ -0,0 +1,130 @@
++"""Work-only NASA mesh view/readability overlay. No mission is a new subject.
++
++All triangles come from the frozen NASA-derived NPZ arrays. Only the explicitly
++listed thin instrument booms use a diagrammatic length adaptation. Solar wings,
++reflectors, bodies, landing gear and mission-specific equipment are retained.
++"""
++from functools import lru_cache
++import copy,math
++import numpy as np
++import decade_objects_b06_46 as B
++
++REVISION='46.spacecraft.readability.1'
++COLORS=dict(B.COLORS)
++SUBJECTS=B.SUBJECTS
++
++def matrix(pose):
++    rx,ry,rz=pose;cx,sx=math.cos(rx),math.sin(rx);cy,sy=math.cos(ry),math.sin(ry);cz,sz=math.cos(rz),math.sin(rz)
++    return np.array(((cz,-sz,0),(sz,cz,0),(0,0,1)))@np.array(((cy,0,sy),(0,1,0),(-sy,0,cy)))@np.array(((1,0,0),(0,cx,-sx),(0,sx,cx)))
++
++# Absolute NASA-array Euler poses, in radians; chosen from the actual eight-view
++# source review and the principal faces of the native antenna / optical meshes.
++POSES={
++ 'apollo_lunar_module':(.55,.2,.12),
++ 'cassini_orbiter':(1.12,-.34,-.23),
++ 'chandra_observatory':(.95,.40,-.3),
++ 'dawn_probe':(2.93,.22,.12),
++ 'deep_impact_probe':(.48,2.55,-.15),
++ 'deep_space_one':(.7,-.1,.3),
++ 'galileo_probe':(.95,-.15,-.3),
++ 'hubble_telescope':(.2,.3,-.35),
++ 'insight_lander':(1.12,.18,-.12),
++ 'webb_telescope':(.24,-1.26,-.2),
++ 'juno_probe':(1.22,.18,.28),
++ 'kepler_telescope':tuple(B.DATA['kepler_telescope']['pose']),
++ 'ladee_probe':tuple(B.DATA['ladee_probe']['pose']),
++ 'lro_probe':tuple(B.DATA['lro_probe']['pose']),
++ 'messenger_probe':(.15,1.12,-.22),
++ 'magellan_probe':tuple(B.DATA['magellan_probe']['pose']),
++ 'perseverance_rover':tuple(B.DATA['perseverance_rover']['pose']),
++ 'near_shoemaker':tuple(B.DATA['near_shoemaker']['pose']),
++ 'osiris_rex_probe':(.4,.85,.18),
++ 'parker_solar_probe':(.3,2.8,.15),
++ 'pioneer_ten':tuple(B.DATA['pioneer_ten']['pose']),
++ 'spitzer_telescope':tuple(B.DATA['spitzer_telescope']['pose']),
++ 'stardust_probe':(.4,.75,.2),
++ 'ulysses_probe':(1.15,.25,-.28),
++ 'viking_lander':tuple(B.DATA['viking_lander']['pose']),
++ 'voyager_probe':(1.15,-.25,.3),
++ 'ingenuity_helicopter':tuple(B.DATA['ingenuity_helicopter']['pose']),
++ 'fermi_telescope':(1.3,.2,1.3),
++ 'wmap_probe':tuple(B.DATA['wmap_probe']['pose']),
++ 'swift_observatory':tuple(B.DATA['swift_observatory']['pose']),
++ 'tess_telescope':tuple(B.DATA['tess_telescope']['pose']),
++}
++VIEW_NOTES={
++ 'cassini_orbiter':'Large high-gain dish with visible gold bus; side magnetometer boom shortened.',
++ 'chandra_observatory':'Optical tube shown obliquely with solar wings separated in projection.',
++ 'dawn_probe':'Solar-cell face rather than silver panel backs; bus and ion-engine end remain visible.',
++ 'deep_impact_probe':'Three-quarter instrument/bus view instead of dark circular end-on silhouette.',
++ 'webb_telescope':'Gold segmented primary faces the viewer while five-layer shield remains oblique.',
++ 'juno_probe':'Three solar wings open toward the viewer; no solar-panel scaling.',
++ 'messenger_probe':'Panel faces and gold/thermal-shield bus shown together.',
++ 'parker_solar_probe':'Heat-shield face and offset bus separate in a three-quarter view.',
++ 'ulysses_probe':'Dish and box bus enlarged by shortening only the exceptionally long transverse antenna.',
++ 'voyager_probe':'High-gain dish and asymmetric bus/RTG assembly; outer magnetometer boom shortened.',
++ 'fermi_telescope':'Detector box and broad solar-cell faces instead of edge-on wing silhouette.',
++ 'insight_lander':'Higher view opens two circular solar arrays and lander deck.',
++ 'galileo_probe':'Umbrella antenna and main bus shown separately from observation boom.',
++ 'stardust_probe':'Collector/bus and solar faces shown together.',
++ 'osiris_rex_probe':'Sampling spacecraft bus and solar wings retain a three-quarter view.',
++}
++# Native-coordinate hinge, outer-length multiplier. Central vertices do not move.
++# Units refer to the frozen NPZ normalization, not metres.
++BOOM_ADAPTATIONS={
++ 'ulysses_probe':dict(axes=[(0,0.,1.35,.065),(1,3.6,2.5,.15)],reason='Long transverse wire antenna and thin axial antenna; central dish/bus unchanged'),
++ 'cassini_orbiter':dict(axes=[(0,0.,12.,.20),(1,9.,12.,.20),(2,16.,12.,.20)],reason='Thin instrument appendages outside central dish/bus protected native box; retained 20% of outer length'),
++ 'voyager_probe':dict(axes=[(2,-4.,16.,.36)],reason='Outer magnetometer boom, beyond main dish/bus extent'),
++}
++# Only dark source materials on these spacecraft receive an exposure floor.
++# Colour ratios survive; gold, white blankets, solar blue and copper stay local.
++DARK_LIFT={
++ 'cassini_orbiter':.075,'chandra_observatory':.075,'dawn_probe':.085,
++ 'deep_impact_probe':.065,'webb_telescope':.085,'juno_probe':.075,
++ 'messenger_probe':.07,'parker_solar_probe':.085,'ulysses_probe':.095,
++ 'voyager_probe':.07,'fermi_telescope':.085,'insight_lander':.065,
++ 'stardust_probe':.07,'osiris_rex_probe':.065,
++}
++
++SOURCE_INFO=copy.deepcopy(B.SOURCE_INFO)
++for key,row in SOURCE_INFO.items():
++    row['attribution']=B.SOURCE_INFO[key]['attribution']+' Readability view/material adaptation: Codex Orbit.'
++    row['readability_pose_radians']=POSES[key]
++    row['readability_note']=VIEW_NOTES.get(key,'Preserve the already readable source-review pose and material relationships.')
++    row['readability_boom_adaptation']=BOOM_ADAPTATIONS.get(key)
++    row['readability_framing']='Uniform 96-unit bounding-sphere diameter' if key in DARK_LIFT else 'Preserve original framing' if key not in VIEW_NOTES else 'Uniform 76-unit bounding-sphere diameter'
++    row['geometry_origin']='All source triangles remain NASA-derived; this overlay does not substitute authored spacecraft geometry.'
++
++@lru_cache(maxsize=31)
++def _parts(key):
++    # The base owns integrity checking and its immutable source-pose cache.
++    original=B._parts(key);undo=matrix(B.DATA[key]['pose']);rot=matrix(POSES[key]);parts=[]
++    if key not in VIEW_NOTES:
++        return [((v.copy(),idx.copy()),c,m,r) for (v,idx),c,m,r in original]
++    adaptation=BOOM_ADAPTATIONS.get(key)
++    for (old,idx),tint,metal,rough in original:
++        v=old.copy();v[:,:3]=v[:,:3]@undo;v[:,3:]=v[:,3:]@undo
++        if adaptation:
++            for axis,origin,hinge,ratio in adaptation['axes']:
++                d=v[:,axis]-origin;outer=np.abs(d)>hinge;derivative=np.where(outer,ratio,1.)
++                v[:,axis]=origin+np.sign(d)*(np.minimum(np.abs(d),hinge)+np.maximum(np.abs(d)-hinge,0)*ratio)
++                v[:,3+axis]/=derivative
++            v[:,3:]/=np.linalg.norm(v[:,3:],axis=1)[:,None]
++        v[:,:3]=v[:,:3]@rot.T;v[:,3:]=v[:,3:]@rot.T
++        c=np.array(tint,float);floor=DARK_LIFT.get(key,0);lum=float(c@[.2126,.7152,.0722])
++        if floor and lum<.085:
++            c=np.clip(c+(floor-lum)*np.array([.94,.99,1.04]),0,1)
++            # Dark foils stay satin charcoal and cannot disappear into backdrop.
++            rough=max(rough,.43);metal=min(metal,.55)
++        parts.append(((v,idx.copy()),tuple(c),metal,rough))
++    a=np.concatenate([p[0][0][:,:3] for p in parts]);lo=a.min(0);hi=a.max(0);center=(lo+hi)*.5
++    # A uniform camera-framing enlargement preserves physical panel/body ratios.
++    # Bounding sphere, rather than frontal extent, guarantees every yaw fits.
++    target=96. if key in DARK_LIFT else 76.
++    scale=target/(2*np.linalg.norm(a-center,axis=1).max())
++    for (v,idx),c,m,r in parts:v[:,:3]=(v[:,:3]-center)*scale
++    return parts
++
++def geometry(spec,color,base_parts=None):
++    if spec.key not in COLORS:return base_parts
++    return _parts(spec.key)
+diff --git "a/history/47\354\260\250/source/src/spice_husks47.py" "b/history/47\354\260\250/source/src/spice_husks47.py"
+new file mode 100644
+index 0000000..1d4bff1
+--- /dev/null
++++ "b/history/47\354\260\250/source/src/spice_husks47.py"
+@@ -0,0 +1,37 @@
++"""Split Sichuan pepper pericarps with visible shells and dark seeds."""
++import math
++import numpy as np
++from decade_botanical_b02_46 import _Builder
++from decade_botanical_b06_46 import C,place
++
++COLORS={'sichuan_pepper':'#9E5237'}
++FEATURES={'sichuan_pepper':'붉은 갈색의 두 갈래 과피가 벌어져 안쪽 면과 검은 씨가 보이는 화자오'}
++
++def half_husk(b):
++    profile=[(.4,-5),(4,-4),(7,0),(7,4),(5.6,3),(3.5,-1),(.4,-3),(.4,-5)]
++    angles=np.linspace(0,math.pi,22)
++    for j,(p,q) in enumerate(zip(profile[:-1],profile[1:])):
++        pts=[];indices=[]
++        for radius,y in (p,q):pts.extend((radius*math.cos(t),y,radius*math.sin(t)) for t in angles)
++        n=len(angles)
++        for k in range(n-1):indices.extend((k,k+1,n+k,k+1,n+k+1,n+k))
++        b.mesh(pts,indices,C('A25B3B') if j<3 else C('C19463'))
++
++def geometry(spec,color,base_parts=None):
++    if spec.key!='sichuan_pepper':return base_parts
++    b=_Builder(C('9E5237'))
++    for j,(x,y,z) in enumerate(((-14,14,0),(14,-5,3),(-12,-19,-2))):
++        cluster=_Builder(C('9E5237'))
++        for side in (-1,1):
++            valve=_Builder(C('9E5237'));half_husk(valve)
++            place(cluster,valve,(0,0,side*1.6),(side*.38,0 if side==1 else math.pi,0))
++        cluster.ball((1,4,0),(3.4,3.8,3.5),C('28292A'))
++        cluster.ball((-.4,6,2.5),(.6,.5,.3),C('B6A893'))
++        cluster.tube([(0,-4,0),(-2,-8,0)],.7,C('7A5B40'))
++        place(b,cluster,(x,y,z),(.82,.13,j*.5-.3))
++    b.ball((9,19,3),(3,3.3,3),C('2A2A29'))
++    parts=b.finish(.12);xyz=np.concatenate([v[:,:3] for (v,_),*rest in parts]);lo=xyz.min(0);hi=xyz.max(0);center=(lo+hi)/2;scale=66/max(hi-lo)
++    result=[]
++    for (v,ix),c,m,r in parts:
++        v=v.copy();v[:,:3]=(v[:,:3]-center)*scale;result.append(((v,ix),c,m,.36))
++    return result
+diff --git "a/history/47\354\260\250/source/src/string_instruments46.py" "b/history/47\354\260\250/source/src/string_instruments46.py"
+new file mode 100644
+index 0000000..4c10600
+--- /dev/null
++++ "b/history/47\354\260\250/source/src/string_instruments46.py"
+@@ -0,0 +1,101 @@
++"""기존 현악기의 같은 두 원 몸통을 굴곡진 공명통·현·활·옆면으로 교체합니다."""
++import math
++import numpy as np
++from types import MappingProxyType
++from decade_botanical_b02_46 import _Builder
++from botanical_visual46 import _copy_pose
++from paleo_visual46 import rgb
++from leaf_scenes46 import _outline
++PALETTES={
++ 'violin':('A14B28','E7AD58'),'viola':('87526A','D49A7F'),
++ 'cello':('BA7833','E6BF79'),'bass':('745943','C5A573'),
++ 'guitar':('D7AF63','805031'),'ukulele':('32948F','C3C99A'),
++ 'mandolin':('A95436','E3AC6C'),'lute':('CC9C53','805A37')}
++COLORS=MappingProxyType({k:'#'+v[0] for k,v in PALETTES.items()})
++
++def _body(b,c,a,w,h,depth,kind):
++    if kind=='bowed':points=[(-.2,-1),(-.65,-.96),(-.98,-.72),(-1,-.43),(-.83,-.24),(-.48,-.12),(-.5,.15),(-.84,.34),(-.83,.65),(-.55,.91),(0,1),(.55,.91),(.83,.65),(.84,.34),(.5,.15),(.48,-.12),(.83,-.24),(1,-.43),(.98,-.72),(.65,-.96),(.2,-1)]
++    elif kind=='guitar':points=[(0,-1),(-.68,-.96),(-1,-.7),(-.98,-.4),(-.56,-.1),(-.68,.23),(-.77,.51),(-.55,.83),(-.18,1),(.2,.98),(.42,.47),(.70,.55),(.77,.19),(.53,-.1),(.99,-.47),(.93,-.74),(.63,-.96)]
++    else:points=[(math.sin(t)*(1-.3*max(0,math.cos(t))),math.cos(t)) for t in np.linspace(0,math.tau,65)[:-1]]
++    contour=[(x*w,y*h) for x,y in points];_outline(b,contour,(0,0,0),c,a,depth*.45,depth)
++    b.tube([(x*w,y*h,depth*.12) for x,y in points]+[(points[0][0]*w,points[0][1]*h,depth*.12)],.45,a)
++    for offset in (-.52,-.25,.24,.52):
++        b.tube([(offset*w+math.sin(y*.2)*.35,y,depth*(1-(y/h)**2)*.7+.2) for y in np.linspace(-h*.78,h*.78,35)],.10,a)
++
++def _neck(b,c,a,start,length,width,pegs=4,back=False):
++    y,z=start;b.box((0,y+length/2,z),(width,length,2),c)
++    if back:return
++    b.box((0,y+length/2,z+1.25),(width*.8,length,1.2),rgb('2B282C'))
++    b.ball((0,y+length+4,z),(width*.8,5,3),c)
++    for j in range(pegs):
++        s=(-1)**j;yy=y+length-3+j*2.4
++        b.tube([(0,yy,z),(s*(width+3),yy,z)],.5,rgb('B9B29D'))
++        b.ball((s*(width+3),yy,z),(1.4,.8,1.2),a)
++
++def _strings(b,y0,y1,z,n=4,width=3):
++    for j in range(n):
++        x=(j-(n-1)/2)*width/max(1,n-1)
++        b.tube([(x,y0,z),(x,0,z+1.2),(x,y1,z)],.14 if n>4 else .21,rgb('D9D4BD'))
++
++def _fholes(b,x,y,z,c):
++    for s in (-1,1):
++        pts=[(s*(x+1),y+6,z),(s*(x-1),y+4,z),(s*(x+1),y-2,z),(s*(x-1),y-6,z)]
++        b.tube(pts,.55,c)
++        b.ball(pts[0],(1,.8,.35),c);b.ball(pts[-1],(1,.8,.35),c)
++
++def geometry(spec,color,base_parts=None):
++    k=spec.key;c,a=map(rgb,PALETTES[k]);dark=rgb('27272B');b=_Builder(c)
++    if k in {'violin','viola','cello','bass'}:
++        w,h,depth,neck={'violin':(13,20,3.2,26),'viola':(16,23,4.8,20),'cello':(17,28,5,32),'bass':(19,27,7,43)}[k]
++        _body(b,c,a,w,h,depth,'bowed');_neck(b,c,a,(h-2,depth*.25),neck,3.5,4)
++        b.box((0,-h*.63,depth+1),(4,h*.5,1),dark)
++        b.box((0,-1,depth+2),(w*.58,1.4,1.3),a)
++        _fholes(b,w*.47,1,depth*.8+.7,dark)
++        _strings(b,-h*.82,h+neck-2,depth+2.7,4,3.4)
++        if k in {'cello','bass'}:b.tube([(0,-h,0),(0,-h-17,0)],.55,rgb('B6C0C4'))
++        else:b.ball((-7,-h*.78,depth*.9),(7,3,2),dark)
++        # Each instrument is presented through a different scale and bow relation.
++        if k=='violin':
++            b.tube([(-25,-26,7),(24,37,7)],.6,rgb('805A36'));b.tube([(-23,-24,6),(25,36,6)],.24,rgb('E4D8B6'))
++        elif k=='viola':
++            b.tube([(-29,0,10),(27,0,10)],.8,rgb('916A47'));b.tube([(-27,-1.4,9),(26,-1.4,9)],.3,rgb('E4D8B6'))
++        elif k=='cello':
++            b.tube([(-28,-28,8),(-22,42,8)],.65,rgb('835734'))
++            b.tube([(-26.5,-26,7),(-20.5,41,7)],.28,rgb('E4D8B6'))
++        else:
++            for j in range(8):
++                t=j*math.tau/8;b.tube([(4*math.cos(t),h+neck+2+4*math.sin(t),2),(2*math.cos(t),h+neck+2+2*math.sin(t),3)],.5,a)
++    elif k in {'guitar','ukulele'}:
++        w,h,depth,neck=(18,26,4.5,35) if k=='guitar' else (16,19,5,22)
++        _body(b,c,a,w,h,depth,'guitar' if k=='guitar' else 'pear')
++        _neck(b,c,a,(h-3,1),neck,4.2,6 if k=='guitar' else 4)
++        b.ball((0,h*.15,depth+.3),(6,6,.5),dark)
++        b.ring((0,h*.15,depth+.8),6.8,.45,a,axis='z')
++        b.box((0,-h*.53,depth+1),(12,3,2),rgb('644434'))
++        _strings(b,-h*.56,h+neck-4,depth+2,6 if k=='guitar' else 4,5)
++        for j in range(10):b.tube([(-1.7,h+j*neck/12,3),(1.7,h+j*neck/12,3)],.16,rgb('C9C2AB'))
++        if k=='guitar':
++            b.mesh([(6,4,5),(13,4,4),(9,-10,5),(5,-8,5)],(0,1,2,0,2,3),rgb('71412F'))
++        else:
++            b.tube([(-14,-8,0),(-25,-1,-3),(-18,22,-3),(2,37,-3)],1.2,a)
++    elif k=='mandolin':
++        _body(b,c,a,17,23,6,'pear');_neck(b,c,a,(20,1),30,3.5,8)
++        _fholes(b,8,0,5.8,dark);b.box((0,-4,7),(12,1.5,1.5),a)
++        _strings(b,-18,46,8,8,4.4)
++        b.box((0,-20,7),(7,4,1.2),rgb('B7B9A6'))
++        b.tube([(-16,-10,-2),(-22,11,-1),(-13,25,0)],.8,a)
++    else:
++        # Deep, ribbed pear-shaped bowl is shown from its back instead of another front guitar.
++        b.ball((0,0,0),(20,28,15),c);b.box((0,34,0),(5,32,3),a)
++        b.box((0,53,-5),(5,16,3),c,angle=.35)
++        for j in range(11):
++            t=-1.35+j*.27
++            b.tube([(20*math.sin(t)*math.sin(u),28*math.cos(u),15*math.cos(t)*math.sin(u)) for u in np.linspace(.12,math.pi-.12,55)],.45,a)
++        for j in range(6):b.ball(((-1)**j*4,49+j*2,-5),(1.7,.8,1.2),dark)
++    poses={'violin':(.18,-.2,-.48),'viola':(.3,.6,.25),'cello':(.13,-.4,.05),'bass':(.35,-.1,-.4),
++           'guitar':(.3,-.25,-.25),'ukulele':(.2,.15,.65),'mandolin':(.1,-.4,.3),'lute':(.15,.45,-.3)}
++    parts=_copy_pose(b.finish(),poses[k]);pts=np.concatenate([v[:,:3] for (v,i),t,m,r in parts]);lo=pts.min(0);hi=pts.max(0);mid=(lo+hi)/2;s=66/max(hi-lo)
++    out=[]
++    for (v,i),t,m,r in parts:
++        v=v.copy();v[:,:3]=(v[:,:3]-mid)*s;out.append(((v,i),t,m,.5))
++    return out
+diff --git "a/history/47\354\260\250/source/src/subject_names46.py" "b/history/47\354\260\250/source/src/subject_names46.py"
+new file mode 100644
+index 0000000..915ee08
+--- /dev/null
++++ "b/history/47\354\260\250/source/src/subject_names46.py"
+@@ -0,0 +1,28 @@
++"""Reviewed Korean display names; source identifiers and material identities stay stable."""
++NAMES = {
++ 'chess_knight':'체스 나이트','chess_rook':'체스 룩','chess_bishop':'체스 비숍',
++ 'chess_queen':'체스 퀸','chess_king':'체스 킹','chess_pawn':'체스 폰',
++ 'domino':'도미노 패','rubiks_cube':'루빅스 큐브','backgammon_board':'백개먼 판',
++ 'mancala_board':'만칼라 판','mahjong_tile':'마작 패','playing_card':'트럼프 카드',
++ 'dice_cup':'주사위 컵','dice_tower':'다이스 타워','jigsaw_piece':'직소 퍼즐 조각',
++ 'soma_cube':'소마 큐브','pentomino':'펜토미노 퍼즐','chinese_checkers_board':'차이니스 체커 판',
++ 'connect_four':'사목 게임판','tower_blocks':'젠가 블록 탑','jacobs_ladder':'매직 블록 사다리',
++ 'marble_run':'구슬 미로','pinball_machine':'핀볼 머신','foosball_table':'푸스볼 테이블',
++ 'air_hockey_table':'에어 하키 테이블','billiard_table':'당구대',
++ 'telescope':'천체 망원경','balance_scale':'양팔 저울','erlenmeyer_flask':'삼각 플라스크',
++ 'round_bottom_flask':'둥근바닥 플라스크','graduated_cylinder':'메스 실린더',
++ 'test_tube_rack':'시험관대','retort_stand':'실험용 스탠드','bunsen_burner':'분젠 버너',
++ 'petri_dish':'페트리 접시','distillation_apparatus':'증류 장치','volumetric_flask':'메스 플라스크',
++ 'separatory_funnel':'분별 깔때기','wash_bottle':'실험용 세척병','buchner_funnel':'부흐너 깔때기',
++ 'kipp_apparatus':'키프 장치','reagent_bottle':'시약병','laboratory_spatula':'실험용 스패출러',
++ 'crucible_tongs':'도가니 집게','muffle_furnace':'머플 가열로',
++ 'compass_drawing':'제도용 컴퍼스','rubber_stamp':'고무 도장','ink_bottle':'잉크병',
++ 'door_knob':'문손잡이','door_hinge':'문 경첩','safety_pin':'옷핀',
++ 'hole_punch':'종이 펀치','adhesive_tape_dispenser':'테이프 커터',
++ 'tennis_racket':'테니스 라켓','badminton_racket':'배드민턴 라켓',
++ 'baseball_glove':'야구 글러브','baseball_bat':'야구 배트','bowling_pin':'볼링 핀',
++ 'dromedary':'단봉낙타','camel':'쌍봉낙타',
++}
++
++def display_name(key, fallback):
++    return NAMES.get(key, ' '.join(fallback.split()))
+diff --git "a/history/47\354\260\250/source/src/survey_functional_sections46.py" "b/history/47\354\260\250/source/src/survey_functional_sections46.py"
+new file mode 100644
+index 0000000..2e7a3fd
+--- /dev/null
++++ "b/history/47\354\260\250/source/src/survey_functional_sections46.py"
+@@ -0,0 +1,31 @@
++"""Expose a geophone section and align the tribrach's actual supporting feet."""
++import math
++import numpy as np
++import decade_objects_b11_46 as B
++from decade_objects_b08_46 import _command,_pose,_linear,_face
++from decade_objects_b02_46 import _Builder
++from waterworks_cutaways46 import sector
++KEYS={'survey_tribrach','geophone_sensor','automatic_optical_level'}
++COLORS={k:B.COLORS[k] for k in KEYS}
++def geometry(spec,color,base_parts=None):
++    n,t,a,s,m,pose,feature,recipe=B.DATA[spec.key];b=_Builder(_linear(a))
++    b.colors.update(a=_linear(a),s=_linear(s),m=_linear(m),d=_linear('25343B'),w=_linear('E5E1C9'),r=_linear('C05C43'),g=_linear('D3B164'),b=_linear('70A7B4'),v=_linear('6D9D84'),t=_linear('78563F'))
++    if spec.key=='survey_tribrach':
++        outline=[(-31,-18),(31,-18),(0,34)]
++        _face(b,[(x,4,z) for x,z in outline],'a')
++        _face(b,[(x,-3,z) for x,z in reversed(outline)],'a')
++        for j in range(3):
++            x,z=outline[j];u,v=outline[(j+1)%3]
++            _face(b,[(x,-3,z),(x,4,z),(u,4,v),(u,-3,v)],'s')
++        _command(b,'PIPE 0,8,0 y 9 13 8 m')
++        for x,z in [(-23,-12),(23,-12),(0,24)]:
++            b.C((x,-9,z),7,7,'s');b.R((x,-18,z),(x,-7,z),2,'m');b.C((x,-20,z),6,3,'m')
++        b.B((21,5,0),(12,6,6),'s');b.E((-9,6,9),(4,1.4,4),'b')
++    else:
++        for index,command in enumerate(recipe.split(';')):
++            if spec.key=='geophone_sensor' and index==0:
++                sector(b,[(16,-14),(19,-14),(19,28),(16,28),(16,-14)],'a');continue
++            _command(b,command.strip())
++        if spec.key=='automatic_optical_level':b.E((0,7,30.5),(8.8,8.8,.7),'b')
++    _pose(b,0,*pose)
++    return [(mesh,c,.72 if tuple(c)==b.colors['m'] else .02,.26 if tuple(c)==b.colors['m'] else .65) for mesh,c,_,__ in b.parts]
+diff --git "a/history/47\354\260\250/source/src/theme.py" "b/history/47\354\260\250/source/src/theme.py"
+new file mode 100644
+index 0000000..a792220
+--- /dev/null
++++ "b/history/47\354\260\250/source/src/theme.py"
+@@ -0,0 +1,338 @@
++"""앱 화면과 대화상자의 사용자 지정 검정·초록 테마입니다."""
++from i18n import translate as t, get_language
++from appearance35 import DEFAULTS, normalize_config, palette_for, contrast_ratio
++from PySide6.QtCore import QEvent, QObject, QTimer, QTranslator, Qt
++from PySide6.QtGui import QColor, QIcon, QPalette, QPixmap
++from PySide6.QtWidgets import QApplication, QFileDialog, QHeaderView, QProxyStyle, QStyleFactory, QTreeView
++
++
++STYLE = '''
++QWidget {background:#f3faf7;color:#193c36;font-family:"NanumGothic";font-weight:400;font-size:13px;}
++QDialog {background:#f3faf7;}
++QFrame#usagePanel {background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #e4f5ed,stop:0.55 #f6fffb,stop:1 #ffffff);border:1px solid #c2dbd0;border-radius:8px;}
++QLabel {background:transparent;border:none;}
++QFrame#observatoryHero {background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #dbf6e9,stop:1 #fbfffd);border:1px solid #c8e5d7;border-radius:8px;}
++QLabel#currentTask {font-size:23px;color:#143e30;}
++QPushButton:checked {background:#cbf0dd;border-color:#269b6c;color:#114a32;}
++QFrame#eventCard {background:#ffffff;border:1px solid #d0e5db;border-radius:8px;}
++QLineEdit,QPlainTextEdit,QTextEdit,QTreeView,QComboBox {background:#ffffff;border:1px solid #c1d9cf;border-radius:8px;padding:10px;selection-background-color:#caeddc;selection-color:#ffffff;}
++QLineEdit,QComboBox {min-height:22px;}
++QLineEdit:focus,QPlainTextEdit:focus,QTextEdit:focus,QComboBox:focus {border:1px solid #9bdbc9;}
++QTreeView::item {min-height:24px;padding:3px;}
++QListWidget {background:#ffffff;border:1px solid #d0e5db;border-radius:14px;padding:10px;outline:0;}
++QListWidget::item {padding:17px 12px;border-bottom:1px solid #e3eee9;border-radius:10px;color:#45675b;}
++QListWidget::item:selected {background:#d9f6e8;color:#355c50;border-left:3px solid #168565;}
++QListWidget::item:hover {background:#e5f7ee;}
++QPushButton,QToolButton {background:#eaf7f0;color:#193c36;border:1px solid #bfdacf;border-radius:10px;padding:8px 12px;min-height:18px;}
++QPushButton:hover,QToolButton:hover {background:#d6f2e3;border-color:#88b9bd;}
++QPushButton:pressed,QToolButton:pressed {background:#c0e6d5;}
++QPushButton:disabled {color:#355c50;background:#f2f5f3;border-color:#344c58;}
++QPushButton#disclosure {background:#eff8f3;border:1px solid #3a5560;text-align:left;padding:14px 12px;}
++QTabWidget::pane {border:0;border-top:1px solid #d3e8de;}
++QTabBar::tab {padding:16px 17px;background:transparent;color:#476a5d;border-bottom:2px solid transparent;font-size:15px;}
++QTabBar::tab:selected {font-weight:600;background:#dcf5e8;color:#355c50;border-bottom:2px solid #168565;border-top-left-radius:10px;border-top-right-radius:10px;}
++QTabBar::tab:hover {color:#355c50;}
++QSplitter::handle {background:transparent;width:1px;}
++QScrollArea {border:0;background:transparent;}
++QCheckBox {spacing:10px;background:transparent;padding:7px;}
++QCheckBox::indicator {width:18px;height:18px;border:1px solid #829da7;border-radius:5px;background:#243d48;}
++QCheckBox::indicator:checked {background:#a3dfcd;border:4px solid #426d69;}
++QProgressBar {border:0;border-radius:6px;text-align:center;background:#dcece4;color:#193c36;}
++QProgressBar::chunk {background:#1aa676;border-radius:6px;}
++QScrollBar:vertical {background:#19313b;width:8px;margin:0;}
++QScrollBar::handle:vertical {background:#4c6a77;min-height:28px;border-radius:4px;}
++QScrollBar::add-line:vertical,QScrollBar::sub-line:vertical {height:0;}
++QScrollBar:horizontal {background:#213b47;height:8px;}
++QScrollBar::handle:horizontal {background:#65818c;min-width:24px;border-radius:4px;}
++QScrollBar::add-line:horizontal,QScrollBar::sub-line:horizontal {width:0;}
++QMenu {background:#ffffff;border:1px solid #bed9cc;border-radius:8px;padding:7px;}
++QMenu::item {padding:10px 26px;border-radius:7px;}
++QMenu::item:selected {background:#dcf6e9;color:#355c50;}
++QMenu::separator {height:1px;background:#3b5662;margin:5px;}
++QToolTip {background:#fafffc;color:#23483a;border:1px solid #a4c9b5;padding:8px;}
++QMessageBox QLabel {min-width:300px;}
++'''
++
++
++class MonochromeStyle(QProxyStyle):
++    """파일·메시지 등의 표준 아이콘도 앱 안에서는 무채색으로 만듭니다."""
++    def __init__(self):
++        super().__init__(QStyleFactory.create('Fusion'))
++        self.icons = {}
++
++    def standardIcon(self, standard_icon, option=None, widget=None):
++        if standard_icon in self.icons:
++            return self.icons[standard_icon]
++        original = super().standardIcon(standard_icon, option, widget)
++        result = QIcon()
++        for size in (16, 24, 32, 48, 64):
++            source = original.pixmap(size, size).toImage()
++            if source.isNull():
++                continue
++            for y in range(source.height()):
++                for x in range(source.width()):
++                    color = source.pixelColor(x, y)
++                    level = round(.299 * color.red() + .587 * color.green() + .114 * color.blue())
++                    if effective_theme()=='dark':level=max(190,level)
++                    source.setPixelColor(x, y, QColor(level, level, level, color.alpha()))
++            result.addPixmap(QPixmap.fromImage(source), QIcon.Mode.Normal, QIcon.State.Off)
++        self.icons[standard_icon] = result
++        return result
++
++
++class KoreanDialogs(QTranslator):
++    """별도 Qt 번역 패키지가 없는 배포에서도 기본 파일 선택 문구를 번역합니다."""
++    labels = {'All Files (*)':'모든 파일 (*)', 'All Files':'모든 파일', 'Look in:': '위치:', 'File name:': '파일 이름:', 'Files of type:': '파일 형식:',
++              'Open': '열기', '&Open': '열기', 'Save': '저장', '&Save': '저장', 'Cancel': '취소',
++              '&Cancel': '취소', 'OK': '확인', '&OK': '확인', 'Yes': '예', '&Yes': '예',
++              'No': '아니요', '&No': '아니요', 'Name': '이름', 'Size': '크기', 'Type': '종류',
++              'Date Modified': '수정 시각', 'File Folder': '파일 폴더', 'Folder': '폴더',
++              'Directory:': '폴더:', 'Choose': '선택', 'Directories': '폴더',
++              'My Computer': '내 컴퓨터', 'Computer': '컴퓨터', 'Back': '뒤로', 'Forward': '앞으로',
++              'Parent Directory': '상위 폴더', 'Create New Folder': '새 폴더 만들기',
++              'List View': '목록 보기', 'Detail View': '자세히 보기', 'Show ': '표시 '}
++
++    def translate(self, context, source_text, disambiguation=None, n=-1):
++        return self.labels.get(source_text.replace('&', ''), source_text) if get_language() == 'ko' else source_text
++
++
++class DialogLayout(QObject):
++    """앱 파일 선택창의 이름 열과 한글 버튼에 충분한 공간을 확보합니다."""
++    def eventFilter(self, watched, event):
++        if isinstance(watched, QFileDialog) and event.type() == QEvent.Type.Show:
++            QTimer.singleShot(0, lambda: self.prepare(watched))
++        return False
++
++    @staticmethod
++    def prepare(dialog):
++        dialog.resize(max(820, dialog.width()), max(560, dialog.height()))
++        dialog.setViewMode(QFileDialog.ViewMode.Detail)
++        for label, text in ((QFileDialog.DialogLabel.LookIn, '위치:'),
++                            (QFileDialog.DialogLabel.FileName, '폴더:' if dialog.fileMode() == QFileDialog.FileMode.Directory else '파일 이름:'),
++                            (QFileDialog.DialogLabel.FileType, '파일 형식:'),
++                            (QFileDialog.DialogLabel.Reject, '취소')):
++            dialog.setLabelText(label, t(text))
++        dialog.setLabelText(QFileDialog.DialogLabel.Accept,
++                            t('선택') if dialog.fileMode() == QFileDialog.FileMode.Directory else
++                            t('저장') if dialog.acceptMode() == QFileDialog.AcceptMode.AcceptSave else t('열기'))
++        for tree in dialog.findChildren(QTreeView):
++            if tree.model() and tree.model().columnCount() >= 4:
++                tree.header().setMinimumSectionSize(60)
++                tree.header().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
++                for column, width in enumerate((260, 70, 100, 180)):
++                    
++                    if column:tree.header().setSectionResizeMode(column,QHeaderView.ResizeMode.ResizeToContents)
++
++
++# 의미색은 앱 소유 화면 전체에서 함께 바뀌며 날짜별 투명 조형에는 적용하지 않습니다.
++PALETTES = {mode: palette_for(mode, DEFAULTS) for mode in ('light', 'dark')}
++_palette_cache = {}
++
++
++def normalize_theme_mode(value):
++    value = str(value or 'system').strip().lower()
++    return {'자동':'system', 'auto':'system', 'automatic':'system', 'default':'system', '시스템':'system', '라이트':'light', '다크':'dark'}.get(value, value if value in ('light','dark','system') else 'system')
++
++
++def effective_theme():
++    app = QApplication.instance()
++    return (app.property('orbit_effective_theme') if app else None) or 'light'
++
++
++def colors():
++    app = QApplication.instance()
++    config = (app.property('orbit_appearance35') if app else None) or DEFAULTS
++    normalized = normalize_config(config)
++    key = (effective_theme(), tuple(sorted(normalized.items())))
++    if key not in _palette_cache:
++        _palette_cache.clear()
++        _palette_cache[key] = palette_for(key[0], normalized)
++    return _palette_cache[key]
++
++
++def configure_appearance(config, refresh=True):
++    """검증된 설정을 저장하고 현재 모드의 화면을 다시 칠합니다."""
++    normalized = normalize_config(config)
++    app = QApplication.instance()
++    if app is None:
++        raise RuntimeError('화면 설정에는 QApplication이 필요합니다.')
++    app.setProperty('orbit_appearance35', normalized)
++    app.setProperty('orbit_appearance_revision35', int(app.property('orbit_appearance_revision35') or 0) + 1)
++    if refresh:
++        _apply_colors()
++    return normalized
++
++
++def theme_style(css):
++    """이전 지역 스타일의 색을 의미색으로 바꾸되 크기·간격은 보존합니다."""
++    import re
++    c = colors()
++    foreground = {'#55736b', '#355c50', '#49615b', '#45675b', '#476a5d', '#55736b', '#b5c8d4'}
++    def color(match):
++        value = match.group(0).lower()
++        if value in foreground: return c['muted']
++        if value in ('#168565','#168b66','#157f5e','#269b6c','#1aa676','#9bdbc9','#a3dfcd','#426d69'): return c['accent']
++        if value in ('#ffffff','#f9fffc','#fbfffe','#fbfffd','#fafffc'): return c['surface']
++        if value in ('#f3faf7','#f2f5f3'): return c['bg']
++        if value in ('#d4f3e7','#e0f4e9','#385064','#caeddc','#cbf0dd','#dcf5e8','#d9f6e8'): return c['selected']
++        q = QColor(value)
++        if q.lightnessF() > .72: return c['border'] if q.lightnessF() < .88 else c['raised']
++        if value in ('#193c36','#183c36','#23453f','#23433f','#193a37','#143e30','#114a32','#355c50'): return c['text']
++        return q.lighter(170).name() if effective_theme()=='dark' else value
++    result=re.sub(r'#[0-9a-fA-F]{6}', color, css)
++    return re.sub(r'selection-color:#[0-9a-fA-F]{6}', 'selection-color:'+c['text'], result)
++
++
++def unscaled_font_size(widget):
++    base=widget.property('baseFont31')
++    if base is None:
++        # 새 자식이 이미 확대된 부모 글꼴을 상속했으면 부모의 원래 크기를 사용합니다.
++        parent=widget.parentWidget()
++        if not widget.testAttribute(Qt.WidgetAttribute.WA_SetFont):
++            while parent is not None and base is None:
++                base=parent.property('baseFont31');parent=parent.parentWidget()
++        if base is None:base=max(13,widget.font().pixelSize())
++        widget.setProperty('baseFont31',base)
++    return base
++
++
++def set_ui_style(widget, css):
++    widget.setProperty('orbit_style_source', css)
++    # 배율 변환 결과를 원문에 되쓰지 않아 동적 변경과 반복 배율을 보존합니다.
++    owner=widget
++    scale=None
++    while owner is not None and scale is None:
++        scale=owner.property('orbit_text_scale31')
++        owner=owner.parentWidget()
++    styled=css
++    if scale is not None:
++        import re
++        styled=re.sub(r'font-size:(\d+)px',lambda match:'font-size:'+str(round(int(match[1])*scale))+'px',css)
++        if not re.search(r'font-size:',styled):
++            base=unscaled_font_size(widget)
++            styled+=';font-size:'+str(round(base*scale))+'px;font-weight:700;'
++    rendered=theme_style(styled)
++    if widget.styleSheet()!=rendered:
++        widget.setStyleSheet(rendered)
++
++
++def ambient_surface(c):
++    """각 의미색과 4.5 이상인 조명 배경 중 요청 강도에 가장 가까운 값을 반환합니다."""
++    base = QColor(c['surface'])
++    accent = QColor(c['accent_raw'])
++    strength = max(0, min(100, int(c['glow']))) / 100 * .13
++    roles = ('text', 'muted', 'disabled', 'accent', 'error', 'warning', 'focus')
++    for step in range(100, 0, -1):
++        amount = strength * step / 100
++        tint = QColor(*(round(base.getRgb()[i] * (1 - amount) + accent.getRgb()[i] * amount) for i in range(3))).name()
++        if all(contrast_ratio(c[role], tint) >= 4.5 for role in roles):
++            return tint
++    return c['surface']
++
++
++def themed_stylesheet():
++    c = colors()
++    style = theme_style(STYLE)
++    style += """
++    QWidget {font-weight:700;}
++    QComboBox {combobox-popup:0;padding:5px 32px 5px 10px;min-height:26px;border:1px solid BORDER;border-radius:8px;background:SURFACE;color:TEXT;}
++    QComboBox:hover {border-color:FOCUS;}
++    QComboBox:focus {border:1px solid FOCUS;}
++    QComboBox::drop-down {subcontrol-origin:padding;subcontrol-position:top right;width:28px;border:0;background:transparent;}
++    QComboBox::down-arrow {image:none;width:0;height:0;}
++    QComboBox QAbstractItemView {background:SURFACE;color:TEXT;border:1px solid BORDER;outline:0;selection-background-color:SELECTED;selection-color:TEXT;padding:4px;}
++    QComboBox QAbstractItemView::item {min-height:28px;padding:5px 10px;}
++    QFrame#controlsBar,QFrame#observationCard,QFrame#replayBar {background:SURFACE;border:1px solid BORDER;border-radius:8px;}
++    QFrame#observatoryHero {background:BG;border:1px solid BORDER;border-radius:8px;}
++    QLabel#currentTask {color:TEXT;font-size:22px;}
++    QLabel#sectionCaption {color:MUTED;font-size:12px;}
++    QPushButton:focus,QToolButton:focus {border:1px solid FOCUS;}
++    QListWidget::item:selected {background:SELECTED;color:TEXT;}
++    QMenu::section {color:MUTED;padding:8px 12px;}
++    QFrame#navigationSurface {background:SURFACE;border:1px solid BORDER;border-radius:8px;}
++    QFrame#navigationSurface QPushButton {background:transparent;border:0;border-left:3px solid transparent;text-align:left;padding:10px 12px;border-radius:8px;}
++    QFrame#navigationSurface QPushButton:checked {background:SELECTED;color:TEXT;border-left:3px solid FOCUS;}
++    QFrame#navigationSurface QPushButton:hover {background:RAISED;}
++
++    QAbstractItemView::item:selected {background:SELECTED;color:TEXT;}
++    QCheckBox::indicator {background:SURFACE;border:1px solid MUTED;}
++    QCheckBox::indicator:checked {background:SELECTED;border:1px solid FOCUS;}
++    QSlider::groove:horizontal {height:4px;background:BORDER;border-radius:2px;}
++    QSlider::handle:horizontal {background:FOCUS;border:1px solid BORDER;width:12px;margin:-5px 0;border-radius:6px;}
++    QTabBar::tab:selected {font-weight:700;}
++    QScrollBar:vertical,QScrollBar:horizontal {background:BG;}
++    QScrollBar::handle:vertical,QScrollBar::handle:horizontal {background:BORDER;}
++    """
++    # 발광은 핵심 패널에만 정적인 색 혼합으로 적용합니다.
++    glow = max(0, min(100, int(c['glow'])))
++    if glow:
++        tint = ambient_surface(c)
++        style += 'QFrame#observatoryHero,QFrame#usagePanel {background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 '+tint+',stop:1 '+c['surface']+');border:1px solid '+c['focus']+';}'
++    style += """
++    QWidget:disabled {color:MUTED;}
++    QPushButton:disabled,QToolButton:disabled {background:RAISED;color:MUTED;border:1px solid BORDER;}
++    QMenu::item:disabled {color:MUTED;}
++    QLineEdit:disabled,QPlainTextEdit:disabled,QTextEdit:disabled,QComboBox:disabled {background:RAISED;color:MUTED;}
++    QPushButton:pressed,QToolButton:pressed {background:SELECTED;color:TEXT;}
++    QPushButton:checked,QToolButton:checked {background:SELECTED;color:TEXT;border:1px solid FOCUS;}
++    QToolTip {background:SURFACE;color:TEXT;border:1px solid BORDER;}
++    """
++    for token,key in [('RAISED','raised'),('BORDER','border'),('SURFACE','surface'),('SELECTED','selected'),('MUTED','muted'),('FOCUS','focus'),('TEXT','text'),('BG','bg')]:style=style.replace(token,c[key])
++    from astryx_theme import compile_qss
++    generated = compile_qss(effective_theme(), c['accent'], c['bg'], c['surface'],
++                            c['text'], c['muted'], c['border'])
++    # 내부 대화상자의 조작 높이가 승인된 작은 바탕화면 알림을 늘리지 않게 범위를 제한합니다.
++    import re
++    generated = re.sub(r'/\*.*?\*/', '', generated, flags=re.S)
++    for selectors, declarations in re.findall(r'([^{}]+)\{([^{}]*)\}', generated):
++        scoped = ','.join(selector.strip() if selector.strip().startswith('QDialog')
++                          else 'QDialog ' + selector.strip() for selector in selectors.split(','))
++        style += scoped + '{' + declarations + '}'
++    style += ('QFrame#navigationSurface,QFrame#controlsBar,QFrame#observationCard,'
++              'QFrame#eventCard,QFrame#usagePanel {border-radius:16px;}'
++              'QFrame#navigationSurface QPushButton {padding:0 12px;min-height:44px;border-radius:10px;}'
++              'QTabBar::tab {padding:12px 16px;}'
++              'QListWidget::item {padding:12px;border-radius:10px;}')
++    return style
++
++
++def _apply_colors(scheme=None):
++    app = QApplication.instance()
++    mode = app.property('orbit_theme_mode') or 'system'
++    resolved = mode if mode!='system' else ('dark' if (scheme or app.styleHints().colorScheme())==Qt.ColorScheme.Dark else 'light')
++    app.setProperty('orbit_effective_theme', resolved)
++    style=app.style()
++    if hasattr(style,'icons'):style.icons.clear()
++    c = colors();palette=QPalette()
++    roles={'Window':'bg','WindowText':'text','Base':'surface','AlternateBase':'raised','Text':'text','Button':'raised','ButtonText':'text','Highlight':'selected','HighlightedText':'text','ToolTipBase':'surface','ToolTipText':'text','Link':'accent','PlaceholderText':'muted'}
++    for role,key in roles.items():palette.setColor(getattr(QPalette.ColorRole,role),QColor(c[key]))
++    app.setPalette(palette);app.setStyleSheet(themed_stylesheet())
++    app.setProperty('orbit_applied_appearance_revision35', int(app.property('orbit_appearance_revision35') or 0))
++    # 위젯별 원본 스타일은 누적 변환하지 않고 매번 원문에서 다시 계산합니다.
++    for widget in app.allWidgets():
++        original=widget.property('orbit_style_source')
++        if original is not None:set_ui_style(widget,original)
++        widget.update()
++
++
++def _system_changed(scheme):
++    if QApplication.instance().property('orbit_theme_mode')=='system':_apply_colors(scheme)
++
++
++def apply_theme(mode=None):
++    app=QApplication.instance()
++    selected=normalize_theme_mode(mode if mode is not None else app.property('orbit_theme_mode'))
++    resolved=selected if selected!='system' else ('dark' if app.styleHints().colorScheme()==Qt.ColorScheme.Dark else 'light')
++    if app.property('orbit_monochrome') and app.property('orbit_theme_mode')==selected and effective_theme()==resolved and int(app.property('orbit_applied_appearance_revision35') or 0)==int(app.property('orbit_appearance_revision35') or 0):return
++    if not app.property('orbit_monochrome'):
++        app.setStyle(MonochromeStyle())
++        translator=KoreanDialogs(app);app.installTranslator(translator);app.orbit_translator=translator
++        layout=DialogLayout(app);app.installEventFilter(layout);app.orbit_dialog_layout=layout
++        app.styleHints().colorSchemeChanged.connect(_system_changed)
++        app.setProperty('orbit_monochrome',True)
++    from typography import app_font
++    app.setFont(app_font())
++    selected=normalize_theme_mode(mode if mode is not None else app.property('orbit_theme_mode'))
++    app.setProperty('orbit_theme_mode',selected)
++    app.styleHints().setColorScheme({'light':Qt.ColorScheme.Light,'dark':Qt.ColorScheme.Dark,'system':Qt.ColorScheme.Unknown}[selected])
++    _apply_colors()
+diff --git "a/history/47\354\260\250/source/src/topic_fit_followup47.py" "b/history/47\354\260\250/source/src/topic_fit_followup47.py"
+new file mode 100644
+index 0000000..1cfa2c6
+--- /dev/null
++++ "b/history/47\354\260\250/source/src/topic_fit_followup47.py"
+@@ -0,0 +1,41 @@
++"""Readable renderings for the two evidence-backed topic replacements."""
++import numpy as np
++from decade_botanical_b02_46 import _Builder
++from decade_botanical_b06_46 import C,place
++import botanical_b07_readable46 as epiphytes
++
++COLORS={'braised_sea_cucumber':'#745037','clusia_rosea':'#418C57'}
++FEATURES={
++    'braised_sea_cucumber':'광택 있는 길쭉한 해삼과 작은 돌기·갈색 소스·대파가 낮은 흰 접시에 담긴 해삼 조림',
++    'clusia_rosea':'굵은 잎이 마주 달린 클루시아가 나무 가지에 붙어 자라며 아래로 굵은 기근을 내리는 반착생 단계'}
++
++def normalize(parts):
++    xyz=np.concatenate([v[:,:3] for (v,_),*rest in parts]);lo=xyz.min(0);hi=xyz.max(0);center=(lo+hi)/2;scale=66/max(hi-lo)
++    result=[]
++    for (v,ix),color,metal,rough in parts:
++        v=v.copy();v[:,:3]=(v[:,:3]-center)*scale;result.append(((v,ix),color,metal,rough))
++    return result
++
++def geometry(spec,color,base_parts=None):
++    if spec.key=='clusia_rosea':
++        parts=epiphytes.geometry(spec,C('418C57'),base_parts)
++        support=_Builder(C('80634A'))
++        support.tube([(-9,-32,-9),(-6,-10,-9),(-3,8,-8)],3.8,C('80634A'))
++        support.tube([(-28,-10,-8),(-6,-3,-8),(24,7,-8)],3,C('997453'))
++        support.tube([(-6,-4,-5),(1,-2,-4),(11,1,-5)],.55,C('B18B61'))
++        return normalize(parts+support.finish(.45))
++    if spec.key!='braised_sea_cucumber':return base_parts
++    b=_Builder(C('745037'))
++    b.profile([(0,-15),(27,-15),(34,-11),(36,-8),(36,-6),(33,-6),(28,-10),(0,-10)],color=C('D6D8C8'))
++    b.ball((0,-8.9,0),(28,.7,23),C('533B27'))
++    for j in range(2):
++        q=_Builder(C('745037'));body=C('795035') if j==0 else C('68432F')
++        q.ball((0,0,0),(23,4.6,6),body)
++        for x in (-17,-12,-7,-2,3,8,13,18):
++            for side in (-1,1):q.profile([(0,0),(1.2,0),(.65,1.6),(0,2.6)],(x,3.8,side*2.5),body)
++        q.tube([(-17,3.9,-1),(-8,4.5,-1),(1,4.6,-1),(11,4.2,-1)],.55,C('B18A56'))
++        place(b,q,(-2,-3.5,-10 if j==0 else 9),(0,.18 if j==0 else -.15,0))
++    for x,z in ((-21,-15),(-13,18),(17,14)):
++        b.tube([(x,-7,z),(x+3,-5,z+7)],1.9,C('D5D8B4'))
++        b.tube([(x+3,-5,z+7),(x+6,-3,z+16)],2.1,C('608543'))
++    return normalize(b.finish(.25))
+diff --git "a/history/47\354\260\250/source/src/typography.py" "b/history/47\354\260\250/source/src/typography.py"
+new file mode 100644
+index 0000000..b2b865a
+--- /dev/null
++++ "b/history/47\354\260\250/source/src/typography.py"
+@@ -0,0 +1,39 @@
++"""번들 나눔고딕 Bold 글꼴을 앱과 투명 렌더에서 동일하게 사용합니다."""
++from pathlib import Path
++import sys
++from PySide6.QtGui import QFont,QFontDatabase
++
++_family = None
++
++def register_fonts():
++    """필수 파일이나 Qt 등록 실패를 숨기지 않고 시작 오류로 전달합니다."""
++    global _family
++    if _family is None:
++        root=Path(getattr(sys,'_MEIPASS',Path(__file__).resolve().parents[1]))/'assets'
++        for style in ('Regular','Medium','SemiBold'):
++            path=root/('SUIT-'+style+'.ttf')
++            if not path.is_file():raise RuntimeError('필수 SUIT 글꼴 누락: '+str(path))
++            identity=QFontDatabase.addApplicationFont(str(path))
++            if identity<0 or 'SUIT' not in QFontDatabase.applicationFontFamilies(identity):
++                raise RuntimeError('필수 SUIT 글꼴 등록 실패: '+str(path))
++        families=[]
++        for filename in ('NanumGothic-Regular.ttf','NanumGothic-Bold.ttf'):
++            path=root/filename
++            identity=QFontDatabase.addApplicationFont(str(path))
++            found=QFontDatabase.applicationFontFamilies(identity) if identity>=0 else []
++            if not found:raise RuntimeError('필수 나눔고딕 글꼴 등록 실패: '+str(path))
++            families=found
++        # 일반 한글은 나눔고딕을 유지하고 컬러 기호는 Windows 이모지 글꼴로 분리합니다.
++        available=set(QFontDatabase.families())
++        emoji=[name for name in ('Segoe UI Emoji','Noto Color Emoji','Apple Color Emoji') if name in available]
++        if emoji:QFontDatabase.setApplicationEmojiFontFamilies(emoji)
++        _family=families[0]
++    return _family
++
++def app_font(pixels=None,weight=QFont.Weight.Normal):
++    family=register_fonts()
++    font=QFont(family,10,weight)
++    font.setFamilies([family,'Segoe UI Emoji','Segoe UI Symbol'])
++    if pixels is not None:font.setPixelSize(pixels)
++    font.setStyleStrategy(font.styleStrategy() | QFont.StyleStrategy.NoSubpixelAntialias)
++    return font
+diff --git "a/history/47\354\260\250/source/src/ui_appearance_smoke35.py" "b/history/47\354\260\250/source/src/ui_appearance_smoke35.py"
+new file mode 100644
+index 0000000..7f017a8
+--- /dev/null
++++ "b/history/47\354\260\250/source/src/ui_appearance_smoke35.py"
+@@ -0,0 +1,106 @@
++"""격리된 합성 화면 검사에서만 실제 색상 조절창을 조작합니다."""
++from copy import deepcopy
++import json
++
++
++def check_appearance(controller, directory, number):
++    from unittest.mock import patch
++    from PySide6.QtCore import QTimer, Qt
++    from PySide6.QtTest import QTest
++    from PySide6.QtWidgets import QApplication
++    from appearance35 import AppearanceDialog, normalize_config, PRESETS
++    from theme import configure_appearance, colors
++
++    c = controller
++    QTest.qWait(30)
++    original_values = deepcopy(c.settings.values)
++    original_config = normalize_config(original_values.get('appearance35'))
++    saved = c.settings.path.read_bytes()
++    button = c.orbit29.appearance_button
++    assert button.isVisible() and button.isEnabled()
++    center = c.window.mapFromGlobal(button.mapToGlobal(button.rect().center()))
++    assert c.window.rect().contains(center), '색상 조절 버튼이 창 밖에 있습니다.'
++    scale = c.settings.values.get('text_scale', 100)
++    opened = []
++    failures = []
++
++    def inspect_opened():
++        dialog = QApplication.activeModalWidget()
++        try:
++            assert isinstance(dialog, AppearanceDialog), '색상 조절창이 열리지 않았습니다.'
++            dialog.resize(min(760, dialog.width()), min(580, dialog.height()))
++            QTest.qWait(20)
++            assert all(field.font().pixelSize() == round(13 * scale / 100) for field in dialog.fields.values())
++            assert dialog.rect().contains(dialog.footer.geometry())
++            assert dialog.scroll.horizontalScrollBar().maximum() == 0
++            assert dialog.grab().save(str(directory / f'{number}-appearance.png'))
++            dialog.fields['accent'].setText('#XYZ')
++            assert not dialog.apply_button.isEnabled()
++            assert dialog.field_errors['accent'].text()
++            assert c.settings.path.read_bytes() == saved
++            opened.append(True)
++        except Exception as error:
++            failures.append(error)
++        finally:
++            if isinstance(dialog, AppearanceDialog):
++                QTest.mouseClick(dialog.cancel_button, Qt.MouseButton.LeftButton)
++
++    QTimer.singleShot(0, inspect_opened)
++    QTest.mouseClick(button, Qt.MouseButton.LeftButton)
++    if failures:
++        raise failures[0]
++    assert opened == [True]
++    assert c.settings.values == original_values and c.settings.path.read_bytes() == saved
++
++    dialog = AppearanceDialog(original_config, c.orbit29.apply_appearance, c.window,
++                              language=c.settings.values.get('language', 'ko'))
++    c.orbit29.apply_text_size()
++    dialog.show()
++    dialog.raise_()
++    dialog.activateWindow()
++    QTest.qWait(20)
++    before_palette = dict(colors())
++    index = (number + 1) % len(PRESETS)
++    dialog.preset_combo.setFocus()
++    QTest.keyClick(dialog.preset_combo, Qt.Key.Key_Home)
++    for _ in range(index):
++        QTest.keyClick(dialog.preset_combo, Qt.Key.Key_Down)
++    assert dialog.candidate() == normalize_config(PRESETS[index]['values'])
++    QTest.mouseMove(dialog.fields['accent'], dialog.fields['accent'].rect().center())
++    dialog.fields['accent'].setFocus()
++    QTest.keyClick(dialog.fields['accent'], Qt.Key.Key_End)
++    assert dialog.fields['accent'].hasFocus()
++    dialog.preview_mode.setCurrentIndex(1)
++    dialog.glow_slider.setValue(0)
++    assert dialog.preview_card.graphicsEffect() is None
++    chosen = dialog.candidate()
++    assert dict(colors()) == before_palette and c.settings.path.read_bytes() == saved
++    with patch.object(c.settings, 'save', side_effect=OSError('합성 저장 실패')):
++        QTest.mouseClick(dialog.apply_button, Qt.MouseButton.LeftButton)
++    assert dialog.isVisible() and dialog.error_label.text()
++    assert c.settings.values == original_values and c.settings.path.read_bytes() == saved
++    assert dict(colors()) == before_palette
++    QTest.mouseClick(dialog.cancel_button, Qt.MouseButton.LeftButton)
++    dialog.deleteLater()
++
++    c.orbit29.apply_appearance(chosen)
++    assert json.loads(c.settings.path.read_text(encoding='utf-8'))['appearance35'] == chosen
++    reloaded = type(c.settings)(c.settings.directory)
++    assert normalize_config(reloaded.values['appearance35']) == chosen
++    assert colors()['glow'] == 0
++    assert {key: value for key, value in c.settings.values.items() if key != 'appearance35'} == {
++        key: value for key, value in original_values.items() if key != 'appearance35'}
++    c.orbit.grab()
++    changed_key = c.orbit._desktop_overlay_cache.key
++    c.settings.values.clear()
++    c.settings.values.update(deepcopy(original_values))
++    c.settings.save()
++    configure_appearance(original_config)
++    c.orbit29.apply_text_size()
++    c.orbit.grab()
++    assert c.orbit._desktop_overlay_cache.key != changed_key, '색상 변경 뒤 정보창 캐시가 갱신되지 않았습니다.'
++    assert c.settings.values == original_values
++    return {'opened_by_button': True, 'scale': scale, 'cancel_unchanged': True,
++            'hex_validation': True, 'preset_selection': True, 'preview_isolated': True,
++            'apply_reload': True, 'save_failure_restored': True, 'glow_zero': True,
++            'hover_focus_keyboard': True, 'overlay_cache_refreshed': True}
+diff --git "a/history/47\354\260\250/source/src/ui_layout.py" "b/history/47\354\260\250/source/src/ui_layout.py"
+new file mode 100644
+index 0000000..70c0f35
+--- /dev/null
++++ "b/history/47\354\260\250/source/src/ui_layout.py"
+@@ -0,0 +1,49 @@
++"""앱 소유 조작부의 폭 대응과 명확한 콤보 펼침 표시입니다."""
++from PySide6.QtCore import QPointF,Qt
++from PySide6.QtGui import QPainter,QPen,QPolygonF
++from PySide6.QtWidgets import QWidget,QComboBox,QGridLayout,QSizePolicy,QLayout,QStackedWidget,QListView
++
++
++class OrbitComboBox(QComboBox):
++    def __init__(self,parent=None):
++        super().__init__(parent)
++        # 메뉴스타일의 위아래 스크롤 장식 대신 실제 항목 목록을 사용합니다.
++        view=QListView(self);view.setUniformItemSizes(True)
++        view.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
++        view.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
++        self.setView(view);self.setMaxVisibleItems(8)
++
++    def paintEvent(self,event):
++        super().paintEvent(event)
++        painter=QPainter(self)
++        try:
++            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
++            pen=QPen(self.palette().buttonText().color(),1.7);pen.setCapStyle(Qt.PenCapStyle.RoundCap);pen.setJoinStyle(Qt.PenJoinStyle.RoundJoin);painter.setPen(pen)
++            x=self.width()-17;y=self.height()/2
++            painter.drawPolyline(QPolygonF([QPointF(x-4,y-2),QPointF(x,y+2),QPointF(x+4,y-2)]))
++        finally:painter.end()
++
++
++class ResponsiveRow(QWidget):
++    """사용 가능한 폭에 맞춰 조작 그룹을 여러 줄로 배치합니다."""
++    def __init__(self,widgets,minimum_columns=1):
++        super().__init__();self.widgets=widgets;self.columns=0;self.minimum_columns=minimum_columns
++        self.grid=QGridLayout(self);self.grid.setSizeConstraint(QLayout.SizeConstraint.SetNoConstraint);self.grid.setContentsMargins(0,0,0,0);self.grid.setSpacing(8)
++        self.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Preferred)
++        self.reflow()
++    def resizeEvent(self,event):
++        super().resizeEvent(event);self.reflow()
++    def reflow(self):
++        widths=[widget.minimumSizeHint().width() for widget in self.widgets]
++        columns=len(self.widgets)
++        while columns>self.minimum_columns and sum(sorted(widths,reverse=True)[:columns])+8*(columns-1)>max(100,self.width()):columns-=1
++        if columns==self.columns:return
++        self.columns=columns
++        while self.grid.count():self.grid.takeAt(0)
++        for index,widget in enumerate(self.widgets):self.grid.addWidget(widget,index//columns,index%columns)
++
++
++class PageStack(QStackedWidget):
++    """페이지 내부의 스크롤이 긴 내용의 높이를 담당하고 바깥 창은 작게 줄일 수 있습니다."""
++    def hasHeightForWidth(self):return False
++    def heightForWidth(self,width):return -1
+diff --git "a/history/47\354\260\250/source/src/ui_smoke32.py" "b/history/47\354\260\250/source/src/ui_smoke32.py"
+new file mode 100644
+index 0000000..612822c
+--- /dev/null
++++ "b/history/47\354\260\250/source/src/ui_smoke32.py"
+@@ -0,0 +1,313 @@
++"""새 격리 폴더에서만 실행하는 고정 합성 화면 조작 검사입니다."""
++from pathlib import Path
++import json
++import os
++import sys
++import time
++
++
++def prepare_directory(value, argv):
++    """기존 자료와 다른 검사 옵션에 접근하지 않도록 시작 경계를 검사합니다."""
++    if not any(arg == '--data-dir' or arg.startswith('--data-dir=') for arg in argv):
++        raise ValueError('--data-dir에 새 검사 전용 폴더를 명시해야 합니다.')
++    if any(getattr(value, name, False) for name in ('sessions', 'smoke_test', 'usage_smoke_test', 'smoke_report', 'show_details', 'show_event')):
++        raise ValueError('화면 검사에는 다른 시작 옵션을 함께 사용할 수 없습니다.')
++    directory = Path(value.data_dir).absolute()
++    if directory.exists() or directory.is_symlink():
++        raise ValueError('기존 폴더는 화면 검사에 사용할 수 없습니다.')
++    for parent in directory.parents:
++        if parent.is_symlink() or (hasattr(parent, 'is_junction') and parent.is_junction()):
++            raise ValueError('폴더 연결을 통한 화면 검사는 허용하지 않습니다.')
++    directory.mkdir(parents=False, exist_ok=False)
++    (directory / '합성검사전용.json').write_text('{"synthetic":true}\n', encoding='utf-8')
++    return directory
++
++
++def _run_ui_scenario(args, argv):
++    """네트워크·감시·계정 조회 없이 실제 Qt 조작과 화면만 검사합니다."""
++    try:
++        directory = prepare_directory(args, argv)
++    except (ValueError, OSError) as error:
++        if sys.stderr:
++            print(str(error), file=sys.stderr)
++        return 1
++    report = {'ok': False, 'synthetic': True, 'frozen': bool(getattr(sys, 'frozen', False)),
++              'network_allowed': False, 'monitor_started': False, 'usage_started': False,
++              'cases': [], 'error': ''}
++    controller = None
++    try:
++        from unittest.mock import patch
++        from PySide6.QtCore import Qt, QObject, Signal, QPoint
++        from PySide6.QtWidgets import QApplication,QLabel
++        from PySide6.QtTest import QTest
++        from PySide6.QtGui import QFontInfo
++        import app as product
++        from calendar_motion import close_calendar_motion, calendar_motion_status, prepare_calendar_motion
++        from typography import app_font
++        sessions = directory / 'sessions'
++        sessions.mkdir()
++        codex = directory / 'synthetic-codex'
++        codex.mkdir()
++        os.environ['CODEX_HOME'] = str(codex)
++        application = QApplication.instance() or QApplication(['Codex Orbit 합성 화면 검사'])
++        application.setQuitOnLastWindowClosed(False)
++        application.setFont(app_font())
++        city = {'name': 'Synthetic City', 'admin1': 'Synthetic State', 'country': 'Synthetic Country',
++                'country_code': 'KR', 'latitude': 37.2, 'longitude': 127.0, 'id': 123}
++
++        class SyntheticSearch(QObject):
++            results = Signal(list)
++            failed = Signal(str)
++            def __init__(self, parent=None, language='ko'):
++                super().__init__(parent)
++            def search(self, query):
++                self.results.emit([dict(city)])
++            def close(self):
++                pass
++            def set_language(self, value):
++                pass
++            def set_country(self, value):
++                pass
++
++        def blocked_network(*_args, **_kwargs):
++            raise RuntimeError('합성 화면 검사에서 네트워크 접근이 차단되었습니다.')
++
++        settings = product.Settings(directory)
++        settings.values.update(sessions=str(sessions), codex_exe=str(codex / 'absent.exe'),
++                               scene_mode='calendar', weather_location=None)
++        settings.save()
++        # 검색 결과는 합성 자료이며 검색 서비스의 실제 응답을 검증하지 않습니다.
++        with patch.object(product, 'CitySearchClient', SyntheticSearch), patch.object(product, 'PlaceSearchClient', SyntheticSearch), \
++             patch('socket.socket.connect', blocked_network), patch('socket.create_connection', blocked_network):
++            report['calendar_preparation']=prepare_calendar_motion(timeout_seconds=5.0)
++            assert report['calendar_preparation']['ready'], report['calendar_preparation']['error']
++            controller = product.Controller(settings, start_worker=False, start_usage=False, start_weather=False)
++            with patch.object(controller.weather, 'refresh', return_value=True) as synthetic_refresh, patch.object(controller.weather, '_request_weather', blocked_network), patch.object(controller.weather, '_lookup_region', blocked_network):
++                controller.window.show()
++                event = {'id': 'synthetic-ui32', 'target': 'synthetic-target', 'chat_name': '합성 화면 조작 검사',
++                         'before': {'model': 'gpt-6.1-sol', 'effort': 'medium'},
++                         'after': {'model': 'gpt-6.1-terra', 'effort': 'high'},
++                         'reason': '선택 이유: 화면의 글자가 겹쳐 배치를 고칩니다. 같은 화면을 다시 확인합니다.'}
++                controller.receive(event)
++                controller.notice.timer.stop()
++                for number, (theme, language, scale) in enumerate((('light','ko',100), ('dark','en',100), ('light','ko',150), ('dark','en',150))):
++                    controller.orbit29.option('ui_theme', theme)
++                    controller.set_language(language)
++                    controller.orbit29.option('text_scale', scale)
++                    controller.window.resize(800, 600)
++                    from ui_appearance_smoke35 import check_appearance
++                    appearance_checks=check_appearance(controller,directory,number)
++                    rain, interval, stale = ((0.,900,False),(.4,900,False),(None,None,False),(2.,3600,True))[number]
++                    humidity=(100.,99.99,55.55,None)[number]
++                    remaining=(100.,99.99,0.,98.765)[number]
++                    region=('합성 긴 도시 이름 · 가독성 확인을 위한 동쪽 지역' if language=='ko'
++                            else 'Synthetic City with a Long District Name for Readability')
++                    controller.usage.snapshot.update(rows=[{'remaining':remaining,'bucket':'synthetic','period':'주간','resets_at':None}],
++                                                     checked_at=time.time(),stale=False,busy=False,status='조회 완료')
++                    controller.update_usage(controller.usage.snapshot)
++                    assert controller.orbit.usage_fraction==remaining/100
++                    controller.weather.snapshot.update(temperature=22.5, humidity=humidity, precipitation=rain, precipitation_interval_seconds=interval, weather_code=0,
++                        sunrise=79800, sunset=117000, utc_offset_seconds=32400, timezone='Asia/Seoul',
++                        country_code='KR', region=region, location_mode='automatic', stale=stale)
++                    controller.update_weather(controller.weather.snapshot)
++                    forbidden_location_labels=('네트워크 추정','IP 추정','추정 지역','network estimate','IP estimate','estimated city')
++                    assert controller.orbit.location_text==region
++                    assert not any(label in controller.orbit.weather_tooltip for label in forbidden_location_labels)
++                    QTest.qWait(150)
++                    assert controller.orbit.grab().save(str(directory / f'{number}-widget.png'))
++                    controller.orbit.resize(180,250)
++                    QTest.qWait(100)
++                    small_widget_size=list(controller.orbit.size().toTuple())
++                    controller.orbit.grab()
++                    visible_layout=controller.orbit._desktop_overlay_cache.layout
++                    from PySide6.QtGui import QFontMetricsF
++                    assert visible_layout['art'].width()>=96*scale/100
++                    assert visible_layout['usage_label']==product.t('잔량 ')+controller.orbit.usage_badge
++                    assert visible_layout['usage'].bottom()<=controller.orbit.height()
++                    for field in ('clock_lines','primary_weather_lines','usage_lines'):
++                        for line in visible_layout[field]:
++                            assert QFontMetricsF(visible_layout['date_font']).horizontalAdvance(line)<=controller.orbit.width()-32+.1
++                    assert visible_layout['art'].bottom()<visible_layout['dock'].top()
++                    assert visible_layout['dock'].bottom()<visible_layout['location'].top()
++                    assert visible_layout['weather'].bottom()<visible_layout['usage'].top()
++                    assert visible_layout['date_font'].pixelSize()==round(14*scale/100)
++
++                    assert controller.orbit.grab().save(str(directory / f'{number}-widget-small.png'))
++                    controller.orbit.resize(220,432)
++                    combo = controller.orbit29.text_size
++                    before = combo.currentData()
++                    QTest.mouseMove(combo, combo.rect().center())
++                    combo.setFocus()
++                    QTest.keyClick(combo, Qt.Key.Key_Tab)
++                    combo.setFocus()
++                    controller.window.raise_()
++                    controller.window.activateWindow()
++                    QTest.qWait(50)
++                    arrow_point = QPoint(combo.width()-16,combo.height()//2)
++                    QTest.mouseMove(combo, arrow_point)
++                    QTest.qWait(30)
++                    QTest.mousePress(combo, Qt.MouseButton.LeftButton, pos=arrow_point)
++                    application.processEvents()
++                    QTest.qWait(30)
++                    QTest.mouseRelease(combo, Qt.MouseButton.LeftButton, pos=arrow_point)
++                    started_popup = time.monotonic()
++                    # Windows의 콤보 펼침 애니메이션을 실제 표시 조건으로 기다립니다.
++                    while not combo.view().isVisible() and time.monotonic()-started_popup < .75:
++                        QTest.qWait(10)
++                    assert combo.view().isVisible(), '콤보 팝업이 열리지 않았습니다.'
++                    popup_ready_ms=round((time.monotonic()-started_popup)*1000)
++                    assert combo.view().window().grab().save(str(directory / f'{number}-popup.png'))
++                    QTest.keyClick(combo.view(), Qt.Key.Key_Return)
++                    assert not combo.view().isVisible()
++                    assert combo.currentData() == before
++                    QTest.keyClick(combo, Qt.Key.Key_Down, Qt.KeyboardModifier.AltModifier)
++                    keyboard_started=time.monotonic()
++                    while not combo.view().isVisible() and time.monotonic()-keyboard_started<.75:
++                        QTest.qWait(10)
++                    assert combo.view().isVisible(), '키보드로 콤보가 열리지 않았습니다.'
++                    QTest.keyClick(combo.view(), Qt.Key.Key_Escape)
++                    assert not combo.view().isVisible()
++                    combo.setEnabled(False)
++                    QTest.keyClick(combo, Qt.Key.Key_Home)
++                    assert combo.currentData() == before
++                    combo.setEnabled(True)
++                    notice = controller.notice
++                    QTest.mouseClick(notice.reason_disclosure, Qt.MouseButton.LeftButton)
++                    ass

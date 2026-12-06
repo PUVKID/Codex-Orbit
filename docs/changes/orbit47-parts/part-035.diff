@@ -1,0 +1,1191 @@
+-26,0,8,8,7)];n=[e(-5,-7,6,3.3,22,4)]
++    elif f=='uterus':p=[e(0,4,0,17,22,10),e(0,20,0,19,8,10),e(0,-23,0,5,11,5)];n=[e(0,5,13,12,18,6)]
++    elif f=='placenta':
++        p=[e(0,-2,0,27,23,6)]
++        p +=[e(18*math.cos(j*2.4),-2+15*math.sin(j*2.4),4,7,6,3) for j in range(12)];n=[]
++    else:raise KeyError(f)
++    body=B.WHITE if f=='tooth' else color;s.add(implicit_mesh(p,n,resolution=38),body)
++    if f=='heart':
++        s.rod(curve([(-5,14,0),(-7,26,0),(1,30,0),(10,25,0),(12,17,0)],14),3.7,B.RED)
++        for x,y in [(-3,29),(2,30),(7,28)]:s.rod([(x,y,0),(x+1,y+7,0)],1.4,B.RED)
++        s.rod([(-14,10,-1),(-20,26,-1)],3,B.BLUE);s.rod(curve([(6,12,6),(16,21,6),(25,18,6)],12),2.5,B.BLUE)
++        for pts in [[(-3,13,11),(-1,2,13),(5,-18,9)],[(0,3,13),(-12,-7,10)],[(2,-5,12),(13,-10,10)]]:s.rod(curve(pts,10),.65,B.GOLD)
++    elif f=='esophagus':
++        for x in [-2,0,2]:s.rod(curve([(x,-26,-1),(x+.6,-6,0),(x-.4,15,-1),(x,29,-1)],12),.5,B.CREAM)
++        for y in [-21,-11,-1,9,19]:B.H.loop(s,(0,y,0),6.1,6.1,.35,B.RED,plane='xz',start=.2,end=4.9)
++    elif f=='trachea':
++        for j in range(12):B.H.loop(s,(0,-1+j*2.7,0),6,6,.75,B.CART,plane='xz',start=.15,end=5.9)
++        for q in [-1,1]:
++            for j in range(6):B.H.loop(s,(q*(4+j*2.8),-9-j*2.7,0),4.5,4.5,.6,B.CART,plane='xz',start=.2,end=5.8)
++    elif f=='bladder':
++        s.ell((0,-7,9),(7,9,1.2),B.RED)
++        for q in [-1,1]:s.rod(curve([(q*9,12,-2),(q*15,23,-4),(q*20,30,-4)],10),1.2,B.CREAM)
++        for j in range(5):s.rod(curve([(-12+j*6,14,10),(-13+j*6,2,12),(-7+j*3,-15,8)],10),.4,B.RED)
++    elif f=='pituitary':s.ell((9,-7,0),(7.8,9.8,8),B.GOLD);B.H.tilt(s,.2)
++    elif f=='tongue':
++        for j in range(63):
++            x=math.sin(j*2.399)*14;y=-23+(j*7)%47
++            z=7*math.sqrt(max(.1,1-(x/17)**2-((y+1)/28)**2));s.ell((x,y,z+.35),(.6,.65,.5),B.RED if j%4 else B.PINK)
++        for x,y in [(-11,14),(-7,11),(-3,9),(3,9),(7,11),(11,14)]:B.H.loop(s,(x,y,6),1.3,1.3,.35,B.CREAM)
++        B.H.tilt(s,-.2)
++    elif f=='tooth':
++        s.add(implicit_mesh([e(0,12,8,11,12,4),e(-6,-6,6,3,17,3),e(6,-6,6,3,17,3)],resolution=29),B.GOLD)
++        for q in [-1,1]:s.rod(curve([(0,15,12),(q*4,3,12),(q*8,-18,8)],12),.7,B.RED)
++    elif f=='hairfollicle':
++        s.rod(curve([(0,-27,0),(-6,-12,0),(-10,7,0),(-7,23,0),(0,34,0)],16),1.7,B.DARK)
++        for x,y in [(1,2),(5,7),(2,11),(8,5)]:s.ell((x,y,0),(3.5,4,3),B.GOLD)
++        s.rod([(15,15,0),(-7,-5,3)],1.5,B.RED)
++        for q in [-1,1]:s.rod(curve([(q*6,-32,6),(q*4,-25,7),(0,-23,7)],10),.6,B.BLUE if q<0 else B.RED)
++    elif f=='uterus':
++        s.add(implicit_mesh([e(0,5,8,10,16,3),e(0,-19,4,2,10,2)],resolution=29),B.RED)
++        for q in [-1,1]:s.rod(curve([(q*13,20,0),(q*24,25,1),(q*31,19,1),(q*29,11,0)],14),1.3,B.RED)
++        s.rod([(0,19,11),(0,-23,7)],.55,B.CREAM)
++    elif f=='placenta':
++        path=curve([(0,-1,8),(6,7,10),(2,18,12),(10,31,15)],18);s.rod(path,3,B.CREAM)
++        for j in range(14):
++            a=j*math.tau/14;x=24*math.cos(a);y=-2+20*math.sin(a)
++            s.rod(curve([(0,-2,8),(x*.45,y*.45,8),(x,y,5)],12),.55,B.BLUE if j%3==0 else B.RED)
++        for q,c in [(-1,B.RED),(1,B.BLUE)]:s.rod([(x+q*.7,y,z+2.5) for x,y,z in path],.4,c)
++        B.H.tilt(s,.4)
++    return s.parts
++
++# Continuous hand specimens. Volumes are authored in three dimensions; no shared
++# frontal clipping plane and no flat backing plaques. Split pieces belong to
++# the same fractured specimen, with complementary cleavage/fracture directions.
++def re(x,y,z,rx,ry,rz,az=0,power=4):return (x,y,z,rx,ry,rz,az,power)
++
++ROCK_SPATIAL={
++'granite':([[re(-5,-5,-4,24,20,22,.15),re(14,11,-5,13,18,16,-.3)]],[],[(1,.55,.3,29),(-.5,1,-.3,28),(.3,-.2,1,19)],(.22,-.44,.12),'Broken coarse crystalline corner'),
++'diorite':([[re(0,1,0,16,32,19,-.2)]],[],[(1,.15,.7,18),(-1,.3,-.2,19),(.2,1,.3,28)],(-.12,.65,-.25),'Tall salt-and-pepper wedge'),
++'gabbro':([[re(-16,-3,-7,12,24,16,.25)],[re(12,5,7,15,20,15,-.35)]],[],[(1,.3,.2,30)],(.18,-.25,.28),'Two fractured coarse mafic masses'),
++'peridotite':([[re(-5,0,0,24,25,24,.2,2.8)]],[e(13,9,19,17,20,19)],[],(.35,.4,-.22),'Deep fractured olivine-rich boulder'),
++'syenite':([[re(-7,0,0,12,30,18,-.35),re(12,-17,2,17,10,16,.2)]],[],[(.2,1,.5,25),(-.5,-1,.2,28)],(.28,-.55,-.1),'Angled feldspathic blade and basal fracture'),
++'anorthosite':([[re(-11,-8,-4,19,15,19,.05),re(9,14,3,15,22,14,-.2)]],[],[(1,.35,.4,27),(-.3,1,.2,32)],(-.3,.45,.1),'Stepped plagioclase-rich fracture'),
++'pegmatite':([[re(0,-14,-7,25,13,19,.1),re(-16,4,0,10,17,14,.25),re(10,4,-5,16,17,15,-.3)]],[],[(0,-1,0,28)],(.23,-.38,.15),'Huge mutually interlocking crystal masses'),
++'aplite':([[re(-11,0,0,8,32,18,-.15),re(4,-20,-2,17,9,18,.1)]],[],[(.1,1,.3,30)],(.3,.6,-.25),'Branching fine-grained intrusive vein fragment'),
++'obsidian':([[re(0,0,0,25,29,17,.25,2.8)]],[e(-5,6,18,27,28,18),e(21,-14,-7,17,20,15)],[(1,.5,.3,26),(-1,-.4,.2,24)],(.1,-.72,-.15),'Thick conchoidal glass shard'),
++'pumice':([[re(0,-3,-3,23,27,23,-.3,3),re(-15,16,-4,13,12,18,.3)]],[],[(1,.4,.2,27)],(.2,.3,.35),'Open vesicular broken cavity'),
++'gneiss':([[re(-4,-14,-2,28,12,18,-.2),re(10,6,0,15,21,18,.4),re(-3,23,-3,26,10,17,-.2)]],[],[(1,.2,.3,31)],(.3,-.45,.15),'Thick folded banded S-shaped section'),
++'schist':([[re(-3,-13,-3,25,14,17,.3),re(-12,8,-5,13,22,14,-.15),re(10,6,3,10,22,12,.15)]],[],[(1,.1,.4,26)],(.42,.3,-.25),'Splayed micaceous cleavage edges'),
++'phyllite':([[re(-15,-13,0,16,12,8,.35),re(2,-4,-2,16,13,8,-.4),re(14,12,-1,10,18,9,.1)]],[],[],(.6,-.35,.25),'Crumpled silky foliation ribbon'),
++'slate':([[re(-6,-5,-5,22,28,5,.15)],[re(9,-14,5,21,17,4,-.3)],[re(21,-22,11,14,9,3,-.3)]],[],[(1,.4,0,30),(-.4,1,0,29)],(.35,-.55,-.3),'Three partially separated cleavage leaves'),
++'quartzite':([[re(-3,-2,-3,25,28,21,.2)]],[e(20,10,21,20,20,17)],[(1,.7,-.2,29),(-1,.2,.7,27),(.1,-1,-.4,26)],(-.22,.48,.25),'Hard angular fracture and missing corner'),
++'marble':([[re(0,-2,0,14,34,19,-.1),re(-12,-20,-4,14,12,19,.25)]],[],[(.4,1,-.2,32),(1,.1,.7,23)],(.3,-.35,.45),'Veined deep columnar natural shear fragment'),
++'amphibolite':([[re(-10,-2,-3,10,31,12,-.1),re(5,-5,0,8,27,13,.05),re(16,-16,-3,8,16,12,-.1)]],[],[(.1,1,.3,28)],(.2,.55,-.3),'Elongated amphibole-bearing prismatic mass'),
++'eclogite':([[re(0,-5,-4,26,21,22,.2),re(-13,16,-4,13,14,19,-.2)]],[],[(1,.6,.4,27),(-.3,1,.5,29)],(.38,-.42,.2),'Thick garnet-bearing green corner'),
++'serpentinite':([[re(-15,-12,-4,16,17,17,.4),re(5,-4,-1,20,11,19,-.1),re(15,15,-2,13,20,16,-.3)]],[e(-9,19,12,16,20,18)],[],(.4,.4,-.2),'Curved slickensided shear fracture'),
++'hornfels':([[re(-13,-6,-5,17,24,18,-.2)],[re(17,-10,5,13,18,16,.3)],[re(5,21,0,13,9,14,-.4)]],[],[(1,.5,.4,29),(-.5,1,-.2,28)],(.35,-.4,.15),'Three sharp matching compact splinters'),
++'migmatite':([[re(-17,-7,-5,17,22,16,.3),re(4,-13,0,20,14,17,-.2),re(12,12,-1,17,23,16,-.2)]],[],[],(.35,.5,-.2),'Lobate melt bands through folded dark host'),
++'mylonite':([[re(-6,-5,-4,31,12,17,.45),re(13,10,-2,20,9,15,.45)]],[],[(1,.1,.5,31),(-1,-.2,.3,30)],(.3,-.4,-.25),'Long sheared augen wedge'),
++'conglomerate':([[re(-9,-8,-5,24,20,19,.1),re(13,13,-3,17,23,19,-.2)]],[],[(1,.5,.4,30)],(.2,.55,.3),'Lobate coarse pebble matrix broken through clasts'),
++'arkose':([[re(0,2,-3,25,30,18,-.25)]],[],[(1,.9,.2,25),(-.4,-1,.5,22),(-1,.4,.3,23)],(-.3,-.5,.2),'Angular pink feldspathic triangular wedge'),
++'greywacke':([[re(-5,-7,-4,15,31,21,-.2),re(9,-20,-3,16,12,18,.2)]],[],[(.1,1,.6,23),(1,.6,.2,20)],(.4,.45,-.1),'Dark pointed matrix-rich fracture'),
++'chert':([[re(-5,-2,-4,25,22,23,.2,2.2)],[re(21,-13,11,11,16,9,-.45,2.8)]],[e(4,8,19,21,24,18)],[],(.28,-.48,.3),'Broken cortex nodule with separate conchoidal flake'),
++'tillite':([[re(-9,-8,-4,25,19,23,.2),re(7,14,-4,19,20,20,-.2)]],[e(21,0,15,13,25,16)],[],(.33,.3,-.25),'Broken diamictite with large striated clast'),
++'coal':([[re(-17,-5,-5,12,23,18,-.15)],[re(4,4,1,13,31,14,.15)],[re(21,-17,5,10,13,14,-.4)]],[],[(1,.3,.5,32),(-.3,1,.4,32)],(.25,-.5,-.22),'Three glossy blocky fracture splinters'),
++'coquina':([[re(-17,-10,-4,14,22,19,.1),re(0,-21,-4,23,10,20),re(17,4,-4,14,29,18,-.15)]],[e(0,5,4,10,20,25)],[],(.38,-.3,.15),'Broken porous shell hash surrounding open gap'),
++'diatomite':([[re(-9,0,-3,17,30,19,.1),re(10,-18,-1,20,13,17,-.2)]],[e(10,15,9,13,18,20)],[(.1,1,.5,31)],(.3,.5,-.2),'Friable porous earth with deep broken interior'),
++'bauxite':([[re(-14,-8,-2,16,22,21,.25),re(7,-2,-5,18,27,19,-.1),re(23,-19,-1,10,12,18)]],[e(-20,19,8,17,15,22)],[(1,.6,.4,29)],(.28,-.42,.3),'Pisolith-bearing iron-rich irregular crust'),
++}
++
++def rock_spatial(spec,color):
++    i=[r[0] for r in B.ROCKS].index(spec.key);f=B.RECIPES[spec.key][1]
++    groups,holes,planes,angles,description=ROCK_SPATIAL[f];a,b,c=map(B.rgb,B.ROCK_COLORS[i]);s=B.S(color)
++    holes=list(holes)
++    if f in ('pumice','coquina','diatomite'):
++        for j in range(55 if f=='pumice' else 32):
++            t=j*2.399963;rr=5+19*math.sqrt((j+.5)/55);x=rr*math.cos(t);y=rr*math.sin(t)
++            holes.append(e(x,y,8+(j%4)*4,1.9+j%3*.6,3.4 if f=='pumice' else 2.2,8+j%3))
++    palette=(a,b,c)
++    if f in ('marble','quartzite','diatomite','coquina','anorthosite'):palette=(c,a,b)
++    if f in ('gabbro','amphibolite','diorite','hornfels','greywacke'):palette=(b,c,a)
++    for gi,volumes in enumerate(groups):
++        vv,ix=implicit_mesh(volumes,holes,resolution=40,planes=planes)
++        tri=vv[:,:3].reshape(-1,3,3).mean(1);x,y,z=tri.T
++        # Material boundaries wrap through the whole bulk: cleavage bands,
++        # stretched grains, or adjoining crystallized cells, never decals.
++        if f in ('gneiss','migmatite','phyllite','mylonite','slate','schist'):
++            wave=y+.38*x+(6 if f in ('gneiss','migmatite') else 1.6)*np.sin(x*.12+z*.08)
++            period={'gneiss':11,'migmatite':18,'phyllite':3.8,'mylonite':5,'slate':7,'schist':5.5}[f]
++            band=np.mod(wave/period,1);labels=np.where(band<.28,2,np.where(band<.43,1,0))
++        elif f in ('obsidian','chert','coal'):
++            labels=np.where(z<-8,2,0);labels=np.where((x+y*.3>16)&(z>3),1,labels)
++        elif f in ('marble','serpentinite'):
++            wave=np.sin(x*.13+y*.08+np.sin(z*.15))*3+z*.15-y*.11
++            labels=np.where(np.abs(wave)<.3,2,np.where(np.abs(wave)<.55,1,0))
++        else:
++            size={'pegmatite':17,'granite':6,'gabbro':7,'peridotite':6,'anorthosite':10,'syenite':8,'conglomerate':13,'tillite':12,'eclogite':8,'bauxite':7}.get(f,3)
++            # 3D Voronoi cells give mutually touching minerals and clasts.
++            if size<6:
++                # A fine intergrown fabric, with oblique nonperiodic-looking
++                # boundaries rather than a checkerboard of square decals.
++                noise=np.sin((x+.43*y-.27*z)/size*2.1)+np.sin((y+.31*z+.19*x)/size*2.8)+.7*np.sin((z-.56*x+.23*y)/size*3.7)
++                labels=np.where(noise<.45,0,np.where(noise<1.25,4,6))
++            else:
++                seeds=[]
++                n=max(45,min(230,int(180000/(size**3))))
++                for j in range(n):seeds.append((29*math.sin(j*2.399+i*.17),31*math.sin(j*1.819+.7),25*math.sin(j*1.397+1.2)))
++                sd=np.array(seeds);metric=(tri[:,None,:]-sd[None,:,:])/np.array([1,1.8 if f=='amphibolite' else 1,1])
++                nearest=np.argmin((metric*metric).sum(2),axis=1);labels=nearest%7
++            labels=np.where(labels<4,0,np.where(labels<6,1,2))
++        for j,col in enumerate(palette):
++            faces=np.flatnonzero(labels==j)
++            if len(faces):
++                ids=(faces[:,None]*3+np.arange(3)).reshape(-1);part=vv[ids].copy();s.add((part,np.arange(len(part),dtype='u4')),col,metal=.16 if f in ('coal','obsidian','schist') else .02,rough=.24 if f in ('obsidian','coal') else .63)
++    if f=='pegmatite':
++        # Large crystal masses grow directly out of the host, not loose blocks.
++        for q,col in [(re(-12,13,-1,9,23,11,-.15,5),a),(re(10,14,-4,13,17,12,.25,5),c),(re(4,0,9,4,28,5,.18,5),b)]:s.add(implicit_mesh([q],resolution=26),col)
++    if f in ('eclogite','conglomerate','tillite','bauxite'):
++        # A few grains physically intersect broken edges; the main fabric is
++        # already continuous above, so these cannot form a floating bead plate.
++        for j in range(7 if f!='tillite' else 3):
++            t=j*2.399;rr=13+j%3*3;x=rr*math.cos(t);y=rr*math.sin(t);rad=3.2 if f=='eclogite' else 5 if f!='tillite' else 9
++            s.ell((x,y,10),(rad,rad*.8,rad),b if f=='eclogite' else c if j%2 else a)
++    ax,ay,az=angles;cx,sx=math.cos(ax),math.sin(ax);cy,sy=math.cos(ay),math.sin(ay);cz,sz=math.cos(az),math.sin(az)
++    rot=np.array([[cz,-sz,0],[sz,cz,0],[0,0,1]])@np.array([[cy,0,sy],[0,1,0],[-sy,0,cy]])@np.array([[1,0,0],[0,cx,-sx],[0,sx,cx]])
++    for (v,ix),col,metal,rough in s.parts:v[:,:3]=v[:,:3]@rot.T;v[:,3:]=v[:,3:]@rot.T
++    return s.parts
++
++_geometry_before_spatial_rocks=geometry
++def geometry(spec,color,base_parts=None):
++    if spec.key in B.RECIPES and B.RECIPES[spec.key][0]=='rocks':return B.finish(rock_spatial(spec,color))
++    return _geometry_before_spatial_rocks(spec,color,base_parts)
+diff --git "a/history/47\354\260\250/source/src/nature_b06_readability46.py" "b/history/47\354\260\250/source/src/nature_b06_readability46.py"
+new file mode 100644
+index 0000000..62de2b3
+--- /dev/null
++++ "b/history/47\354\260\250/source/src/nature_b06_readability46.py"
+@@ -0,0 +1,330 @@
++"""41 existing biological subjects re-sculpted. Work overlay; new materials 0.
++Frozen base and its other 83 meshes are never mutated.
++"""
++import math
++import numpy as np
++import decade_nature_b06_46 as B
++from decade_nature46 import _Sculpt
++
++REVISION='46.nature.b06.readability.1'
++BRY={'Lunularia cruciata','Ricciocarpos natans','Conocephalum conicum','Pellia epiphylla','Blasia pusilla','Monoclea forsteri'}
++COR={'Lobophytum pauciflorum','Sclerophytum flexibile','Heliopora coerulea','Millepora complanata'}
++KEYS={k for k,r in B.RECORDS.items() if r['family']=='land_molluscs' or r['scientific_name'] in BRY|COR}
++COLORS={k:B.COLORS[k] for k in KEYS}
++SOURCE_INFO={k:B.SOURCE_INFO[k] for k in KEYS}
++
++def unit(v):
++    v=np.asarray(v,float);return v/max(np.linalg.norm(v),1e-12)
++
++def sweep(s,points,width,height,c,closed=True):
++    """Stable body loft. Up is projected world Y; never flipped axis frames."""
++    p=np.asarray(points,float);t=np.gradient(p,axis=0);g=[]
++    width=np.broadcast_to(width,(len(p),));height=np.broadcast_to(height,(len(p),))
++    for i,(v,d) in enumerate(zip(p,t)):
++        forward=unit(d);side=unit(np.cross(forward,[0,1,0]));up=unit(np.cross(side,forward))
++        g.append([v+side*width[i]*math.cos(a)+up*height[i]*math.sin(a) for a in np.linspace(0,math.tau,25)])
++    s.add(B.grid_mesh(g),c)
++    if closed:
++        for j in (0,-1):s.add(B.triangle_mesh([p[j]]+g[j],[(0,i,i+1) for i in range(1,len(g[j]))]),c)
++    return np.asarray(g)
++
++def path(points,n=65):
++    p=B.curve(points,n);u=np.linspace(0,1,len(p));v=np.linspace(0,1,n)
++    return np.array([np.interp(v,u,p[:,j]) for j in range(3)]).T
++
++def finish(parts,pose):
++    x,y,z=pose;cx,sx=math.cos(x),math.sin(x);cy,sy=math.cos(y),math.sin(y);cz,sz=math.cos(z),math.sin(z)
++    rot=np.array([[cz,-sz,0],[sz,cz,0],[0,0,1]])@np.array([[cy,0,sy],[0,1,0],[-sy,0,cy]])@np.array([[1,0,0],[0,cx,-sx],[0,sx,cx]])
++    for (v,ix),t,m,r in parts:v[:,:3]=v[:,:3]@rot.T;v[:,3:]=v[:,3:]@rot.T
++    xyz=np.concatenate([x[0][0][:,:3] for x in parts]);lo=xyz.min(0);hi=xyz.max(0);scale=64/max(hi-lo)
++    for (v,ix),t,m,r in parts:v[:,:3]=(v[:,:3]-(lo+hi)/2)*scale
++    return parts
++
++# radius, axial rise/radius, radial generating ellipse, axial ellipse, turns,
++# whorl expansion per revolution, actual aperture type. Not independent donuts.
++SHELLS={
++'fire':(15,.35,.72,.70,3.3,2.6,'round'),
++'trumpet_shell':(9,2.5,.47,.84,4.2,1.7,'trumpet'),
++'uncoiled_shell':(10,1.3,.46,.63,3.4,2.,'free'),
++'detached_tube':(14,.55,.64,.70,3.4,2.4,'tube'),
++'winglip_shell':(15,.7,.65,.68,3.7,2.3,'wing'),
++'roundlip_shell':(18,.35,.72,.72,3.8,2.4,'round'),
++'ribbed_spire':(9,3.3,.45,.91,4.6,1.65,'narrow'),
++'toothed_barrel':(10,2.5,.55,.91,4.1,1.65,'teeth3'),
++'toothed_egg':(12,1.9,.62,.96,3.6,1.8,'teeth8'),
++'left_spire':(7,5.5,.43,1.18,6.7,1.48,'left'),
++'decollate':(11,3.7,.48,1.03,3.4,1.55,'cut'),
++'striped_barrel':(13,2.7,.57,1.04,4.5,1.7,'barrel'),
++'green_spire':(14,2.5,.57,.94,4.5,1.8,'oval'),
++'painted_spire':(12,3.8,.49,1.08,5.7,1.6,'oval'),
++'painted_globe':(19,.45,.75,.78,3.7,2.6,'round'),
++'pinklip_oval':(20,1.65,.65,.91,3.8,2.,'pink'),
++'amber_disc':(23,.10,.70,.44,4.,2.35,'low'),
++'redlip_cone':(19,1.1,.65,.74,4.5,2.,'red'),
++'giant_egg':(22,1.5,.67,.92,4.2,2.,'egg'),
++'chalk_globe':(20,.55,.74,.76,4.1,2.2,'chalk'),
++'hairy_disc':(19,.13,.68,.40,4.,2.4,'hair')}
++
++def shell(s,f,a,b,c,center=(0,0,0),scale=1):
++    if f=='uncoiled_shell':return whittenia(s,a,b,c)
++    R,H,kr,ky,turns,q,kind=SHELLS[f];R*=scale;center=np.asarray(center,float)
++    handed=-1 if kind=='left' else 1
++    start=0.21 if kind=='cut' else .012
++    theta=np.linspace(math.log(start)/math.log(q)*math.tau,0,280)
++    rr=R*np.exp(theta*math.log(q)/math.tau)
++    progress=np.linspace(0,1,len(rr))
++    if kind in ('barrel','teeth3','teeth8'):
++        # Pupiform shells have near-parallel body whorls and an obtuse summit.
++        peak=.36 if kind=='barrel' else .43 if kind=='teeth3' else .65
++        rr=R*(.025+.975*np.minimum(1,progress/peak)**.57)
++    ang=theta*handed
++    # A varying generating ellipse creates one connected conispiral shell wall.
++    radial=np.array([np.cos(ang),np.zeros(len(ang)),np.sin(ang)]).T
++    centers=radial*rr[:,None];centers[:,1]=H*(R-rr)
++    if kind in ('barrel','teeth3','teeth8'):centers[:,1]=H*R*(1-progress)
++    if kind in ('trumpet','tube','free'):
++        u=np.clip((theta-theta[-1]+1.9)/1.9,0,1)
++        if kind=='trumpet':centers+=np.c_[u*u*R*.9,-u*u*R*.75,u*u*R*.30]
++        elif kind=='tube':centers+=np.c_[u*u*R*.45,u*u*R*.35,u*u*R*.55]
++        else:
++            # Whittenia's late growth leaves the original coil and changes axes.
++            centers+=np.c_[R*u*np.sin(u*4.2),R*u*u*.5,R*u*u*1.6]
++    grid=[];angles=np.linspace(0,math.tau,49)
++    for j,(r,t,rad,ctr) in enumerate(zip(rr,theta,radial,centers)):
++        lip=1+.16*max(0,1+ t/.16) if t>-.16 else 1
++        rib=1+(.035*math.cos(t*30) if f in ('ribbed_spire','striped_barrel','trumpet_shell') else 0)
++        grid.append([center+ctr+rad*(kr*r*math.cos(v)*rib*lip)+[0,ky*r*math.sin(v)*rib*lip,0] for v in angles])
++    grid=np.asarray(grid)
++    # Part-local pigment follows growth bands rather than rods floating above it.
++    patches={}
++    for j in range(len(theta)-1):
++        for h in range(48):
++            tint=a
++            if f in ('painted_globe','painted_spire','painted_spire','green_spire','striped_barrel','giant_egg','hairy_disc'):
++                band=(h in (7,8,9,26,27,28)) if f!='striped_barrel' else (j//6)%5==0
++                if band:tint=b
++                elif f=='painted_globe' and (j//12)%6==0:tint=c
++            v=[grid[j,h],grid[j+1,h],grid[j+1,h+1],grid[j,h+1]]
++            patches.setdefault(tuple(tint),[]).extend([v[0],v[1],v[2],v[0],v[2],v[3]])
++    for tint,points in patches.items():s.add(B.triangle_mesh(points,np.arange(len(points)).reshape(-1,3)),tint)
++    # Rolled aperture with a real open centre, inner wall and dark depth.
++    outer=grid[-1];inner=center+centers[-1]+(outer-center-centers[-1])*.87
++    inward=np.array([0,0,-R*.65*handed])
++    deep=center+centers[-1]+(inner-center-centers[-1])*.58+inward
++    for h in range(48):
++        tint=b if kind in ('pink','red','wing','chalk') else c
++        s.add(B.triangle_mesh([outer[h],outer[h+1],inner[h+1],inner[h]],[(0,1,2),(0,2,3)]),tint)
++        s.add(B.triangle_mesh([inner[h],inner[h+1],deep[h+1],deep[h]],[(0,1,2),(0,2,3)]),tuple(np.asarray(c)*.55+np.asarray(b)*.18))
++    # Recessed interior (not a white disk filling the mouth).
++    s.add(B.triangle_mesh([center+centers[-1]+inward]+list(deep),[(0,h+1,h+2) for h in range(48)]),B.rgb('514236'))
++    if kind in ('teeth3','teeth8','left'):
++        teeth=1 if kind=='teeth3' else 8 if kind=='teeth8' else 2
++        for j in range(teeth):
++            t=(j+.3)*math.tau/teeth;p=center+centers[-1]+np.array([kr*R*.82*math.cos(t),ky*R*.82*math.sin(t),-.2])
++            s.rod([p,p+np.array([-math.cos(t)*R*.22,-math.sin(t)*R*.20,.2])],R*.06,b)
++    if kind=='wing':
++        B.blade(s,[tuple(center+centers[-1]+[0,ky*R*.4,0]),tuple(center+centers[-1]+[R*.4,ky*R*1.1,0]),tuple(center+centers[-1]+[R*.8,ky*R*.7,0])],R*.32,b)
++    if kind=='cut':
++        top=grid[0];s.add(B.triangle_mesh([center+centers[0]]+list(top),[(0,h+1,h+2) for h in range(48)]),c)
++    if kind=='hair':
++        for j in range(100,275,11):
++            for h in (2,8,15,21,29,36):
++                p=grid[j,h];d=unit(p-center-centers[j]);s.rod([p,p+d*scale*2.4],.12*scale,b)
++    return grid
++
++def whittenia(s,a,b,c):
++    """Connected irregular shell: protoconch, raised coil, body and tuba axes.
++    Axes follow Liew & Clements 2020 diagnosis; not four separate torus props.
++    """
++    p=[np.zeros(3)];radii=[]
++    stages=[(2.4,[0,1,0],.35,3.4,1.4),(.65,[0,.35,.94],3.4,4.3,1.1),(1.1,[.65,.76,0],4.3,6.5,1.6),(.65,[.25,.43,.87],6.5,7.1,1.3)]
++    for turns,axis,r0,r1,pitch in stages:
++        axis=unit(axis);u=unit(np.cross(axis,[1,.1,.3]));v=unit(np.cross(axis,u));n=int(turns*100)
++        for j in range(n):
++            t=(j+.5)/n;ang=t*turns*math.tau;r=r0*(r1/r0)**t;step=turns*math.tau/n
++            p.append(p[-1]+(-u*math.sin(ang)+v*math.cos(ang))*r*step-axis*pitch*step/math.tau);radii.append(.48+r*.30)
++    p=np.asarray(p);radii=np.r_[radii[0],radii];g=[];d=np.gradient(p,axis=0);normal=unit(np.cross(unit(d[0]),[0,1,.1]))
++    for j in range(len(p)):
++        tangent=unit(d[j]);normal=unit(normal-tangent*np.dot(normal,tangent));binormal=unit(np.cross(tangent,normal))
++        rib=1+.045*math.cos(j*1.5)
++        g.append([p[j]+(normal*math.cos(phi)+binormal*math.sin(phi))*radii[j]*rib for phi in np.linspace(0,math.tau,33)])
++    s.add(B.grid_mesh(g),a);g=np.asarray(g);outer=g[-1];inner=p[-1]+(outer-p[-1])*.82;back=p[-1]-unit(d[-1])*3;deep=back+(inner-p[-1])*.65
++    s.add(B.grid_mesh([outer,inner]),b);s.add(B.grid_mesh([inner,deep]),c)
++    s.add(B.triangle_mesh([back]+list(deep),[(0,h+1,h+2) for h in range(32)]),B.rgb('514236'))
++    return g
++
++SLUG_PATHS={
++'spotted_slug':[(-27,0,-6),(-15,3,-10),(0,5,-6),(16,5,3),(25,8,8)],
++'leopard_slug':[(-27,0,0),(-16,1,-7),(-3,5,-9),(12,15,-7),(14,25,0)],
++'banana_slug':[(-24,0,-6),(-22,4,10),(-7,7,14),(13,8,7),(25,13,-3)],
++'triangle_slug':[(-24,0,0),(-12,2,-3),(0,4,-4),(12,6,-3),(23,9,0)],
++'longtail_semi':[(-14,2,4),(-25,0,-8),(-13,0,-20),(8,2,-12),(16,6,4),(5,9,13)],
++'tailcap_slug':[(-26,0,0),(-14,1,2),(0,4,6),(15,8,9),(25,12,4)],
++'earcap_semi':[(-24,0,-7),(-14,3,-5),(0,7,0),(15,12,3),(25,14,9)],
++'blind_slug':[(-24,0,5),(-12,2,10),(4,5,10),(19,10,1),(16,14,-12)],
++'shield_slug':[(-21,0,-7),(-13,3,0),(0,5,4),(14,5,2),(23,6,-4)],
++'worm_slug':[(-20,0,-14),(-7,5,-5),(-13,10,12),(2,16,16),(18,22,4)]}
++
++def slug(s,f,a,b,c):
++    p=path(SLUG_PATHS[f]);t=np.linspace(0,1,len(p));profile=np.sin(np.pi*(t*.90+.035))**.65
++    w,h={'spotted_slug':(5.5,5),'leopard_slug':(4,5.5),'banana_slug':(8,8),'triangle_slug':(9,4.7),'longtail_semi':(3.6,3.9),'tailcap_slug':(4.2,5),'earcap_semi':(5,5.2),'blind_slug':(4.5,5.8),'shield_slug':(9.5,5.4),'worm_slug':(2.9,4)}[f]
++    g=sweep(s,p,profile*w+.15,profile*h+.15,a)
++    # Real sole edge is a connected broad skirt along the body, not two beads.
++    sole=p.copy();sole[:,1]-=profile*h*.55
++    sweep(s,sole,profile*(w+.45)+.15,profile*.50+.12,c)
++    idx=int(len(p)*(.64 if f!='shield_slug' else .48));mantle=p[idx]+[0,h*.62,0]
++    s.ell(mantle,(w*.92,h*.6,w*1.3),a if f!='earcap_semi' else c)
++    # Per-species actual skin diagnostics and mantle silhouette.
++    if f in ('spotted_slug','leopard_slug'):
++        for j in range(9,len(p)-5,4):
++            for phi in (.38,1.,1.75,2.5):
++                k=int(phi/math.tau*24);v=g[j,k];s.ell(v,(.8, .35,1.1 if f=='leopard_slug' else .65),b)
++    if f=='leopard_slug':
++        ridge=[tuple(p[j]+[0,profile[j]*h,0]) for j in range(2,idx)];s.rod(ridge,.55,b)
++    if f=='triangle_slug':
++        j=idx;z=p[j,2];x=p[j,0];y=mantle[1]+h*.59
++        s.rod([(x-7,y,z-3),(x+7,y,z-3),(x,y+.2,z+8),(x-7,y,z-3)],.75,b)
++    if f=='banana_slug':
++        # Close-up breathing pore on right mantle, with a deeply shaded centre.
++        s.ell(mantle+[w*.7,.1,2],(1.2,1.4,.7),b);s.ell(mantle+[w*.7,.2,2.5],(.6,.7,.25),B.rgb('504731'))
++    if f in ('tailcap_slug','earcap_semi','longtail_semi'):
++        pos=p[13 if f=='tailcap_slug' else 29]+[0,h*.65,0]
++        s.ell(pos,(4.1 if f=='tailcap_slug' else 6.1,1.1 if f=='tailcap_slug' else 2.5,3.2),b)
++        B.tube(s,path([pos+[-3,.6,0],pos+[0,1.7,2],pos+[3,.6,0]],20),np.linspace(.5,.25,20),c,8)
++    if f=='shield_slug':
++        for j in range(9,53,4):
++            for k in (1,5,9):s.ell(g[j,k],(.65,.5,.65),b)
++    if f=='worm_slug':
++        for j in range(8,55,4):s.rod([g[j,2],g[j,6],g[j,10]],.22,b)
++    forward=unit(p[-1]-p[-4]);side=unit(np.cross(forward,[0,1,0]));head=p[-1]+forward*1.5+[0,h*.35,0]
++    s.ell(head,(w*.64,h*.7,w*.62),a)
++    for sign in (-1,1):
++        tip=head+forward*(3 if f=='blind_slug' else 4)+side*sign*(2 if f=='blind_slug' else 4)+[0,3 if f=='blind_slug' else 8,0]
++        s.rod(path([head+side*sign*w*.35,tip+[0,-2,0],tip],14),.56,a)
++        if f!='blind_slug':s.ell(tip,(.8,.85,.8),B.rgb('27322E'))
++        if f not in ('triangle_slug','blind_slug'):s.rod([head+side*sign*w*.4,head+forward*4+side*sign*3+[0,-1,0]],.38,c)
++
++def land(s,f,a,b,c):
++    if f in SLUG_PATHS:slug(s,f,a,b,c);return
++    if f=='fire':
++        shell(s,f,a,c,b,(-4,8,0),.84)
++        p=path([(-25,-7,0),(-8,-5,0),(11,-2,1),(24,2,4)])
++        v=np.linspace(0,1,len(p));sweep(s,p,1+4*np.sin(v*np.pi),1+3*np.sin(v*np.pi),b)
++        for sign in (-1,1):
++            tip=(28,15,4+sign*4);s.rod([(22,3,4+sign*2),tip],.7,b);s.ell(tip,(.8,.8,.8),a)
++    else:shell(s,f,a,b,c)
++
++def thallus(s,pts,width,c,ruffle=0,groove=True):
++    p=path(pts,45);grid=[]
++    for j,v in enumerate(p):
++        d=unit(p[min(j+1,44)]-p[max(j-1,0)]);side=unit(np.cross(d,[0,1,0]));t=j/44
++        w=width*(.58+.42*math.sin(t*math.pi*.88))*(1-.20*t**8)
++        grid.append([v+side*w*u+[0,.65*u*u+ruffle*(abs(u)**3)*math.sin(t*math.pi*9+u*2),0] for u in np.linspace(-1,1,13)])
++    s.add(B.grid_mesh(grid),c);under=np.asarray(grid).copy();under[:,:,1]-=.45;s.add(B.grid_mesh(under),tuple(np.asarray(c)*.58))
++    if groove:s.rod(p+[0,.15,0],.21,tuple(np.asarray(c)*.55))
++    return np.asarray(grid)
++
++def bryo(s,f,a,b,c):
++    if f=='crescent':
++        # Creeping, forked rounded thalli, crescent-shaped gemma receptacles.
++        for pts,w in [([(-20,0,-9),(-5,1,-4),(11,2,-12),(23,2,-13)],5),([(-5,1,-4),(4,2,7),(17,3,13)],5.5),([(-20,0,-9),(-22,1,3),(-14,2,14)],4.7)]:thallus(s,pts,w,a)
++        for x,z in [(-5,-4),(7,7),(-19,1)]:
++            arc=[(x+3*math.cos(t),4,z+3*math.sin(t)) for t in np.linspace(.10,math.pi-.10,25)]
++            s.rod(arc,.7,b)
++            for j in range(6):s.ell((x-2+j*.8,3.1,z+.6),( .4,.35,.4),c)
++    elif f=='floating_heart':
++        # Floating bilobed rosette; violet ribbon-like ventral scales hang below.
++        for j in range(5):
++            t=j*math.tau/5
++            for sign in (-1,1):
++                e=np.array([math.cos(t),0,math.sin(t)]);v=np.cross(e,[0,1,0]);start=e*3;mid=e*11+v*sign*3;tip=e*18+v*sign*4
++                thallus(s,[start,mid+[0,2,0],tip+[0,1,0]],4.7,a,groove=False)
++            for q in range(3):
++                start=e*(8+q*3);B.blade(s,[start,start+[0,-9,0],start+[3,-19+q*2,1]],1.3,c)
++    elif f=='snakeskin':
++        for pts,w in [([(-24,0,-8),(-7,1,-7),(5,2,-17),(23,4,-18)],6),([(-7,1,-7),(6,3,2),(25,5,3)],7),([(-24,0,-8),(-19,2,10),(-4,4,20)],6)]:
++            g=thallus(s,pts,w,a)
++            # Reticulate polygonal chambers with central air pores, on thallus.
++            for j in range(5,40,5):
++                for h in (3,7,10):
++                    v=g[j,h]+[0,.3,0];s.rod([v+[-1.1,0,-.8],v+[1.1,0,-.8],v+[1.5,0,.7],v+[0,0,1.5],v+[-1.1,0,-.8]],.15,b);s.ell(v,(.28,.16,.28),c)
++    elif f=='fan_thallus':
++        # Pellia: a wrinkled spreading fan of irregular, translucent ribbons.
++        for j,(x,z,ang) in enumerate([(-12,-5,-.8),(2,0,.1),(13,3,.9)]):
++            for sign in (-1,1):thallus(s,[(x-9,0,z-9),(x,2,z),(x+10+sign*5,1,z+14+sign*5)],6.8,a if j%2 else b,2.6)
++    elif f=='flask':
++        # Small repeatedly forked thallus with flask-shaped gemma receptacles.
++        for j in range(4):
++            x=-20+j*12;thallus(s,[(x,0,-8),(x+4,1,2),(x+8,2,11)],3.2,a,1.0)
++            thallus(s,[(x+3,1,0),(x-2,2,8),(x-4,2,14)],2.7,a)
++            pos=(x+3,3,1);s.ell(pos,(2.2,3.3,2.1),b);B.cup(s,(x+3,5,1),.75,4,b,c)
++            for z in (6,10):s.ell((x+2,1.7,z),(1,.7,1),B.rgb('214E4B'))
++    elif f=='broad_tongue':
++        # Monoclea: large, smooth overlapping lobes with broad rounded margins.
++        thallus(s,[(-26,0,-12),(-6,2,-7),(19,4,-5)],12,a,1.2)
++        thallus(s,[(-11,1,-5),(-2,4,9),(17,6,17)],11.3,b,1.6)
++        thallus(s,[(-23,0,-5),(-24,3,10),(-12,5,22)],8,a,1.1)
++        # Recessed reproductive cavity near the broad leading margin.
++        s.ell((12,5.3,-5),(4,.35,1.1),c)
++
++def sheet(s,rows,c,thick=.8):
++    g=np.asarray(rows,float);s.add(B.grid_mesh(g),c);back=g.copy();back[:,:,2]-=thick;s.add(B.grid_mesh(back),tuple(np.asarray(c)*.62))
++    for edge in (g[0],g[-1],g[:,0],g[:,-1]):s.rod(edge,.4,c)
++
++def coral(s,f,a,b,c):
++    if f=='hand_leather':
++        # Lobophytum: continuous saddle/leather lobes, short folded ridges.
++        rows=[]
++        for v in np.linspace(-1,1,31):
++            rows.append([(26*u,2+10*u*u+4*math.sin(v*4+u*2),18*v+3*math.sin(u*5)) for u in np.linspace(-1,1,43)])
++        s.add(B.grid_mesh(rows),a)
++        for x,z,h in [(-19,-5,10),(-7,8,13),(8,-6,9),(20,9,7)]:
++            sweep(s,path([(x,2,z),(x-3,8,z+2),(x-2,8+h,z+5)],30),np.linspace(4.7,3.2,30),np.linspace(3.4,2.8,30),a)
++        for j in range(70):
++            x=23*math.sin(j*2.399)*math.sqrt((j+1)/70);z=15*math.cos(j*2.399)*math.sqrt((j+1)/70);y=2+10*(x/26)**2+4*math.sin(z/18*4+x/26*2)
++            s.ell((x,y+.5,z),(.45,.5,.45),b)
++    elif f=='soft_fingers':
++        # Flexible tree-like soft coral, with slender lateral branch systems.
++        B.tube(s,path([(-15,-26,0),(-13,-8,0),(0,8,0),(14,22,3)]),np.linspace(5,1.8,65),a)
++        for i,(x,y,z,dx,dy,dz) in enumerate([(-13,-10,0,-16,11,2),(-6,0,0,-8,23,7),(1,8,0,18,1,-9),(9,17,3,12,16,6),(-8,-3,0,10,9,17)]):
++            pp=path([(x,y,z),(x+dx*.7,y+dy*.45,z+dz*.5),(x+dx,y+dy,z+dz)],35);B.tube(s,pp,np.linspace(2.8,.8,35),b if i%2 else a)
++            for sign in (-1,1):
++                p=pp[19];tip=p+[sign*6,10,sign*4];B.tube(s,path([p,tip+[0,-3,0],tip],22),np.linspace(1.4,.45,22),a)
++    elif f=='blue_blades':
++        # Blue coral's thick fused calcified columns/plates; broken blue skeleton.
++        s.ell((-5,-22,0),(14,7,10),c)
++        for j,(x,z,h,w) in enumerate([(-17,0,29,9),(-2,-6,44,10),(11,3,35,8)]):
++            rows=[]
++            for t in np.linspace(0,1,31):rows.append([(x+w*u+4*t*t,-23+h*t,z+4*math.sin(u*2+t*3)) for u in np.linspace(-1,1,19)])
++            sheet(s,rows,a,2.3)
++            # Blue exposed calcareous growth margin, brown living tissue face.
++            s.rod(rows[-1],1.0,b)
++            for q in range(22):
++                t=(q+1)/24;u=math.sin(q*2.399)*.8;p=(x+w*u+4*t*t,-23+h*t,z+4*math.sin(u*2+t*3)+.5);s.ell(p,(.45,.5,.45),c)
++        s.rod([(-12,-8,1),(3,-3,2),(14,-5,3)],3,a)
++    elif f=='fire_blades':
++        # Fire coral: broad bent fan, connected blade network, blunt growing edge.
++        for j,(z,yaw,w,h) in enumerate([(-5,-.3,26,39),(8,.65,20,29)]):
++            rows=[]
++            for t in np.linspace(0,1,33):
++                rows.append([(u*w*(.30+.70*t),-23+h*t+2*math.cos(u*5)*t,z+math.sin(u*yaw*3)*7+4*t*t) for u in np.linspace(-1,1,45)])
++            sheet(s,rows,a,1.4);s.rod(rows[-1],.65,b)
++            for q in range(55):
++                t=.12+.86*((q*.618)%1);u=math.sin(q*2.399)*.9;p=(u*w*(.3+.7*t),-23+h*t+2*math.cos(u*5)*t,z+math.sin(u*yaw*3)*7+4*t*t+.3);s.ell(p,(.3,.35,.3),c)
++
++POSES={
++'spotted_slug':(.65,.3,-.2),'leopard_slug':(.2,-.7,.1),'banana_slug':(.8,-.4,.25),'triangle_slug':(1.0,.1,-.12),
++'longtail_semi':(.8,.45,-.25),'tailcap_slug':(.3,-.5,-.08),'earcap_semi':(.4,.8,.2),'blind_slug':(.9,-.1,.1),'shield_slug':(.85,-.6,-.15),'worm_slug':(.2,.3,-.35),
++'crescent':(.9,.15,-.1),'floating_heart':(.5,-.4,.15),'snakeskin':(.85,-.25,.12),'fan_thallus':(.65,.45,-.2),'flask':(.75,-.3,.1),'broad_tongue':(.7,.2,.05),
++'hand_leather':(.55,-.3,.1),'soft_fingers':(.05,.4,-.12),'blue_blades':(.15,-.3,.1),'fire_blades':(.12,.4,-.1),
++'amber_disc':(.95,-.35,.2),'hairy_disc':(.8,.4,-.15),'painted_globe':(.25,-.3,.15),'pinklip_oval':(.1,-.15,-.28),'giant_egg':(.3,.2,.3),'left_spire':(.0,2.8,.3),'decollate':(.15,-.3,.2),'trumpet_shell':(.3,-.6,-.2),'uncoiled_shell':(.6,.25,.15),'detached_tube':(.4,-.4,-.2)}
++
++def geometry(spec,color,base_parts=None):
++    if spec.key not in KEYS:return base_parts if base_parts is not None else B.geometry(spec,color)
++    row=B.RECORDS[spec.key];f=row['form'];a,b,c=map(B.rgb,row['palette']);s=_Sculpt(a)
++    if row['family']=='land_molluscs':land(s,f,a,b,c)
++    elif row['family']=='bryophytes':bryo(s,f,a,b,c)
++    else:
++        if f=='blue_blades':a,b,c=map(B.rgb,['8E815B','4185B4','C1B78D'])
++        coral(s,f,a,b,c)
++    return finish(s.parts,POSES.get(f,(.15,-.25,0)))
+diff --git "a/history/47\354\260\250/source/src/nature_fish_followup46.py" "b/history/47\354\260\250/source/src/nature_fish_followup46.py"
+new file mode 100644
+index 0000000..f534ed0
+--- /dev/null
++++ "b/history/47\354\260\250/source/src/nature_fish_followup46.py"
+@@ -0,0 +1,181 @@
++"""Seven existing fishes: individually posed anatomical sculptures, work only.
++
++The four parent-owned ray/shark silhouettes are intentionally excluded.
++No species identities, dates, source definitions or registry entries change.
++"""
++import math
++from types import MappingProxyType
++import numpy as np
++from decade_nature46 import _Sculpt
++from fruit_surface import surface_tube
++
++REVISION='46.fish.followup.1'
++COLORS=MappingProxyType({'salmon':'#6D8950','trout':'#4B9E96','tuna':'#18538D','swordfish':'#276B80','marlin':'#274F9E','pufferfish':'#B6A43F','porcupinefish':'#A77B4B'})
++NOT_OWNED=frozenset({'hammerhead','sawfish','manta','stingray'})
++
++def rgb(h):return tuple((int(h[i:i+2],16)/255)**2.2 for i in (1,3,5))
++INK=rgb('#172C3A');CREAM=rgb('#DFDBB6');SILVER=rgb('#ABCAC7');WHITE=rgb('#E9E8D5')
++
++def eye(s,p,r=1.4,iris='#D4BE71'):
++    x,y,z=p;s.ell((x,y,z),(r*1.32,r*1.32,r*.65),rgb(iris));s.ell((x+.15,y,z+r*.5),(r*.78,r*.88,r*.42),INK)
++    s.ell((x-r*.20,y+r*.35,z+r*.81),(r*.22,r*.22,r*.12),WHITE)
++
++def tapered(s,pts,rs,c):
++    pp=np.array(pts,float);v,ix=surface_tube(pp,1,sides=12)
++    for i,p in enumerate(pp):v[i*12:(i+1)*12,:3]=p+(v[i*12:(i+1)*12,:3]-p)*rs[i]
++    s.add((v,ix),c)
++
++def loft(s,controls,back,side,belly):
++    """Continuous curved fish trunk with authored anatomical cross sections.
++
++    Controls are x,y,z,height,depth. Separate longitudinal material sectors
++    retain a real dark dorsal surface, coloured flanks and pale ventrum.
++    """
++    cc=np.array(controls,float);rows=[]
++    for i in range(len(cc)-1):
++        p0=cc[max(0,i-1)];p1=cc[i];p2=cc[i+1];p3=cc[min(len(cc)-1,i+2)]
++        for t in np.linspace(0,1,10,endpoint=False):
++            v=.5*((2*p1)+(-p0+p2)*t+(2*p0-5*p1+4*p2-p3)*t*t+(-p0+3*p1-3*p2+p3)*t*t*t)
++            v[3:]=np.maximum(v[3:],.35);rows.append(v)
++    rows.append(cc[-1]);rows=np.array(rows);rings=[];norms=[]
++    for i,p in enumerate(rows):
++        tangent=rows[min(i+1,len(rows)-1),:3]-rows[max(i-1,0),:3];tangent/=np.linalg.norm(tangent)
++        u=np.cross((0,0,1),tangent);u/=np.linalg.norm(u);v=np.cross(tangent,u)
++        rr=[];nn=[]
++        for a in np.linspace(0,math.tau,33):
++            off=u*math.cos(a)*p[3]+v*math.sin(a)*p[4];n=u*math.cos(a)/p[3]+v*math.sin(a)/p[4];n/=np.linalg.norm(n)
++            rr.append(p[:3]+off);nn.append(n)
++        rings.append(rr);norms.append(nn)
++    rings=np.array(rings);norms=np.array(norms)
++    for sector in range(8):
++        start=sector*4;pos=rings[:,start:start+5,:].reshape(-1,3);nor=norms[:,start:start+5,:].reshape(-1,3);ix=[]
++        for i in range(len(rows)-1):
++            for j in range(4):
++                a=i*5+j;ix.extend((a,a+1,a+5,a+1,a+6,a+5))
++        a=(sector+.5)*math.tau/8;c=back if math.cos(a)>.45 else belly if math.cos(a)<-.4 else side
++        s.add((np.column_stack((pos,nor)).astype('f4'),np.array(ix,'u4')),c)
++    # Small end caps prevent an open tail/pout from becoming a dark tunnel.
++    for p in (rows[0],rows[-1]):s.ell(tuple(p[:3]),(max(.5,p[3]*.6),p[3],p[4]),side)
++
++def fin(s,outline,c,rays=None,root=None):
++    s.fin(outline,.7,c)
++    if rays and root:
++        for tip in rays:s.rod([root,tip],.28,tuple(min(1,x*1.28+.015) for x in c))
++
++def salmon(s):
++    olive=rgb('#657E42');red=rgb('#C45555');light=rgb('#D5D2A4');dark=rgb('#344C43')
++    # Upstream leap: a deep C-curve, adipose fin and the breeding jaw hook.
++    loft(s,[(-23,-24,0,2,2),(-27,-10,0,4,3),(-19,8,0,6.5,4.5),(-3,19,0,7.5,5.5),(13,18,0,6,5),(25,9,0,3,3)],olive,red,light)
++    fin(s,[(-24,-23,0),(-38,-31,0),(-25,-32,0),(-11,-39,0),(-20,-24,0)],dark)
++    fin(s,[(-19,14,0),(-15,31,0),(-4,30,0),(1,23,0)],olive,rays=[(-15,29,0),(-9,29,0),(-4,28,0)],root=(-15,16,0))
++    fin(s,[(-29,-7,0),(-34,-1,0),(-26,1,0)],red)
++    fin(s,[(9,14,4),(1,2,9),(15,8,4)],red)
++    tapered(s,[(19,7,1),(28,4,1),(30,7,1),(27,9,1)],[2.5,2,1.1,.4],olive)
++    s.rod([(19,9,3),(25,7,3),(29,7,2)],.55,INK);eye(s,(22,14,3),1.35)
++    s.rod([(10,22,4),(12,17,5),(14,11,4)],.65,dark)
++    for x,y,z in [(-20,6,4),(-15,14,4),(-10,20,3),(-3,24,3),(5,24,3),(12,21,4),(16,18,4)]:s.ell((x,y,z),(1,.7,.45),dark)
++
++def trout(s):
++    back=rgb('#34776F');silver=rgb('#A3C5B7');rose=rgb('#D34E82');dark=rgb('#28453C')
++    # Slanting S turn with a continuous rose flank and spotted caudal fan.
++    loft(s,[(-27,19,0,2,2),(-16,12,0,4,3),(-4,2,0,7.5,5),(9,-6,0,7,5),(24,-8,0,4,3)],back,silver,rgb('#D8D9B4'))
++    s.rod([(-22,16,2.5),(-14,11,3.5),(-4,2,5.2),(9,-6,5.2),(20,-8,3.5)],1.15,rose)
++    fin(s,[(-26,19,0),(-39,26,0),(-32,17,0),(-37,6,0),(-24,16,0)],rose)
++    fin(s,[(-7,10,0),(-9,23,0),(5,16,0),(7,3,0)],back)
++    fin(s,[(-22,20,0),(-24,26,0),(-17,24,0)],rose)
++    fin(s,[(9,-6,4),(-1,-20,11),(13,-12,3)],rose)
++    fin(s,[(-4,-5,0),(-15,-14,0),(-1,-12,0)],back)
++    for j in range(37):
++        x=-22+(j*7)%41;y=3-((x+3)*.46)+math.sin(j*2.4)*4;z=3+2*math.sin((x+22)*math.pi/41)
++        s.ell((x,y,z),(.55,.65,.35),dark)
++    for x,y in [(-34,23),(-35,20),(-33,14),(-34,11),(-30,20),(-29,15)]:s.ell((x,y,.9),(.6,.7,.35),dark)
++    eye(s,(22,-5,3),1.2);s.rod([(18,-3,3),(17,-8,4),(20,-12,3)],.55,dark);s.rod([(25,-8,2),(28,-9,2)],.4,INK)
++
++def tuna(s):
++    blue=rgb('#184F8C');back=rgb('#142F5B');silver=rgb('#AAC7CE');yellow=rgb('#D8B140')
++    # Foreshortened banking sprint: deep barrel, narrow peduncle, crescent tail.
++    loft(s,[(-31,25,-8,1.7,1.8),(-21,20,-6,4.8,4),(-8,10,-2,10,8),(9,-4,5,12,10),(23,-12,7,5,6),(27,-12,7,1.8,2)],back,blue,silver)
++    fin(s,[(-31,25,-8),(-32,42,-8),(-39,31,-8),(-49,18,-8),(-33,21,-8)],back)
++    fin(s,[(-11,19,-2),(-14,34,-2),(-3,27,0),(6,9,2)],back)
++    fin(s,[(8,0,14),(-10,-12,26),(0,4,13)],blue)
++    fin(s,[(13,-8,-3),(6,-19,-13),(18,-12,0)],blue)
++    for j in range(7):
++        x=-27+j*2.6;y=23-j*1.5
++        fin(s,[(x,y+3,-4),(x-2,y+7,-4),(x+3,y+3,-4)],yellow)
++        fin(s,[(x,y-3,-4),(x-4,y-7,-4),(x+2,y-4,-4)],yellow)
++    eye(s,(22,-7,12),1.3,iris='#D2BE85');s.rod([(21,-14,12),(27,-13,10)],.6,INK)
++    s.rod([(12,4,13),(15,-6,15),(13,-15,13)],.7,rgb('#526F8C'))
++    for j in range(6):s.rod([(-9+j*4,5-j*2,8),(-5+j*4,1-j*2,10)],.35,silver)
++
++def swordfish(s):
++    back=rgb('#244E64');flank=rgb('#468DA4');belly=rgb('#B8C9B7')
++    # Head-and-rostrum portrait: flat wide sword, large eye, short rigid dorsal.
++    loft(s,[(-30,-14,-3,14,9),(-18,-2,-1,13,9),(-2,6,0,9,7),(14,6,0,5,4),(20,5,0,1.5,2)],back,flank,belly)
++    fin(s,[(15,7,0),(57,18,0),(20,3,0)],rgb('#8EBAB8'))
++    s.rod([(19,5,1.2),(48,14,1.2)],.35,back)
++    fin(s,[(-23,10,-2),(-24,34,-2),(-13,25,-2),(-3,15,-1)],back)
++    fin(s,[(-9,-5,6),(-26,-26,10),(-3,-11,4)],back)
++    eye(s,(8,10,6),2.2,iris='#B7D0C3')
++    s.rod([(12,4,5),(19,1,3),(29,7,1)],.65,INK)
++    s.rod([(-1,12,7),(-7,5,9),(-6,-7,8)],.7,rgb('#2C677D'))
++    # Adult swordfish have no pelvic fins; no marlin-style ventral pair added.
++
++def marlin(s):
++    back=rgb('#173469');blue=rgb('#2865A9');silver=rgb('#93BBC6');stripe=rgb('#57B3D0')
++    # A steep downward attack: curved trunk, circular bill, striped flank.
++    loft(s,[(-24,29,-2,1.4,1.6),(-17,22,-1,3.7,3),(-7,14,0,5.3,4),(5,4,0,6.3,5),(13,-8,0,5,4),(15,-17,0,1.5,2)],back,blue,silver)
++    tapered(s,[(15,-16,0),(21,-31,0),(24,-45,0)],[1.4,.85,.22],back)
++    fin(s,[(-24,29,-2),(-40,31,-2),(-30,25,-2),(-30,16,-2),(-22,26,-2)],back)
++    fin(s,[(-14,24,-1),(-29,31,-1),(-24,12,-1),(-3,9,-1),(8,-1,-1)],blue)
++    fin(s,[(7,-1,4),(27,5,10),(14,-8,4)],back)
++    s.rod([(10,-9,0),(23,-5,-3)],.65,back)
++    for x,y,z in [(-15,23,3),(-10,18,4),(-5,14,4),(0,9,5),(5,4,5),(9,-1,4.5)]:s.rod([(x-2,y+3,z),(x+3,y-3,z+.4)],.7,stripe)
++    eye(s,(15,-10,3),1.2);s.rod([(11,-9,4),(11,-14,4),(15,-16,2)],.55,INK)
++
++def puffer(s):
++    back=rgb('#737C26');gold=rgb('#C3AD3C');belly=rgb('#E1D694');dark=rgb('#465528')
++    # Uninflated cruising pear profile, compact beak and little fluttering fins.
++    loft(s,[(-28,-5,0,1.3,1.4),(-18,0,0,4,3),(-6,3,0,11,8),(8,0,0,13,10),(20,-5,0,7,6),(26,-7,0,2,2)],back,gold,belly)
++    fin(s,[(-27,-5,0),(-39,0,0),(-41,-12,0),(-29,-10,0)],dark)
++    fin(s,[(-15,6,0),(-21,14,0),(-11,13,0),(-6,9,0)],dark)
++    fin(s,[(-15,-6,0),(-22,-15,0),(-9,-12,0)],dark)
++    fin(s,[(10,-1,9),(0,-12,16),(6,-17,15),(15,-5,9)],rgb('#AB9655'),rays=[(1,-11,16),(5,-15,16),(9,-12,13)],root=(11,-3,10))
++    for x,y in [(-12,7),(-6,10),(1,11),(8,10),(13,7),(-13,0),(-7,4),(0,5),(6,4),(11,1),(-4,-3),(2,-4),(8,-5)]:
++        z=6 if x<0 else 9;s.ell((x,y,z),(1.2,1.1,.45),dark)
++    eye(s,(20,0,6),1.7);s.ell((27,-7,1),(2.3,2.8,2),CREAM)
++    s.rod([(26,-8,3),(29,-8,2)],.45,INK);s.rod([(17,-5,7),(16,-9,7)],.6,dark)
++
++def porcupine(s):
++    ochre=rgb('#A97943');spine=rgb('#DBC695');shade=rgb('#704B31');belly=rgb('#D6C78E')
++    # A balloon inflated on a diagonal, with a distinct beak and 3D long spines.
++    s.ell((-3,2,0),(19,22,17),ochre);s.ell((1,-9,10),(15,12,7),belly)
++    tapered(s,[(-18,7,-9),(-27,17,-9),(-31,23,-8)],[3.5,2.2,1.2],ochre)
++    fin(s,[(-30,23,-8),(-37,34,-8),(-42,26,-8),(-34,17,-8)],shade)
++    for j in range(62):
++        y=1-2*(j+.5)/62;a=j*2.399963;r=math.sqrt(max(0,1-y*y));n=np.array([r*math.cos(a),y,r*math.sin(a)])
++        # Keep long spines out of the actual beak/eye field.
++        if n[2]>.48 and n[0]>.12 and -.75<n[1]<.55:continue
++        p=np.array([-3,2,0])+n*np.array([18,21,16]);tip=p+n*(5+j%3*1.5)
++        tapered(s,[tuple(p),tuple(p+(tip-p)*.72),tuple(tip)],[.65,.33,.10],spine if j%3 else shade)
++    fin(s,[(-4,-6,16),(-16,-15,24),(-7,-20,20),(1,-10,16)],shade)
++    eye(s,(13,5,13),2.3,iris='#C9AD70');eye(s,(1,8,17),1.7,iris='#C9AD70')
++    s.ell((14,-7,15),(5,4,3),CREAM);s.rod([(10,-7,18),(18,-7,17)],.65,INK)
++    s.rod([(14,-4,18),(14,-10,18)],.35,shade)
++    for x,y,z in [(-13,12,12),(-10,4,16),(-16,-4,12),(-2,17,12),(7,16,11)]:s.ell((x,y,z),(1.5,1.3,.5),shade)
++
++BUILDERS={'salmon':salmon,'trout':trout,'tuna':tuna,'swordfish':swordfish,'marlin':marlin,'pufferfish':puffer,'porcupinefish':porcupine}
++DESIGN_NOTES={
++ 'salmon':'Upstream C-curve leap; hooked breeding jaw, adipose fin, olive dorsal surface and red flank.',
++ 'trout':'Oblique S-turn; rose lateral stripe and spotted body/caudal fin, slender tapering trunk.',
++ 'tuna':'Banking foreshortened barrel; crescent caudal fin, narrow peduncle, small yellow finlets and foil pectoral fins.',
++ 'swordfish':'Head/flat-rostrum portrait with large eye and short rigid dorsal; no pelvic fins.',
++ 'marlin':'Steep downward strike with curved trunk, round bill, tall anterior dorsal and illuminated blue vertical flank bars.',
++ 'pufferfish':'Uninflated cruising pear profile, small fluttering pectorals, beak and short mottled skin.',
++ 'porcupinefish':'Diagonal inflated balloon; long radial three-dimensional spines, beak and curled tail.'}
++
++def geometry(spec,color,base_parts=None):
++    if spec.key not in BUILDERS:return base_parts
++    s=_Sculpt(color);BUILDERS[spec.key](s)
++    xyz=np.concatenate([p[0][0][:,:3] for p in s.parts]);lo=xyz.min(0);hi=xyz.max(0);center=(lo+hi)*.5;scale=62/max(hi-lo)
++    for (v,ix),c,m,r in s.parts:v[:,:3]=(v[:,:3]-center)*scale
++    return s.parts
+diff --git "a/history/47\354\260\250/source/src/nature_visual46.py" "b/history/47\354\260\250/source/src/nature_visual46.py"
+new file mode 100644
+index 0000000..14f0478
+--- /dev/null
++++ "b/history/47\354\260\250/source/src/nature_visual46.py"
+@@ -0,0 +1,5378 @@
++"""Semantic visual direction for all natural-history subjects.
++
++No keys, identities or source recipes are changed. Colour choices are authored
++by named organism/material; forms add diagnostic anatomy and distinct poses.
++"""
++import math
++import numpy as np
++import decade_nature46 as A
++import decade_nature_b02_46 as B
++import decade_nature_b03_46 as C
++from calendar_renderer import box,lathe,_transformed
++from decade_nature46 import _Sculpt
++
++REVISION='46.nature.visual.3'
++ALL={**A.SUBJECTS,**B.SUBJECTS,**C.SUBJECTS}
++RECIPES={**A.RECIPES,**B.RECIPES,**C.RECIPES}
++# Explicit semantic families provide a finite material palette, never key hashes.
++_COLORS={
++ 'elephant':'#82A5AB','giraffe':'#E4BC65','rhinoceros':'#9AA1B8','hippopotamus':'#BE91AA',
++ 'camel':'#BB8A54','dromedary':'#DAAE6D','llama':'#D8C6A3','alpaca':'#E9D5B7',
++ 'horse':'#BA7651','zebra':'#ECE9D8','donkey':'#9DA4A7','tapir':'#576474',
++ 'bison':'#7D5645','muskox':'#9F8062','yak':'#5A5F66','water_buffalo':'#778E98',
++ 'moose':'#A5784F','reindeer':'#BA9979','gazelle':'#DFBA73','ibex':'#AB9B86',
++ 'bighorn':'#C6AE8A','warthog':'#AA8C87','boar':'#8F7463','anteater':'#A6A498',
++ 'aardvark':'#DBAE9E','armadillo':'#ADA6AA','pangolin':'#C4A56D','porcupine':'#B8A394',
++ 'hedgehog':'#D6B88D','cheetah':'#E4BE66','polar_bear':'#E8E7D6','panda':'#EFE6D4',
++ 'bear':'#94735A','lion':'#D4A464','tiger':'#E0A059','snow_leopard':'#CDD1C4',
++ 'wolf':'#A6B1B5','fox':'#D28B58','fennec':'#E3C79E','raccoon':'#9BA9A9',
++ 'badger':'#B3B8AF','skunk':'#586173','meerkat':'#CCAE7D','hyena':'#AC9C7A',
++ 'gorilla':'#6C8185','orangutan':'#C68B5C','gibbon':'#D7BE91','baboon':'#A98D78',
++ 'lemur':'#B2BCC3','squirrel':'#C48D62','rabbit':'#DBCABB','kangaroo':'#CC9D79',
++ 'wallaby':'#B9A38C','koala':'#A3BEC2','sloth':'#B2A491','beaver':'#AD8057',
++ 'platypus':'#B99A75','otter':'#A28972','red_panda':'#D39061','capybara':'#BC9B79',
++ 'wombat':'#A7958C','tasmanian_devil':'#64717A','numbat':'#CD9D69','echidna':'#B39C88',
++ 'quokka':'#C4A582','jerboa':'#E0C39A','springhare':'#C99464','mole':'#8B99A3',
++ 'star_nosed_mole':'#B798A5','shrew':'#B6ADA4','desman':'#A3ABAA',
++ 'microbat':'#A28DAD','flying_fox':'#BE966E','colugo':'#B6B59D','flying_squirrel':'#C8B3A6',
++ 'dormouse':'#C9B6A4','chinchilla':'#B5C4C7','guinea_pig':'#D6B393','agouti':'#BFA16B',
++ 'paca':'#B79A7F','marmot':'#B09B7C','prairie_dog':'#D1B68D','mountain_beaver':'#AD9682',
++ 'hamster':'#DFBD87','gerbil':'#D1B293','muskrat':'#A78F7A','nutria':'#BA9271',
++ 'coati':'#C59873','caracal':'#D6A77D','saiga':'#D6BC97',
++ 'eagle':'#9A8C72','owl':'#BBA889','falcon':'#82979E','vulture':'#A9A091',
++ 'albatross':'#E2E6D9','pelican':'#DDE0C7','flamingo':'#E6A5B2','heron':'#A5BDCB',
++ 'crane':'#E1E3D4','stork':'#D9DCC8','ibis':'#C6A8A3','spoonbill':'#DDD2BF',
++ 'swan':'#EBE6D4','goose':'#B6B8A5','duck':'#80A38A','mandarin_duck':'#CC9D68',
++ 'puffin':'#8295A0','penguin':'#586F7C','ostrich':'#9F9D9A','emu':'#A89D84',
++ 'cassowary':'#739FB4','kiwi_bird':'#A49077','peacock':'#57A7B0','turkey':'#A78173',
++ 'pheasant':'#C2A06D','rooster':'#CD946D','quail':'#C3AD85','woodpecker':'#90A6A2',
++ 'toucan':'#71949B','hornbill':'#A9B89F','parrot':'#D5907C','cockatoo':'#E1D99F',
++ 'hummingbird':'#66B1A0','kingfisher':'#62ADC4','hoopoe':'#D9AF7C','swallow':'#739CB6',
++ 'magpie':'#7CA7B1','raven':'#6D7E9B','pigeon':'#A1B4C3','robin':'#DAA071',
++ 'golden_pheasant':'#D5B66B','secretary_bird':'#AFBBC0',
++ 'shoebill':'#A1B4BC','marabou':'#A2A6A3','frigatebird':'#7B91A3','blue_footed_booby':'#ACBCC0',
++ 'gannet':'#D9D7B6','cormorant':'#728E91','anhinga':'#9C9A83','great_crested_grebe':'#B89F86',
++ 'loon':'#8EA3AC','avocet':'#D0D6CC','curlew':'#B8A989','oystercatcher':'#92A6A7',
++ 'jacana':'#BC9B83','lapwing':'#8FAEAB','ringed_plover':'#D3C3A0','sandpiper':'#B9B9A7',
++ 'snipe':'#B1A186','rail_bird':'#B5A88F','coot':'#8198A0','moorhen':'#8AA89B',
++ 'bustard':'#C3B28F','kori_bustard':'#B5A485','lyrebird':'#C1A28D','paradise_bird':'#D2AA73',
++ 'quetzal':'#63B19C','trogon':'#88B898','bee_eater':'#91C2B2','roller_bird':'#74B5CA',
++ 'nightjar':'#BBAE95','swift':'#9CA9A8','barn_owl':'#D9C5A7','snowy_owl':'#E6E6D7',
++ 'shark':'#8CACB6','hammerhead':'#A1B5BE','sawfish':'#BEBD97','manta':'#688899',
++ 'stingray':'#B8B3A1','swordfish':'#87ABC1','marlin':'#6296B5','tuna':'#87A4B8',
++ 'salmon':'#B6C2B2','trout':'#B0C4B8','pike':'#95B7A0','catfish':'#B0ADBC',
++ 'carp':'#C6AB7A','goldfish':'#E7AC6F','angelfish':'#C7D5C8','discus':'#ACBDCA',
++ 'betta':'#BF90C4','seahorse':'#E2C585','pipefish':'#B2C092','eel':'#A1B3A5',
++ 'moray':'#A5AB78','pufferfish':'#D8CEA0','porcupinefish':'#C6B397','sunfish':'#A9BFBE',
++ 'lionfish':'#D7A38F','anglerfish':'#A3AAA0','flyingfish':'#99C6CF','flatfish':'#B9AD8B',
++ 'triggerfish':'#D5BCA0','parrotfish':'#79B9B0','clownfish':'#E8AB7B',
++ 'sturgeon':'#9EAFAC','oarfish':'#D2D5C9','coelacanth':'#8FAABD',
++ 'whale_shark':'#819FAF','basking_shark':'#A6B1A6','thresher_shark':'#98ABB8',
++ 'goblin_shark':'#D5ADA8','frilled_shark':'#A4A2A8','zebra_shark':'#C9BC8E',
++ 'guitar_fish':'#BCB69C','electric_ray':'#BEB29E','skate':'#B4A694','chimaera':'#C3C6BD',
++ 'gar':'#A8BB94','arapaima':'#A9B39D','arowana':'#D2C6A5','bichir':'#A6AC83',
++ 'lungfish':'#B8B39B','mudskipper':'#BAC1AD','archerfish':'#C3CAB4','hatchetfish':'#C1D5D0',
++ 'elephantnose_fish':'#A8A6B6','knifefish':'#8EA5AD','stonefish':'#C0AE98',
++ 'frogfish':'#DEBD90','batfish':'#C5AA97','boxfish':'#D9CA8A','trumpetfish':'#CBBA86',
++ 'cornetfish':'#A2C1BE','razorfish':'#B9CFCA','snipefish':'#D7B5A3','gurnard':'#D59F88',
++ 'ribbon_eel':'#86B7CC','garden_eel':'#D5D4B8','paddlefish':'#ABB6B7',
++}
++# Organism-bound palettes: the names describe anatomy, not arbitrary colour codes.
++BUG_PALETTES={
++ 'stag_beetle':('#8C6D55','#D8B68C','#4C5158'),'rhinoceros_beetle':('#A27E60','#D2A978','#5E5C65'),
++ 'ladybird':('#DE967F','#F0D5AC','#555A69'),'weevil':('#A6B29A','#D2C7A0','#6A827F'),
++ 'longhorn_beetle':('#A79C88','#E3C49B','#64777C'),'firefly':('#9DBF9C','#E5DC91','#6B8692'),
++ 'scarab':('#8EB5A1','#C8D2A2','#698D99'),'jewel_beetle':('#84B9AF','#B9D4AA','#788DAD'),
++ 'butterfly':('#E4C78B','#E6AF8D','#6D7991'),'moth':('#D7CFB2','#ECE1C4','#AAA98F'),
++ 'dragonfly':('#7DB4BE','#C0E0D8','#8E9AB5'),'damselfly':('#8AC5C1','#D0DFCA','#6A98AD'),
++ 'bee':('#D8BC7D','#EEE0B1','#788795'),'bumblebee':('#D7B677','#EDDCA7','#747A89'),
++ 'wasp':('#DBBE87','#EFE0B0','#7D8192'),'ant':('#B98C7D','#D5B293','#7E8E91'),
++ 'mantis':('#B0C7A0','#D7D7AF','#8AA9A5'),'grasshopper':('#B4C18E','#DED1A3','#8EA990'),
++ 'cricket':('#B6A187','#DCC4A1','#899697'),'cicada':('#A7BCA0','#D3DCC8','#8AA2A7'),
++ 'stick_insect':('#BDAE86','#D6CBA6','#8FA69B'),'leaf_insect':('#A9C69A','#D1D8A9','#83A89C'),
++ 'earwig':('#B99986','#DBC0A0','#8F969B'),'silverfish':('#B8C8CB','#E1E3D3','#8AABAF'),
++ 'water_strider':('#A6B7B7','#D5D6BD','#8798AE'),'flea':('#C7A58F','#E2C6A7','#9AA6A6'),
++ 'centipede':('#CDAC8E','#E4CBA4','#91A4A3'),'millipede':('#A7B3A0','#CCD1AE','#899CA2'),
++ 'scorpion':('#CBB28E','#E7D1A8','#99A5A4'),'spider':('#B5B19E','#DDD5B4','#8EA2AA'),
++ 'tarantula':('#BE9D8B','#DFC0A8','#9DA9B0'),'tick':('#C6ABA5','#E0C4B4','#99A6AA'),
++ 'orchid_mantis':('#E7C8D4','#EFE0C4','#B9C6B2'),'devils_flower_mantis':('#BCD2AE','#E4D4AB','#9BAA9D'),
++ 'mole_cricket':('#C4A286','#E0BE9C','#9FA69B'),'katydid':('#AACB9C','#D2DCAF','#8BAAA0'),
++ 'lubber_grasshopper':('#C6BE89','#E6D5A4','#A1A895'),'velvet_ant':('#D7A18B','#E8C4AA','#8E9DA6'),
++ 'praying_leafhopper':('#A7BD9A','#D6D7AB','#91A5A1'),'lanternfly':('#D5B3A6','#E5D6BF','#9AB0AC'),
++ 'peanut_bug':('#B7B794','#DFD1AF','#9BAA9B'),'lacewing':('#B1D0AD','#D9E3C3','#9CBAB5'),
++ 'antlion':('#BCAE91','#DAC8AA','#9AA8A4'),'dobsonfly':('#A4B9B2','#CDD9C6','#8EA8B0'),
++ 'mayfly':('#BDC9AA','#DFE5CA','#A1B9B1'),'stonefly':('#ACB9A8','#D3DAC2','#92ABA8'),
++ 'caddisfly':('#C5B7A0','#E1D4B7','#A6B6A5'),'mosquito':('#B8B9AB','#D8DCC5','#98B4B7'),
++ 'horsefly':('#AABCA7','#D3DCC2','#9AB0B0'),'hoverfly':('#D0C089','#E7DCA9','#9EB5AD'),
++ 'robber_fly':('#B6AD9A','#DAD0B2','#92AAA9'),'earless_moth':('#C4B4A1','#E1D1B6','#AAB5AB'),
++ 'atlas_moth':('#D5AE92','#E7C8A7','#A5B4B4'),'luna_moth':('#B9D5AA','#E3E2BC','#9DBDB2'),
++ 'glasswing':('#BECFD1','#E2DCCA','#B6B5CC'),'morpho':('#83B7D0','#C3D8E2','#A4AEC9'),
++}
++FUNGUS_PALETTES={
++ 'fly_agaric':('#DE958C','#F0DFBD','#9DB9A4'),'morel':('#C6AB7A','#E7D5B1','#8F9C8A'),
++ 'chanterelle':('#E0BC72','#EDD9A1','#AFBC96'),'oyster_mushroom':('#B3C8CF','#E1E0CB','#A6B8AF'),
++ 'enoki':('#E5D6AC','#F2E8C9','#B4C5AD'),'shiitake':('#BA9479','#E8D3AF','#A6B49C'),
++ 'king_oyster':('#CCA984','#EAE0BD','#A6B9A2'),'shaggy_inkcap':('#DBDAC5','#EFE4C7','#8FA6AB'),
++ 'puffball':('#DDDAC2','#EEE7CB','#B2C3AD'),'earthstar':('#C4B58F','#E2D7B7','#A6BCAA'),
++ 'stinkhorn':('#BCC1A0','#E8DCC0','#9DAF9D'),'lions_mane':('#E8DDBB','#F1E8CA','#BBC9B4'),
++ 'coral_fungus':('#D7C29C','#EEE0BF','#ACC4B1'),'turkey_tail':('#BDB1AA','#E0CCA9','#99B7AE'),
++ 'wood_ear':('#B18E87','#D5B79F','#92ABA7'),'reishi':('#C29B79','#E4C9A0','#9EB7AA'),
++ 'bird_nest_fungus':('#C7B498','#E6D8BD','#A6BBAE'),'cup_fungus':('#D3A798','#E9C7B0','#9DB8AD'),
++ 'cauliflower_fungus':('#DEDAB5','#EFE8C8','#AFC5B2'),'beefsteak_fungus':('#D49D93','#EAC7AB','#A2B5A5'),
++ 'dryads_saddle':('#C9B48A','#E7D7B6','#ACBAA5'),'chicken_of_woods':('#E2BD7F','#F0D6A4','#AFC1A7'),
++ 'artist_conk':('#B8B3A7','#E0D5B9','#A7BEAC'),'birch_polypore':('#D2C5A4','#E9E0C4','#B6C6B0'),
++ 'jelly_tooth':('#C8DDD7','#E8E4CB','#ABC3BB'),'hedgehog_mushroom':('#D9C19B','#EDE0BE','#B4C9AF'),
++ 'black_trumpet':('#8F9FAA','#BBC7C5','#9FB3AC'),'split_gill':('#D1C9C2','#E7E0C9','#B4C3AF'),
++ 'saffron_milkcap':('#DFB28A','#EED0A8','#ACC5AC'),'shaggy_parasol':('#C7AF96','#E9DDC0','#ABC1AF'),
++ 'amanita_caesarea':('#E0B17D','#F1DDB0','#ADC5AF'),'destroying_angel':('#DCE4DC','#F1E9D0','#BACABC'),
++ 'inkcap':('#B2BAC0','#E2DECE','#9CB4B4'),'blewit':('#BCA8CC','#E1CFDA','#AABDB6'),
++ 'cordyceps':('#D4B16F','#EACF9C','#A6BEAD'),'slippery_jack':('#C5AA80','#E9D5AA','#AABDA7'),
++ 'porcini':('#B89D83','#E3D3AF','#ACBDAA'),'birch_bolete':('#C7B398','#E8DCC1','#AEC3AF'),
++ 'lattice_stinkhorn':('#DCAD9E','#EACFBC','#A5C0AF'),'octopus_stinkhorn':('#D89D9B','#E6C2BB','#A2BBB2'),
++ 'candlesnuff':('#AAB9B8','#E2DCC6','#A2BDB0'),'dead_mans_fingers':('#9DABAF','#CAD3C9','#9CB7AE'),
++}
++REPTILE_PALETTES={
++ 'crocodile':('#91A98C','#D6C99E','#6D8D80'),'alligator':('#819F9D','#D2CCA7','#688692'),
++ 'chameleon':('#A8CEA2','#DFCE9B','#77AAA0'),'iguana':('#A7BA88','#DCD0A1','#7DA18D'),
++ 'gecko':('#D2BD98','#EEE0BD','#A0B3A2'),'komodo':('#A3AC9B','#D8CDAA','#839997'),
++ 'frilled_lizard':('#CBA58D','#E6C7A0','#9DB19B'),'horned_lizard':('#C4B08E','#DFCCAA','#91AA96'),
++ 'tortoise':('#A9AE8C','#DCCD9E','#829F8A'),'sea_turtle':('#91B9B4','#DAD9AF','#719FA5'),
++ 'snapping_turtle':('#A0A694','#D2C8A7','#7F9C92'),'softshell':('#BDCAA6','#E3DDB6','#A0B8A2'),
++ 'cobra':('#C6B792','#E3D4A9','#A6BAA3'),'python':('#C7B293','#DFD0AA','#8FA68F'),
++ 'rattlesnake':('#CCB69E','#E5D3B7','#A5B6A6'),'sea_snake':('#A6C3C0','#E2DCBB','#8EABB5'),
++ 'frog':('#B2CC96','#DFDCA8','#91B29B'),'toad':('#BDB59B','#DED1B2','#A3B59D'),
++ 'tree_frog':('#B6D5AC','#E6DDB2','#94BCAD'),'axolotl':('#E4BFCC','#EFDCE0','#B3C9C3'),
++ 'salamander':('#A9BAC0','#E3D49D','#8EA9AA'),'newt':('#B7BA9B','#E1C9A2','#93B0A1'),
++}
++MARINE_PALETTES={
++ 'blue_whale':('#8EAAB9','#D1D8CF','#7195A7'),'humpback':('#8699AC','#DCE0D4','#879FB6'),
++ 'sperm_whale':('#99A8AB','#D4D2C0','#819FA4'),'orca':('#5E7B8E','#E5E4D2','#86AEB5'),
++ 'dolphin':('#9CBAC9','#E0E2D4','#86B4C0'),'narwhal':('#B4BDC1','#E6DDC6','#9EB3BA'),
++ 'beluga':('#DAE1D5','#EEE4C9','#B3CCD0'),'walrus':('#BDA393','#E4CFAC','#A5BAB2'),
++ 'seal':('#ACBFC0','#E0DEBF','#91B6BA'),'sea_lion':('#B99D84','#E4CEAB','#A8BEB1'),
++ 'manatee':('#A7BBB1','#DDDBC1','#95B5AC'),'dugong':('#B7C9C2','#E5DDC1','#AAC3B7'),
++ 'octopus':('#D4A6B9','#E8CFBD','#A3C8C0'),'squid':('#D0B2A5','#EEE0C6','#A5C6BE'),
++ 'cuttlefish':('#D0C3A4','#E8DFC0','#A5C4AE'),'nautilus':('#D7B68C','#F0E0BA','#9EBDB1'),
++ 'jellyfish':('#C5C5DE','#EEE0DF','#A3D3D0'),'starfish':('#DFAE9A','#EACBB2','#A1C7B6'),
++ 'brittle_star':('#CBB8B1','#E5D2BB','#A5C8B8'),'sea_urchin':('#B4A8C9','#E3D4DC','#99C2C1'),
++ 'sand_dollar':('#D1D4B5','#ECE3C2','#AFCCB8'),'sea_cucumber':('#ACBCA1','#D6D4B0','#99B9A7'),
++ 'crab':('#DEAC98','#EFD6B9','#9CC5BA'),'lobster':('#C99EA6','#E9CEB6','#98BAC1'),
++ 'shrimp':('#E1BDA9','#F0DDC3','#A8CBBF'),'hermit_crab':('#CDAA91','#E8D0AD','#ABC2AD'),
++ 'horseshoe_crab':('#B6B39A','#DDD3B0','#9BBDB0'),'scallop':('#DABCC0','#EFDDD3','#A8C8BF'),
++ 'clam':('#C1C9C4','#E8DFC9','#A8C4BB'),'mussel':('#92ACBE','#D7D8D7','#9BC2BC'),
++ 'oyster':('#C3C6B1','#E7E0C6','#A6C4B0'),'conch':('#E1C3AB','#F0DFC7','#AEC7B4'),
++ 'whelk':('#CBB495','#E9D8B8','#9DBCAE'),'abalone':('#9CC5C7','#E1E2CF','#A3B1D0'),
++ 'sea_anemone':('#D9B6CA','#EDDBD9','#A9CBB8'),'brain_coral':('#C5C498','#E7DAB5','#A3BCAA'),
++ 'staghorn_coral':('#DFBDA3','#EDE0C4','#AFCCB9'),'sea_fan':('#C8ABC7','#E7D3DB','#A9CABC'),
++ 'tube_sponge':('#D4C39A','#EDDEB6','#A7C5B5'),'nudibranch':('#B4C4D9','#ECDBCB','#A6CAB9'),
++}
++
++def _hex_rgb(value):return tuple((int(value[i:i+2],16)/255)**2.2 for i in (1,3,5))
++
++# Further species inherit deliberately chosen related tissue materials; the full
++# colour table is nevertheless explicit by key at publication time.
++COLORS={k:_COLORS.get(k,s.color) for k,s in ALL.items()}
++for table in (BUG_PALETTES,FUNGUS_PALETTES,REPTILE_PALETTES,MARINE_PALETTES):
++    for k,p in table.items():COLORS[k]=p[0]
++
++class Sculpture(_Sculpt):
++    def __init__(self,color):super().__init__(color)
++    def eye_front(self,x,y,z,r=1.25):
++        self.ell((x,y,z),(r,r*1.1,r*.65),(.20,.27,.32));self.ell((x-r*.25,y+r*.35,z+r*.55),(r*.28,r*.28,r*.15),(.98,.95,.83))
++    def eye_side(self,x,y,z,r=1.1):
++        self.ell((x,y,z),(r,r,r*.6),(.20,.27,.32));self.ell((x+.2,y+.35,z+.6),(r*.3,r*.3,r*.2),(.98,.95,.85))
++    def face(self,size=(10,12,8),pos=(0,17,0),muzzle=(6,4,4),tint=None):
++        self.ell(pos,size);x,y,z=pos
++        self.ell((x,y-5,z+size[2]*.8),muzzle,tint or (.84,.76,.63))
++        for sign in (-1,1):self.eye_front(x+sign*size[0]*.43,y+2,z+size[2]*.9,1.3)
++        self.ell((x,y-4,z+size[2]+muzzle[2]),(2,1.4,1),(.31,.34,.35))
++    def arc(self,points,r=1,tint=None):self.rod(points,r,tint)
++
++CREAM=(.93,.86,.69);DARK=(.27,.31,.35);BROWN=(.45,.33,.27);PINK=(.80,.57,.57)
++def _hooves(s,feet,tint=DARK):
++    for x,y,z in feet:s.ell((x,y,z),(2.7,1.5,2),tint)
++
++PRIORITY={
++ 'elephant':'대각선으로 걷는 전신, 큰 귀·말린 코·상아',
++ 'giraffe':'길게 솟은 목과 얼굴, 기하학적인 갈색 반점',
++ 'rhinoceros':'정면 얼굴과 앞으로 솟는 두 뿔',
++ 'hippopotamus':'입을 벌린 정면 얼굴, 분리된 위턱·아래턱과 이',
++ 'dromedary':'앞발을 뻗어 걷는 단봉 몸통과 긴 다리·넓은 굽발·굽은 목',
++ 'llama':'목과 긴 귀를 강조한 상반신 초상',
++ 'alpaca':'둥글게 앉은 몸과 풍성한 머리털',
++ 'horse':'앞다리를 든 전신과 흐르는 갈기',
++ 'zebra':'긴 얼굴 정면 초상과 명확한 흑백 줄무늬',
++ 'donkey':'큰 두 귀와 밝은 주둥이의 삼사분 초상',
++ 'tapir':'낮은 전신과 흰 허리띠, 짧은 코',
++ 'camel':'두 봉우리와 굽은 긴 목의 옆모습',
++ 'bison':'거대한 이마와 턱수염을 강조한 정면 초상',
++ 'muskox':'둥근 털망토 전신과 맞닿은 뿔 이마',
++ 'yak':'옆으로 늘어진 긴 털, 흰 이마와 긴 뿔',
++ 'water_buffalo':'양옆으로 넓게 벌어진 뿔의 정면 초상',
++ 'moose':'손바닥형 뿔과 늘어진 주둥이의 상반신',
++ 'reindeer':'높게 가지친 뿔과 흰 목털의 걷는 전신',
++ 'gazelle':'앞뒤로 뻗은 다리의 도약 자세',
++ 'ibex':'높은 바위 위 앞발과 뒤로 휜 능선 뿔',
++ 'bighorn':'동그랗게 말린 두 뿔을 강조한 얼굴',
++ 'warthog':'벌어진 엄니·볼 사마귀·넓은 주둥이',
++ 'boar':'땅을 향한 머리와 등 갈기를 보이는 전신',
++ 'anteater':'긴 관형 주둥이와 커다란 꼬리 부채',
++ 'aardvark':'웅크린 몸과 긴 귀·가느다란 꼬리',
++ 'armadillo':'구른 갑옷 몸과 삐져나온 작은 얼굴',
++ 'pangolin':'굽은 등과 꼬리를 덮는 겹비늘',
++ 'porcupine':'얼굴 둘레로 길게 퍼지는 가시',
++ 'hedgehog':'작은 얼굴과 짧은 가시의 낮은 전신',
++ 'cheetah':'달리는 날씬한 전신과 반점·눈물무늬',
++}
++
++def priority_mammal(spec,color):
++    k=spec.key;s=Sculpture(color)
++    if k in ('rhinoceros','zebra','donkey','bison','water_buffalo','moose','bighorn','warthog','llama'):
++        if k=='llama':
++            s.ell((0,-3,0),(9,18,6));s.face((7,11,6),(0,19,0),(5,4,4),(.78,.63,.46))
++            for sign in (-1,1):s.ell((sign*4,34,0),(2.4,9,2));s.ell((sign*4,34,1.5),(1,6,1),PINK)
++            for i in range(6):s.ell((i*2-5,28,1),(2,3,2),CREAM)
++            return s
++        if k=='bison':
++            s.face((15,15,9),(0,16,0),(8,5,5),(.66,.51,.38))
++            for i in range(9):s.ell((i*3-12,28+math.sin(i)*2,0),(4,5,4),BROWN)
++            s.ell((0,-1,4),(6,10,5),BROWN)
++        elif k=='moose':
++            s.ell((0,-3,0),(10,16,7));s.face((9,12,8),(0,17,0),(8,7,5),(.64,.48,.34));s.ell((0,-4,6),(3,7,2))
++        else:
++            size=(13,13,9) if k=='rhinoceros' else ((8,16,7) if k in ('zebra','donkey') else (11,12,8))
++            s.face(size,(0,15,0),(8 if k=='warthog' else 6,4,5),CREAM if k in ('donkey','bighorn') else None)
++        for sign in (-1,1):
++            if k not in ('moose','bighorn'):s.ell((sign*10,27,-1),(4,6 if k!='donkey' else 12,2))
++        if k=='rhinoceros':
++            s.rod([(0,12,11),(0,22,19),(0,30,20)],3,CREAM);s.rod([(0,23,6),(0,30,10)],2,CREAM)
++            s.ell((0,0,0),(17,6,9))
++        if k=='zebra':
++            for j in range(7):
++                y=2+j*4
++                for sign in (-1,1):s.rod([(sign*7,y,6),(sign*3,y+2,7.6),(0,y+2,8)],.9,DARK)
++            s.ell((0,0,6),(6,4,4),DARK)
++        if k=='donkey':
++            for i in range(6):s.rod([(i-3,28,0),(i-3,34,1)],.8,DARK)
++            s.ell((0,3,7),(6,4,4),CREAM)
++        if k in ('bison','water_buffalo'):
++            for sign in (-1,1):
++                pts=[(sign*9,23,0),(sign*21,20,1),(sign*29,25,3),(sign*30,31,4)] if k=='water_buffalo' else [(sign*11,26,0),(sign*18,28,0),(sign*17,35,1)]
++                s.rod(pts,1.8,CREAM)
++        if k=='moose':
++            for sign in (-1,1):
++                s.rod([(sign*5,26,0),(sign*15,35,0),(sign*28,37,0)],1.4,CREAM)
++                s.fin([(sign*13,31,0),(sign*32,34,0),(sign*26,47,0),(sign*15,43,0)],1.4,CREAM)
++                for j in range(5):s.rod([(sign*(16+j*3),40,0),(sign*(14+j*4),49-j*.6,0)],1,CREAM)
++        if k=='bighorn':
++            for sign in (-1,1):
++                pts=[(sign*(12+8*math.cos(a)),20+10*math.sin(a),-1+math.sin(a)*2) for a in np.linspace(.1,math.tau*.9,38)]
++                s.rod(pts,3.4,(.75,.65,.49))
++                for j in range(10):s.ell(pts[j*3],(3.6,1,3.3),(.64,.55,.44))
++        if k=='warthog':
++            for sign in (-1,1):
++                s.ell((sign*10,12,6),(3,3,3));s.rod([(sign*6,7,11),(sign*13,10,13),(sign*16,18,12)],1.8,CREAM)
++                s.ell((sign*3,9,13),(1.5,1,1),DARK)
++            for j in range(6):s.rod([(j-2.5,26,0),(j-2.5,35,-1)],.7,DARK)
++        return s
++    if k=='hippopotamus':
++        s.ell((0,14,0),(18,11,10));s.ell((0,-1,4),(15,5,11));s.ell((0,8,10),(13,10,2),(.45,.29,.38))
++        s.ell((0,-1,9),(10,2.5,5),PINK);s.ell((0,18,8),(15,5,7))
++        for sign in (-1,1):
++            s.eye_front(sign*9,23,7,1.4);s.ell((sign*13,27,-1),(3,3,2))
++            s.ell((sign*7,20,14),(2,1.3,1),DARK);s.rod([(sign*9,0,10),(sign*8,9,12)],2,CREAM)
++            s.ell((sign*18,-7,0),(8,1,11),(.55,.74,.73))
++        return s
++    if k=='giraffe':
++        s.ell((0,-10,0),(13,7,8));s.rod([(0,-8,0),(0,11,0),(3,31,0)],5)
++        s.ell((7,34,0),(10,5,5));s.eye_side(11,36,4.6,1.4)
++        for sign in (-1,1):s.ell((2,39,sign*5),(5,2,2));s.rod([(1,38,sign*3),(1,45,sign*3)],1.2,BROWN);s.ell((1,46,sign*3),(2,2,2),BROWN)
++        for i in range(19):
++            y=-10+i*2.3;x=(-2.5 if i%2 else 2.5);s.add(_transformed(box((3,3.5,1),.6,2),(x,y,4.4)),(.57,.39,.27))
++        s.rod([(-4,-8,-2),(-4,27,-2)],.9,BROWN)
++        return s
++    if k=='alpaca':
++        s.ell((0,2,0),(13,14,9));s.ell((0,24,0),(9,10,7))
++        for j in range(26):
++            a=j*2.399;y=5+(j%4)*6;s.ell((math.cos(a)*(10 if y<15 else 7),y,math.sin(a)*6),(4,4,4),CREAM)
++        s.ell((0,21,7),(5,4,3),(.72,.57,.45))
++        for sign in (-1,1):s.ell((sign*5,35,0),(2.5,5,2));s.eye_front(sign*4,27,7,1.3);s.ell((sign*7,-9,3),(4,2,4),BROWN)
++        return s
++    if k in ('armadillo','pangolin','porcupine','hedgehog'):
++        if k=='pangolin':
++            pts=[(-22,0,0),(-16,13,0),(-4,21,0),(9,17,0),(16,8,0),(18,1,0)]
++            s.rod(pts,6);s.ell((19,1,0),(7,4,4));s.eye_side(22,3,3.4,1)
++            for j,p in enumerate(pts[:-1]):
++                for i in range(7):
++                    a=i*math.pi/6;s.fin([(p[0]-3,p[1]+math.sin(a)*5,math.cos(a)*5),(p[0]+3,p[1]+math.sin(a)*7,math.cos(a)*7),(p[0]+7,p[1]+math.sin(a)*5,math.cos(a)*5)],.7,(.66+j*.015,.52+j*.02,.32+j*.02))
++        else:
++            size=(19,18,11) if k=='armadillo' else ((17,15,11) if k=='porcupine' else (19,10,11))
++            s.ell((0,8,0),size);s.ell((8,-1,9),(7,5,5),CREAM);s.eye_front(7,1,13,1.1);s.eye_front(13,0,11,1.1);s.ell((13,-2,14),(2,1.6,1.5),DARK)
++            if k=='armadillo':
++                for j in range(9):
++                    x=-15+j*3.5;rad=math.sqrt(max(0,1-(x/20)**2))
++                    s.rod([(x,8+17*rad*math.sin(a),11*rad*math.cos(a)) for a in np.linspace(0,math.pi,28)],1.2,(.58,.60,.64))
++            else:
++                for i in range(75):
++                    a=i*2.399;u=(i+.5)/75;y=math.sqrt(max(0,1-u*u));p=np.array([size[0]*u*math.cos(a),8+size[1]*y,size[2]*u*math.sin(a)])
++                    d=np.array([math.cos(a)*u,y,math.sin(a)*u]);length=12 if k=='porcupine' else 3.7
++                    s.rod([p,p+d*length],.7 if k=='porcupine' else .5,CREAM if i%3 else BROWN)
++            for x in (-7,8):s.ell((x,-6,5),(3,1.5,3),PINK)
++        return s
++    # Species-specific quadruped constructions below use different poses rather
++    # than one shared body decorated with an ear or horn.
++    if k=='dromedary':
++        s.ell((-5,22,0),(17,8,8));s.ell((-8,31,0),(8,11,6))
++        s.rod([(8,24,0),(15,32,0),(15,41,0),(24,47,1)],3.2)
++        s.ell((28,46,1),(6,3.8,3.6));s.eye_side(30,48,4.1,1.15)
++        s.ell((32,44,1),(4,2,3),(.82,.66,.43))
++        for sign in (-1,1):
++            z=sign*5
++            fore=[(9,18,z),(14,10,z),(22,7,z)] if sign==1 else [(9,18,z),(11,7,z),(14,0,z)]
++            hind=[(-16,18,z),(-20,8,z),(-13,1,z)] if sign==1 else [(-16,18,z),(-21,8,z),(-26,0,z)]
++            s.rod(fore,1.7);s.rod(hind,1.7)
++            for p in (fore[-1],hind[-1]):s.ell((p[0]+1,p[1],p[2]),(4,1.3,3),(.72,.58,.38))
++            s.ell((24,50,sign*3),(2.5,2,1.4))
++        s.rod([(-21,24,0),(-28,20,0),(-30,14,0)],.8,BROWN)
++        s.ell((-30,14,0),(1.8,2.2,1.5),BROWN)
++        s.ell((3,20,6),(6,3,2),(.86,.73,.51))
++        return s
++    if k=='camel':
++        sitting=k=='dromedary';y=7 if sitting else 17
++        s.ell((-4,y,0),(18,8,8))
++        for x in ((-11,3) if k=='camel' else (-3,)):s.ell((x,y+8,0),(7,9,6))
++        s.rod([(11,y+2,0),(16,y+15,0),(24,y+21,0)],3.5);s.ell((27,y+20,0),(7,4,4));s.eye_side(29,y+22,3.5)
++        for z in (-5,5):
++            if sitting:
++                s.rod([(-12,y,z),(-19,2,z),(-8,1,z)],2.2);s.rod([(10,y,z),(15,2,z),(22,1,z)],2.2)
++            else:
++                s.rod([(-13,y,z),(-14,7,z),(-11,0,z)],1.8);s.rod([(10,y,z),(13,7,z),(11,0,z)],1.8)
++        s.rod([(-20,y+2,0),(-28,y-3,0)],.9,BROWN);return s
++    if k in ('elephant','horse','tapir','reindeer','gazelle','ibex','muskox','yak','boar','anteater','aardvark','cheetah'):
++        y=16;body=(17,9,8);head=(22,22,0);legs=[]
++        if k=='elephant':body=(18,12,11);head=(16,23,0)
++        if k=='horse':body=(12,17,8);head=(15,38,0);y=20
++        if k=='gazelle':body=(19,6,5);head=(25,25,0);y=22
++        if k=='cheetah':body=(22,6,5);head=(27,19,0);y=19
++        if k=='muskox':body=(19,15,11);head=(20,16,0);y=13
++        if k in ('anteater','aardvark'):body=(16,7,7);head=(21,11,0);y=12
++        if k=='boar':body=(18,11,8);head=(20,9,0);y=14
++        s.ell((0,y,0),body,angle=-.35 if k=='horse' else (.12 if k=='boar' else 0))
++        neck=[(10,y+2,0),(head[0]-4,head[1]-2,0),head]
++        s.rod(neck,4 if k not in ('gazelle','cheetah') else 2.7)
++        hsize=(8,7,7) if k=='elephant' else (6,4.5,4)
++        s.ell(head,hsize);s.eye_side(head[0]+2,head[1]+1.5,hsize[2]*.93,1.25)
++        s.ell((head[0]+5,head[1]-2,0),(5,2.7,3),CREAM if k in ('reindeer','ibex','yak') else None)
++        for z in (-1,1):
++            if k=='horse':
++                pts=[(6,27,z*5),(13,24,z*7),(18,31,z*7)];back=[(-7,13,z*5),(-11,5,z*6),(-7,0,z*6)]
++            elif k in ('gazelle','cheetah'):
++                pts=[(11,y-2,z*4),(20,10,z*5),(32,9,z*5)];back=[(-12,y-2,z*4),(-24,13,z*5),(-34,4,z*5)]
++            else:
++                fore_y=8 if k=='ibex' else 0;pts=[(11,y-4,z*6),(12,7+fore_y,z*6),(17,fore_y,z*6)];back=[(-11,y-4,z*6),(-14,5,z*6),(-11,0,z*6)]
++            s.rod(pts,2.8 if k=='elephant' else 1.8);s.rod(back,2.8 if k=='elephant' else 1.8);legs.extend((pts[-1],back[-1]))
++        _hooves(s,legs)
++        if k=='elephant':
++            for z in (-7,7):s.ell((10,24,z),(6,10,4))
++            s.rod([(22,23,0),(27,15,0),(28,4,0),(35,4,0),(38,11,0)],2.8)
++            for z in (-4,4):s.rod([(20,19,z),(27,17,z),(32,20,z)],1.2,CREAM)
++        if k=='horse':
++            s.rod([(0,28,-2),(6,35,-2),(12,42,-2)],2.7,BROWN);s.rod([(-9,18,0),(-23,19,0),(-26,10,0)],3.5,BROWN)
++            s.rod([(head[0]+4,head[1]+2,3),(head[0]+6,head[1]-2,3)],1.4,CREAM)
++        if k=='tapir':
++            s.ell((-1,y,0),(9,9.3,8.2),CREAM);s.rod([(27,21,0),(32,16,0),(32,12,0)],2.3)
++        if k in ('reindeer','ibex','gazelle','yak','muskox'):
++            for sign in (-1,1):
++                p=(head[0]-2,head[1]+3,sign*3)
++                if k=='ibex':
++                    pts=[(p[0]-10*math.sin(a),p[1]+17*math.cos(a),p[2]) for a in np.linspace(0,2.2,28)];s.rod([p,*pts],1.7,CREAM)
++                    for i in range(0,28,3):s.ell(pts[i],(2,.65,2),(.62,.56,.45))
++                    s.add(_transformed(box((15,8,16),1,3),(17,3,0)),(.63,.71,.69))
++                elif k=='reindeer':
++                    s.rod([p,(p[0]-3,p[1]+13,p[2]*1.7),(p[0]-11,p[1]+24,p[2]*2)],1.1,CREAM)
++                    for j in range(4):s.rod([(p[0]-j*2,p[1]+7+j*3,p[2]*1.6),(p[0]+7-j,p[1]+13+j*3,p[2]*2.4)],.7,CREAM)
++                elif k=='gazelle':s.rod([p,(p[0]-2,p[1]+9,p[2]),(p[0]-7,p[1]+16,p[2])],1,DARK)
++                else:s.rod([p,(p[0]+2,p[1]+7,sign*10),(p[0]-4,p[1]+13,sign*13)],1.5,CREAM)
++            if k=='reindeer':s.ell((14,y+4,0),(4,10,6),CREAM)
++        if k in ('muskox','yak'):
++            for x in range(-16,15,3):
++                for z in (-7,7):s.rod([(x,y+3,z),(x-2,1,z*1.25)],1.8,BROWN if k=='muskox' else None)
++            if k=='yak':s.ell((head[0],head[1]+2,3),(3,4,2),CREAM)
++        if k=='boar':
++            s.ell((26,5,0),(7,3,4))
++            for i in range(12):s.rod([(-12+i*2.5,y+8,0),(-14+i*2.5,y+14,0)],.7,BROWN)
++        if k=='anteater':
++            s.ell((29,9,0),(15,1.8,2));s.rod([(-13,14,0),(-25,20,0),(-32,30,0)],5,BROWN)
++            for i in range(12):s.rod([(-18,16,0),(-28-i*.7,17+i,(-1 if i%2 else 1)*3)],1.4,BROWN)
++            s.rod([(9,18,-5),(3,13,6),(-4,8,6)],2.3,DARK)
++        if k=='aardvark':
++            for z in (-3,3):s.ell((head[0]-1,head[1]+10,z),(2.3,9,1.8))
++            s.ell((30,10,0),(10,2.5,2));s.rod([(-13,14,0),(-29,6,0),(-35,8,0)],1.4,PINK)
++        if k=='cheetah':
++            for i in range(48):
++                x=-17+(i%12)*3;yspot=y+(i//12-1.5)*2.6
++                s.ell((x,yspot,4.7),(1,.8,.5),BROWN)
++            s.rod([(-18,20,0),(-32,24,0),(-42,19,0)],2)
++            for x in (-37,-41):s.ell((x,21,0),(1,2,2),DARK)
++            s.rod([(28,21,3.6),(30,17,3)],.6,DARK)
++        return s
++    raise KeyError(k)
++
++MAMMAL_LAYOUTS={
++ 'lion':'mane portrait','tiger':'seated striped body','snow_leopard':'perched long tail',
++ 'wolf':'howling profile','fox':'sleeping curl','fennec':'large ear portrait',
++ 'bear':'standing heavy body','polar_bear':'long neck walking','panda':'seated black white body',
++ 'raccoon':'masked face','badger':'striped face','skunk':'arched plume tail','meerkat':'alert upright',
++ 'hyena':'sloping spotted body','gorilla':'knuckle stance','orangutan':'long arm hanging',
++ 'gibbon':'overhead swinging','baboon':'muzzle portrait','lemur':'ring tail display',
++ 'squirrel':'raised bush tail','rabbit':'ear portrait','kangaroo':'bounding body',
++ 'wallaby':'seated body','koala':'clinging body','sloth':'hanging body',
++ 'beaver':'flat paddle tail','platypus':'bill portrait','otter':'floating supine',
++ 'red_panda':'perched striped tail','capybara':'broad muzzle portrait','wombat':'square cheek portrait',
++ 'tasmanian_devil':'open cheek portrait','numbat':'striped low body','echidna':'radiating spines',
++ 'quokka':'smiling portrait','jerboa':'springing long feet','springhare':'long ear running',
++ 'mole':'spread digging hands','star_nosed_mole':'star snout portrait','shrew':'long snout portrait',
++ 'desman':'narrow swimming body','microbat':'open scalloped wings','flying_fox':'folded hanging wings',
++ 'colugo':'broad gliding membrane','flying_squirrel':'long tail glide','dormouse':'curled sleeping body',
++ 'chinchilla':'round ear portrait','guinea_pig':'plump cheek portrait','agouti':'high rump crouch',
++ 'paca':'spotted flank body','marmot':'heavy standing body','prairie_dog':'sentinel upright',
++ 'mountain_beaver':'low round body','hamster':'full cheek portrait','gerbil':'long tail leap',
++ 'muskrat':'lateral swimming tail','nutria':'incisor portrait','coati':'extended snout portrait',
++ 'caracal':'ear tuft portrait','saiga':'inflated nose portrait',
++}
++PORTRAITS={
++ 'lion':(11,11,7,3,3),'fennec':(8,9,5,6,13),'raccoon':(10,10,6,4,4),
++ 'badger':(10,8,7,3,3),'baboon':(9,12,5,3,3),'rabbit':(8,10,5,3,16),
++ 'platypus':(10,8,10,2,2),'capybara':(14,10,10,2,3),'wombat':(13,11,9,3,3),
++ 'tasmanian_devil':(11,10,7,4,5),'quokka':(10,10,6,4,6),
++ 'mole':(10,8,5,1,1),'star_nosed_mole':(9,8,5,1,1),'shrew':(8,7,4,2,3),
++ 'chinchilla':(12,11,7,6,8),'guinea_pig':(13,10,9,3,3),'hamster':(13,11,10,3,4),
++ 'nutria':(12,10,8,3,3),'coati':(9,10,5,3,4),'caracal':(9,10,5,4,8),
++ 'saiga':(10,13,9,3,4),
++}
++
++def portrait_mammal(spec,color):
++    k=spec.key;w,h,m,ew,eh=PORTRAITS[k];s=Sculpture(color)
++    s.face((w,h,8),(0,14,0),(m,4,4),CREAM)
++    for sign in (-1,1):
++        s.ell((sign*w*.78,14+h,0),(ew,eh,2.5))
++        if ew>2:s.ell((sign*w*.78,14+h,2),(ew*.52,eh*.7,.8),PINK)
++    s.ell((0,-1,0),(w*.9,7,6))
++    if k=='lion':
++        for i in range(26):
++            a=i*math.tau/26;s.ell((16*math.cos(a),14+16*math.sin(a),-1),(5,5,4),(.68,.47,.30))
++        s.ell((0,9,10),(5,3,4),CREAM)
++    if k in ('raccoon','badger'):
++        for sign in (-1,1):
++            if k=='raccoon':s.ell((sign*4.8,16,7.7),(4.5,3.5,1),DARK)
++            else:s.rod([(sign*4,23,7),(sign*5,16,8),(sign*4,8,9)],2,DARK)
++            s.eye_front(sign*4.8,16,9,1.4)
++    if k in ('capybara','wombat','guinea_pig','hamster','nutria'):
++        for sign in (-1,1):s.ell((sign*m*.55,8,9),(m*.65,5,4),CREAM)
++        s.ell((0,11,12),(2.5,1.4,1),DARK)
++        if k in ('hamster','nutria'):
++            for sign in (-1,1):s.ell((sign*1.3,5,12),(1,2,1),(.85,.65,.38) if k=='nutria' else CREAM)
++        if k=='wombat':s.add(_transformed(box((14,8,8),2,4),(0,8,10)),CREAM)
++    if k=='platypus':
++        s.ell((0,7,12),(13,2.5,10),(.62,.55,.41));s.ell((-4,9,18),(1,.6,1),DARK);s.ell((4,9,18),(1,.6,1),DARK)
++    if k in ('star_nosed_mole','coati','shrew','saiga'):
++        if k=='star_nosed_mole':
++            for i in range(22):
++                a=i*math.tau/22;s.rod([(0,8,13),(5*math.cos(a),8+4*math.sin(a),15)],.55,PINK)
++        elif k=='saiga':s.ell((0,7,12),(7,6,7));s.ell((0,3,15),(5,3,3))
++        else:s.ell((0,7,13),(3,3,10));s.ell((0,7,22),(1.6,1.3,1),DARK)
++    if k=='caracal':
++        for sign in (-1,1):s.rod([(sign*7,30,0),(sign*9,39,0)],.8,DARK)
++    if k=='mole':
++        for sign in (-1,1):
++            s.ell((sign*15,3,8),(6,3,5),PINK)
++            for j in range(5):s.rod([(sign*(11+j*2),3,11),(sign*(12+j*2),0,16)],.65,CREAM)
++    if k in ('fennec','rabbit','chinchilla'):
++        for sign in (-1,1):s.rod([(sign*5,10,12),(sign*14,10,15)],.25,CREAM)
++    if k=='quokka':s.rod([(-4,7,12),(0,5,13),(4,7,12)],.45,BROWN)
++    return s
++
++def arboreal_mammal(spec,color):
++    k=spec.key;s=Sculpture(color)
++    if k in ('gorilla','bear','panda','meerkat','prairie_dog','marmot','tiger'):
++        heavy=k in ('gorilla','bear','panda','marmot','tiger');w=11 if heavy else 6
++        s.ell((0,8,0),(w,16,8 if heavy else 5));s.face((8 if heavy else 5,8,6),(0,28,0),(5,3,4),CREAM)
++        for sign in (-1,1):
++            s.ell((sign*7,-5,4),(5,3,6),DARK)
++            s.rod([(sign*w,17,0),(sign*(w+7),5,1),(sign*(w+7),-6,5)],3 if heavy else 1.3)
++            s.ell((sign*6,35,0),(3,3,2))
++        if k=='gorilla':s.ell((0,15,7),(9,9,2),(.55,.61,.61))
++        if k=='panda':
++            for sign in (-1,1):
++                s.ell((sign*5,29,5),(3.5,3,1),DARK);s.eye_front(sign*5,29,7,1.2);s.ell((sign*6,35,0),(3,3,2),DARK)
++                s.rod([(sign*10,17,0),(sign*15,5,3)],3,DARK)
++        if k=='tiger':
++            for 

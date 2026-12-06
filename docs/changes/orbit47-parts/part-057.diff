@@ -1,0 +1,1423 @@
+ithub.com/PUVKID/Codex-Orbit/releases/tag/v3.1.0',
++                'assets': [{'name': 'CodexOrbit.exe', 'state': 'uploaded',
++                            'browser_download_url': 'https://github.com/PUVKID/Codex-Orbit/releases/download/v3.1.0/CodexOrbit.exe',
++                            'size': len(self.body), 'digest': 'sha256:' + hashlib.sha256(self.body).hexdigest()}]}
++
++    def checked(self, current='3.0.0'):
++        with patch('safe_update.fetch_bytes', return_value=json.dumps(self.metadata()).encode('utf-8')):
++            return self.updater.check(current)
++
++    def staged(self):
++        release = self.checked()
++        with patch('safe_update.fetch_bytes', return_value=self.body):
++            return self.updater.stage(release)
++
++    def plan(self):
++        staged = self.staged()
++        with patch('safe_update.subprocess.Popen', return_value=SimpleNamespace(pid=12345)):
++            launch = self.updater.apply(staged, parent_pid=99999)
++        self.assertTrue(launch['pending'])
++        return Path(launch['plan'])
++
++    def assert_personal_data_preserved(self):
++        self.assertEqual((self.data / 'settings.json').read_text(encoding='utf-8'), '{"language":"ko"}')
++        self.assertEqual((self.data / 'AGENTS.md').read_text(encoding='utf-8'), '사용자 지침 원문')
++
++    def test_official_release_semver_and_sha_are_derived_from_metadata(self):
++        release = self.checked()
++        self.assertTrue(release['available'])
++        self.assertEqual(release['version'], '3.1.0')
++        self.assertEqual(release['sha256'], hashlib.sha256(self.body).hexdigest())
++        self.assertFalse(self.checked('3.10.0')['available'])
++        for version in ('3', '03.0.0', '3.0.0/../../x', True):
++            with self.subTest(version=version), self.assertRaises((ValueError, update.UpdateError)):
++                self.checked(version)
++
++    def test_missing_hash_unofficial_host_and_draft_are_rejected(self):
++        cases = []
++        value = self.metadata()
++        del value['assets'][0]['digest']
++        cases.append(value)
++        for url in ('http://github.com/PUVKID/Codex-Orbit/releases/download/v3.1.0/CodexOrbit.exe',
++                    'https://github.com.evil.invalid/PUVKID/Codex-Orbit/releases/download/v3.1.0/CodexOrbit.exe',
++                    'https://github.com/OTHER/Other/releases/download/v3.1.0/CodexOrbit.exe'):
++            value = self.metadata()
++            value['assets'][0]['browser_download_url'] = url
++            cases.append(value)
++        value = self.metadata()
++        value['draft'] = True
++        cases.append(value)
++        for metadata in cases:
++            with self.subTest(metadata=metadata), patch('safe_update.fetch_bytes', return_value=json.dumps(metadata).encode('utf-8')):
++                with self.assertRaises(update.UpdateError):
++                    self.updater.check('3.0.0')
++
++    def test_stage_verifies_bytes_inside_same_appdata_before_touching_executable(self):
++        staged = self.staged()
++        path = Path(staged['path'])
++        self.assertTrue(path.resolve().is_relative_to((self.data / 'updates').resolve()))
++        self.assertEqual(path.read_bytes(), self.body)
++        self.assertEqual(self.exe.read_bytes(), self.old)
++        self.assert_personal_data_preserved()
++
++    def test_bad_sha_size_and_path_escape_never_replace_existing_executable(self):
++        release = self.checked()
++        with patch('safe_update.fetch_bytes', return_value=b'MZtampered'):
++            with self.assertRaises(update.UpdateError):
++                self.updater.stage(release)
++        for key, value in [('version', '../escape'), ('size', True), ('sha256', '0' * 63)]:
++            with self.subTest(key=key), self.assertRaises(update.UpdateError):
++                self.updater.stage({**release, key: value})
++        self.assertEqual(self.exe.read_bytes(), self.old)
++        self.assert_personal_data_preserved()
++
++    def test_transaction_replaces_after_parent_exit_and_preserves_settings_md(self):
++        plan = self.plan()
++        observed = []
++        result = update.apply_update_plan(plan, wait_for_parent=lambda pid: observed.append(('wait', pid)),
++                  smoke=lambda executable, directory: executable.read_bytes() == self.body,
++                  restart=lambda executable, directory: observed.append(('restart', executable.read_bytes())) or True)
++        self.assertTrue(result['updated'])
++        self.assertFalse(result['rolled_back'])
++        self.assertEqual(observed[0], ('wait', 99999))
++        self.assertEqual(self.exe.read_bytes(), self.body)
++        self.assert_personal_data_preserved()
++
++    def test_failed_smoke_rolls_back_and_restarts_previous_executable(self):
++        plan = self.plan()
++        restarted = []
++        result = update.apply_update_plan(plan, wait_for_parent=lambda pid: None, smoke=lambda *args: False,
++                  restart=lambda executable, directory: restarted.append(executable.read_bytes()) or True)
++        self.assertFalse(result['updated'])
++        self.assertTrue(result['rolled_back'])
++        self.assertEqual(self.exe.read_bytes(), self.old)
++        self.assertEqual(restarted, [self.old])
++        self.assert_personal_data_preserved()
++
++    def test_failed_restart_rolls_back_then_restarts_previous_executable(self):
++        plan = self.plan()
++        restarted = []
++        def restart(executable, directory):
++            restarted.append(executable.read_bytes())
++            return len(restarted) > 1
++        result = update.apply_update_plan(plan, wait_for_parent=lambda pid: None, smoke=lambda *args: True, restart=restart)
++        self.assertTrue(result['rolled_back'])
++        self.assertEqual(restarted, [self.body, self.old])
++        self.assertEqual(self.exe.read_bytes(), self.old)
++        self.assert_personal_data_preserved()
++
++    def test_tampered_plan_or_staged_file_is_rejected_before_any_replacement(self):
++        plan = self.plan()
++        metadata = json.loads(plan.read_text(encoding='utf-8'))
++        Path(metadata['staged']['path']).write_bytes(b'MZchanged')
++        with self.assertRaises(update.UpdateError):
++            update.apply_update_plan(plan, wait_for_parent=lambda pid: None)
++        self.assertEqual(self.exe.read_bytes(), self.old)
++        metadata['staged']['path'] = str(self.local.parent / 'escape.exe')
++        plan.write_text(json.dumps(metadata), encoding='utf-8')
++        with self.assertRaises(update.UpdateError):
++            update.apply_update_plan(plan, wait_for_parent=lambda pid: None)
++        self.assert_personal_data_preserved()
++
++    def test_source_execution_can_check_but_cannot_launch_replacement(self):
++        updater = update.SafeUpdater(self.data, executable=Path(sys.executable))
++        with self.assertRaises(update.UpdateError):
++            updater.apply(self.staged(), parent_pid=99999)
++        self.assertEqual(self.exe.read_bytes(), self.old)
++
++    def test_normal_cli_is_untouched_and_redirects_are_checked(self):
++        self.assertIsNone(update.handle_update_cli(['--show-details']))
++        for url in ('http://release-assets.githubusercontent.com/x', 'https://evil.invalid/file',
++                    'file:///C:/secret', 'https://release-assets.githubusercontent.com@evil.invalid/file'):
++            with self.subTest(url=url), self.assertRaises(update.UpdateError):
++                update.validate_download_redirect(url)
++        self.assertEqual(update.validate_download_redirect('https://release-assets.githubusercontent.com/github-production-release-asset/file'),
++                         'https://release-assets.githubusercontent.com/github-production-release-asset/file')
++
++    def test_empty_semver_build_identifiers_are_rejected(self):
++        for version in ('3.0.0+a..b', '3.0.0+.', '3.0.0+a.'):
++            with self.subTest(version=version), self.assertRaises(update.UpdateError):
++                self.checked(version)
++
++    def test_transient_installed_file_sharing_conflict_is_retried_without_data_changes(self):
++        plan = self.plan()
++        original = os.replace
++        attempted = []
++        def replace(source, destination):
++            if Path(source) == self.exe and Path(destination).name == 'previous.exe':
++                attempted.append(True)
++                if len(attempted) == 1:
++                    error = OSError('제어된 일시 파일 공유 경합')
++                    error.winerror = 32
++                    raise error
++            return original(source, destination)
++        try:
++            with patch('safe_update.os.replace', side_effect=replace):
++                result = update.apply_update_plan(plan, wait_for_parent=lambda pid: None,
++                                                  smoke=lambda *args: True, restart=lambda *args: True)
++        except OSError as error:
++            self.fail('일시 공유 경합을 해결하지 못했습니다: ' + str(error))
++        self.assertTrue(result['updated'])
++        self.assertEqual(self.exe.read_bytes(), self.body)
++        self.assert_personal_data_preserved()
++
++    def test_persistent_sharing_conflict_is_bounded_and_keeps_old_executable(self):
++        plan = self.plan()
++        original = os.replace
++        attempted = []
++        def replace(source, destination):
++            if Path(source) == self.exe and Path(destination).name == 'previous.exe':
++                attempted.append(True)
++                error = OSError('제어된 지속 파일 공유 경합')
++                error.winerror = 32
++                raise error
++            return original(source, destination)
++        with patch('safe_update.os.replace', side_effect=replace), self.assertRaises(OSError):
++            update.apply_update_plan(plan, wait_for_parent=lambda pid: None,
++                                     smoke=lambda *args: True, restart=lambda *args: True)
++        self.assertLessEqual(len(attempted), 5)
++        self.assertEqual(self.exe.read_bytes(), self.old)
++        self.assert_personal_data_preserved()
++
++    @staticmethod
++    def process_alive(pid):
++        kernel = ctypes.WinDLL('kernel32', use_last_error=True)
++        kernel.OpenProcess.argtypes = (ctypes.c_uint, ctypes.c_int, ctypes.c_uint)
++        kernel.OpenProcess.restype = ctypes.c_void_p
++        kernel.WaitForSingleObject.argtypes = (ctypes.c_void_p, ctypes.c_uint)
++        kernel.CloseHandle.argtypes = (ctypes.c_void_p,)
++        handle = kernel.OpenProcess(0x00100000, False, pid)
++        if not handle:
++            return False
++        try:
++            return kernel.WaitForSingleObject(handle, 0) == 258
++        finally:
++            kernel.CloseHandle(handle)
++
++    def test_smoke_timeout_terminates_the_exact_created_process_tree(self):
++        ready = self.local / 'owned-processes.json'
++        child_code = 'import time;time.sleep(20)'
++        source = ('import json,os,pathlib,subprocess,sys,time;'
++                  'child=subprocess.Popen([sys.executable,"-c",' + repr(child_code) + '],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);'
++                  'pathlib.Path(' + repr(str(ready)) + ').write_text(json.dumps([os.getpid(),child.pid]));time.sleep(20)')
++        original = subprocess.Popen
++        owned = []
++        def launch(argv, **kwargs):
++            if Path(argv[0]) != self.exe:
++                return original(argv, **kwargs)
++            process = original([sys._base_executable, '-B', '-X', 'utf8', '-c', source], **kwargs)
++            owned.append(process.pid)
++            communicate = process.communicate
++            def bounded(*args, **options):
++                if options.get('timeout') == 45:
++                    deadline = time.monotonic() + 3
++                    while not ready.exists() and time.monotonic() < deadline:
++                        time.sleep(.005)
++                    options['timeout'] = .05
++                return communicate(*args, **options)
++            process.communicate = bounded
++            return process
++        try:
++            with patch('safe_update.subprocess.Popen', side_effect=launch):
++                try:
++                    result = update._smoke(self.exe, self.data)
++                except subprocess.TimeoutExpired:
++                    result = False
++            self.assertTrue(ready.is_file(), '직접 만든 자식의 소유 PID 기록이 필요합니다.')
++            owned.extend(json.loads(ready.read_text(encoding='utf-8')))
++            self.assertFalse(result)
++            self.assertTrue(all(not self.process_alive(pid) for pid in owned), '시간 초과 뒤 직접 만든 후손이 남았습니다.')
++        finally:
++            if ready.exists():
++                owned.extend(json.loads(ready.read_text(encoding='utf-8')))
++            for pid in dict.fromkeys(owned):
++                if self.process_alive(pid):
++                    subprocess.run(['taskkill', '/PID', str(pid), '/T', '/F'], capture_output=True, timeout=5)
++            deadline = time.monotonic() + 2
++            while any(self.process_alive(pid) for pid in owned) and time.monotonic() < deadline:
++                time.sleep(.005)
++            self.assertTrue(all(not self.process_alive(pid) for pid in owned), '제어 fixture의 정확한 생성 PID 정리가 끝나지 않았습니다.')
++
++    def test_parent_exit_with_inherited_pipes_still_reaps_owned_descendant(self):
++        ready = self.local / 'exited-parent-processes.json'
++        source = ('import json,os,pathlib,subprocess,sys;'
++                  'child=subprocess.Popen([sys.executable,"-c","import time;time.sleep(20)"]);'
++                  'pathlib.Path(' + repr(str(ready)) + ').write_text(json.dumps([os.getpid(),child.pid]));os._exit(7)')
++        original = subprocess.Popen
++        owned = []
++        def launch(argv, **kwargs):
++            if Path(argv[0]) != self.exe:
++                return original(argv, **kwargs)
++            process = original([sys._base_executable, '-B', '-X', 'utf8', '-c', source], **kwargs)
++            owned.append(process.pid)
++            communicate = process.communicate
++            def bounded(*args, **options):
++                if options.get('timeout') == 45:
++                    process.wait(timeout=3)
++                    options['timeout'] = .05
++                return communicate(*args, **options)
++            process.communicate = bounded
++            return process
++        try:
++            with patch('safe_update.subprocess.Popen', side_effect=launch):
++                try:
++                    result = update._smoke(self.exe, self.data)
++                except subprocess.TimeoutExpired as error:
++                    self.fail('부모 선종료 후 상속된 출력 파이프와 후손을 회수하지 못했습니다: ' + str(error))
++            self.assertTrue(ready.is_file())
++            owned.extend(json.loads(ready.read_text(encoding='utf-8')))
++            self.assertFalse(result)
++            self.assertTrue(all(not self.process_alive(pid) for pid in owned), '부모 선종료 뒤 직접 만든 후손이 남았습니다.')
++        finally:
++            if ready.is_file():
++                owned.extend(json.loads(ready.read_text(encoding='utf-8')))
++            for pid in dict.fromkeys(owned):
++                if self.process_alive(pid):
++                    subprocess.run(['taskkill', '/PID', str(pid), '/T', '/F'], capture_output=True, timeout=5)
++            deadline = time.monotonic() + 2
++            while any(self.process_alive(pid) for pid in owned) and time.monotonic() < deadline:
++                time.sleep(.005)
++            self.assertTrue(all(not self.process_alive(pid) for pid in owned))
++
++    def test_job_is_assigned_before_user_code_and_preserves_other_process(self):
++        self.assertIsNotNone(importlib.util.find_spec('windows_job'), '실행 전 소유 Job 연결 API가 필요합니다.')
++        from windows_job import WindowsJob
++        marker = self.local / 'user-code-ran.txt'
++        source = 'from pathlib import Path;Path(' + repr(str(marker)) + ').write_text("ready");print("latest")'
++        outside = subprocess.Popen([sys._base_executable, '-c', 'import time;time.sleep(20)'],
++                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
++        self.addCleanup(lambda: (outside.terminate(), outside.wait(timeout=2)) if outside.poll() is None else None)
++        native_resume = WindowsJob._resume_process
++        observed = []
++        def checked_resume(job, process):
++            self.assertFalse(marker.exists(), 'Job 연결 전에 사용자 코드가 실행됐습니다.')
++            self.assertEqual(job._active_processes(), 1)
++            observed.append(process.pid)
++            return native_resume(job, process)
++        with patch.object(WindowsJob, '_resume_process', checked_resume):
++            with WindowsJob() as job:
++                process = job.start([sys._base_executable, '-B', '-X', 'utf8', '-c', source],
++                                    cwd=self.local, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
++                stdout, stderr = process.communicate(timeout=3)
++                job.finish(timeout=5)
++        self.assertEqual(observed, [process.pid])
++        self.assertEqual(stdout.strip(), b'latest')
++        self.assertEqual(stderr, b'')
++        self.assertEqual(marker.read_text(), 'ready')
++        self.assertFalse(self.process_alive(process.pid))
++        self.assertIsNone(outside.poll(), '스모크 Job 밖의 별도 프로세스를 종료하면 안 됩니다.')
++
++    def test_job_assignment_failure_never_resumes_and_reaps_suspended_root(self):
++        self.assertIsNotNone(importlib.util.find_spec('windows_job'), '실행 전 소유 Job 연결 API가 필요합니다.')
++        from windows_job import WindowsJob
++        marker = self.local / 'must-not-run.txt'
++        source = 'from pathlib import Path;Path(' + repr(str(marker)) + ').write_text("unsafe")'
++        job = WindowsJob()
++        with patch.object(WindowsJob, '_assign_process', side_effect=OSError('제어된 상위 Job 충돌')), \
++             patch.object(WindowsJob, '_resume_process') as resume:
++            with self.assertRaisesRegex(OSError, '상위 Job 충돌'):
++                with job:
++                    job.start([sys._base_executable, '-c', source], cwd=self.local,
++                              stdout=subprocess.PIPE, stderr=subprocess.PIPE)
++        resume.assert_not_called()
++        self.assertFalse(marker.exists())
++        self.assertFalse(self.process_alive(job.process.pid))
++        self.assertTrue(job.process.stdout.closed)
++        self.assertTrue(job.process.stderr.closed)
++
++    def test_job_handle_closes_after_normal_finish_and_resume_failure(self):
++        self.assertIsNotNone(importlib.util.find_spec('windows_job'), '소유 Job 핸들 회수가 필요합니다.')
++        from windows_job import WindowsJob
++        kernel = ctypes.WinDLL('kernel32', use_last_error=True)
++        kernel.GetHandleInformation.argtypes = (ctypes.c_void_p, ctypes.POINTER(ctypes.c_uint))
++        for fail_resume in (False, True):
++            with self.subTest(fail_resume=fail_resume):
++                job = WindowsJob()
++                handle = job.handle
++                try:
++                    with patch.object(WindowsJob, '_resume_process', side_effect=OSError('제어된 재개 실패')) if fail_resume else patch.dict(os.environ, {}):
++                        with job:
++                            process = job.start([sys._base_executable, '-c', 'pass'], cwd=self.local,
++                                                stdout=subprocess.PIPE, stderr=subprocess.PIPE)
++                            process.communicate(timeout=3)
++                except OSError as error:
++                    if not fail_resume:
++                        raise
++                    self.assertIn('재개 실패', str(error))
++                else:
++                    self.assertFalse(fail_resume, '재개 실패를 숨기면 안 됩니다.')
++                flags = ctypes.c_uint()
++                self.assertFalse(kernel.GetHandleInformation(handle, ctypes.byref(flags)))
++                self.assertEqual(ctypes.get_last_error(), 6)
++                self.assertFalse(self.process_alive(job.process.pid))
++
++
++    def test_zero_job_active_count_does_not_hide_unsignaled_process_handle(self):
++        from windows_job import WindowsJob
++        job = WindowsJob()
++        with job:
++            process = job.start([sys._base_executable, '-c', 'pass'],
++                                stdout=subprocess.PIPE, stderr=subprocess.PIPE)
++            process.communicate(timeout=3)
++            # 실제로 관측한 활성수 0 / 미신호 경계를 결정적으로 재현합니다.
++            with patch.object(job.kernel, 'WaitForSingleObject', return_value=258):
++                started = time.monotonic()
++                with self.assertRaises(OSError):
++                    job.finish(timeout=.05)
++                self.assertLess(time.monotonic() - started, .5)
++                self.assertFalse(job._finished)
++        self.assertFalse(self.process_alive(process.pid))
++
++    def test_unobserved_job_lifetime_member_is_not_reported_as_finished(self):
++        from windows_job import WindowsJob, _Accounting
++        job = WindowsJob()
++        with job:
++            process = job.start([sys._base_executable, '-c', 'pass'],
++                                stdout=subprocess.PIPE, stderr=subprocess.PIPE)
++            process.communicate(timeout=3)
++            original_query = job.kernel.QueryInformationJobObject
++            def missing_member(handle, kind, buffer, size, returned):
++                result = original_query(handle, kind, buffer, size, returned)
++                if result and kind == 1:
++                    value = ctypes.cast(buffer, ctypes.POINTER(_Accounting)).contents
++                    value.TotalProcesses += 1
++                return result
++            # 추적 사이 생성·종료된 구성원을 누적 수로 발견하는 경계입니다.
++            with patch.object(job.kernel, 'QueryInformationJobObject', side_effect=missing_member):
++                with self.assertRaisesRegex(OSError, '추적|누락|구성원'):
++                    job.finish(timeout=5)
++                self.assertFalse(job._finished)
++        self.assertFalse(self.process_alive(process.pid))
++
++    def test_exited_normal_child_is_tracked_before_root_finishes(self):
++        from windows_job import WindowsJob
++        ready = self.local / 'normal-child.json'
++        source = ('import json,pathlib,subprocess,sys;'
++                  'child=subprocess.Popen([sys.executable,"-c","import time;time.sleep(.3)"]);'
++                  'pathlib.Path(' + repr(str(ready)) + ').write_text(json.dumps(child.pid));'
++                  'child.wait();print("completed")')
++        job = WindowsJob()
++        with job:
++            process = job.start([sys._base_executable, '-c', source],
++                                stdout=subprocess.PIPE, stderr=subprocess.PIPE)
++            stdout, stderr = process.communicate(timeout=3)
++            child_pid = json.loads(ready.read_text())
++            self.assertFalse(self.process_alive(child_pid))
++            job.finish(timeout=5)
++        self.assertEqual(stdout.strip(), b'completed')
++        self.assertEqual(stderr, b'')
++        self.assertFalse(self.process_alive(process.pid))
++
++    def test_cleanup_failure_rolls_back_instead_of_reporting_update_success(self):
++        plan = self.plan()
++        def unconfirmed(*args):
++            raise OSError('추적되지 않은 구성원으로 종료 확인 불가')
++        result = update.apply_update_plan(plan, wait_for_parent=lambda pid: None,
++                                          smoke=unconfirmed, restart=lambda *args: True)
++        self.assertFalse(result['updated'])
++        self.assertTrue(result['rolled_back'])
++        self.assertTrue(result['rollback_restarted'])
++        self.assertEqual(self.exe.read_bytes(), self.old)
++        self.assert_personal_data_preserved()
++
++
++
++    def test_job_rejects_outside_pid_without_terminating_outside_process(self):
++        from windows_job import WindowsJob
++        outside = subprocess.Popen([sys._base_executable, '-c', 'import time;time.sleep(20)'],
++                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
++        self.addCleanup(lambda: (outside.terminate(), outside.wait(timeout=2)) if outside.poll() is None else None)
++        job = WindowsJob()
++        with patch.object(job, '_member_pids', return_value=[outside.pid]):
++            with self.assertRaises(OSError):
++                with job:
++                    job.start([sys._base_executable, '-c', 'pass'],
++                              stdout=subprocess.PIPE, stderr=subprocess.PIPE)
++        self.assertIsNone(outside.poll())
++        self.assertFalse(self.process_alive(job.process.pid))
++        self.assertIsNone(job.handle)
++
++    def test_tracker_failure_is_reported_and_thread_is_reaped(self):
++        from windows_job import WindowsJob
++        import threading
++        entered = threading.Event()
++        job = WindowsJob()
++        native_capture = job._capture_members
++        calls = []
++        def broken_capture():
++            calls.append(True)
++            if len(calls) == 1:
++                return native_capture()
++            entered.set()
++            raise OSError('제어된 구성원 조회 실패')
++        with patch.object(job, '_capture_members', side_effect=broken_capture):
++            with self.assertRaisesRegex(OSError, '추적 실패'):
++                with job:
++                    process = job.start([sys._base_executable, '-c', 'import time;time.sleep(20)'],
++                                        stdout=subprocess.PIPE, stderr=subprocess.PIPE)
++                    self.assertTrue(entered.wait(2))
++                    job.finish(timeout=5)
++        self.assertFalse(job._tracker.is_alive())
++        self.assertFalse(self.process_alive(process.pid))
++        self.assertIsNone(job.handle)
++
++    def test_tracker_join_timeout_defers_handle_close_without_racing_reader(self):
++        from windows_job import WindowsJob
++        import threading
++        entered, release = threading.Event(), threading.Event()
++        job = WindowsJob()
++        native_capture = job._capture_members
++        calls = []
++        def delayed_capture():
++            calls.append(True)
++            if len(calls) > 1:
++                entered.set()
++                if not release.wait(3):
++                    raise OSError('제어 reader 해제 누락')
++            return native_capture()
++        try:
++            with patch.object(job, '_capture_members', side_effect=delayed_capture):
++                with self.assertRaisesRegex(OSError, '추적 스레드'):
++                    with job:
++                        process = job.start([sys._base_executable, '-c', 'import time;time.sleep(20)'],
++                                            stdout=subprocess.PIPE, stderr=subprocess.PIPE)
++                        self.assertTrue(entered.wait(2))
++                        job.finish(timeout=.05)
++                self.assertFalse(job._finished, '기한을 넘긴 정리를 성공으로 처리하면 안 됩니다.')
++                self.assertIsNotNone(job.handle, '진행 중인 reader의 Job 핸들을 닫으면 안 됩니다.')
++                release.set()
++                job._tracker.join(2)
++                self.assertFalse(job._tracker.is_alive())
++            self.assertIsNone(job.handle)
++            # 실패 뒤 fixture가 보유한 정확한 프로세스의 종료를 별도로 회수합니다.
++            process.wait(timeout=2)
++            self.assertFalse(self.process_alive(process.pid))
++            self.assertTrue(process.stdout.closed)
++        finally:
++            release.set()
++            if job._tracker is not None:
++                job._tracker.join(3)
++            job.close()
++
++
++if __name__ == '__main__':
++    unittest.main()
+diff --git "a/history/47\354\260\250/source/tests/test_scene_preparation37.py" "b/history/47\354\260\250/source/tests/test_scene_preparation37.py"
+new file mode 100644
+index 0000000..0c0e7d3
+--- /dev/null
++++ "b/history/47\354\260\250/source/tests/test_scene_preparation37.py"
+@@ -0,0 +1,74 @@
++"""느린 장면 준비가 회전 프레임 기한과 섞이지 않는지 확인합니다."""
++from datetime import date
++from pathlib import Path
++import sys, unittest
++from unittest.mock import patch
++sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
++from calendar_gpu_process import ProcessCalendarRenderer
++from observatory_scene import normalize_scene
++
++
++class ScenePreparationTests(unittest.TestCase):
++    def renderer(self):
++        r = ProcessCalendarRenderer(64)
++        r._start = lambda: None
++        r._catalog = lambda: {'data_dir': None, 'revision': 'a' * 64}
++        r.calls = []
++        def exchange(payload):
++            r.calls.append(payload['kind'])
++            if payload['kind'].startswith('prepare_'):
++                self.assertTrue(r.initializing)
++                return {'status': 'prepared'}, b'', 0, 0
++            side=r.output_size
++            return {'status': 'frame', 'catalog_revision': 'a' * 64}, bytes([25, 50, 75, 255]) * side * side, side, side
++        r._exchange = exchange
++        return r
++
++    def test_rotation_reuses_prepared_scene(self):
++        r = self.renderer()
++        for t in (0, .65):
++            self.assertFalse(r.render(date(2026, 11, 25), t).isNull())
++        self.assertEqual(r.calls, ['prepare_calendar', 'calendar', 'calendar'])
++
++    def test_date_region_and_catalog_each_prepare_again(self):
++        r = self.renderer()
++        r.render(date(2026, 11, 25))
++        r.render(date(2026, 11, 26))
++        r.render(date(2026, 11, 26), country='US')
++        r._catalog = lambda: {'data_dir': None, 'revision': 'b' * 64}
++        r.render(date(2026, 11, 26), country='US')
++        self.assertEqual(r.calls.count('prepare_calendar'), 4)
++
++    def test_observatory_pointer_does_not_rebuild_but_geometry_does(self):
++        r = self.renderer()
++        scene = normalize_scene({'model': 'gpt-6.1-sol', 'effort': 'medium'})
++        r.render_observatory(scene)
++        scene['pointer'] = [.2, .3]
++        r.render_observatory(scene, .65)
++        scene['model'] = 'gpt-6-astra'
++        r.render_observatory(scene, 1)
++        self.assertEqual(r.calls, ['prepare_observatory', 'observatory', 'observatory', 'prepare_observatory', 'observatory'])
++
++    def test_failed_preparation_is_not_cached_or_reported_as_a_frame(self):
++        r = self.renderer()
++        exchange = r._exchange
++        with patch.object(r, '_exchange', side_effect=RuntimeError('제어 장면 준비 실패')):
++            with self.assertRaisesRegex(RuntimeError, '준비 실패'):
++                r.render(date(2026, 11, 25))
++        self.assertFalse(r.initializing)
++        self.assertIsNone(r.first_frame_at)
++        r._exchange = exchange
++        r.render(date(2026, 11, 25))
++        self.assertEqual(r.calls, ['prepare_calendar', 'calendar'])
++
++    def test_output_resize_prepares_once_and_preserves_requested_size(self):
++        r=self.renderer()
++        r.render(date(2026,11,25))
++        r.set_output_size(96)
++        self.assertEqual(r.render(date(2026,11,25)).width(),96)
++        self.assertEqual(r.render(date(2026,11,25),.65).width(),96)
++        self.assertEqual(r.calls,['prepare_calendar','calendar','prepare_calendar','calendar','calendar'])
++
++
++if __name__ == '__main__':
++    unittest.main()
+diff --git "a/history/47\354\260\250/source/tests/test_selection_settings.py" "b/history/47\354\260\250/source/tests/test_selection_settings.py"
+new file mode 100644
+index 0000000..a26e58f
+--- /dev/null
++++ "b/history/47\354\260\250/source/tests/test_selection_settings.py"
+@@ -0,0 +1,312 @@
++"""실행 전 채팅 설정 관측과 기존 상태의 손실 없는 이행 검사."""
++import hashlib
++import json
++from pathlib import Path
++import sys
++import tempfile
++import time
++import unittest
++from unittest.mock import patch
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
++import notifier
++from notifier import Watcher
++
++
++def meta(sid='s1', **extra):
++    return {'type': 'session_meta', 'payload': {'id': sid, **extra}}
++
++
++def context(model='A', effort='medium', timestamp=None, **extra):
++    return {'type': 'turn_context', 'timestamp': timestamp,
++            'payload': {'model': model, 'effort': effort, **extra}}
++
++
++def settings(model='A', effort='medium', sid='s1', timestamp=None, **extra):
++    return {'type': 'event_msg', 'timestamp': timestamp,
++            'payload': {'type': 'thread_settings_applied', 'thread_id': sid,
++                        'thread_settings': {'model': model, 'reasoning_effort': effort, **extra}}}
++
++
++class SelectionTests(unittest.TestCase):
++    def setUp(self):
++        self.tmp = tempfile.TemporaryDirectory()
++        self.addCleanup(self.tmp.cleanup)
++        self.root = Path(self.tmp.name)
++        self.sessions = self.root / 'sessions'
++        self.sessions.mkdir()
++        self.work = self.root / 'work'
++        self.sent = []
++        self.w = Watcher(self.sessions, self.work, self.sent.append)
++
++    def write(self, rows, name='one.jsonl', mode='ab'):
++        path = self.sessions / name
++        path.parent.mkdir(parents=True, exist_ok=True)
++        with path.open(mode) as handle:
++            for row in rows:
++                handle.write((json.dumps(row, ensure_ascii=False) + '\n').encode('utf-8'))
++        return path
++
++    def baseline(self):
++        self.write([meta(), settings(), context()])
++        self.assertEqual(self.w.poll(), [])
++
++    def test_model_selection_emits_without_turn_and_preserves_source_time(self):
++        self.baseline()
++        self.write([settings('B', timestamp='2026-10-25T00:00:01Z')])
++        self.w.poll()
++        self.assertEqual(len(self.sent), 1)
++        event = self.sent[0]
++        self.assertEqual(event['kind'], 'settings')
++        self.assertEqual(event['target'], 's1')
++        self.assertEqual(event['before'], {'model': 'A', 'effort': 'medium'})
++        self.assertEqual(event['after'], {'model': 'B', 'effort': 'medium'})
++        self.assertEqual(event['source_time'], '2026-10-25T00:00:01Z')
++        self.assertIn('thread_settings_applied', event['evidence'])
++        self.assertNotIn('사용자가 선택', event['reason'])
++
++    def test_effort_selection_emits_without_turn(self):
++        self.baseline()
++        self.write([settings(effort='xhigh')])
++        self.w.poll()
++        self.assertEqual([e['after'] for e in self.sent], [{'model': 'A', 'effort': 'xhigh'}])
++
++    def test_combined_selection_repeat_restart_and_same_turn_emit_once(self):
++        self.baseline()
++        self.write([settings('B', 'high'), settings('B', 'high')])
++        self.w.poll()
++        self.w = Watcher(self.sessions, self.work, self.sent.append)
++        self.write([context('B', 'high'), settings('B', 'high')])
++        self.w.poll()
++        self.assertEqual([(e['kind'], e['after']) for e in self.sent],
++                         [('settings', {'model': 'B', 'effort': 'high'})])
++
++    def test_actual_runtime_difference_and_repeated_selection_keep_distinct_baselines(self):
++        self.baseline()
++        self.write([settings('B'), context('C'), settings('B'), settings('D')])
++        self.w.poll()
++        self.assertEqual([(e['kind'], e['before']['model'], e['after']['model']) for e in self.sent],
++                         [('settings', 'A', 'B'), ('observed', 'B', 'C'), ('settings', 'B', 'D')])
++        self.assertEqual(self.sent[1]['reason'], '확인 불가')
++
++    def test_inherited_parent_and_wrong_thread_settings_are_not_child_changes(self):
++        self.w.poll()
++        self.write([meta('child', parent_thread_id='parent'), meta('parent'),
++                    settings('parent-model', sid='parent'), settings('wrong', sid='other'),
++                    settings('child-model', sid='child')])
++        self.w.poll()
++        self.assertEqual([(e['target'], e['after']['model']) for e in self.sent], [('child', 'child-model')])
++
++    def test_invalid_settings_fields_never_replace_the_valid_selection(self):
++        self.baseline()
++        self.write([settings(''), settings(None), settings('B', {'bad': True}),
++                    {'type': 'event_msg', 'payload': {'type': 'thread_settings_applied',
++                     'thread_id': 's1', 'thread_settings': []}}, settings('B')])
++        self.w.poll()
++        self.assertEqual([(e['before']['model'], e['after']['model']) for e in self.sent], [('A', 'B')])
++
++    def test_settings_partial_utf8_and_lf_wait_for_the_complete_record(self):
++        self.baseline()
++        row = (json.dumps(settings('모델\u0085이름'), ensure_ascii=False) + '\n').encode('utf-8')
++        with (self.sessions / 'one.jsonl').open('ab') as handle:
++            handle.write(row[:-3])
++        self.w.poll()
++        self.assertEqual(self.sent, [])
++        with (self.sessions / 'one.jsonl').open('ab') as handle:
++            handle.write(row[-3:])
++        self.w.poll()
++        self.assertEqual(self.sent[0]['after']['model'], '모델\u0085이름')
++
++    def test_timestamped_settings_rotation_copy_does_not_repeat_transitions(self):
++        self.w.poll()
++        rows = [meta(), settings(timestamp='2026-10-25T00:00:00Z'),
++                settings('B', timestamp='2026-10-25T00:00:01Z')]
++        self.write(rows)
++        self.w.poll()
++        self.write(rows, name='copy.jsonl')
++        self.w.poll()
++        self.assertEqual([e['after']['model'] for e in self.sent], ['A', 'B'])
++
++    def test_first_child_setting_keeps_exact_assignment_reason_and_setting_evidence(self):
++        self.w.poll()
++        self.write([meta('parent'),
++                    {'type': 'response_item', 'payload': {'type': 'message', 'role': 'assistant',
++                     'phase': 'commentary', 'content': [{'type': 'output_text', 'text': '오류 경계를 검증하기 위한 배정입니다.'}]}},
++                    {'type': 'response_item', 'payload': {'type': 'function_call', 'name': 'spawn_agent',
++                     'call_id': 'exact', 'arguments': json.dumps({'task_name': 'deep', 'model': 'A', 'reasoning_effort': 'medium'})}},
++                    {'type': 'response_item', 'payload': {'type': 'function_call_output', 'call_id': 'exact',
++                     'output': '{"task_name":"/root/deep"}'}}], name='parent.jsonl')
++        self.write([meta('child', parent_thread_id='parent', agent_path='/root/deep', agent_role='deep'),
++                    settings(sid='child'), {'type': 'event_msg', 'payload': {'type': 'task_started', 'turn_id': 't'}},
++                    context(turn_id='t')], name='child.jsonl')
++        self.w.poll()
++        event = next(e for e in self.sent if e['target'] == 'child')
++        self.assertEqual(event['reason_call_id'], 'exact')
++        self.assertEqual(event['kind'], 'settings')
++        self.assertEqual(event['role'], 'deep')
++        self.assertIn('thread_settings_applied', event['configuration_evidence'])
++        self.assertEqual(sum(e['target'] == 'child' for e in self.sent), 1)
++
++    def test_changed_setting_cannot_take_a_stale_first_assignment_reason(self):
++        self.write([meta('child', parent_thread_id='parent', agent_path='/root/deep'), settings(sid='child')])
++        self.w.poll()
++        self.w.state['reasons']['parent|/root/deep'] = {'text': '이전 배정 이유', 'call_id': 'old', 'model': 'B'}
++        self.write([settings('B', sid='child')])
++        self.w.poll()
++        self.assertEqual(self.sent[0]['kind'], 'settings')
++        self.assertNotEqual(self.sent[0]['reason'], '이전 배정 이유')
++        self.assertNotIn('reason_call_id', self.sent[0])
++
++    def test_active_collaboration_mode_selection_takes_precedence(self):
++        self.baseline()
++        self.write([settings('A', collaboration_mode={'mode': 'plan', 'settings': {
++            'model': 'B', 'reasoning_effort': 'high', 'developer_instructions': '출력 금지'}})])
++        self.w.poll()
++        self.assertEqual([e['after'] for e in self.sent], [{'model': 'B', 'effort': 'high'}])
++        self.assertNotIn('출력 금지', json.dumps(self.sent, ensure_ascii=False))
++
++    def legacy_state(self, rows, *, pending=None):
++        path = self.write(rows)
++        stat = path.stat()
++        seen = hashlib.sha256(json.dumps(['s1', '2026-10-25T00:00:00Z', None,
++            {'model': 'A', 'effort': 'medium'}], sort_keys=True).encode('utf-8')).hexdigest()
++        state = {'schema_version': 2, 'initialized': True,
++                 'files': {str(path): {'offset': stat.st_size, 'baseline_end': 0,
++                    'identity': [stat.st_dev, stat.st_ino], 'expected_sid': None,
++                    'sid': 's1', 'owner_active': True, 'child': False, 'role': 'main', 'turns': []}},
++                 'models': {'s1': {'model': 'A', 'effort': 'medium'}}, 'declarations': {},
++                 'pending': pending or [], 'seen': [seen], 'reasons': {}}
++        raw = json.dumps(state, ensure_ascii=False, indent=1).encode('utf-8')
++        self.work.mkdir(exist_ok=True)
++        (self.work / 'state.json').write_bytes(raw)
++        self.w = Watcher(self.sessions, self.work, self.sent.append)
++        return raw, seen
++
++    def test_state2_replay_uses_consumed_selection_for_first_return_change_and_keeps_backup(self):
++        raw, seen = self.legacy_state([meta(), context(timestamp='2026-10-25T00:00:00Z'), settings('B')])
++        self.write([settings('A')])
++        self.w.poll()
++        self.assertEqual([(e['before']['model'], e['after']['model']) for e in self.sent], [('B', 'A')])
++        self.assertIn(seen, self.w.state['seen'])
++        backups = list(self.work.glob('state.before-settings-v3-*.json'))
++        self.assertEqual(len(backups), 1)
++        self.assertEqual(backups[0].read_bytes(), raw)
++        self.assertEqual(self.w.state['schema_version'], 3)
++
++    def test_state2_baseline_replay_does_not_let_seen_skip_the_later_runtime(self):
++        self.legacy_state([meta(), settings('B'), context(timestamp='2026-10-25T00:00:00Z')])
++        self.w.poll()
++        self.write([context()])
++        self.w.poll()
++        self.assertEqual(self.sent, [])
++        self.assertEqual(self.w.state['models']['s1']['model'], 'A')
++        self.assertEqual(self.w.state['settings']['s1']['model'], 'B')
++
++    def test_state2_replay_restarts_in_chunks_without_baselining_the_new_append(self):
++        self.legacy_state([meta(), *[context() for _ in range(5)], settings('B')])
++        with patch.object(notifier, 'READ_BYTES', 100):
++            self.w.poll()
++            self.write([settings('A')])
++            self.w = Watcher(self.sessions, self.work, self.sent.append)
++            for _ in range(12):
++                self.w.poll()
++        self.assertEqual([(e['before']['model'], e['after']['model']) for e in self.sent], [('B', 'A')])
++        self.assertEqual(len(list(self.work.glob('state.before-settings-v3-*.json'))), 1)
++
++    def test_state2_replay_preserves_pending_and_history(self):
++        old = {'id': 'old-pending', 'target': 'other', 'kind': 'declared', 'before': None,
++               'after': {'model': 'old'}, 'reason': '기존 명시 이유', 'evidence': '기존 기록'}
++        self.legacy_state([meta(), context(), settings('B')], pending=[old])
++        history = b'{"id":"already-delivered"}\n'
++        (self.work / 'history.jsonl').write_bytes(history)
++        self.w.poll()
++        self.assertEqual([e['id'] for e in self.sent], ['old-pending'])
++        self.assertTrue((self.work / 'history.jsonl').read_bytes().startswith(history))
++
++    def test_state2_truncated_source_is_not_replayed_on_every_poll(self):
++        self.legacy_state([meta(), *[context() for _ in range(20)], settings('old')])
++        self.write([meta(), settings('B'), settings('C')], mode='wb')
++        self.w.poll()
++        self.w.poll()
++        self.assertEqual([e['after']['model'] for e in self.sent], ['B', 'C'])
++
++    def test_multiple_days_and_projects_keep_exact_targets_and_source_order(self):
++        self.w.poll()
++        for index in (3, 2, 1):
++            self.write([meta('s' + str(index)), settings('M' + str(index), sid='s' + str(index),
++                        timestamp='2026-10-25T00:00:0' + str(index) + 'Z')],
++                       name=f'2026/10/{index:02}/project-{index}.jsonl')
++        self.w.poll()
++        self.assertEqual([e['target'] for e in self.sent], ['s1', 's2', 's3'])
++
++
++class SelectionPresentationTests(unittest.TestCase):
++    def test_selection_and_runtime_have_distinct_user_visible_evidence(self):
++        from app import event_kind, event_description
++        event = {'kind': 'settings', 'target': 's', 'before': {'model': 'A'},
++                 'after': {'model': 'B'}, 'configuration_evidence': '설정 기록; 실행 인증 아님'}
++        self.assertIn('선택 설정', event_kind(event))
++        self.assertIn('설정 기록; 실행 인증 아님', event_description(event))
++        self.assertNotEqual(event_kind(event), event_kind({**event, 'kind': 'observed'}))
++
++    def test_real_monitor_detects_appended_selection_without_two_second_wait(self):
++        from qt_test_support import wait_qt
++        from PySide6.QtWidgets import QApplication
++        from app import Monitor
++        qt = QApplication.instance() or QApplication([])
++        with tempfile.TemporaryDirectory() as folder:
++            root = Path(folder)
++            sessions = root / 'sessions'
++            sessions.mkdir()
++            path = sessions / 'one.jsonl'
++            path.write_text(''.join(json.dumps(row) + '\n' for row in [meta(), settings(), context()]), encoding='utf-8')
++            worker = Monitor(sessions, root / 'data')
++            statuses, events = [], []
++            worker.status.connect(statuses.append)
++            worker.event.connect(events.append)
++            worker.start()
++            try:
++                deadline = time.monotonic() + 2
++                while not statuses and time.monotonic() < deadline:
++                    wait_qt(10)
++                self.assertTrue(statuses)
++                with path.open('a', encoding='utf-8') as handle:
++                    handle.write(json.dumps(settings('B')) + '\n')
++                deadline = time.monotonic() + 0.9
++                while not events and time.monotonic() < deadline:
++                    wait_qt(10)
++                self.assertEqual([e['after']['model'] for e in events], ['B'])
++            finally:
++                worker.requestInterruption()
++                self.assertTrue(worker.wait(2000))
++
++    def test_partial_baseline_reports_preparation_instead_of_completed_monitoring(self):
++        from qt_test_support import wait_qt
++        from PySide6.QtWidgets import QApplication
++        from app import Monitor
++        qt = QApplication.instance() or QApplication([])
++        with tempfile.TemporaryDirectory() as folder:
++            root = Path(folder)
++            sessions = root / 'sessions'
++            sessions.mkdir()
++            (sessions / 'large.jsonl').write_text(''.join(json.dumps(row) + '\n'
++                for row in [meta(), *[context() for _ in range(10)]]), encoding='utf-8')
++            worker = Monitor(sessions, root / 'data')
++            statuses = []
++            worker.status.connect(statuses.append)
++            with patch.object(notifier, 'READ_BYTES', 30):
++                worker.start()
++                try:
++                    deadline = time.monotonic() + 2
++                    while not statuses and time.monotonic() < deadline:
++                        wait_qt(10)
++                    self.assertTrue(statuses)
++                    self.assertEqual(statuses[0]['state'], '기준선 준비 중')
++                    self.assertGreater(statuses[0]['baseline_remaining_bytes'], 0)
++                finally:
++                    worker.requestInterruption()
++                    self.assertTrue(worker.wait(2000))
++
++
++if __name__ == '__main__':
++    unittest.main()
+diff --git "a/history/47\354\260\250/source/tests/test_smoke_diagnostics.py" "b/history/47\354\260\250/source/tests/test_smoke_diagnostics.py"
+new file mode 100644
+index 0000000..0a3b9da
+--- /dev/null
++++ "b/history/47\354\260\250/source/tests/test_smoke_diagnostics.py"
+@@ -0,0 +1,84 @@
++"""진단이 오래된 잔량이나 GPU 준비 표식을 성공으로 처리하지 않는지 검사합니다."""
++from pathlib import Path
++import sys
++from types import SimpleNamespace
++import unittest
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
++from PySide6.QtWidgets import QApplication, QWidget, QVBoxLayout, QLabel, QProgressBar
++from PySide6.QtCore import QCoreApplication, QEvent
++from app import usage_smoke_state, motion_smoke_stage
++
++
++class SmokeDiagnosticsTests(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        cls.app = QApplication.instance() or QApplication([])
++
++    def setUp(self):
++        self.widget = QWidget()
++        self.layout = QVBoxLayout(self.widget)
++        self.layout.addWidget(QLabel('계정 한도'))
++        self.bar = QProgressBar()
++        self.bar.setRange(0, 1000000)
++        self.bar.setValue(570000)
++        self.layout.addWidget(self.bar)
++        self.layout.addWidget(QLabel('57.0% 남음'))
++        self.widget.show()
++        self.app.processEvents()
++        self.controller = SimpleNamespace(
++            usage=SimpleNamespace(snapshot={'stale': False, 'checked_at': 1,
++                                            'rows': [{'remaining': 57}]}),
++            orbit=SimpleNamespace(usage_badge='57.0%', usage_fraction=.57, usage_state='fresh'),
++            window=SimpleNamespace(usage_rows_layout=self.layout))
++
++    def tearDown(self):
++        self.widget.close()
++        self.widget.deleteLater()
++        QCoreApplication.sendPostedEvents(self.widget, QEvent.Type.DeferredDelete)
++        self.app.processEvents()
++
++    def test_in_progress_values_are_not_a_completed_query(self):
++        self.controller.usage.snapshot['busy'] = True
++        self.assertFalse(usage_smoke_state(self.controller)[2])
++
++    def test_latest_snapshot_and_current_display_must_match(self):
++        self.assertTrue(usage_smoke_state(self.controller)[2])
++        old = self.controller.usage.snapshot
++        self.controller.usage.snapshot = {'stale': True, 'checked_at': None, 'rows': []}
++        self.assertFalse(usage_smoke_state(self.controller)[2])
++        self.assertFalse(old['stale'])
++
++    def test_fresh_snapshot_cannot_hide_unknown_badge_or_wrong_bar(self):
++        self.controller.orbit.usage_badge = '—'
++        self.assertFalse(usage_smoke_state(self.controller)[2])
++        self.controller.orbit.usage_badge = '57.0%'
++        self.bar.setValue(0)
++        self.assertFalse(usage_smoke_state(self.controller)[2])
++
++    def test_detached_old_bars_are_not_current_layout(self):
++        old = QProgressBar(self.widget)
++        old.setValue(0)
++        self.assertTrue(usage_smoke_state(self.controller)[2])
++
++    def test_gpu_requires_two_frames_before_baseline_and_two_after(self):
++        state = {'running': True, 'renderer': '실제 렌더러', 'error': '', 'render_count': 1}
++        self.assertEqual(motion_smoke_stage(state, None, False), 'wait')
++        state['render_count'] = 2
++        self.assertEqual(motion_smoke_stage(state, None, False), 'baseline')
++        state['render_count'] = 3
++        self.assertEqual(motion_smoke_stage(state, 2, False), 'wait')
++        state['render_count'] = 4
++        self.assertEqual(motion_smoke_stage(state, 2, False), 'compare')
++
++    def test_gpu_error_and_deadline_never_pass(self):
++        state = {'running': True, 'renderer': '실제 렌더러', 'error': '실패', 'render_count': 5}
++        self.assertEqual(motion_smoke_stage(state, 2, False), 'error')
++        state['error'] = ''
++        self.assertEqual(motion_smoke_stage(state, 2, True), 'timeout')
++        state['renderer'] = ''
++        self.assertEqual(motion_smoke_stage(state, 2, False), 'wait')
++
++
++if __name__ == '__main__':
++    unittest.main()
+diff --git "a/history/47\354\260\250/source/tests/test_surface_continuity32.py" "b/history/47\354\260\250/source/tests/test_surface_continuity32.py"
+new file mode 100644
+index 0000000..20d7bb5
+--- /dev/null
++++ "b/history/47\354\260\250/source/tests/test_surface_continuity32.py"
+@@ -0,0 +1,30 @@
++"""접촉시트에서 확인한 찌그러짐과 단면 급회전을 정점으로 재현합니다."""
++from pathlib import Path
++import sys
++import unittest
++import numpy as np
++
++sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
++from calendar_renderer import _object_geometry
++from calendar_catalog import OBJECTS
++from calendar_specials import SPECIAL_OBJECTS
++
++
++class SurfaceContinuityTests(unittest.TestCase):
++    def test_heart_keeps_full_width_instead_of_coordinate_view_collapse(self):
++        parts=_object_geometry(SPECIAL_OBJECTS['special_valentine'],(.4,.1,.1))
++        points=parts[0][0][0][:,:3]
++        width,height,depth=np.ptp(points,axis=0)
++        self.assertGreater(width/height,.7)
++        self.assertLess(width/height,1.4)
++        self.assertGreater(depth,10)
++
++    def test_banana_cross_sections_do_not_flip_between_adjacent_points(self):
++        parts=_object_geometry(OBJECTS['banana'],(.5,.4,.1))
++        vertices=parts[0][0][0]
++        normals=vertices[:,3:].reshape(40,20,3)
++        adjacent=np.einsum('ijk,ijk->ij',normals[1:],normals[:-1])
++        self.assertGreater(float(adjacent.min()),.95)
++
++
++if __name__=='__main__':unittest.main()
+diff --git "a/history/47\354\260\250/source/tests/test_symbol_assets.py" "b/history/47\354\260\250/source/tests/test_symbol_assets.py"
+new file mode 100644
+index 0000000..974059e
+--- /dev/null
++++ "b/history/47\354\260\250/source/tests/test_symbol_assets.py"
+@@ -0,0 +1,94 @@
++"""기능 표식의 실제 제작 파일·해시·고정 경로 경계를 검사합니다."""
++import hashlib
++import json
++from pathlib import Path
++import sys
++import tempfile
++import unittest
++from unittest.mock import patch
++sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
++from PySide6.QtGui import QImage, QColor
++from PySide6.QtCore import QBuffer, QIODevice
++from brand import SYMBOL_NAMES, validate_symbols, symbol_image
++from atom_frames import AtomAssetError
++
++
++class SymbolAssetTests(unittest.TestCase):
++    def setUp(self):
++        folder = tempfile.TemporaryDirectory()
++        self.addCleanup(folder.cleanup)
++        self.root = Path(folder.name)
++        self.icons = self.root / 'icons3d'
++        self.icons.mkdir()
++        image = QImage(96,96,QImage.Format.Format_RGBA8888)
++        image.fill(QColor(0,0,0,0))
++        image.setPixelColor(48,48,QColor(200,200,200,255))
++        buffer = QBuffer()
++        buffer.open(QIODevice.OpenModeFlag.WriteOnly)
++        image.save(buffer,'PNG')
++        self.data = bytes(buffer.data())
++        files = {}
++        for name in SYMBOL_NAMES:
++            (self.icons/(name+'.png')).write_bytes(self.data)
++            files[name] = {'filename':name+'.png','sha256':hashlib.sha256(self.data).hexdigest()}
++        self.metadata = {'schema_version':1,'files':files}
++        self.write_manifest()
++        validate_symbols.cache_clear()
++        symbol_image.cache_clear()
++        self.addCleanup(validate_symbols.cache_clear)
++        self.addCleanup(symbol_image.cache_clear)
++        replacement = patch('brand.asset_directory',return_value=self.root/'atom3d')
++        replacement.start()
++        self.addCleanup(replacement.stop)
++
++    def write_manifest(self):
++        (self.icons/'manifest.json').write_text(json.dumps(self.metadata),encoding='utf-8')
++
++    def test_exact_seven_real_sources_are_read_and_scaled_without_redrawing(self):
++        sources = validate_symbols()
++        self.assertEqual(set(sources),set(SYMBOL_NAMES))
++        for name in SYMBOL_NAMES:
++            self.assertEqual(sources[name].pixelColor(48,48),QColor(200,200,200,255))
++            self.assertEqual(symbol_image(name).width(),20)
++        self.assertIs(sources,validate_symbols())
++
++    def test_missing_or_corrupt_required_symbol_is_explicit_failure(self):
++        path = self.icons/'model.png'
++        path.unlink()
++        with self.assertRaises(AtomAssetError):
++            validate_symbols()
++        path.write_bytes(self.data+'손상'.encode('utf-8'))
++        with self.assertRaisesRegex(AtomAssetError,'SHA256'):
++            validate_symbols()
++
++    def test_manifest_cannot_redirect_symbol_paths_or_add_unknown_members(self):
++        self.metadata['files']['model']['filename'] = '../model.png'
++        self.write_manifest()
++        with self.assertRaisesRegex(AtomAssetError,'고정 파일'):
++            validate_symbols()
++        self.metadata['files']['model']['filename'] = 'model.png'
++        self.metadata['files']['unknown'] = dict(self.metadata['files']['model'])
++        self.write_manifest()
++        with self.assertRaisesRegex(AtomAssetError,'일곱 개 목록'):
++            validate_symbols()
++
++    def test_small_source_shape_is_enlarged_without_changing_its_aspect(self):
++        image = QImage(96,96,QImage.Format.Format_RGBA8888)
++        image.fill(QColor(0,0,0,0))
++        for y in range(40,52):
++            for x in range(44,50):
++                image.setPixelColor(x,y,QColor(180,180,180,255))
++        buffer = QBuffer()
++        buffer.open(QIODevice.OpenModeFlag.WriteOnly)
++        image.save(buffer,'PNG')
++        data = bytes(buffer.data())
++        (self.icons/'model.png').write_bytes(data)
++        self.metadata['files']['model']['sha256'] = hashlib.sha256(data).hexdigest()
++        self.write_manifest()
++        result = symbol_image('model',20)
++        points = [(x,y) for y in range(20) for x in range(20) if result.pixelColor(x,y).alpha()>128]
++        width = max(x for x,_ in points)-min(x for x,_ in points)+1
++        height = max(y for _,y in points)-min(y for _,y in points)+1
++        self.assertGreaterEqual(height,14)
++        self.assertGreater(width/height,.4)
++        self.assertLess(width/height,.6)
+diff --git "a/history/47\354\260\250/source/tests/test_title_freshness.py" "b/history/47\354\260\250/source/tests/test_title_freshness.py"
+new file mode 100644
+index 0000000..44d5faa
+--- /dev/null
++++ "b/history/47\354\260\250/source/tests/test_title_freshness.py"
+@@ -0,0 +1,27 @@
++"""제목 확인 시각에 따라 최신 로컬 제목을 선택하는 회귀 검사."""
++import json
++from pathlib import Path
++import sys
++import tempfile
++import unittest
++sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
++from core import title_catalog
++
++class TitleFreshnessTests(unittest.TestCase):
++    def read(self,index_time,cache_time):
++        with tempfile.TemporaryDirectory() as folder:
++            root=Path(folder)
++            (root/'index.jsonl').write_text(json.dumps({'id':'chat','thread_name':'새 제목','updated_at':index_time})+'\n',encoding='utf-8')
++            (root/'cache.json').write_text(json.dumps({'source':'Codex app list_threads','observed_at':cache_time,'titles':{'chat':'확인 캐시 제목'}}),encoding='utf-8')
++            return title_catalog(root/'index.jsonl',root/'cache.json')['chat']
++    def test_newer_index_wins_over_stale_cache(self):
++        result=self.read('2026-10-25T22:27:12.2351011Z','2026-10-25T08:56:24+00:00')
++        self.assertEqual(result['title'],'새 제목')
++        self.assertEqual(result['source'],'로컬 session_index.jsonl')
++    def test_newer_verified_cache_still_wins(self):
++        self.assertEqual(self.read('2026-10-24T08:00:00Z','2026-10-25T08:00:00Z')['title'],'확인 캐시 제목')
++    def test_offsets_are_compared_as_instants(self):
++        self.assertEqual(self.read('2026-10-26T07:00:00+09:00','2026-10-25T21:59:59Z')['title'],'새 제목')
++    def test_unknown_times_preserve_verified_cache_preference(self):
++        for index_time,cache_time in [('미기록',None),(None,'오류'),('2026-10-26T07:00:00','2026-10-25T08:00:00Z')]:
++            self.assertEqual(self.read(index_time,cache_time)['title'],'확인 캐시 제목')
+diff --git "a/history/47\354\260\250/source/tests/test_ui29.py" "b/history/47\354\260\250/source/tests/test_ui29.py"
+new file mode 100644
+index 0000000..67f3b46
+--- /dev/null
++++ "b/history/47\354\260\250/source/tests/test_ui29.py"
+@@ -0,0 +1,124 @@
++"""29차 알림·개인정보·상호작용의 사용자 동작 검사입니다."""
++import os,sys,tempfile,unittest
++from pathlib import Path
++os.environ.setdefault('QT_QPA_PLATFORM','offscreen')
++sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
++from PySide6.QtWidgets import QApplication
++from PySide6.QtCore import QEvent,Qt
++from observatory_panel import present_event, pause_notice, resume_notice, mask_details
++from app import Notice
++APP=QApplication.instance() or QApplication([])
++
++class Interface29Tests(unittest.TestCase):
++ def event(self):
++  return {'id':'e1','target':'chat1','chat_name':'🔄 실제 제목','before':{'model':'gpt-6.1-sol','effort':'medium'},'after':{'model':'gpt-6.1-sol','effort':'high'},'reason':'검사를 자세히 확인합니다.'}
++ def test_title_presentation_preserves_original(self):
++  e=self.event(); shown=present_event(e,False)
++  self.assertEqual(shown['chat_name'],'실제 제목');self.assertEqual(e['chat_name'],'🔄 실제 제목')
++ def test_privacy_hides_all_public_sensitive_fields(self):
++  e=self.event();e.update(task_summary='비공개 작업',evidence='비공개근거')
++  p=present_event(e,True)
++  self.assertNotIn('실제 제목',str(p));self.assertNotIn('비공개 작업',str(p));self.assertNotIn('비공개근거',str(p))
++  self.assertEqual(p['after'],e['after'])
++ def test_hover_freezes_auto_close_and_resumes_remaining(self):
++  n=Notice(lambda *_:None);n.timer.start(35000)
++  pause_notice(n);remaining=n._hover_remaining
++  self.assertFalse(n.timer.isActive());self.assertGreater(remaining,30000)
++  resume_notice(n);self.assertTrue(n.timer.isActive());self.assertLessEqual(n.timer.remainingTime(),remaining)
++  n.timer.stop();n.close()
++ def test_pinned_notice_stays_open_after_leave(self):
++  n=Notice(lambda *_:None);n.pinned=True;n.timer.start(35000)
++  pause_notice(n);resume_notice(n);self.assertFalse(n.timer.isActive());n.close()
++
++class IntegratedExperience29Tests(unittest.TestCase):
++ def setUp(self):
++  from app import Controller,Settings
++  from i18n import set_language
++  from qt_test_support import cleanup_qt_widgets
++  set_language('ko');self.addCleanup(set_language,'ko');self.addCleanup(cleanup_qt_widgets,self)
++  folder=tempfile.TemporaryDirectory();self.addCleanup(folder.cleanup)
++  # 관측소 기능 검사는 명시 선택 상태를 유지하고 달력 기본값은30차에서 따로 검사합니다.
++  settings=Settings(folder.name);settings.values['scene_mode']='observatory'
++  self.c=Controller(settings,start_worker=False,start_usage=False);self.addCleanup(self.c.close)
++ def record(self,**extra):
++  return {'id':'private-event','target':'chat-only-fixture','time':'2026-11-02T01:00:00+00:00','chat_name':'🔄 비공개 시험 제목','before':{'model':'gpt-6.1-sol','effort':'medium'},'after':{'model':'gpt-6-astra','effort':'high'},'reason':'비공개 작업 이유','task_summary':'비공개 작업 본문',**extra}
++ def test_broadcast_masks_existing_card_history_and_tooltips_then_restores(self):
++  from PySide6.QtWidgets import QLabel
++  self.c.receive(self.record());self.c.show();self.c.orbit29.option('broadcast_mode',True)
++  notice=self.c.notice
++  shown=' '.join(x.text()+x.toolTip() for x in notice.findChildren(QLabel))
++  shown+=self.c.window.detail.toPlainText()+self.c.window.history.item(0).text()
++  self.assertNotIn('비공개 시험 제목',shown);self.assertNotIn('비공개 작업 본문',shown);self.assertNotIn('비공개 작업 이유',shown)
++  self.assertEqual(notice.notice_event['chat_name'],'🔄 비공개 시험 제목')
++  self.c.orbit29.option('broadcast_mode',False)
++  self.assertEqual(notice.title.text(),'비공개 시험 제목')
++ def test_pause_keeps_notifications_and_actual_fraction(self):
++  self.c.orbit29.option('motion_paused',True);self.c.receive(self.record())
++  self.assertTrue(self.c.notice.isVisible());self.assertTrue(self.c.orbit29.scene['paused'])
++  self.assertIsNone(self.c.orbit29.scene['usage_fraction'])
++ def test_history_replay_does_not_change_settings_or_live_events(self):
++  self.c.receive(self.record());self.c.receive(self.record(id='later',time='2026-11-02T02:00:00+00:00',after={'model':'gpt-6-luna','effort':'low'}))
++  before=dict(self.c.settings.values);events=self.c.features.snapshot()['events']
++  self.c.orbit29.panel.seek(0)
++  self.assertEqual(before,self.c.settings.values);self.assertEqual(events,self.c.features.snapshot()['events'])
++  self.assertIn('기록 재생',self.c.orbit29.panel.replay_label.text())
++ def test_targetless_notice_does_not_create_fictional_satellite(self):
++  self.c.receive({'id':'targetless','after':{'model':'unknown'}})
++  self.assertTrue(self.c.notice.isVisible());self.assertFalse(self.c.features.snapshot()['agents'])
++ def test_pinned_notification_survives_overflow(self):
++  self.c.receive(self.record());first=self.c.notice;first.set_pinned(True)
++  for i in range(10):self.c.receive(self.record(id='overflow'+str(i)))
++  self.assertIs(self.c.notices['private-event'],first);self.assertTrue(first.isVisible())
++ def test_user_text_scale_changes_labels_without_resizing_widget(self):
++  size=self.c.orbit.size();font=self.c.window.chat_title.font().pixelSize()
++  self.c.orbit29.option('text_scale',150)
++  self.assertEqual(size,self.c.orbit.size());self.assertGreater(self.c.window.chat_title.font().pixelSize(),font)
++
++ def test_small_window_minimum_layout_fits_768_height(self):
++  self.c.window.resize(1100,700);APP.processEvents()
++  self.assertLessEqual(self.c.window.minimumSizeHint().height(),768)
++ def test_existing_update_dialog_retranslates_without_network(self):
++  from update_widgets import UpdateDialog
++  dialog=UpdateDialog(self.c);self.c.update_dialog29=dialog
++  self.c.set_language('en')
++  self.assertEqual(dialog.windowTitle(),'Official update');self.assertEqual(dialog.action.text(),'Check for update')
++  dialog.close()
++ def test_explicit_lifecycle_keeps_last_observed_model(self):
++  self.c.receive(self.record(kind='observed'))
++  self.c.receive_lifecycle({'id':'done','target':'chat-only-fixture','kind':'lifecycle','status':'completed','time':'2026-11-02T02:00:00+00:00'})
++  self.assertEqual(self.c.orbit29.scene['model'],'gpt-6-astra')
++ def replay_first_record(self):
++  self.c.receive(self.record())
++  self.c.receive(self.record(id='later',time='2026-11-02T02:00:00+00:00',chat_name='나중 합성 제목'))
++  panel=self.c.orbit29.panel;panel.timeline.setValue(0)
++  self.assertTrue(panel.replaying)
++  return panel
++ def test_broadcast_masks_replayed_title_task_and_agent_without_moving_history(self):
++  panel=self.replay_first_record();saved=panel.replay_snapshot;position=panel.timeline.value()
++  self.c.orbit29.option('broadcast_mode',True)
++  shown=' '.join([panel.heading.text(),panel.state.text(),*[panel.agents.item(i).text() for i in range(panel.agents.count())]])
++  self.assertNotIn('비공개 시험 제목',shown);self.assertNotIn('비공개 작업 본문',shown)
++  self.assertTrue(panel.replaying);self.assertEqual(panel.timeline.value(),position);self.assertEqual(panel.replay_snapshot,saved)
++  self.c.orbit29.option('broadcast_mode',False)
++  self.assertEqual(panel.heading.text(),'비공개 시험 제목')
++  self.assertNotIn('나중 합성 제목',panel.heading.text())
++ def test_language_switch_retranslates_replay_controls_without_changing_snapshot(self):
++  panel=self.replay_first_record();saved=panel.replay_snapshot;position=panel.timeline.value()
++  self.c.set_language('en')
++  self.assertEqual(panel.pin.text(),'★ Pin chat');self.assertEqual(panel.copy.text(),'Copy chat ID')
++  self.assertIn('History replay',panel.replay_label.text());self.assertEqual(panel.live.text(),'Return to live')
++  self.assertTrue(panel.replaying);self.assertEqual(panel.timeline.value(),position);self.assertEqual(panel.replay_snapshot,saved)
++ def test_replay_selects_exact_record_when_delivery_was_delayed(self):
++  self.c.receive(self.record(source_time='2026-11-02T00:00:00Z',time='2026-11-02T03:00:00Z',after={'model':'gpt-6.1-sol','effort':'medium'}))
++  self.c.receive(self.record(id='later',source_time='2026-11-02T00:01:00Z',time='2026-11-02T03:01:00Z',after={'model':'gpt-6.1-sol','effort':'high'}))
++  panel=self.c.orbit29.panel;panel.timeline.setValue(0)
++  self.assertEqual([event['id'] for event in panel.replay_snapshot['events']],['private-event'])
++  self.assertEqual(self.c.orbit29.scene['effort'],'medium')
++ def test_navigation_marks_only_the_visible_page_after_real_button_clicks(self):
++  from PySide6.QtTest import QTest
++  experience=self.c.orbit29
++  for button,page,tab in ((experience.nav_buttons[0],1,0),(experience.observatory_button,0,None),(experience.nav_buttons[0],1,0),(experience.nav_buttons[1],1,1)):
++   QTest.mouseClick(button,Qt.MouseButton.LeftButton)
++   self.assertEqual(experience.stack.currentIndex(),page)
++   self.assertEqual(experience.observatory_button.isChecked(),page==0)
++   self.assertEqual([item.isChecked() for item in experience.nav_buttons],[page==1 and index==tab for index in range(2)])
+diff --git "a/history/47\354\260\250/source/tests/test_ui_polish31.py" "b/history/47\354\260\250/source/tests/test_ui_polish31.py"
+new file mode 100644
+index 0000000..69e11ab
+--- /dev/null
++++ "b/history/47\354\260\250/source/tests/test_ui_polish31.py"
+@@ -0,0 +1,198 @@
++"""31차 테마·설정 저장·프라이버시와 화면 마감 회귀입니다."""
++import os,sys,tempfile,unittest
++from pathlib import Path
++os.environ.setdefault('QT_QPA_PLATFORM','offscreen')
++sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
++from PySide6.QtWidgets import QApplication
++from PySide6.QtGui import QPalette,QFontInfo
++from PySide6.QtCore import Qt
++from app import Controller,Settings
++import theme
++from qt_test_support import cleanup_qt_widgets
++APP=QApplication.instance() or QApplication([])
++class UiPolish31Tests(unittest.TestCase):
++ def setUp(self):
++  self.addCleanup(cleanup_qt_widgets,self);self.folder=tempfile.TemporaryDirectory();self.addCleanup(self.folder.cleanup)
++  self.c=Controller(Settings(self.folder.name),start_worker=False,start_usage=False);self.addCleanup(self.c.close)
++ def test_light_dark_light_updates_palette_and_open_widgets(self):
++  theme.apply_theme('light');light=APP.palette().color(QPalette.ColorRole.Window)
++  self.c.orbit29.option('ui_theme','dark');dark=APP.palette().color(QPalette.ColorRole.Window)
++  self.assertLess(dark.lightness(),light.lightness());self.assertNotIn('#f3faf7',self.c.window.styleSheet())
++  self.c.orbit29.option('ui_theme','light');self.assertEqual(APP.palette().color(QPalette.ColorRole.Window),light)
++ def test_theme_saved_and_restarted_with_legacy_automatic_normalized(self):
++  self.c.orbit29.option('ui_theme','dark');self.assertEqual(Settings(self.folder.name).values['ui_theme'],'dark')
++  settings=Settings(self.folder.name);settings.values['ui_theme']='자동';settings.save()
++  other=Controller(settings,start_worker=False,start_usage=False);self.addCleanup(other.close)
++  self.assertEqual(other.orbit29.theme_combo.currentData(),'system');self.assertEqual(Settings(self.folder.name).values['ui_theme'],'system')
++ def test_system_theme_signal_only_affects_system_mode(self):
++  theme.apply_theme('system');APP.styleHints().colorSchemeChanged.emit(Qt.ColorScheme.Dark)
++  self.assertEqual(theme.effective_theme(),'dark')
++  theme.apply_theme('light');APP.styleHints().colorSchemeChanged.emit(Qt.ColorScheme.Dark)
++  self.assertEqual(theme.effective_theme(),'light')
++ def test_privacy_label_masks_existing_notice_and_replayed_tooltips(self):
++  event={'id':'synthetic-ui31','target':'synthetic-target','chat_name':'합성 비공개 제목','task_summary':'합성 비공개 본문','reason':'합성 이유','after':{'model':'gpt-6.1-sol','effort':'high'}}
++  self.c.receive(event);self.c.orbit29.panel.seek(0);self.c.orbit29.option('broadcast_mode',True)
++  self.assertIn('프라이버시',self.c.orbit29.privacy.text());self.assertNotIn('합성 비공개',self.c.notice.title.text())
++  for item in [self.c.orbit29.panel.agents.item(i) for i in range(self.c.orbit29.panel.agents.count())]:self.assertNotIn('합성 비공개',item.text()+item.toolTip())
++  self.c.set_language('en');self.assertIn('Privacy',self.c.orbit29.privacy.text())
++ def test_controls_font_and_no_horizontal_scroll_at_large_scale(self):
++  self.c.orbit29.option('text_scale',150);self.c.window.resize(800,600);self.c.window.show();APP.processEvents()
++  self.assertLessEqual(self.c.window.height(),600)
++  self.assertLessEqual(self.c.window.width(),800)
++  self.assertEqual(self.c.orbit29.panel.agents.horizontalScrollBarPolicy(),Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
++  self.assertEqual(self.c.orbit29.theme_combo.minimumHeight(),self.c.orbit29.text_size.minimumHeight())
++  for widget in (self.c.orbit29.panel.heading,self.c.orbit29.text_size,self.c.orbit29.more):
++   info=QFontInfo(widget.font());self.assertIn('NanumGothic',info.family());self.assertEqual(info.weight(),700)
++  self.assertEqual(sum(a.isChecked() for a in self.c.orbit29.quality_group.actions()),1)
++
++ def test_keyboard_theme_choice_is_visible_and_persisted(self):
++  from PySide6.QtTest import QTest
++  self.c.window.show();combo=self.c.orbit29.theme_combo;combo.setCurrentIndex(combo.findData('light'));combo.setFocus()
++  QTest.keyClick(combo,Qt.Key.Key_Down);APP.processEvents()
++  self.assertEqual(combo.currentData(),'dark');self.assertEqual(Settings(self.folder.name).values['ui_theme'],'dark')
++  self.assertEqual(theme.effective_theme(),'dark')
++ def test_long_content_actions_reachable_at_800_by_600_in_english_150_percent(self):
++  from PySide6.QtTest import QTest
++  self.c.set_language('en');self.c.orbit29.option('text_scale',150)
++  self.c.receive({'id':'long-ui31','target':'synthetic-long','kind':'observed','chat_name':'Synthetic long title with readable activity and navigation '*4,'task_summary':'Synthetic recorded task '*5,'after':{'model':'gpt-6.1-sol','effort':'medium'}})
++  self.c.orbit29.stack.setCurrentIndex(0);self.c.window.show();self.c.window.resize(800,600);QTest.qWait(60)
++  self.assertLessEqual(self.c.window.height(),600);self.assertLessEqual(self.c.window.width(),800)
++  panel=self.c.orbit29.panel;scroll=panel.content_scroll
++  self.assertLessEqual(scroll.widget().width(),scroll.viewport().width())
++  scroll.ensureWidgetVisible(panel.copy);QTest.qWait(30)
++  point=panel.copy.mapTo(scroll.viewport(),panel.copy.rect().center())
++  self.assertTrue(scroll.viewport().rect().contains(point),'작은 창에서도 마지막 동작 버튼에 스크롤로 접근해야 합니다.')
++  panel.copy.setFocus();self.assertTrue(panel.copy.hasFocus())
++
++ def test_identical_style_is_idempotent_but_source_and_changed_theme_are_kept(self):
++  from PySide6.QtWidgets import QLabel
++  class CountedLabel(QLabel):
++   calls=0
++   def setStyleSheet(self,css):self.calls+=1;super().setStyleSheet(css)
++  label=CountedLabel();self.addCleanup(label.close)
++  source='font-size:13px;color:#193c36;'
++  theme.set_ui_style(label,source);calls=label.calls
++  theme.set_ui_style(label,source)
++  self.assertEqual(label.calls,calls,'동일한 스타일 요청은 불필요한 Qt 재적용을 하지 않아야 합니다.')
++  changed='font-size:19px;color:#193c36;';theme.set_ui_style(label,changed)
++  self.assertEqual(label.property('orbit_style_source'),changed);self.assertIn('font-size:19px',label.styleSheet())
++  theme.apply_theme('dark');self.assertIn(theme.colors()['text'],label.styleSheet())
++  theme.apply_theme('light');self.assertIn(theme.colors()['text'],label.styleSheet())
++
++ def test_dynamic_change_rows_survive_real_theme_and_scale_options(self):
++  window=self.c.window
++  before={'model':'gpt-6.1-sol','effort':'medium'}
++  cases=[('model',{'model':'gpt-6-astra','effort':'medium'},True,False),
++         ('effort',{'model':'gpt-6.1-sol','effort':'high'},False,True),
++         ('activity',{'model':'gpt-6-astra','effort':'high'},False,False)]
++  for identity,after,model_changed,effort_changed in cases:
++   window.add_event({'id':'synthetic-r6-'+identity,'target':'synthetic-r6','chat_name':'합성 변경 표시',
++                     'kind':'activity' if identity=='activity' else 'settings','before':before,'after':after})
++   for mode in ('dark','light'):
++    self.c.orbit29.option('ui_theme',mode)
++    for scale in (100,150,100):
++     with self.subTest(case=identity,theme=mode,scale=scale):
++      self.c.orbit29.option('text_scale',scale);APP.processEvents()
++      for labels,changed in (((window.model_previous,window.model_current),model_changed),
++                             ((window.effort_previous,window.effort_current),effort_changed)):
++       for label in labels:
++        self.assertEqual('background:'+theme.colors()['selected'] in label.styleSheet(),changed)
++        self.assertIn('font-size:'+str(round(26*scale/100))+'px',label.styleSheet())
++        self.assertEqual(QFontInfo(label.font()).pixelSize(),round(26*scale/100))
++      self.assertIn(before['model'],window.model_previous.text());self.assertIn(after['model'],window.model_current.text())
++      self.assertIn('medium',window.effort_previous.text());self.assertIn(after['effort'],window.effort_current.text())
++
++ def test_new_and_dynamically_restyled_rows_use_current_scale_without_accumulation(self):
++  from PySide6.QtWidgets import QLabel
++  self.c.orbit29.option('text_scale',150)
++  label=QLabel(self.c.window);source='font-size:26px;color:#23453f;background:#d4f3e7;'
++  theme.set_ui_style(label,source)
++  self.assertIn('font-size:39px',label.styleSheet());self.assertEqual(label.property('orbit_style_source'),source)
++  theme.set_ui_style(label,source)
++  self.assertIn('font-size:39px',label.styleSheet())
++  changed='font-size:26px;color:#23453f;';theme.set_ui_style(label,changed)
++  self.c.orbit29.option('ui_theme','dark')
++  self.assertNotIn('background:',label.styleSheet());self.assertIn('font-size:39px',label.styleSheet())
++  self.c.orbit29.option('ui_theme','system')
++  APP.styleHints().colorSchemeChanged.emit(Qt.ColorScheme.Dark)
++  self.assertIn('font-size:39px',label.styleSheet())
++  theme.set_ui_style(label,source)
++  APP.styleHints().colorSchemeChanged.emit(Qt.ColorScheme.Light)
++  self.assertIn('font-size:39px',label.styleSheet());self.assertIn('background:'+theme.colors()['selected'],label.styleSheet())
++  theme.set_ui_style(label,changed)
++  self.c.orbit29.option('text_scale',100)
++  self.assertIn('font-size:26px',label.styleSheet());self.assertEqual(label.property('orbit_style_source'),changed)
++
++ def test_persisted_150_fresh_and_restarted_top_controls_keep_unscaled_font_base(self

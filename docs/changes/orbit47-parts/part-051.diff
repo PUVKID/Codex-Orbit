@@ -1,0 +1,1519 @@
+  def test_watchdog_marks_stalled_worker_without_wait_or_restart(self):
++        with tempfile.TemporaryDirectory() as name:
++            c = Controller(Settings(name), start_worker=False)
++            try:
++                c.monitor_enabled = True
++                c.last_monitor_progress = time.monotonic() - 21
++                c.monitor = SimpleNamespace(isRunning=lambda: True)
++                with patch.object(c, 'start_monitor', side_effect=AssertionError('실행 중인 작업자 재시작 금지')):
++                    c.check_monitor_health()
++                self.assertFalse(c.orbit.healthy)
++                self.assertIn('지연', c.window.summary.text())
++                c.status({'state': '감시 중', 'time': 'now'})
++                self.assertTrue(c.orbit.healthy)
++            finally:
++                c.monitor = None
++                c.close()
++
++    def test_dead_worker_retries_are_bounded(self):
++        with tempfile.TemporaryDirectory() as name:
++            c = Controller(Settings(name), start_worker=False)
++            try:
++                c.monitor_enabled = True
++                c.monitor = SimpleNamespace(isRunning=lambda: False)
++                with patch.object(c, 'start_monitor') as restart:
++                    for _ in range(8):
++                        c.check_monitor_health()
++                        c.monitor_retry_timer.stop()
++                        c.restart_dead_monitor()
++                self.assertEqual(restart.call_count, 3)
++                self.assertIn('중단', c.window.summary.text())
++            finally:
++                c.monitor = None
++                c.close()
++
++    def test_queued_notice_click_still_opens_its_exact_event_after_history_eviction(self):
++        with tempfile.TemporaryDirectory() as name:
++            c = Controller(Settings(name), start_worker=False)
++            try:
++                c.receive({'id': 'first', 'target': 'first', 'after': {'model': 'original'}})
++                from PySide6.QtCore import QSignalBlocker
++                # 이력 준비 중의 상세 투영만 묶고 실제 알림·삽입·삭제는 모두 수행합니다.
++                signals_were_blocked = c.window.history.signalsBlocked()
++                with QSignalBlocker(c.window.history):
++                    for i in range(501):
++                        c.window.add_event({'id': str(i), 'target': str(i), 'after': {'model': 'later'}})
++                self.assertEqual(c.window.history.signalsBlocked(), signals_were_blocked)
++                c.window.select_event(c.window.history.currentItem(), None)
++                QTest.mouseClick(c.notice, Qt.MouseButton.LeftButton, pos=QPoint(20, 20))
++                self.assertEqual(c.window.history.currentItem().data(Qt.ItemDataRole.UserRole)['id'], 'first')
++                self.assertIn('original', c.window.detail.toPlainText())
++            finally:
++                c.close()
++
++    def test_real_finished_worker_signal_reports_failure_without_waiting_watchdog(self):
++        from qt_test_support import wait_qt
++        with tempfile.TemporaryDirectory() as name:
++            c = Controller(Settings(name), start_worker=False)
++            try:
++                # 감시기 생성 실패를 주입해 실제 QThread.finished 연결을 검사합니다.
++                with patch('app.Watcher', side_effect=RuntimeError('제어된 감시기 시작 실패')):
++                    c.start_monitor()
++                    for _ in range(50):
++                        wait_qt(10)
++                        if c.monitor_retry_timer.isActive():
++                            break
++                self.assertFalse(c.monitor.isRunning())
++                self.assertTrue(c.monitor_retry_timer.isActive())
++                self.assertIn('중단', c.window.summary.text())
++            finally:
++                c.close()
++
++    def check_shutdown_subprocess(self, mode):
++        self.assertTrue(hasattr(Controller, 'request_quit'), '작업자 종료 전에 앱을 종료하지 않는 비동기 종료 경로가 필요합니다.')
++        completed = self.__class__.shutdown_batch.futures[mode].result()
++        self.assertEqual(completed.returncode, 0, completed.stdout + completed.stderr)
++        self.assertTrue(json.loads(completed.stdout)['ok'])
++
++    def test_ui_quit_waits_asynchronously_for_actual_worker_finished(self):
++        self.check_shutdown_subprocess('ui')
++
++    def test_direct_qapp_quit_is_guarded_until_worker_finished(self):
++        self.check_shutdown_subprocess('direct')
++
++    def test_parent_title_cache_and_provenance(self):
++        from core import title_catalog, resolve_title
++        with tempfile.TemporaryDirectory() as name:
++            root = Path(name)
++            (root / 'index.jsonl').write_text('{"id":"parent","thread_name":"오래된 제목"}\n', encoding='utf-8')
++            (root / 'title-cache.json').write_text(json.dumps({'source':'Codex app list_threads','observed_at':'2026-10-24T08:03:54Z','titles':{'parent':'🔄 FlipRing Project'}}), encoding='utf-8')
++            catalog = title_catalog(root / 'index.jsonl', root / 'title-cache.json')
++            value = resolve_title({'target':'child','parent':'parent','agent_path':'/root/verify'}, catalog)
++            self.assertEqual(value['chat_name'], '🔄 FlipRing Project')
++            self.assertEqual(value['title_target'], 'parent')
++            self.assertIn('list_threads', value['title_source'])
++            self.assertEqual(value['task_name'], 'verify')
++
++    def test_notice_click_opens_its_event_and_keeps_reason(self):
++        with tempfile.TemporaryDirectory() as name:
++            c = Controller(Settings(Path(name)), start_worker=False)
++            try:
++                old = {'id':'old','target':'one','chat_name':'정확한 채팅','before':None,'after':{'model':'gpt-6-astra','effort':'medium'},'reason':'누락된 제목 연결을 수정합니다.'}
++                c.receive(old)
++                c.window.add_event({**old,'id':'new','target':'two'})
++                self.assertIn(old['reason'], c.notice.text.text())
++                self.assertGreaterEqual(c.notice.timer.interval(), 30000)
++                QTest.mouseClick(c.notice, Qt.MouseButton.LeftButton, pos=QPoint(20,20))
++                self.assertEqual(c.window.history.currentItem().data(Qt.ItemDataRole.UserRole)['id'],'old')
++                self.assertFalse(c.window.detail.isVisible())
++            finally:
++                c.close()
++
++    def test_hold_notice_and_history_refresh_do_not_duplicate(self):
++        with tempfile.TemporaryDirectory() as name:
++            settings = Settings(Path(name))
++            settings.values['notice_timeout_ms'] = 0
++            c = Controller(settings, start_worker=False)
++            try:
++                event = {'id':'hold','target':'child','parent':'p','before':None,'after':{'model':'m','effort':'high'},'reason':'확인 불가'}
++                c.receive(event)
++                self.assertFalse(c.notice.timer.isActive())
++                c.refresh_history([{**event,'chat_name':'늦게 확인한 제목','reason':'정확히 연결한 이유'}])
++                self.assertEqual(c.window.history.count(), 1)
++                self.assertIn('정확히 연결한 이유',c.window.detail.toPlainText())
++                self.assertTrue(c.replay_event('hold'))
++                # 재표시는 이유에 섞지 않고 작은 헤더에서 구분합니다.
++                self.assertIn('기록 다시 보기', c.notice.category.text())
++            finally:
++                c.close()
++
++    def test_notice_wrap_allocates_height_for_final_reason_line(self):
++        from PySide6.QtGui import QFont, QFontDatabase
++        from app import asset
++        old_font = self.app.font()
++        from typography import app_font
++        self.app.setFont(app_font())
++        with tempfile.TemporaryDirectory() as name:
++            c = Controller(Settings(Path(name)), start_worker=False)
++            try:
++                event = {'id':'wrap','target':'child','parent':'parent','chat_name':'정확한 채팅 제목','before':None,
++                         'after':{'model':'gpt-6.1-sol','effort':'high'},
++                         'reason':'새 검증자는 미배정 → verifier · gpt-6.1-sol · high이며, 구현 중인 파일을 수정하지 않고 승인된 25개 조작 표면과 기존 기능의 보존 기준을 대조합니다.'}
++                c.receive(event)
++                QTest.qWait(20)
++                self.assertGreaterEqual(c.notice.text.height(), c.notice.text.heightForWidth(c.notice.text.width()))
++                c.refresh_history([{**event,'reason':event['reason'] + ' 독립 결과도 확인합니다.'}])
++                QTest.qWait(20)
++                self.assertGreaterEqual(c.notice.text.height(), c.notice.text.heightForWidth(c.notice.text.width()))
++            finally:
++                c.close()
++                self.app.setFont(old_font)
++
++    def test_history_receives_remaining_window_height(self):
++        with tempfile.TemporaryDirectory() as name:
++            controller = Controller(Settings(Path(name)), start_worker=False)
++            try:
++                controller.show()
++                QTest.qWait(80)
++                self.assertLess(controller.window.summary.height(), 100)
++                if self.app.platformName() == 'windows':
++                    self.assertGreater(controller.window.history.parentWidget().height(), 450)
++                else:
++                    # 플랫폼별 글꼴·여백 수치와 무관하게 이력이 남은 세로 영역을 모두 채워야 합니다.
++                    split = controller.window.history.parentWidget()
++                    page = split.parentWidget()
++                    layout = page.layout()
++                    margins = layout.contentsMargins()
++                    available = (page.height() - margins.top() - margins.bottom()
++                                 - controller.window.summary.height() - controller.window.notice_summary.height()
++                                 - layout.spacing() * 2)
++                    self.assertGreater(available, 0)
++                    self.assertEqual(split.height(), available)
++            finally:
++                controller.close()
++
++    def test_worker_to_gui_change_and_click_details(self):
++        from qt_test_support import wait_qt
++        with tempfile.TemporaryDirectory() as name:
++            root = Path(name)
++            sessions = root / 'codex' / 'sessions'
++            sessions.mkdir(parents=True)
++            log = sessions / 'sample.jsonl'
++            def append(record):
++                with log.open('a', encoding='utf-8') as handle:
++                    handle.write(json.dumps(record) + '\n')
++            append({'type': 'session_meta', 'payload': {'id': 'sample'}})
++            append({'type': 'turn_context', 'payload': {'model': 'before', 'effort': 'medium'}})
++            (sessions.parent / 'session_index.jsonl').write_text('{"id":"sample","thread_name":"시험 채팅"}\n', encoding='utf-8')
++            settings = Settings(root / 'data')
++            settings.values['sessions'] = str(sessions)
++            with patch('app.Monitor', FastMonitor):
++                controller = Controller(settings, start_usage=False)
++            try:
++                for _ in range(100):
++                    wait_qt(30)
++                    if (controller.monitor.work / 'heartbeat.json').exists():
++                        break
++                self.assertTrue((controller.monitor.work / 'heartbeat.json').exists())
++                self.assertEqual(controller.window.history.count(), 0)
++                append({'type': 'turn_context', 'payload': {'model': 'after', 'effort': 'high'}})
++                for _ in range(150):
++                    wait_qt(30)
++                    if controller.window.history.count():
++                        break
++                self.assertEqual(controller.window.history.count(), 1)
++                self.assertTrue(controller.notice.isVisible())
++                self.assertIn('시험 채팅', controller.window.detail.toPlainText())
++                self.assertIn('after / high', controller.window.detail.toPlainText())
++                QTest.mouseClick(controller.orbit, Qt.MouseButton.LeftButton, pos=QPoint(74, 74))
++                self.assertTrue(controller.window.isVisible())
++            finally:
++                worker = controller.monitor
++                controller.close()
++                if worker is not None:
++                    # 시험 임시 폴더를 없애기 전에 시험 실행기에서만 작업자 정리를 기다립니다.
++                    self.assertTrue(worker.wait(2000))
++
++
++def load_tests(loader, standard_tests, pattern):
++    """검사 ID와 다른 메서드 순서를 유지하고 두 종료 결과만 마지막에 확인합니다."""
++    groups = []
++    shutdown_names = {'test_direct_qapp_quit_is_guarded_until_worker_finished',
++                      'test_ui_quit_waits_asynchronously_for_actual_worker_finished'}
++    for group in standard_tests:
++        tests = list(group)
++        if tests and all(isinstance(test, AppTests) for test in tests):
++            tests = ([test for test in tests if test._testMethodName not in shutdown_names]
++                     + [test for test in tests if test._testMethodName in shutdown_names])
++        groups.append(loader.suiteClass(tests))
++    return loader.suiteClass(groups)
++
++
++if __name__ == '__main__':
++    unittest.main()
+diff --git "a/history/47\354\260\250/source/tests/test_appearance35.py" "b/history/47\354\260\250/source/tests/test_appearance35.py"
+new file mode 100644
+index 0000000..767d7e6
+--- /dev/null
++++ "b/history/47\354\260\250/source/tests/test_appearance35.py"
+@@ -0,0 +1,226 @@
++"""제품 설정과 분리한 색상 준비 모듈의 제어 검사입니다."""
++import copy
++import json
++from pathlib import Path
++import sys
++import unittest
++from unittest.mock import patch
++
++_source = Path(__file__).resolve().parents[1] / 'src'
++if _source.is_dir():
++    sys.path.insert(0, str(_source))
++
++from PySide6.QtCore import Qt
++from PySide6.QtGui import QColor, QFont
++from PySide6.QtTest import QTest
++from PySide6.QtWidgets import QApplication, QColorDialog, QDialog
++
++from appearance35 import (
++    DEFAULTS, PRESETS, AppearanceDialog, contrast_ratio,
++    normalize_config, palette_for,
++)
++
++
++class ConfigurationTests(unittest.TestCase):
++    def test_defaults_and_results_do_not_share_mutable_values(self):
++        expected = {'accent': '#73F936', 'dark_bg': '#0B0D0C',
++                    'light_bg': '#F7F8F7', 'glow': 25}
++        self.assertEqual(normalize_config(None), expected)
++        first = normalize_config(None)
++        first['accent'] = '#000000'
++        self.assertEqual(normalize_config(None), expected)
++        self.assertEqual(DEFAULTS, expected)
++
++    def test_six_presets_are_complete_and_independent(self):
++        self.assertIsInstance(PRESETS, tuple)
++        self.assertEqual(len(PRESETS), 6)
++        for row in PRESETS:
++            self.assertTrue(row['name_ko'])
++            self.assertTrue(row['name_en'])
++            self.assertEqual(set(normalize_config(row['values'])), set(DEFAULTS))
++        before = copy.deepcopy(PRESETS)
++        normalize_config(PRESETS[0]['values'])['glow'] = 0
++        self.assertEqual(PRESETS, before)
++
++    def test_hex_normalization_and_invalid_colors(self):
++        self.assertEqual(normalize_config({'accent': ' aAbBcC '})['accent'], '#AABBCC')
++        for bad in ('#abc', '#12345678', 'red', 'transparent', '#GG0000', '', None, 123456):
++            with self.subTest(value=bad), self.assertRaises(ValueError):
++                normalize_config({'accent': bad})
++
++    def test_glow_boundaries_reject_bool_and_non_integer(self):
++        self.assertEqual(normalize_config({'glow': 0})['glow'], 0)
++        self.assertEqual(normalize_config({'glow': 100})['glow'], 100)
++        for bad in (-1, 101, True, False, 25.0, '25', None):
++            with self.subTest(value=bad), self.assertRaises(ValueError):
++                normalize_config({'glow': bad})
++
++    def test_unknown_keys_and_non_objects_are_rejected(self):
++        for bad in ({'sessions': '기존 설정'}, [], True, '설정'):
++            with self.subTest(value=bad), self.assertRaises(ValueError):
++                normalize_config(bad)
++        with self.assertRaises(ValueError):
++            palette_for('system', None)
++
++
++class PaletteTests(unittest.TestCase):
++    def test_wcag_known_values(self):
++        self.assertAlmostEqual(contrast_ratio('#000000', '#FFFFFF'), 21.0)
++        self.assertAlmostEqual(contrast_ratio('#123456', '#123456'), 1.0)
++
++    def test_arbitrary_backgrounds_keep_all_reading_roles_readable(self):
++        for background in ('#000000', '#FFFFFF', '#777777', '#73F936',
++                           '#FF00FF', '#0044FF', '#FFDD00', '#135527'):
++            for mode in ('dark', 'light'):
++                with self.subTest(background=background, mode=mode):
++                    config = normalize_config({'dark_bg': background, 'light_bg': background})
++                    colors = palette_for(mode, config)
++                    for role in ('text', 'muted', 'disabled', 'accent', 'error', 'warning'):
++                        for surface in ('bg', 'surface', 'raised', 'selected'):
++                            self.assertGreaterEqual(contrast_ratio(colors[role], colors[surface]), 4.5)
++                    self.assertGreaterEqual(contrast_ratio(colors['accent_text'], colors['accent']), 4.5)
++                    self.assertEqual(colors['bg'], background)
++
++    def test_original_accent_and_configuration_are_not_changed(self):
++        original = normalize_config({'accent': '#73F936'})
++        before = dict(original)
++        colors = palette_for('light', original)
++        self.assertEqual(original, before)
++        self.assertEqual(colors['accent_raw'], '#73F936')
++        self.assertNotEqual(colors['accent'], '#73F936')
++        self.assertNotEqual(colors['error'], colors['accent'])
++
++    def test_zero_glow_changes_no_color_or_geometry_setting(self):
++        on = palette_for('dark', {'glow': 25})
++        off = palette_for('dark', {'glow': 0})
++        self.assertEqual({k: v for k, v in on.items() if k != 'glow'},
++                         {k: v for k, v in off.items() if k != 'glow'})
++        self.assertEqual(off['glow'], 0)
++
++
++class DialogTests(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        cls.app = QApplication.instance() or QApplication([])
++
++    def tearDown(self):
++        for widget in list(self.app.topLevelWidgets()):
++            widget.close()
++            widget.deleteLater()
++        self.app.processEvents()
++
++    def test_cancel_and_preview_never_apply_global_settings(self):
++        calls = []
++        style = self.app.styleSheet()
++        palette = self.app.palette()
++        dialog = AppearanceDialog(None, calls.append)
++        dialog.show()
++        dialog.fields['accent'].setText('#FFFFFF')
++        dialog.glow_slider.setValue(80)
++        QTest.mouseClick(dialog.cancel_button, Qt.MouseButton.LeftButton)
++        self.assertEqual(calls, [])
++        self.assertEqual(dialog.result(), QDialog.DialogCode.Rejected)
++        self.assertEqual(self.app.styleSheet(), style)
++        self.assertEqual(self.app.palette(), palette)
++
++    def test_successful_apply_and_reopen_use_copied_normalized_config(self):
++        saved = []
++        dialog = AppearanceDialog(None, lambda value: saved.append(dict(value)), language='en')
++        dialog.show()
++        dialog.fields['accent'].setText('abcdef')
++        QTest.mouseClick(dialog.apply_button, Qt.MouseButton.LeftButton)
++        self.assertEqual(dialog.result(), QDialog.DialogCode.Accepted)
++        self.assertEqual(saved[0]['accent'], '#ABCDEF')
++        restored = AppearanceDialog(json.loads(json.dumps(saved[0])), lambda value: None)
++        self.assertEqual(restored.candidate(), saved[0])
++
++    def test_callback_failure_keeps_dialog_open_and_original_unchanged(self):
++        original = normalize_config(None)
++        def fail(value):
++            raise OSError('합성 저장 실패')
++        dialog = AppearanceDialog(original, fail)
++        dialog.show()
++        dialog.fields['accent'].setText('#ABCDEF')
++        QTest.mouseClick(dialog.apply_button, Qt.MouseButton.LeftButton)
++        self.assertTrue(dialog.isVisible())
++        self.assertIn('합성 저장 실패', dialog.error_label.text())
++        self.assertEqual(original, DEFAULTS)
++
++    def test_invalid_field_is_identified_and_not_applied(self):
++        calls = []
++        dialog = AppearanceDialog(None, calls.append)
++        dialog.show()
++        dialog.fields['light_bg'].setText('#12')
++        self.assertFalse(dialog.apply_button.isEnabled())
++        self.assertTrue(dialog.field_errors['light_bg'].text())
++        self.assertEqual(calls, [])
++
++    def test_presets_and_reset_modify_only_draft_and_glow_zero_removes_effect(self):
++        calls = []
++        dialog = AppearanceDialog(None, calls.append)
++        dialog.show()
++        dialog.preset_combo.setCurrentIndex(2)
++        self.assertEqual(dialog.candidate(), normalize_config(PRESETS[2]['values']))
++        dialog.glow_slider.setValue(0)
++        self.assertIsNone(dialog.preview_card.graphicsEffect())
++        QTest.mouseClick(dialog.reset_button, Qt.MouseButton.LeftButton)
++        self.assertEqual(dialog.candidate(), DEFAULTS)
++        self.assertEqual(calls, [])
++
++    def test_ambient_changes_pixels_without_effect_or_layout_change(self):
++        dialog = AppearanceDialog(None, lambda value: None)
++        dialog.show()
++        self.app.processEvents()
++        dialog.glow_slider.setValue(0)
++        self.app.processEvents()
++        geometry = dialog.preview_card.geometry()
++        size = dialog.size()
++        unlit = dialog.preview_card.grab().toImage()
++        dialog.glow_slider.setValue(100)
++        self.app.processEvents()
++        lit = dialog.preview_card.grab().toImage()
++        self.assertIsNone(dialog.preview_card.graphicsEffect())
++        self.assertEqual(dialog.preview_card.geometry(), geometry)
++        self.assertEqual(dialog.size(), size)
++        self.assertEqual(unlit.size(), lit.size())
++        self.assertNotEqual(unlit, lit, '조명 강도가 실제 카드 픽셀에 반영돼야 합니다.')
++        center = unlit.rect().center()
++        self.assertEqual(unlit.pixel(center), lit.pixel(center), '카드 안쪽 본문은 조명을 덧칠하지 않습니다.')
++        dialog.glow_slider.setValue(0)
++        self.app.processEvents()
++        self.assertEqual(dialog.preview_card.grab().toImage(), unlit)
++
++    def test_color_picker_uses_qt_dialog_and_rejects_cancel(self):
++        dialog = AppearanceDialog(None, lambda value: None)
++        before = dialog.fields['accent'].text()
++        with patch('appearance35.QColorDialog.getColor', return_value=QColor()) as picker:
++            dialog.choose_color('accent')
++        self.assertEqual(dialog.fields['accent'].text(), before)
++        self.assertTrue(picker.call_args.args[3] & QColorDialog.ColorDialogOption.DontUseNativeDialog)
++
++    def test_small_window_both_languages_and_font_scales_keep_footer_accessible(self):
++        previous = self.app.font()
++        try:
++            for language in ('ko', 'en'):
++                for pixels in (13, 20):
++                    with self.subTest(language=language, pixels=pixels):
++                        font = QFont(previous)
++                        font.setPixelSize(pixels)
++                        self.app.setFont(font)
++                        dialog = AppearanceDialog(None, lambda value: None, language=language)
++                        dialog.resize(800, 600)
++                        dialog.show()
++                        self.app.processEvents()
++                        self.assertEqual(dialog.font().pixelSize(), pixels)
++                        self.assertEqual(dialog.font().weight(), QFont.Weight.Bold)
++                        self.assertEqual(dialog.scroll.horizontalScrollBar().maximum(), 0)
++                        self.assertGreaterEqual(dialog.footer.geometry().top(), 0)
++                        self.assertLessEqual(dialog.footer.geometry().bottom(), dialog.height())
++                        self.assertTrue(dialog.apply_button.isVisible())
++                        dialog.close()
++        finally:
++            self.app.setFont(previous)
++
++
++if __name__ == '__main__':
++    unittest.main()
+diff --git "a/history/47\354\260\250/source/tests/test_atom3d_ui.py" "b/history/47\354\260\250/source/tests/test_atom3d_ui.py"
+new file mode 100644
+index 0000000..e1c0a52
+--- /dev/null
++++ "b/history/47\354\260\250/source/tests/test_atom3d_ui.py"
+@@ -0,0 +1,112 @@
++"""실제 제작 프레임·기하 메타·고정 문자와 시작 오류 경계를 검사합니다."""
++import json
++from pathlib import Path
++import sys
++import subprocess
++import tempfile
++import unittest
++from unittest.mock import patch
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
++from PySide6.QtCore import QRectF, Qt
++from PySide6.QtGui import QImage, QPainter
++from PySide6.QtWidgets import QApplication
++from atom_frames import AtomAssetError, get_atom_frames
++from app import Controller, Settings
++import visuals
++
++
++class Atom3DUITests(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        cls.qt = QApplication.instance() or QApplication([])
++
++    def test_metadata_normals_match_actual_renderer_motion(self):
++        frames = get_atom_frames()
++        geometry = frames.manifest['geometry']
++        self.assertEqual(tuple(geometry['ring_radii']), visuals.RING_RADII)
++        self.assertEqual(tuple(map(tuple, geometry['axes'])), visuals.RING_AXES)
++        self.assertEqual(tuple(geometry['ring_turns_per_period']), visuals.RING_TURNS)
++        motion = json.loads((frames.directory / 'motion.json').read_text(encoding='utf-8'))
++        for sample in motion['samples'][::60]:
++            for index, expected in enumerate(sample['normals']):
++                actual = visuals.ring_normal(index, sample['seconds'])
++                for a, b in zip(actual, expected):
++                    self.assertAlmostEqual(a, b, places=7)
++
++    def test_draws_asset_without_flat_core_or_line_geometry(self):
++        class SpyPainter(QPainter):
++            def __init__(self, image):
++                super().__init__(image)
++                self.images = []
++                self.ellipses = self.paths = 0
++            def drawImage(self, rect, image, *args):
++                self.images.append((QRectF(rect), image))
++                return super().drawImage(rect, image, *args)
++            def drawEllipse(self, *args):
++                self.ellipses += 1
++                return super().drawEllipse(*args)
++            def drawPath(self, *args):
++                self.paths += 1
++                return super().drawPath(*args)
++        image = QImage(148, 148, QImage.Format.Format_ARGB32_Premultiplied)
++        image.fill(Qt.GlobalColor.transparent)
++        painter = SpyPainter(image)
++        painter.translate(74, 74)
++        from elements import daily_element
++        visuals.draw_orbit(painter, .7, '81.25%', .8125, 'fresh', True, element=daily_element())
++        painter.end()
++        self.assertEqual(painter.images[0][0], QRectF(-48, -74, 96, 96))
++        from elements import daily_element
++        from element_frames import get_element_frame
++        original = get_element_frame(daily_element(),.7)
++        colored = original
++        self.assertEqual(painter.images[0][1], original)
++        self.assertEqual(len(painter.images), 2)
++        self.assertEqual(colored.width(),original.width())
++        self.assertEqual(colored.height(),original.height())
++        for y in range(original.height()):
++            for x in range(original.width()):
++                self.assertEqual(colored.pixelColor(x,y).alpha(),original.pixelColor(x,y).alpha())
++        self.assertEqual((painter.ellipses, painter.paths), (0, 0))
++
++    def test_text_layers_are_fixed_while_physical_frames_change(self):
++        class LayerPainter(QPainter):
++            def __init__(self, image):
++                super().__init__(image)
++                self.layers = []
++            def drawImage(self, rect, image, *args):
++                self.layers.append(image.copy())
++                return super().drawImage(rect, image, *args)
++        results = []
++        for moment in (0, 2):
++            image = QImage(148, 148, QImage.Format.Format_ARGB32_Premultiplied)
++            image.fill(Qt.GlobalColor.transparent)
++            painter = LayerPainter(image)
++            painter.translate(74, 74)
++            from elements import daily_element
++            visuals.draw_orbit(painter, moment, '81.25%', .8125, 'fresh', True, element=daily_element())
++            painter.end()
++            results.append(painter.layers)
++        self.assertNotEqual(results[0][0], results[1][0])
++        self.assertEqual(results[0][1:], results[1][1:])
++
++    def test_required_asset_failure_precedes_any_window_creation(self):
++        before = set(self.qt.topLevelWidgets())
++        with tempfile.TemporaryDirectory() as folder:
++            with patch('app.get_atom_frames', side_effect=AtomAssetError('고립 손상 자산')):
++                with self.assertRaisesRegex(AtomAssetError, '고립 손상 자산'):
++                    Controller(Settings(folder), start_worker=False, start_usage=False)
++        self.assertEqual(set(self.qt.topLevelWidgets()), before)
++
++    def test_process_shared_zip_closes_without_resource_warning(self):
++        root = Path(__file__).resolve().parents[1]
++        code = ("import sys;sys.path.insert(0,'src');"
++                "from atom_frames import get_atom_frames;"
++                "a=get_atom_frames();a.frame(1);print('프레임 읽기 완료')")
++        result = subprocess.run([sys.executable, '-B', '-X', 'utf8', '-W', 'always::ResourceWarning',
++                                 '-c', code], cwd=root, stdout=subprocess.PIPE,
++                                stderr=subprocess.PIPE, timeout=8)
++        self.assertEqual(result.returncode, 0, result.stderr.decode('utf-8'))
++        self.assertIn('프레임 읽기 완료', result.stdout.decode('utf-8'))
++        self.assertNotIn('ResourceWarning', result.stderr.decode('utf-8'))
+diff --git "a/history/47\354\260\250/source/tests/test_atom_frames.py" "b/history/47\354\260\250/source/tests/test_atom_frames.py"
+new file mode 100644
+index 0000000..6b3d0ae
+--- /dev/null
++++ "b/history/47\354\260\250/source/tests/test_atom_frames.py"
+@@ -0,0 +1,158 @@
++"""제작 자산과 분리된 작은 fixture로 로더의 입력 경계를 검사합니다."""
++import hashlib
++import json
++from pathlib import Path
++import shutil
++import sys
++import tempfile
++import unittest
++from unittest.mock import patch
++import zipfile
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
++from PySide6.QtCore import QBuffer, QIODevice
++from PySide6.QtGui import QImage, QColor
++from atom_frames import AtomFrames, AtomAssetError, CACHE_LIMIT, FRAME_COUNT
++
++
++def png_bytes(size=296):
++    image = QImage(size, size, QImage.Format.Format_RGBA8888)
++    image.fill(QColor(0, 0, 0, 0))
++    image.setPixelColor(size // 2, size // 2, QColor(150, 150, 150, 255))
++    buffer = QBuffer()
++    buffer.open(QIODevice.OpenModeFlag.WriteOnly)
++    image.save(buffer, 'PNG')
++    return bytes(buffer.data())
++
++
++class AtomFrameTests(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        cls.fixture = tempfile.TemporaryDirectory()
++        cls.base = Path(cls.fixture.name)
++        cls.png = png_bytes()
++        with zipfile.ZipFile(cls.base / 'frames.zip', 'w', zipfile.ZIP_STORED) as archive:
++            for index in range(FRAME_COUNT):
++                archive.writestr(f'frame_{index:04d}.png', cls.png)
++        cls.metadata = {'schema_version': 1, 'width': 296, 'height': 296, 'fps': 30,
++                        'period_seconds': 18, 'frame_count': 540, 'frame_pattern': 'frame_{:04d}.png',
++                        'archive': 'frames.zip', 'archive_sha256': cls.digest(cls.base),
++                        'geometry': {'fixture': True}, 'lighting': {'fixture': True}, 'source': '고립 fixture'}
++
++    @classmethod
++    def tearDownClass(cls):
++        cls.fixture.cleanup()
++
++    @staticmethod
++    def digest(directory):
++        return hashlib.sha256((directory / 'frames.zip').read_bytes()).hexdigest()
++
++    def setUp(self):
++        self.folder = tempfile.TemporaryDirectory()
++        self.addCleanup(self.folder.cleanup)
++        self.root = Path(self.folder.name)
++        shutil.copyfile(self.base / 'frames.zip', self.root / 'frames.zip')
++        self.manifest = dict(self.metadata)
++        self.save_manifest()
++
++    def save_manifest(self):
++        (self.root / 'manifest.json').write_text(json.dumps(self.manifest), encoding='utf-8')
++
++    def loader(self):
++        value = AtomFrames(self.root)
++        self.addCleanup(value.close)
++        return value
++
++    def test_frame_timing_loop_and_bounded_lru(self):
++        value = self.loader()
++        self.assertEqual(value.frame_index(0), 0)
++        self.assertEqual(value.frame_index(17.999), 539)
++        self.assertEqual(value.frame_index(18), 0)
++        self.assertEqual(value.frame_index(-.01), 539)
++        for index in range(80):
++            self.assertFalse(value.frame((index + .5) / 30).isNull())
++        self.assertEqual(len(value.cache), CACHE_LIMIT)
++        self.assertLessEqual(value.cache_bytes, 24 * 296 * 296 * 4)
++        self.assertNotIn(0, value.cache)
++        self.assertEqual(value.frame(18), value.frame(0))
++        for invalid in (True, float('inf'), float('nan'), '0'):
++            with self.assertRaises(AtomAssetError):
++                value.frame(invalid)
++
++    def test_missing_archive_and_hash_mismatch_are_explicit(self):
++        (self.root / 'frames.zip').unlink()
++        with self.assertRaises(AtomAssetError):
++            self.loader()
++        shutil.copyfile(self.base / 'frames.zip', self.root / 'frames.zip')
++        self.manifest['archive_sha256'] = '0' * 64
++        self.save_manifest()
++        with self.assertRaisesRegex(AtomAssetError, 'SHA256'):
++            self.loader()
++
++    def test_manifest_contract_and_path_cannot_change(self):
++        for key, invalid in (('archive', '../frames.zip'), ('frame_pattern', '../{}.png'),
++                             ('width', 100000), ('frame_count', True), ('fps', 60),
++                             ('source', {})):
++            with self.subTest(key=key):
++                self.manifest = dict(self.metadata)
++                self.manifest[key] = invalid
++                self.save_manifest()
++                with self.assertRaises(AtomAssetError):
++                    self.loader()
++
++    def test_extra_duplicate_and_traversal_members_are_rejected(self):
++        for extra in ('../escape.png', 'frame_0000.png', 'unexpected.png'):
++            with self.subTest(extra=extra):
++                shutil.copyfile(self.base / 'frames.zip', self.root / 'frames.zip')
++                import warnings
++                with warnings.catch_warnings():
++                    warnings.simplefilter('ignore', UserWarning)
++                    with zipfile.ZipFile(self.root / 'frames.zip', 'a') as archive:
++                        archive.writestr(extra, self.png)
++                self.manifest['archive_sha256'] = self.digest(self.root)
++                self.save_manifest()
++                with self.assertRaisesRegex(AtomAssetError, '목록'):
++                    self.loader()
++                self.assertFalse((self.root.parent / 'escape.png').exists())
++
++    def test_wrong_png_dimensions_are_checked_before_display(self):
++        with zipfile.ZipFile(self.root / 'frames.zip', 'w') as archive:
++            for index in range(FRAME_COUNT):
++                archive.writestr(f'frame_{index:04d}.png', png_bytes(32) if index == 539 else self.png)
++        self.manifest['archive_sha256'] = self.digest(self.root)
++        self.save_manifest()
++        with self.assertRaisesRegex(AtomAssetError, '296x296'):
++            self.loader()
++
++    def test_crc_corruption_is_not_hidden_by_matching_archive_hash(self):
++        data = bytearray((self.root / 'frames.zip').read_bytes())
++        offset = 30 + len('frame_0000.png')
++        data[offset + 40] ^= 1
++        (self.root / 'frames.zip').write_bytes(data)
++        self.manifest['archive_sha256'] = self.digest(self.root)
++        self.save_manifest()
++        with self.assertRaisesRegex(AtomAssetError, 'CRC'):
++            self.loader()
++
++    def test_runtime_validation_is_reused_and_change_is_rejected(self):
++        import atom_frames
++        value = self.loader()
++        with patch.object(atom_frames, '_runtime_frames', value):
++            with patch.object(atom_frames, 'AtomFrames', side_effect=AssertionError('재검증 금지')):
++                self.assertIs(atom_frames.get_atom_frames(), value)
++                self.assertIs(atom_frames.get_atom_frames(), value)
++            self.manifest['source'] = '변경된 fixture'
++            self.save_manifest()
++            with self.assertRaisesRegex(AtomAssetError, '변경'):
++                atom_frames.get_atom_frames()
++
++    def test_runtime_has_no_rendering_dependency_imports(self):
++        import ast
++        tree = ast.parse((Path(__file__).resolve().parents[1] / 'src' / 'atom_frames.py').read_text(encoding='utf-8'))
++        modules = [node.module for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)]
++        modules += [alias.name for node in ast.walk(tree) if isinstance(node, ast.Import) for alias in node.names]
++        self.assertFalse(any((name or '').split('.')[0] in ('PIL', 'numpy', 'moderngl', 'glcontext') for name in modules))
++
++
++if __name__ == '__main__':
++    unittest.main()
+diff --git "a/history/47\354\260\250/source/tests/test_botanical_surface32.py" "b/history/47\354\260\250/source/tests/test_botanical_surface32.py"
+new file mode 100644
+index 0000000..7cae74b
+--- /dev/null
++++ "b/history/47\354\260\250/source/tests/test_botanical_surface32.py"
+@@ -0,0 +1,45 @@
++"""잎의 종별 외곽·천공과 꽃잎의 실제 깊이를 검사합니다."""
++import sys
++import unittest
++from pathlib import Path
++import numpy as np
++
++sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
++from botanical_surface import leaf_surface
++from fruit_surface import petal_mesh
++
++
++class BotanicalSurfaceTests(unittest.TestCase):
++    def test_monstera_holes_are_open_through_both_surfaces(self):
++        vertices,indices=leaf_surface('monstera',23,31)
++        triangles=vertices[indices.reshape(-1,3),:2]
++        for side in (-1,1):
++            for y in (-10.,1.,12.):
++                point=np.array((side*23*.44,y))
++                a=triangles[:,0];u=triangles[:,1]-a;v=triangles[:,2]-a;q=point-a
++                determinant=u[:,0]*v[:,1]-u[:,1]*v[:,0]
++                valid=np.abs(determinant)>1e-7
++                determinant=np.where(valid,determinant,1)
++                b=(q[:,0]*v[:,1]-q[:,1]*v[:,0])/determinant
++                c=(u[:,0]*q[:,1]-u[:,1]*q[:,0])/determinant
++                self.assertFalse(np.any(valid&(b>=0)&(c>=0)&(b+c<=1)))
++
++    def test_maple_tips_and_ginkgo_center_split_have_distinct_outline(self):
++        maple,_=leaf_surface('maple',9,25)
++        edge=maple[32*160:33*160,:2]
++        radii=np.linalg.norm(edge,axis=1)
++        self.assertGreater(float(radii.max()/radii.min()),2.5)
++        ginkgo,_=leaf_surface('ginkgo',22,25)
++        edge=ginkgo[32*160:33*160,:2]
++        self.assertGreater(float(edge[:,0].ptp()) if hasattr(edge[:,0],'ptp') else float(np.ptp(edge[:,0])),40)
++        self.assertLess(float(edge[80,1]),float(edge[65,1])-2)
++
++    def test_petals_have_curved_front_and_back_with_finite_unit_normals(self):
++        vertices,indices=petal_mesh(9,13)
++        self.assertGreater(float(np.ptp(vertices[:,2])),3)
++        self.assertTrue(np.isfinite(vertices).all())
++        np.testing.assert_allclose(np.linalg.norm(vertices[:,3:],axis=1),1,atol=2e-5)
++        self.assertGreater(len(indices),5000)
++
++
++if __name__=='__main__':unittest.main()
+diff --git "a/history/47\354\260\250/source/tests/test_brand.py" "b/history/47\354\260\250/source/tests/test_brand.py"
+new file mode 100644
+index 0000000..2d5d9f6
+--- /dev/null
++++ "b/history/47\354\260\250/source/tests/test_brand.py"
+@@ -0,0 +1,71 @@
++"""12차 원래 크기 브랜드와 실제 상태 문구의 회귀 검사입니다."""
++import sys
++from pathlib import Path
++import tempfile
++import unittest
++sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
++from PySide6.QtWidgets import QApplication
++from app import Controller, Settings
++from qt_test_support import cleanup_qt_widgets
++
++class BrandTests(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        cls.qt = QApplication.instance() or QApplication([])
++
++    def setUp(self):
++        self.addCleanup(cleanup_qt_widgets, self)
++        self.folder = tempfile.TemporaryDirectory()
++        self.addCleanup(self.folder.cleanup)
++        self.c = Controller(Settings(self.folder.name), start_worker=False, start_usage=False)
++        self.addCleanup(self.c.close)
++
++    def test_static_mark_derives_from_metal_asset_and_preserves_tonal_structure(self):
++        from brand import brand_image
++        for size in (16, 24, 32, 48, 64, 128, 256):
++            image = brand_image(size)
++            self.assertEqual((image.width(), image.height()), (size, size))
++            self.assertEqual(image.pixelColor(0, 0).alpha(), 0)
++            from atom_frames import get_atom_frames
++            from PySide6.QtCore import Qt, QRect
++            source = get_atom_frames().frame(0)
++            if size <= 32:
++                source = source.copy(QRect(16, 16, 264, 264))
++            expected = source.scaled(size, size, Qt.AspectRatioMode.KeepAspectRatio,
++                                     Qt.TransformationMode.SmoothTransformation)
++            self.assertEqual(image, expected, '정적 브랜드는 실제 금속 원자 프레임에서만 파생됩니다.')
++            levels = []
++            for y in range(size):
++                for x in range(size):
++                    color = image.pixelColor(x, y)
++                    self.assertEqual(color.red(), color.green())
++                    self.assertEqual(color.green(), color.blue())
++                    if color.alpha() > 220:
++                        levels.append(color.red())
++            self.assertTrue(levels, '금속의 불투명 핵심 픽셀이 남아 있어야 합니다.')
++            self.assertGreater(max(levels) - min(levels), 60)
++            points = [(x, y) for y in range(size) for x in range(size)
++                      if image.pixelColor(x, y).alpha() > 0]
++            self.assertGreater(min(x for x, _ in points), 0)
++            self.assertLess(max(x for x, _ in points), size-1)
++            self.assertGreater(min(y for _, y in points), 0)
++            self.assertLess(max(y for _, y in points), size-1)
++            for x, y in ((0, 0), (size-1, 0), (0, size-1), (size-1, size-1)):
++                self.assertEqual(image.pixelColor(x, y).alpha(), 0)
++
++    def test_status_words_follow_actual_health_and_unread_state(self):
++        from visuals import status_label
++        self.assertEqual(status_label(True, False), '감시 중')
++        self.assertEqual(status_label(False, False), '확인 필요')
++        self.assertEqual(status_label(True, True), '새 변경')
++        self.assertEqual(status_label(False, True), '새 변경')
++
++    def test_header_and_notice_use_visible_consistent_brand(self):
++        self.c.receive({'id': 'brand', 'target': 'brand', 'after': {'model': 'm'}})
++        self.c.show()
++        self.qt.processEvents()
++        for surface, size in ((self.c.window, 40), (self.c.notice, 32)):
++            self.assertEqual(surface.brand_mark.isVisible(), surface is self.c.window)
++            self.assertEqual(surface.brand_mark.width(), size)
++            self.assertFalse(surface.brand_mark.pixmap().isNull())
++            self.assertEqual(surface.brand_mark.accessibleName(), 'Codex Orbit 로고')
+diff --git "a/history/47\354\260\250/source/tests/test_calendar46.py" "b/history/47\354\260\250/source/tests/test_calendar46.py"
+new file mode 100644
+index 0000000..855cf04
+--- /dev/null
++++ "b/history/47\354\260\250/source/tests/test_calendar46.py"
+@@ -0,0 +1,72 @@
++from pathlib import Path
++from datetime import date,timedelta
++import unittest,json,copy,sys
++ROOT=Path(__file__).resolve().parents[1]
++sys.path.insert(0,str(ROOT/'src'))
++from daily_subjects import SubjectCatalog,DailyAssignments,SubjectCatalogError,SubjectNotPrepared,FIRST,LAST
++from daily_runtime46 import index,subject_for_date
++from calendar_art import design_for_date
++from calendar_renderer import build_geometry
++import numpy as np
++
++class Calendar46Tests(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        cls.folder=ROOT/'assets/daily-subjects'
++        cls.catalog=SubjectCatalog.load(cls.folder)
++        cls.assignments=DailyAssignments.load(cls.folder)
++        cls.rows=json.loads((cls.folder/'assignments.json').read_bytes())['assignments']
++
++    def test_entire_period_has_one_status_and_no_hidden_fallback(self):
++        expected=set();day=FIRST
++        while day<=LAST:expected.add(day.isoformat());day+=timedelta(days=1)
++        self.assertEqual(set(index()),expected)
++        self.assertEqual(len(expected),27028)
++        ready={key for key,row in index().items() if row['status']=='prepared'}
++        self.assertEqual(ready,{x.isoformat() for x in self.assignments.dates})
++        self.assertEqual(len(ready),len({row['subject']['key'] for row in index().values() if row['status']=='prepared'}))
++        for key,row in index().items():
++            if row['status']=='unprepared':self.assertNotIn('subject',row)
++
++    def test_every_ready_date_matches_catalog_and_actual_geometry(self):
++        # 147종 전체 GPU 재촬영 대신 배정과 실제 메시 생성 경로를 확인합니다.
++        for row in self.rows:
++            with self.subTest(day=row['date']):
++                day=date.fromisoformat(row['date']);country=(row.get('countries') or ['KR'])[0]
++                design=design_for_date(day,country)
++                self.assertEqual(design.object_id,self.catalog.subjects[row['subject']].render_key)
++                self.assertEqual(index()[row['date']]['subject']['key'],row['subject'])
++                geometry=build_geometry(design)
++                self.assertTrue(geometry)
++                self.assertTrue(all(np.isfinite(part[0][0]).all() for part in geometry))
++
++    def test_unprepared_date_raises_without_legacy_art(self):
++        key=next(key for key,row in index().items() if row['status']=='unprepared')
++        with self.assertRaises(SubjectNotPrepared):design_for_date(date.fromisoformat(key))
++
++    def test_region_specific_festival_is_not_reused_in_another_region(self):
++        row=next(x for x in self.rows if x.get('countries'))
++        day=date.fromisoformat(row['date']);allowed=row['countries'][0]
++        self.assertIsNotNone(subject_for_date(day,allowed))
++        other='US' if allowed!='US' else 'KR'
++        with self.assertRaises(SubjectNotPrepared):subject_for_date(day,other)
++
++    def test_green_grapes_are_not_a_second_material(self):
++        source=json.loads((self.folder/'inherited-subjects45.json').read_bytes())['subjects']
++        rows=[row for row in source if row['render_key'] in ('grape','muscat')]
++        with self.assertRaises(SubjectCatalogError):SubjectCatalog(self.folder,rows)
++
++    def test_gift_event_label_does_not_create_second_material(self):
++        source=json.loads((self.folder/'inherited-subjects45.json').read_bytes())['subjects']
++        rows=[row for row in source if row['render_key'] in ('special_christmas_eve','special_public_holiday')]
++        with self.assertRaises(SubjectCatalogError):SubjectCatalog(self.folder,rows)
++
++    def test_external_unreviewed_candidate_cannot_be_prepared(self):
++        from external_subjects46 import record
++        with self.assertRaisesRegex(ValueError,'검토 미완료'):record('external46_fox',require_reviewed=True)
++
++    def test_incomplete_revision_cannot_be_released(self):
++        self.assertFalse(self.assignments.readiness()['complete'])
++        with self.assertRaises(SubjectNotPrepared):self.assignments.require_release_ready()
++
++if __name__=='__main__':unittest.main(verbosity=2)
+diff --git "a/history/47\354\260\250/source/tests/test_calendar_art.py" "b/history/47\354\260\250/source/tests/test_calendar_art.py"
+new file mode 100644
+index 0000000..01b2a7b
+--- /dev/null
++++ "b/history/47\354\260\250/source/tests/test_calendar_art.py"
+@@ -0,0 +1,56 @@
++"""전체 지원 날짜와 윤년·한국 날짜·재현 가능한 기하 선택을 검증합니다."""
++from datetime import date, datetime, timedelta
++from dataclasses import FrozenInstanceError
++from pathlib import Path
++import sys
++import hashlib
++import unittest
++
++sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
++from calendar_art import FIRST_DATE,LAST_DATE,THEMES,all_designs,design_for_date,current_date
++from calendar_specials import special_for_date
++
++
++class CalendarArtTests(unittest.TestCase):
++    def test_all_27028_days_are_contiguous_unique_and_complete(self):
++        rows=list(all_designs())
++        self.assertEqual(len(rows),27028); self.assertEqual(rows[0].date,FIRST_DATE); self.assertEqual(rows[-1].date,LAST_DATE)
++        self.assertEqual(len({r.key for r in rows}),27028); self.assertEqual(len({r.seed for r in rows}),27028)
++        self.assertEqual(len({(r.date.month,r.date.day,r.year_variant) for r in rows}),27028)
++        for index,row in enumerate(rows):
++            self.assertEqual(row.date,FIRST_DATE+timedelta(days=index))
++            special=special_for_date(row.date)
++            self.assertEqual(row.theme,(special.name if '특집' in special.name else special.name+' 특집') if special else THEMES[(row.date.year-2026)*12+row.date.month-1])
++            self.assertEqual(row.variant,row.date.day-1)
++        self.assertEqual(sum(r.date.month==2 and r.date.day==29 for r in rows),18)
++
++    def test_invalid_dates_are_not_clamped(self):
++        for value in (date(2025,12,31),date(2100,1,1)):
++            with self.assertRaises(ValueError):design_for_date(value)
++        for value in (None,'2026-01-01',datetime(2026,1,1),True):
++            with self.assertRaises(TypeError):design_for_date(value)
++
++    def test_leap_year_seed_and_immutable_design(self):
++        leap=design_for_date(date(2028,2,29)); self.assertEqual(leap.theme,THEMES[25])
++        first=design_for_date(date(2026,1,1)); self.assertEqual(first,design_for_date(date(2026,1,1)))
++        self.assertNotEqual(first.seed,design_for_date(date(2027,1,1)).seed)
++        self.assertNotEqual(first.year_variant,design_for_date(date(2027,1,1)).year_variant)
++        with self.assertRaises(FrozenInstanceError):first.title='변경'
++        self.assertEqual(len({design_for_date(date(2026,1,d)).title.split(' · ')[0] for d in range(1,8)}),7)
++        self.assertIs(type(current_date()),date)
++
++    def test_year_variant_changes_actual_vertices_in_previously_missing_branches(self):
++        from calendar_renderer import build_geometry
++        pairs=[(date(2026,m,d),date(2027,m,d)) for m,d in ((1,5),(1,12),(1,19),(1,26),(10,1),(10,31),(8,3),(8,30))]
++        pairs.extend(((date(2027,8,29),date(2036,8,29)),(date(2055,3,24),date(2068,3,24))))
++        for first,second in pairs:
++            hashes=[]
++            for value in (first,second):
++                parts=build_geometry(design_for_date(value)); digest=hashlib.sha256()
++                for (vertices,_),_,_,_ in parts:digest.update(vertices[:,:3].tobytes())
++                hashes.append(digest.hexdigest())
++            with self.subTest(first=first,second=second):
++                self.assertNotEqual(hashes[0],hashes[1])
++
++
++if __name__=='__main__':unittest.main()
+diff --git "a/history/47\354\260\250/source/tests/test_calendar_catalog.py" "b/history/47\354\260\250/source/tests/test_calendar_catalog.py"
+new file mode 100644
+index 0000000..9ed48a9
+--- /dev/null
++++ "b/history/47\354\260\250/source/tests/test_calendar_catalog.py"
+@@ -0,0 +1,88 @@
++"""실제 대상·888개 월 컬렉션·날짜별 형상 연결을 검증합니다."""
++from datetime import date
++from pathlib import Path
++import calendar
++import hashlib
++import sys
++import unittest
++
++sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
++from calendar_catalog import OBJECTS, POOLS, ANCHORS, COMPANIONS, all_collections, collection_for_month, joining_particle
++from calendar_art import design_for_date, all_designs
++from calendar_specials import special_for_date, subject_for_id
++
++
++class CalendarCatalogTests(unittest.TestCase):
++    def test_korean_titles_use_correct_joining_particle(self):
++        for name in ('연꽃','너도밤나무 잎','바이올린','벚꽃'):
++            self.assertEqual(joining_particle(name),'과')
++        for name in ('장미','배','첼로'):
++            self.assertEqual(joining_particle(name),'와')
++
++    def test_only_observed_color_collision_is_adjusted_by_one_channel_step(self):
++        from calendar_art import _raw_accent, _month_palette
++        changes=[]
++        for row in all_designs():
++            original=OBJECTS[collection_for_month(row.date.year,row.date.month).subjects[row.date.day-1]]
++            before=_raw_accent(row.date,original,row.seed)
++            accent=_month_palette(row.date.year,row.date.month)[row.date.day-1]
++            after=tuple(int(accent[i:i+2],16) for i in (1,3,5))
++            if before!=after:
++                changes.append(row.date)
++                self.assertEqual(sum((a-b)**2 for a,b in zip(before,after)),1)
++        self.assertEqual(changes,[date(2074,9,29)])
++        self.assertEqual(_month_palette.cache_info().currsize,888)
++
++    def test_all_months_have_unique_real_motif_pairs_and_subjects(self):
++        collections=all_collections()
++        self.assertEqual(len(collections),888)
++        self.assertEqual(len(ANCHORS),37);self.assertEqual(len(COMPANIONS),24)
++        self.assertFalse({x.key for x in ANCHORS}&{x.key for x in COMPANIONS})
++        self.assertEqual(len({x.title for x in collections}),888)
++        self.assertEqual(len({(x.anchor_id,x.companion_id) for x in collections}),888)
++        signatures=set()
++        for row in collections:
++            year,month=map(int,row.key.split('-'))
++            days=calendar.monthrange(year,month)[1]
++            self.assertEqual(len(set(row.subjects[:days])),days)
++            self.assertTrue(all(OBJECTS[key].category==OBJECTS[row.anchor_id].category for key in row.subjects))
++            # 주연 목록만 섞지 않고 실제로 그려지는 두 월 모티프와 배치를 함께 대조합니다.
++            signatures.add((row.anchor_id,row.companion_id,row.composition,frozenset(row.subjects[:days])))
++        self.assertEqual(len(signatures),888)
++        self.assertTrue(all(len(pool)==31 for pool in POOLS.values()))
++
++    def test_daily_names_recipes_and_colors_are_linked(self):
++        designs=list(all_designs());self.assertEqual(len(designs),27028)
++        for row in designs:
++            special=special_for_date(row.date)
++            spec=special or subject_for_id(row.object_id)
++            self.assertEqual(row.title,spec.name);self.assertEqual(row.shape_recipe,spec.recipe)
++            self.assertEqual(row.theme,(special.name if '특집' in special.name else special.name+' 특집') if special else collection_for_month(row.date.year,row.date.month).title)
++            if special is None:self.assertNotIn(' · ',row.title)
++        for year in range(2026,2100):
++            for month in range(1,13):
++                rows=[design_for_date(date(year,month,day)) for day in range(1,calendar.monthrange(year,month)[1]+1)]
++                rows=[row for row in rows if special_for_date(row.date) is None]
++                self.assertEqual(len({row.title for row in rows}),len(rows))
++                self.assertEqual(len({row.accent for row in rows}),len(rows))
++        self.assertLessEqual(design_for_date.cache_info().currsize,4)
++        self.assertLessEqual(collection_for_month.cache_info().currsize,888)
++
++    def test_all_real_object_recipes_have_finite_distinct_geometry(self):
++        import numpy as np
++        from calendar_renderer import _object_geometry
++        hashes={}
++        for key,spec in OBJECTS.items():
++            parts=_object_geometry(spec,(.4,.5,.6));self.assertTrue(parts,key)
++            digest=hashlib.sha256()
++            for (vertices,indices),_,_,_ in parts:
++                self.assertTrue(np.isfinite(vertices).all(),key)
++                self.assertTrue(np.allclose(np.linalg.norm(vertices[:,3:],axis=1),1,atol=2e-5),key)
++                self.assertLess(int(indices.max()),len(vertices),key)
++                digest.update(vertices[:,:3].tobytes());digest.update(indices.tobytes())
++            value=digest.hexdigest()
++            self.assertNotIn(value,hashes,f'{key} / {hashes.get(value)}')
++            hashes[value]=key
++
++
++if __name__=='__main__':unittest.main()
+diff --git "a/history/47\354\260\250/source/tests/test_calendar_default30.py" "b/history/47\354\260\250/source/tests/test_calendar_default30.py"
+new file mode 100644
+index 0000000..57085b4
+--- /dev/null
++++ "b/history/47\354\260\250/source/tests/test_calendar_default30.py"
+@@ -0,0 +1,81 @@
++"""설정이 없는 경우에도 기존 날짜별 조형이 모델 이벤트와 무관하게 유지되는지 확인합니다."""
++import os
++import sys
++import tempfile
++import unittest
++from pathlib import Path
++from unittest.mock import patch
++
++os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
++sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
++from PySide6.QtWidgets import QApplication
++from app import Controller, Settings
++from calendar_art import current_date, design_for_date
++from qt_test_support import cleanup_qt_widgets
++from renderer_test_support34 import motion_renderer_factory, LayoutRenderer
++
++APP = QApplication.instance() or QApplication([])
++
++
++class CalendarDefault30Tests(unittest.TestCase):
++    def setUp(self):
++        self.enterContext(motion_renderer_factory(LayoutRenderer))
++        self.folder = tempfile.TemporaryDirectory()
++        self.addCleanup(self.folder.cleanup)
++        self.addCleanup(cleanup_qt_widgets, self)
++        scene_patch = patch('calendar_motion.set_calendar_observatory_scene')
++        self.scene = scene_patch.start()
++        self.addCleanup(scene_patch.stop)
++
++    def controller(self, settings=None):
++        controller = Controller(settings or Settings(self.folder.name), start_worker=False, start_usage=False)
++        self.addCleanup(controller.close)
++        return controller
++
++    def event(self):
++        return {'id': 'calendar-default-demo', 'target': 'synthetic-chat', 'chat_name': '합성 모델 변경',
++                'before': {'model': 'gpt-6.1-sol', 'effort': 'medium'},
++                'after': {'model': 'gpt-6-astra', 'effort': 'high'}, 'reason': '합성 회귀 검사입니다.'}
++
++    def test_new_settings_without_scene_mode_use_calendar(self):
++        controller = self.controller()
++        self.assertNotIn('scene_mode', controller.settings.values)
++        self.assertEqual(controller.orbit29.view.currentData(), 'calendar')
++        self.scene.assert_called_with(None)
++
++    def test_existing_settings_without_scene_mode_keep_calendar_and_other_values(self):
++        settings = Settings(self.folder.name)
++        settings.values['motion_speed'] = .5
++        settings.save()
++        controller = self.controller(Settings(self.folder.name))
++        self.assertNotIn('scene_mode', controller.settings.values)
++        self.assertEqual(controller.settings.values['motion_speed'], .5)
++        self.assertEqual(controller.orbit29.view.currentData(), 'calendar')
++        self.scene.assert_called_with(None)
++
++    def test_model_event_keeps_original_date_title_and_design(self):
++        controller = self.controller()
++        expected = design_for_date(current_date())
++        with patch('app.draw_desktop_orbit') as draw:
++            controller.orbit.grab()
++            before = draw.call_args.args[4]
++            controller.receive(self.event())
++            controller.orbit.grab()
++            after = draw.call_args.args[4]
++        self.assertEqual(before, expected)
++        self.assertEqual(after, expected)
++        self.assertEqual(after.title, expected.title)
++        self.scene.assert_called_with(None)
++        self.assertTrue(controller.notice.isVisible())
++
++    def test_explicit_observatory_choice_still_uses_model_scene(self):
++        settings = Settings(self.folder.name)
++        settings.values['scene_mode'] = 'observatory'
++        settings.save()
++        controller = self.controller(Settings(self.folder.name))
++        self.assertEqual(controller.orbit29.view.currentData(), 'observatory')
++        controller.receive(self.event())
++        self.assertEqual(self.scene.call_args.args[0]['model'], 'gpt-6-astra')
++        with patch('app.draw_desktop_orbit') as draw:
++            controller.orbit.grab()
++        self.assertEqual(draw.call_args.args[4].title, 'Astra')
+diff --git "a/history/47\354\260\250/source/tests/test_calendar_motion.py" "b/history/47\354\260\250/source/tests/test_calendar_motion.py"
+new file mode 100644
+index 0000000..f35b444
+--- /dev/null
++++ "b/history/47\354\260\250/source/tests/test_calendar_motion.py"
+@@ -0,0 +1,149 @@
++"""실제 GPU와 분리한 제어 렌더러로 공유·상한·자정·실패·종료를 검사합니다."""
++from datetime import date
++import gc
++import math
++from pathlib import Path
++import sys
++import threading
++import subprocess
++import time
++import unittest
++from unittest.mock import patch
++sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
++from PySide6.QtGui import QImage,QColor
++from PySide6.QtWidgets import QApplication
++import calendar_motion as motion
++from renderer_test_support34 import motion_renderer_factory
++
++
++class Owner:pass
++
++
++class FakeRenderer:
++    instances=[]
++    def __init__(self,size,check_cancelled=None):
++        self.thread=threading.get_ident(); self.closed=False; self.times=[]
++        self.ctx=type('Context',(),{'info':{'GL_RENDERER':'제어검사용'}})(); self.instances.append(self)
++    def render(self,value,elapsed,country='KR'):
++        if threading.get_ident()!=self.thread:raise RuntimeError('스레드 소유권 위반')
++        self.times.append(elapsed)
++        image=QImage(384,384,QImage.Format.Format_ARGB32_Premultiplied); image.fill(QColor(value.month*15,value.day*7,120,255)); return image
++    def close(self):
++        if threading.get_ident()!=self.thread:raise RuntimeError('종료 스레드 위반')
++        self.closed=True
++
++
++class CalendarMotionTests(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):cls.app=QApplication.instance() or QApplication([])
++
++    def setUp(self):
++        motion.close_calendar_motion(); FakeRenderer.instances=[]
++        self.patch=motion_renderer_factory(FakeRenderer); self.patch.start()
++
++    def tearDown(self):motion.close_calendar_motion(); self.patch.stop()
++
++    def wait_for(self,predicate):
++        deadline=time.monotonic()+1
++        while time.monotonic()<deadline:
++            if predicate():return
++            time.sleep(.005)
++        self.fail('1초 안에 제어 조건이 충족되지 않았습니다.')
++
++    def test_shared_context_throttle_pause_and_close(self):
++        first,second=Owner(),Owner(); motion.set_calendar_motion_visible(first,True); motion.set_calendar_motion_visible(second,True)
++        self.wait_for(lambda:motion.calendar_motion_status().get('render_count',0)>0)
++        initial=motion.calendar_motion_status()['render_count']; start=time.monotonic()
++        while time.monotonic()-start<.15:
++            motion.get_calendar_frame(0 if int(time.monotonic()*1000)%2 else 10000); time.sleep(.001)
++        # 초당30회였던 상한6은 사용자 요청의240Hz 실제 측정 구간으로 정합합니다.
++        duration=time.monotonic()-start
++        status=motion.calendar_motion_status(); self.assertLessEqual(status['render_count']-initial,math.ceil(duration*motion.FPS)+2)
++        self.assertEqual(len(FakeRenderer.instances),1); self.assertLessEqual(status['images'],4)
++        renderer=FakeRenderer.instances[0]; self.assertNotEqual(renderer.thread,threading.get_ident())
++        self.assertEqual(renderer.times,sorted(renderer.times)); self.assertLess(renderer.times[-1]-renderer.times[0],1)
++        motion.set_calendar_motion_visible(first,False); motion.set_calendar_motion_visible(second,False)
++        time.sleep(.04); paused=motion.calendar_motion_status()['render_count']; time.sleep(.05)
++        self.assertEqual(paused,motion.calendar_motion_status()['render_count'])
++        motion.close_calendar_motion(); self.assertTrue(renderer.closed); self.assertFalse(motion.calendar_motion_status()['running'])
++
++    def test_midnight_explicit_date_and_owner_collection(self):
++        now=[date(2028,2,28)]; owner=Owner()
++        with patch.object(motion,'current_date',side_effect=lambda:now[0]):
++            motion.set_calendar_motion_visible(owner,True); motion.get_calendar_frame()
++            self.wait_for(lambda:motion.calendar_motion_status().get('date')=='2028-02-28')
++            now[0]=date(2028,2,29)
++            self.wait_for(lambda:motion.calendar_motion_status().get('date')=='2028-02-29')
++            image=motion.get_calendar_frame(); self.assertEqual(image.pixelColor(100,100).green(),203)
++            motion.get_calendar_frame(date=date(2099,12,31))
++            self.wait_for(lambda:motion.calendar_motion_status().get('date')=='2099-12-31')
++            del owner; gc.collect(); self.assertEqual(motion.calendar_motion_status()['owners'],0)
++
++    def test_failure_is_visible_and_static_fallback_is_not_null(self):
++        self.patch.stop()
++        def fail_renderer(*args,**kwargs):raise RuntimeError('제어된 GPU 불가')
++        self.patch=motion_renderer_factory(fail_renderer); self.patch.start()
++        owner=Owner()
++        with self.assertLogs('calendar_motion',level='ERROR') as messages:
++            motion.set_calendar_motion_visible(owner,True)
++            self.wait_for(lambda:bool(motion.get_calendar_error()) and not motion.calendar_motion_status()['running'])
++            image=motion.get_calendar_frame(date=date(2026,4,1))
++            self.assertFalse(image.isNull()); self.assertIn('제어된 GPU 불가',motion.get_calendar_error())
++            self.assertEqual(image.pixelColor(0,0).alpha(),0)
++            self.assertEqual(len(messages.output),1)
++
++    def test_bad_time_and_date_are_explicit(self):
++        for elapsed in (True,None,float('nan'),float('inf'),10**400):
++            with self.assertRaises(ValueError):motion.get_calendar_frame(elapsed)
++        with self.assertRaises(ValueError):motion.get_calendar_frame(date=date(2100,1,1))
++
++    def test_country_change_while_paused_refreshes_same_date(self):
++        owner=Owner()
++        motion.set_calendar_motion_options(paused=True)
++        motion.set_calendar_motion_visible(owner,True)
++        motion.get_calendar_frame(date=date(2026,10,9))
++        self.wait_for(lambda:motion.calendar_motion_status().get('rendered_country')=='KR')
++        before=motion.calendar_motion_status()['render_count']
++        motion.set_calendar_country('US')
++        self.wait_for(lambda:motion.calendar_motion_status().get('rendered_country')=='US')
++        self.assertGreater(motion.calendar_motion_status()['render_count'],before)
++        self.assertEqual(motion.calendar_motion_status()['date'],'2026-10-09')
++        time.sleep(.04)
++        stable=motion.calendar_motion_status()['render_count'];time.sleep(.04)
++        self.assertEqual(motion.calendar_motion_status()['render_count'],stable)
++        motion.close_calendar_motion()
++        self.assertTrue(FakeRenderer.instances[-1].closed)
++        self.assertIsNone(motion._retiring)
++
++    def test_city_midnight_and_offset_change_refresh_paused_worker(self):
++        owner=Owner();now=[date(2026,12,24)]
++        with patch.object(motion,'current_date',side_effect=lambda offset=None:now[0] if offset==-28800 else date(2026,12,25)):
++            motion.set_calendar_motion_options(paused=True)
++            motion.set_calendar_utc_offset(-28800)
++            motion.set_calendar_motion_visible(owner,True)
++            motion.get_calendar_frame()
++            self.wait_for(lambda:motion.calendar_motion_status().get('date')=='2026-12-24')
++            self.assertEqual(motion.get_calendar_date(),date(2026,12,24))
++            now[0]=date(2026,12,25)
++            # 제어 시계의 날짜 변경을 알리고 기존 정지 루프가 한 프레임을 갱신하는지 확인합니다.
++            with motion._service.worker.condition:motion._service.worker.condition.notify_all()
++            self.wait_for(lambda:motion.calendar_motion_status().get('date')=='2026-12-25')
++            before=motion.calendar_motion_status()['render_count']
++            motion.set_calendar_utc_offset(None)
++            self.wait_for(lambda:motion.calendar_motion_status().get('rendered_utc_offset_seconds') is None)
++            self.assertGreater(motion.calendar_motion_status()['render_count'],before)
++        motion.close_calendar_motion();self.assertIsNone(motion._retiring)
++
++    def test_main_thread_and_missing_application_guards(self):
++        errors=[]
++        def request():
++            try:motion.get_calendar_frame()
++            except RuntimeError as error:errors.append(str(error))
++        thread=threading.Thread(target=request); thread.start(); thread.join(1)
++        self.assertFalse(thread.is_alive()); self.assertEqual(len(errors),1); self.assertIn('메인 스레드',errors[0])
++        source="import sys;sys.path.insert(0,'src');import calendar_motion as m\ntry:m.get_calendar_frame()\nexcept RuntimeError as e:print(str(e))\nelse:raise AssertionError('QApplication 없이 허용됨')"
++        result=subprocess.run([sys.executable,'-B','-X','utf8','-c',source],cwd=Path(__file__).resolve().parents[1],capture_output=True,timeout=3)
++        self.assertEqual(result.returncode,0,result.stderr.decode('utf-8')); self.assertIn('메인 스레드',result.stdout.decode('utf-8'))
++
++
++if __name__=='__main__':unittest.main()
+diff --git "a/history/47\354\260\250/source/tests/test_calendar_shutdown32.py" "b/history/47\354\260\250/source/tests/test_calendar_shutdown32.py"
+new file mode 100644
+index 0000000..d90779f
+--- /dev/null
++++ "b/history/47\354\260\250/source/tests/test_calendar_shutdown32.py"
+@@ -0,0 +1,75 @@
++"""가져오기·생성 중 종료와 미완료 작업자 회수를 제어된 경계에서 검사합니다."""
++import builtins
++from pathlib import Path
++import sys
++import threading
++import unittest
++from unittest.mock import patch
++
++sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
++import calendar_motion as motion
++from renderer_test_support34 import direct_renderer_factory
++
++
++class ShutdownTests(unittest.TestCase):
++    def test_stop_during_import_skips_context_creation(self):
++        self._stop_at('import')
++
++    def test_stop_during_creation_closes_without_first_render(self):
++        self._stop_at('creation')
++
++    def _stop_at(self,stage):
++        entered=threading.Event();release=threading.Event();calls=[]
++        class Renderer:
++            def __init__(self,size,check_cancelled=None):
++                calls.append('create')
++                if stage=='creation':entered.set();release.wait(1)
++                self.ctx=type('Context',(),{'info':{}})()
++            def render(self,*args,**kwargs):
++                calls.append('render');raise RuntimeError('종료 뒤 렌더 호출')
++            def close(self):calls.append('close')
++        original=builtins.__import__
++        def importing(name,*args,**kwargs):
++            if name=='calendar_renderer':
++                if stage=='import':entered.set();release.wait(1)
++                return type('Module',(),{'CalendarRenderer':Renderer})
++            return original(name,*args,**kwargs)
++        worker=motion._Worker(renderer_factory=direct_renderer_factory);worker.configure(visible=True)
++        thread=threading.Thread(target=worker.run)
++        with patch('builtins.__import__',side_effect=importing):
++            thread.start()
++            try:
++                self.assertTrue(entered.wait(1))
++                worker.stop();release.set();thread.join(1)
++                self.assertFalse(thread.is_alive())
++            finally:
++                worker.stop();release.set();thread.join(1)
++        self.assertEqual(calls,[] if stage=='import' else ['create','close'])
++
++    def test_second_close_reaps_retiring_without_new_service(self):
++        class Service:
++            def __init__(self):self.calls=[]
++            def close(self,*args,**kwargs):
++                self.calls.append((args,kwargs));return len(self.calls)>1
++        service=Service()
++        with patch.object(motion,'_service',service),patch.object(motion,'_retiring',None):
++            with self.assertLogs('calendar_motion',level='ERROR'):motion.close_calendar_motion()
++            self.assertIsNone(motion._service);self.assertIs(motion._retiring,service)
++            motion.close_calendar_motion()
++            self.assertIsNone(motion._retiring);self.assertEqual(len(service.calls),2)
++
++    def test_restart_cleans_finished_retiring_before_creating_service(self):
++        calls=[]
++        class Retiring:
++            worker=type('Worker',(),{'isRunning':lambda self:False})()
++            def close(self,*args,**kwargs):calls.append('clean');return True
++        def create():calls.append('create');return object()
++        with patch.object(motion,'_main_thread'),patch.object(motion,'_quit_connected',True),\
++             patch.object(motion,'_service',None),patch.object(motion,'_retiring',Retiring()),\
++             patch.object(motion,'CalendarMotion',side_effect=create):
++            motion._get_service()
++            self.assertEqual(calls,['clean','create'])
++            self.assertIsNone(motion._retiring)
++
++
++if __name__=='__main__':unittest.main()
+diff --git "a/history/47\354\260\250/source/tests/test_calendar_specials32.py" "b/history/47\354\260\250/source/tests/test_calendar_specials32.py"
+new file mode 100644
+index 0000000..d458b68
+--- /dev/null
++++ "b/history/47\354\260\250/source/tests/test_calendar_specials32.py"
+@@ -0,0 +1,94 @@
++"""고정 특집과 기존 일반 날짜의 경계를 전수 대조합니다."""
++from datetime import date, datetime, timedelta, timezone
++import importlib.util
++from pathlib import Path
++import sys
++import unittest
++from unittest.mock import patch
++
++ROOT = Path(__file__).resolve().parents[1]
++sys.path.insert(0, str(ROOT/'src'))
++import calendar_art
++from calendar_catalog import OBJECTS
++from calendar_specials import SPECIAL_DATES, SPECIAL_OBJECTS, special_for_date
++from holiday_calendar import event_for_date
++
++
++class CalendarSpecialTests(unittest.TestCase):
++    def test_fixed_specials_cover_74_years_and_neighbor_boundaries(self):
++        self.assertEqual(len(SPECIAL_DATES), 8)
++        self.assertEqual(len(SPECIAL_OBJECTS), 8)
++        self.assertFalse(set(OBJECTS) & set(SPECIAL_OBJECTS))
++        count = 0
++        for year in range(2026, 2100):
++            for month, day in SPECIAL_DATES:
++                value = date(year, month, day)
++                for offset in (-1, 0, 1):
++                    neighbor = value+timedelta(days=offset)
++                    if not calendar_art.FIRST_DATE <= neighbor <= calendar_art.LAST_DATE:
++                        continue
++                    design = calendar_art.design_for_date(neighbor)
++                    expected = special_for_date(neighbor)
++                    if expected:
++                        self.assertEqual(design.object_id, expected.key)
++                        self.assertEqual(design.title, expected.name)
++                        self.assertIn('특집', design.theme)
++                        self.assertEqual((design.anchor_id, design.companion_id), ('', ''))
++                    else:
++                        self.assertIn(design.object_id, OBJECTS)
++                count += 1
++        self.assertEqual(count, 592)
++
++    def test_kst_midnight_uses_new_date_even_when_utc_is_previous_day(self):
++        for utc, expected in (
++            (datetime(2026, 12, 24, 14, 59, 59, tzinfo=timezone.utc), date(2026, 12, 24)),
++            (datetime(2026, 12, 24, 15, 0, 0, tzinfo=timezone.utc), date(2026, 12, 25)),
++            (datetime(2026, 12, 25, 15, 0, 0, tzinfo=timezone.utc), date(2026, 12, 26)),
++        ):
++            with patch.object(calendar_art, 'datetime') as clock:
++                clock.now.side_effect = lambda zone, utc=utc: utc.astimezone(zone)
++                self.assertEqual(calendar_art.current_date(), expected)
++                clock.now.assert_called_once_with(calendar_art.KST)
++
++    def test_country_provider_title_and_generic_kind_are_not_renamed(self):
++        for value,country in ((date(2026,2,17),'KR'),(date(2026,7,4),'US'),(date(2026,5,3),'JP')):
++            event=event_for_date(value,country);self.assertIsNotNone(event)
++            design=calendar_art.design_for_date(value,country)
++            self.assertEqual(design.title,event['title'])
++            self.assertIn('특집',design.theme)
++        self.assertNotEqual(calendar_art.design_for_date(date(2026,10,9),'KR').object_id,
++                            calendar_art.design_for_date(date(2026,10,9),'US').object_id)
++        self.assertIsNone(event_for_date(date(2026,12,25),'JP'))
++        self.assertIn('특집',calendar_art.design_for_date(date(2026,12,25),'JP').title)
++
++    def test_city_offset_can_select_previous_date_without_changing_kst_default(self):
++        instant=datetime(2026,12,25,1,0,tzinfo=timezone.utc)
++        with patch.object(calendar_art,'datetime') as clock:
++            clock.now.side_effect=lambda zone:instant.astimezone(zone)
++            self.assertEqual(calendar_art.current_date(),date(2026,12,25))
++            self.assertEqual(calendar_art.current_date(-8*3600),date(2026,12,24))
++            self.assertEqual(calendar_art.current_date(14*3600),date(2026,12,25))
++        for value in (True,'32400',-43201,50401):
++            with self.assertRaises(ValueError):calendar_art.current_date(value)
++
++    def test_special_geometry_has_depth_unit_normals_and_no_orbit_rings(self):
++        import numpy as np
++        import calendar_renderer
++        fingerprints = set()
++        import hashlib
++        for month, day in SPECIAL_DATES:
++            with patch.object(calendar_renderer, '_ring_geometry', side_effect=AssertionError('특집에 고리 생성')):
++                parts = calendar_renderer.build_geometry(calendar_art.design_for_date(date(2026, month, day)))

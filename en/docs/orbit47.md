@@ -1,0 +1,81 @@
+# Revision 47 · notifications, graphics and updates
+
+[한국어](../../history/47차/docs/차수설명.md)
+
+<a id="reading-level-1"></a>
+
+## LEVEL 1 - Beginner
+
+[LEVEL 1](levels/level1.md)
+
+A **Windows application for Codex task notifications and rotating graphics**. Revision 47 refines notification typography, emoji, model labels, design-bundle updates and graphics settings.
+
+| Area | Detail |
+|---|---|
+| Notifications | Readable task, model and reasoning-depth labels |
+| Graphics | Date-linked objects and rotation motion |
+| Scope | Separate source archive of the 4.7.0 development state |
+
+<a id="reading-level-2"></a>
+
+## LEVEL 2 - Explorer
+
+[LEVEL 2](levels/level2.md)
+
+Notifications, design delivery and application updates are separate flows. Missing private explanations are never invented.
+
+| Area | Detail |
+|---|---|
+| Notification | Public task description → display label and emoji |
+| Design | Regional catalog → monthly ZIP validation → last-good cache |
+| Application | Official stable release → existing verified recovery/install path |
+| Intervals | Design checks default to 15 seconds; app checks at startup and every 6 hours |
+
+<a id="reading-level-3"></a>
+
+## LEVEL 3 - Practitioner
+
+[LEVEL 3](levels/level3.md)
+
+This is a **source archive**, not a complete installation package. Executables, runtimes and motion assets are omitted.
+
+| Area | Detail |
+|---|---|
+| Files | 277 selected src/tests/tools/development-document files |
+| Version | app_version.py: REVISION=47, VERSION=4.7.0 |
+| Rendering | Normal body weight, emphasized headings, longest Unicode sequence matching |
+| Graphics | 30/60/120 FPS targets; rotation speed is independent |
+| Authoring UI | Poll update marker every second; unchanged marker avoids a full redraw |
+
+<a id="reading-level-4"></a>
+
+## LEVEL 4 - Advanced
+
+[LEVEL 4](levels/level4.md)
+
+Downloaded content is applied only after validation. Failure preserves the last known-good bundle.
+
+| Area | Detail |
+|---|---|
+| ZIP contract | Size, SHA-256, month, names and archive paths |
+| Image contract | Dimensions and 24 frames; GIF frame timing retained |
+| Cache | Separate country/city namespaces; last-good fallback |
+| Labels | Display names do not mutate raw model/effort fields |
+| Excluded | 30 held geometry recipes and assets, binaries and private records |
+
+<a id="reading-level-5"></a>
+
+## LEVEL 5 - Expert
+
+[LEVEL 5](levels/level5.md)
+
+**Historical installed-app checks are distinct from this publication check.** The 2026-12-03 installation record concerns the original 4.7.0 application, not full reproducibility of this asset-excluded archive.
+
+| Area | Detail |
+|---|---|
+| Current provenance | 277 originals compared; one generator file omits exactly 30 entries |
+| Earlier preparation | 275 unchanged; build47.py and installer47.iss have two later edits |
+| Omission proof | Exact held-key match; remaining ROWS and all other AST unchanged |
+| Rights record | Uncleared-status notices retained in culture_source46.py |
+| Performance | 120 FPS is a target; a 24-frame GIF is not 120 unique rendered views |
+| Limits | No claim of all regional themes, all dates through 2099 or completed Drive delivery |

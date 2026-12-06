@@ -47,3 +47,7 @@
 | 42차 | [자료](../history/42차/) | [설명](../history/42차/docs/차수설명.md) | [비교](../history/42차/docs/차수비교.md) |
 | 43차 | [자료](../history/43차/) | [설명](../history/43차/README.md) | [비교](../history/43차/비교.md) |
 | 44차 | [자료](../history/44차/) | [설명](../history/44차/README.md) | [비교](../history/44차/비교.md) |
+
+| 차수 | 자료 | 설명 | 비교 |
+|---|---|---|---|
+| [47차](../history/47차/) | [소스](../history/47차/source/) | [상세](../history/47차/docs/차수설명.md) | [비교](../history/47차/docs/차수비교.md) |

@@ -1,0 +1,13 @@
+# 47차 · 알림·그래픽·업데이트
+
+[English](../../en/docs/orbit47.md)
+
+| 수준 | 내용 |
+|---|---|
+| [LEVEL 1 - Beginner](docs/차수설명.md#reading-level-1) | 목적과 범위 |
+| [LEVEL 2 - Explorer](docs/차수설명.md#reading-level-2) | 입력과 흐름 |
+| [LEVEL 3 - Practitioner](docs/차수설명.md#reading-level-3) | 구현과 사용 |
+| [LEVEL 4 - Advanced](docs/차수설명.md#reading-level-4) | 검증과 오류 |
+| [LEVEL 5 - Expert](docs/차수설명.md#reading-level-5) | 출처와 해석 |
+
+[소스](source/) · [파일·함수](docs/code-map.md) · [직전 비교](docs/차수비교.md)

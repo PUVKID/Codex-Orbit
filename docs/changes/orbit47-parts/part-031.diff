@@ -1,0 +1,1297 @@
+18,0),2.6,'s');b.R((-19,-18,0),(25,-18,0),3,'a')
++        for x in (-10,5,20):b.B((x,-13,0),(5,11,3),'s');b.B((x,0,0),(10,16,8),'a');b.C((x,13,0),4,10,'g')
++    elif k=='foundry_feeder_sleeve':
++        pipe(b,(0,0,0),18,43,5,'t');b.O((0,-22,0),18,2,'w','xz');b.O((0,22,0),18,2,'s','xz')
++        for j in range(12):a=j*math.tau/12;b.R((18.2*math.cos(a),-17,18.2*math.sin(a)),(18.2*math.cos(a),17,18.2*math.sin(a)),.45,'w')
++    elif k=='foundry_foam_filter':
++        for layer in range(4):
++            for row in range(8):
++                points=[(-26+j*6.5,-10+layer*6+math.sin(j+row)*1.5,-24+row*6.5) for j in range(9)];rodpath(b,points,.85,'t')
++            for col in range(9):rodpath(b,[(-26+col*6.5,-10+layer*6+math.sin(col+j)*1.5,-24+j*6.5) for j in range(8)],.85,'s' if layer==3 else 't')
++    elif k=='foundry_sprue_pin':
++        b.L((0,-2,0),[(0,-31),(2,-31),(5,27),(0,27)],'a');b.R((-14,27,0),(14,27,0),2,'s');b.C((0,24,0),7,3,'m')
++    elif k=='foundry_chaplet':
++        for y in (-11,11):b.B((0,y,0),(29,2,25),'a')
++        b.R((0,-10,0),(0,10,0),3,'m')
++        for x in (-11,11):b.B((x,12,0),(1,1,23),'s')
++    elif k=='foundry_chill':
++        for j in range(11):
++            a=-.8+j*.16;rotated(b,lambda:b.B((0,0,0),(5,24,9),'a'),(0,a,0),(22*math.sin(a),0,22*math.cos(a)))
++        for j in range(6):b.B((-15+j*6,0,29),(2,27,11),'m')
++    elif k=='foundry_strickle':
++        b.C((-19,-29,0),8,4,'s');b.R((-19,-27,0),(-19,31,0),1.8,'m');b.R((-19,24,0),(25,24,0),1.7,'m')
++        for j in range(10):x=-12+j*4;b.B((x,7+6*math.sin(j*.3),0),(4.2,25-12*math.sin(j*.3),3),'a')
++    elif k=='foundry_draw_spike':
++        b.R((0,-30,0),(0,23,0),1.5,'m');b.R((-16,23,0),(16,23,0),2.3,'a')
++        for j in range(14):b.O((0,-29+j*.8,0),1.9,.3,'s','xz')
++    elif k=='foundry_vent_wire':
++        b.R((0,-34,0),(0,19,0),.7,'m');b.O((0,26,0),7,1.5,'a','xy');b.R((0,18,0),(0,20,0),1,'m')
++    elif k=='foundry_slick':
++        b.R((-29,0,0),(25,0,0),1.3,'m');b.E((-31,0,0),(9,1.5,5),'a');b.B((29,0,0),(12,1.6,5),'s');b.R((-10,0,0),(10,0,0),2.5,'t')
++    elif k=='foundry_pneumatic_rammer':
++        b.C((0,8,0),7,29,'a');b.C((0,-16,0),2.8,20,'m');b.C((0,-29,0),10,5,'s');b.R((-12,23,0),(12,23,0),1.7,'m');b.C((0,24,0),4,4,'s')
++        rodpath(b,[(6,18,0),(20,18,0),(24,5,0),(20,-8,0)],1,'d')
++    elif k=='foundry_sand_slinger':
++        b.B((-17,-29,0),(26,5,27),'s');b.C((-17,-11,0),5,32,'a');b.R((-17,6,0),(4,22,0),3,'m');b.R((4,22,0),(28,10,0),3,'a');b.E((28,6,0),(9,8,7),'s');b.B((31,-2,0),(7,9,8),'m');hopper(b,(-16,24,-4),16,18,13,'a')
++    elif k=='foundry_sand_muller':
++        pipe(b,(0,-8,0),28,23,2,'a');b.C((0,-21,0),28,3,'s');b.R((0,-18,0),(0,20,0),2,'m');b.R((-17,4,0),(17,4,0),1.7,'m')
++        for x in (-15,15):rotated(b,lambda:b.C((0,0,0),10,7,'d'),(0,0,math.pi/2),(x,-7,0))
++        b.R((0,1,0),(20,-14,12),1.2,'m');b.B((21,-14,12),(5,4,10),'m');feet(b,34,28,-35,-22)
++    elif k=='foundry_core_shooter':
++        b.B((0,-30,0),(47,4,35),'s')
++        for x in (-18,18):b.R((x,-28,-10),(x,26,-10),2,'m')
++        b.C((0,28,0),13,21,'a');b.B((0,11,0),(28,8,25),'s');b.C((0,4,0),3,8,'m');b.B((-9,-8,0),(17,17,25),'a');b.B((12,-8,0),(17,17,25),'a');b.B((0,-20,0),(37,5,31),'m')
++    elif k=='foundry_jolt_squeeze':
++        b.B((0,-29,0),(46,7,35),'a');b.C((0,-18,0),8,15,'m');b.B((0,-8,0),(40,5,32),'s');moldbox(b,(0,0,0),28,24,10)
++        for x in (-19,19):b.R((x,-26,-10),(x,31,-10),2,'m')
++        b.B((0,31,-8),(45,7,25),'a');b.C((0,21,0),7,15,'s');b.B((0,11,0),(32,4,27),'m')
++    elif k=='foundry_flask_turnover':
++        b.B((0,-28,0),(63,4,31),'s')
++        for x in (-28,28):b.B((x,-6,0),(5,43,18),'a');b.R((x,13,0),(x*.65,13,0),2.3,'m')
++        rotated(b,lambda:moldbox(b,(0,0,0),35,28,13),(.65,0,0),(0,13,0));rotated(b,lambda:b.C((0,0,0),8,8,'s'),(0,0,math.pi/2),(31,13,0))
++    elif k=='foundry_mold_closer':
++        b.B((0,-26,0),(48,5,39),'s');moldbox(b,(0,-16,0),32,26,10);moldbox(b,(0,9,0),32,26,10)
++        for x in (-20,20):
++            for z in (-16,16):b.R((x,-24,z),(x,29,z),1.6,'m')
++        b.B((0,29,0),(47,4,38),'a');b.C((0,21,0),5,12,'m')
++    elif k=='foundry_bottom_pour_ladle':
++        b.L((0,0,0),[(4,-21),(15,-20),(21,23),(17,23),(11,-16),(4,-16),(4,-21)],'a');b.L((0,0,0),[(11,-15),(17,23),(15,23),(9,-13),(4,-13)],'t');b.R((0,-22,0),(0,36,0),1.5,'m');b.C((0,-23,0),3,6,'s')
++        rodpath(b,[(-20,14,0),(-25,14,0),(-25,31,0),(25,31,0),(25,14,0),(20,14,0)],2,'m');b.R((0,36,0),(18,36,0),1,'s')
++    elif k=='foundry_shakeout_grid':
++        for x in (-22,22):
++            for z in (-15,15):b.R((x,-28,z),(x,-12,z),2,'m');b.C((x,-13,z),3,6,'d')
++        frame(b,(0,-7,0),52,36,6,'a')
++        for x in np.linspace(-22,22,10):b.B((x,-5,0),(2,5,33),'m')
++        hopper(b,(0,-12,0),43,29,16,'s')
++    elif k=='foundry_sand_lump_breaker':
++        hopper(b,(0,26,0),48,33,18,'a');b.B((0,-3,-13),(42,23,3),'s');b.B((0,-3,13),(42,23,3),'s');feet(b,36,23,-31,-13)
++        for x in (-10,10):
++            rotated(b,lambda:b.C((0,0,0),8,29,'m'),(math.pi/2,0,0),(x,-1,0))
++            for z in (-9,0,9):
++                for a in np.linspace(0,math.tau,7)[:-1]:b.B((x+8*math.cos(a),-1+8*math.sin(a),z),(3,3,4),'d')
++        hopper(b,(0,-15,0),36,23,13,'s')
++    elif k=='foundry_fluidized_cooler':
++        b.B((0,-7,0),(63,19,27),'a');b.B((0,4,0),(62,3,26),'m');b.B((0,18,0),(65,12,31),'s');b.R((0,24,0),(0,35,0),4,'m');feet(b,48,21,-30,-17)
++        for x in (-22,-10,2,14,26):rodpath(b,[(x,-17,0),(x,-23,0),(x,-23,19)],1.3,'m')
++    elif k=='foundry_sand_transporter':
++        b.C((0,3,0),17,35,'a');b.E((0,21,0),(17,8,17),'s');b.L((0,-15,0),[(17,0),(5,-17),(3,-17),(15,0)],'a');b.R((0,-31,0),(0,-37,0),3,'m');b.C((0,33,0),5,10,'m');b.O((0,39,0),8,.8,'s','xz')
++        rodpath(b,[(16,10,0),(24,10,0),(24,-24,0),(6,-24,0)],1.5,'m');feet(b,28,23,-37,-13)
++    elif k=='foundry_permeability_tester':
++        b.B((0,-25,0),(55,5,32),'s');pipe(b,(-13,-5,-3),11,30,1.5,'a');b.C((-13,13,-3),11,3,'m');pipe(b,(15,-10,5),6,23,1,'t');rodpath(b,[(-13,-19,7),(-13,-21,15),(15,-21,15),(15,-18,5)],.8,'m')
++        rodpath(b,[(27,-20,-3),(27,23,-3),(21,23,-3),(21,-12,-3)],.8,'m');dial(b,(-13,1,9),7)
++    elif k=='foundry_compression_tester':
++        b.B((0,-18,0),(59,5,28),'a');b.B((-24,-2,0),(7,29,24),'s');b.B((23,-2,0),(7,29,24),'s');b.R((-20,-2,0),(-8,-2,0),2,'m');b.R((8,-2,0),(18,-2,0),2,'m');rotated(b,lambda:b.C((0,0,0),6,11,'t'),(0,0,math.pi/2),(0,-2,0))
++        for x in (-8,8):b.B((x,-2,0),(3,16,18),'m')
++        b.O((29,-2,0),11,1.5,'d','yz');dial(b,(-23,21,5),10);b.R((-23,12,3),(-23,5,3),1,'m')
++    elif k=='foundry_hardness_gauge':
++        b.C((0,-2,0),10,10,'a');rotated(b,lambda:b.C((0,0,0),16,7,'s'),(math.pi/2,0,0),(0,18,0));dial(b,(0,18,5),14);b.R((0,-7,0),(0,-24,0),1.2,'m')
++        for j in range(3):a=j*math.tau/3;b.R((7*math.cos(a),-6,7*math.sin(a)),(7*math.cos(a),-19,7*math.sin(a)),1,'s')
++    elif k=='foundry_wet_tensile_tester':
++        b.B((0,-27,0),(48,6,33),'a');b.B((-17,0,-9),(6,53,8),'s');pipe(b,(0,-1,0),8,23,1,'t');b.C((0,17,0),13,5,'m');b.R((-17,23,-9),(0,23,0),2,'m');b.C((0,22,0),10,5,'s');b.O((0,-14,0),8,1,'m','xz');b.R((0,-15,0),(0,-24,0),1.4,'m');b.B((19,-12,0),(12,18,14),'s');b.B((19,-8,8),(8,5,1),'d')
++    elif k=='foundry_compactability_tester':
++        b.B((0,-30,0),(37,5,29),'s');pipe(b,(0,-15,0),7,22,1,'t');b.R((0,-4,0),(0,37,0),1.6,'m');b.C((0,18,0),9,13,'a');b.B((-13,2,-7),(4,66,3),'a');b.B((-12,36,-5),(26,3,7),'s')
++        for y in range(-23,33,4):b.B((-10,y,-4),(4 if y%8 else 6,.5,1),'w')
++    else:raise KeyError(k)
++    _pose(b,0,.06,.42,-.25)
++    xyz=np.concatenate([v[:,:3] for (v,_),*rest in b.parts]);center=(xyz.min(0)+xyz.max(0))/2;scale=69/max(xyz.max(0)-xyz.min(0));out=[]
++    for (v,ix),c,m,r in b.parts:v=v.copy();v[:,:3]=(v[:,:3]-center)*scale;out.append(((v,ix),c,m,r))
++    return out
+diff --git "a/history/47\354\260\250/source/src/decade_objects_b20_46.py" "b/history/47\354\260\250/source/src/decade_objects_b20_46.py"
+new file mode 100644
+index 0000000..7aee550
+--- /dev/null
++++ "b/history/47\354\260\250/source/src/decade_objects_b20_46.py"
+@@ -0,0 +1,173 @@
++"""Thirty distinct watch-service tools; not thirty watch variants."""
++import math
++import numpy as np
++from calendar_catalog import ObjectSpec
++from decade_objects_b02_46 import _Builder
++from decade_objects_b08_46 import _linear,_pose
++from decade_objects_b16_46 import pipe,rodpath,rotated
++from decade_objects_b19_46 import dial
++
++ROWS='''
++watch_mainspring_winder|시계 태엽 감기 도구|A68B5E|78A7A0|작은 태엽통을 잡는 원통과 손으로 돌리는 꺾인 크랭크
++watch_balance_poiser|시계 밸런스 평형 검사대|7AA295|C5AB6A|수평을 맞추는 세 발과 서로 평행한 두 날 위에 걸친 밸런스 축
++watch_staking_set|시계 부품 타격 조정대|8597B6|C49A76|구멍이 있는 회전 받침판·수직 펀치 안내통·옆 펀치 보관판
++watch_jeweling_press|시계 보석 베어링 압입기|A782A4|7EA79E|미세 깊이 조절 나사와 짧은 압입축을 가진 레버형 프레스
++watch_hairspring_vibrator|시계 헤어스프링 진동 조정대|7F9DAA|C5AC78|위 집게에 매단 가는 나선 스프링·밸런스와 아래 기준 판
++watch_roller_remover|밸런스 롤러 분리 도구|B28B73|8199B1|얇은 롤러를 아래에서 받치는 갈라진 날과 위 인출 나사
++watch_cannon_pinion_puller|시계 캐넌 피니언 인출기|79A8A2|CAA16D|좁은 두 갈래 잡는 턱과 중앙 나사축·가로 조절 손잡이
++watch_wheel_truing_caliper|시계 바퀴 흔들림 검사기|9987AE|BCA773|양쪽 센터 사이의 바퀴와 가장자리 흔들림을 읽는 가동 지침
++watch_jacot_tool|시계 축 끝 연마 받침대|8195AD|C3A166|긴 수평 축·여러 크기 받침을 가진 회전 원판·손 회전 풀리
++watch_hand_setting_press|시곗바늘 압입대|70A19B|C69D72|평평한 무브먼트 받침 위로 곧게 내려오는 작은 압입 팁
++watch_hand_remover|시곗바늘 인출 도구|B18A79|8D9EBD|두 얇은 갈래 날과 다이얼을 받치는 발·위 스프링 손잡이
++watch_crystal_lift|시계 유리 집어 올리기 도구|899E73|C39B79|원형 몸체 둘레의 여러 가동 발톱과 위 조절 손잡이
++watch_bezel_remover|시계 베젤 인출기|9D87AE|BDA66D|세 방향으로 조절되는 턱과 가운데 인출 받침·상부 잠금 손잡이
++watch_caseback_wrench|시계 뒷면 개방 렌치|7F9FAF|C3A56D|돌려 여는 시계 뒷면 홈에 맞추는 세 이동 핀과 긴 손잡이
++watch_case_press|시계 유리와 뒷면 압착대|AB8A69|7CA8A2|긴 지렛대 아래 마주 보는 두 넓은 교체형 받침과 강한 곡선 프레임
++watch_movement_holder|시계 무브먼트 고정대|80A3A1|C4AA72|작은 무브먼트의 테두리를 잡는 두 턱과 옆 조절 나사
++watch_demagnetizer|시계 탈자기|888DB5|BEA06F|상부 통과 창이 열린 코일 하우징·전원 버튼·옆 케이블
++watch_timegrapher|기계식 시계 오차 검사기|739AA8|C3A372|기울어진 기록 화면과 별도 회전식 접촉 마이크 고정대
++watch_water_resistance_tester|시계 기밀 검사기|A68A78|80A4B3|열린 단면의 검사 원통·상부 압력계·시계를 매다는 지지봉
++watch_escapement_test_frame|시계 탈진기 조정 모형|B4965E|80A5A0|바탕판 위 탈진 바퀴·두 갈래 앵커·밸런스 사이의 연결
++watch_pallet_warmer|시계 팔렛 스톤 가열 받침|A384A8|BBA96E|작은 가열 판과 두 팔렛 스톤을 잡는 집게·측면 온도 조절부
++watch_balance_staff_straightener|시계 밸런스 축 교정기|769D9C|C8A371|원형 선택판의 지지 구멍과 위 미세 조절 나사·접촉 지침
++watch_pivot_burnisher|시계 축 끝 다듬기 도구|B38C70|829EB6|두툼한 목제 손잡이 끝의 매끄럽고 좁은 평면 연마 날
++watch_oil_cup_stand|시계 윤활유 컵 받침|85A694|C4A272|먼지를 막는 뚜껑 아래 서로 구분되는 작은 오목 컵과 오일러 거치부
++watch_endshake_gauge|시계 축 유격 검사대|9985AA|80A9A5|축 방향 움직임을 비교하는 위아래 접촉 팁·조절 받침·다이얼
++watch_dial_foot_welder|시계 다이얼 발 용접기|AA8D71|819FB7|다이얼을 잡는 원형 받침과 옆에서 닿는 가는 전극 팔·조절 상자
++watch_gasket_fitting_cone|시계 실링 고리 장착 원뿔|759EA3|C7A671|좁은 끝에서 넓은 아래로 이어지는 매끄러운 원뿔과 별도 실링 고리
++watch_spring_bar_tool|시계 스트랩 스프링바 도구|A684A5|81A69A|가운데 미끄럼 방지 손잡이와 양끝의 작은 갈래 팁·가는 핀
++watch_bracelet_pin_press|시계 브레이슬릿 핀 압출대|839AB7|C29D74|금속 줄을 받치는 홈과 옆에서 핀을 밀어내는 수평 나사축
++watch_screw_polishing_jig|시계 나사 머리 연마 지그|899F7A|C1A073|세 접촉 발 위의 나사 고정 척과 평면 연마 높이 조절 나사
++'''
++DATA={r.split('|')[0]:r.split('|')[1:] for r in ROWS.strip().splitlines()}
++SUBJECTS={k:ObjectSpec(k,v[0],'특집','decade_objects_b20_'+k,'#'+v[1],1,1,32,40,v[3]) for k,v in DATA.items()}
++COLORS={k:s.color for k,s in SUBJECTS.items()};FEATURES={k:v[3] for k,v in DATA.items()}
++SUBJECT_THEMES={k:'watch_service_tools' for k in DATA};EVENT_KINDS={}
++REFERENCES=['https://horotec.ch/en/','https://horotec.ch/en/article/detail/47201-Case-opener-with-2-jaws-for-watches-with-screw-on-case-backs','https://online.flippingbook.com/view/682558495/596/','https://online.flippingbook.com/view/682558495/97/','https://online.flippingbook.com/view/682558495/116/','https://online.flippingbook.com/view/682558495/177/']
++SOURCE_INFO={k:{'kind':'authored_watch_service_tools','topic_fit':v[3],'source':'47차 자체 제작 시계 수리 도구 메시','license':'프로젝트 라이선스','references':REFERENCES,'visual_convention':'부품 구별용 색과 기능을 읽는 개방·분리 모형입니다. 특정 제품·상표·치수·조정값이나 실제 수리 절차를 재현하지 않습니다.'} for k,v in DATA.items()}
++
++def base(b,w=35,d=27,y=-25):b.B((0,y,0),(w,4,d),'s')
++def knurl(b,p,r,h,c='m'):
++    b.C(p,r,h,c)
++    for a in np.linspace(0,math.tau,13)[:-1]:b.R((p[0]+r*math.cos(a),p[1]-h*.4,p[2]+r*math.sin(a)),(p[0]+r*math.cos(a),p[1]+h*.4,p[2]+r*math.sin(a)),.3,'d')
++def gear(b,p,r=12,n=16,c='g'):
++    x,y,z=p;b.O(p,r*.78,1,c,'xz');b.C(p,2,2,c)
++    for a in np.linspace(0,math.tau,n+1)[:-1]:
++        b.R((x,y,z),(x+r*.8*math.cos(a),y,z+r*.8*math.sin(a)),.7,c)
++        rotated(b,lambda:b.B((0,0,0),(2,2,4),c),(0,-a,0),(x+r*math.sin(a),y,z+r*math.cos(a)))
++def spiral(b,p,r=14,turns=3):
++    x,y,z=p;points=[(x+(1+(r-1)*t)*math.cos(t*math.tau*turns),y,z+(1+(r-1)*t)*math.sin(t*math.tau*turns)) for t in np.linspace(0,1,121)];rodpath(b,points,.32,'m')
++
++def balance(b,p,r=14,c='g'):
++    x,y,z=p;b.O(p,r,1.3,c,'xz');b.C(p,2,2,'m')
++    for a in (0,math.tau/3,2*math.tau/3):b.R(p,(x+r*math.cos(a),y,z+r*math.sin(a)),.8,c)
++    for a in np.linspace(0,math.tau,9)[:-1]:b.E((x+r*math.cos(a),y,z+r*math.sin(a)),(.9,.9,.9),c)
++
++def geometry(spec,color,base_parts=None):
++    name,a,s,f=DATA[spec.key];b=_Builder(_linear(a));b.colors.update(a=_linear(a),s=_linear(s),m=_linear('BBC7CB'),d=_linear('33444C'),w=_linear('DDD9C9'),t=_linear('B18A60'),g=_linear('CCAE67'),r=_linear('B76D77'),v=_linear('96C4CC'))
++    k=spec.key
++    if k=='watch_mainspring_winder':
++        knurl(b,(0,-7,0),7,33,'a');pipe(b,(0,17,0),12,12,2,'g');b.R((0,11,0),(0,30,0),1,'m');rodpath(b,[(0,30,0),(17,30,0),(17,21,0)],1.4,'m');b.C((17,18,0),3,7,'s');spiral(b,(0,23.5,0),9,2)
++    elif k=='watch_balance_poiser':
++        base(b,44,31,-20)
++        for x in (-16,16):
++            for z in (-11,11):b.R((x,-18,z),(x,-2,z),1.3,'m')
++            b.B((x,1,0),(2,5,30),'m')
++        b.R((-20,5,0),(20,5,0),.7,'m');rotated(b,lambda:balance(b,(0,0,0),13),(0,0,math.pi/2),(0,5,0));b.E((0,-16,10),(4,2,4),'v')
++    elif k=='watch_staking_set':
++        base(b,48,38);b.C((0,-18,0),17,7,'a');b.R((-13,-18,-8),(-13,25,-8),3,'m');b.B((-3,25,-7),(25,7,13),'a');pipe(b,(6,17,0),4,14,1,'s');b.R((6,-12,0),(6,32,0),1,'m')
++        for j in range(8):a=j*math.tau/8;b.C((11*math.cos(a),-13,11*math.sin(a)),1,1,'d')
++        b.B((27,-17,0),(14,9,31),'s')
++        for z in (-10,-3,4,11):b.R((27,-12,z),(27,1+z*.3,z),1,'m')
++    elif k=='watch_jeweling_press':
++        base(b,35,28);b.B((-11,-2,-8),(7,46,9),'a');b.B((-1,22,-7),(28,7,15),'a');b.C((9,7,0),4,23,'m');b.C((9,-20,0),5,6,'g');b.R((9,25,0),(9,34,0),1.5,'m');knurl(b,(9,34,0),6,6,'s');b.R((0,23,-4),(23,34,-4),1.8,'m');b.E((24,35,-4),(4,4,4),'t')
++    elif k=='watch_hairspring_vibrator':
++        base(b,46,39);b.B((-17,3,-12),(5,53,6),'a');b.R((-17,28,-12),(0,28,0),1.6,'m');b.B((0,24,0),(5,8,5),'s');b.R((0,20,0),(0,-5,0),.5,'m');spiral(b,(0,7,0),15,4);balance(b,(0,-5,0),17);b.C((0,-21,0),20,2,'w')
++    elif k=='watch_roller_remover':
++        base(b,34,26,-17);b.B((-12,0,0),(5,29,19),'a');b.B((12,0,0),(5,29,19),'a');b.B((0,15,0),(29,5,19),'s');b.R((0,4,0),(0,28,0),1.3,'m');knurl(b,(0,28,0),6,5,'s')
++        for x in (-6,6):b.B((x,-8,0),(9,2,18),'m')
++        b.C((0,-5,0),6,2,'g')
++    elif k=='watch_cannon_pinion_puller':
++        knurl(b,(0,17,0),6,9,'a');b.R((0,-10,0),(0,24,0),1,'m');b.R((-12,26,0),(12,26,0),1.6,'s')
++        for sign in (-1,1):rodpath(b,[(sign*4,13,0),(sign*9,-7,0),(sign*3,-16,0)],1.7,'m')
++        pipe(b,(0,-12,0),3,8,1,'g')
++    elif k=='watch_wheel_truing_caliper':
++        b.B((0,-19,0),(51,5,15),'s')
++        for x in (-22,22):b.R((x,-17,0),(x,10,0),2,'a');b.R((x,10,0),(x*.5,10,0),1,'m')
++        b.R((-14,10,0),(14,10,0),.6,'m');rotated(b,lambda:gear(b,(0,0,0),17,20),(0,0,math.pi/2),(0,10,0));rodpath(b,[(20,-16,8),(20,7,8),(3,7,8)],.6,'r')
++    elif k=='watch_jacot_tool':
++        b.B((0,-20,0),(63,6,13),'a')
++        for x in (-25,22):b.B((x,-4,0),(7,29,10),'s')
++        b.R((-33,10,0),(32,10,0),1.4,'m');rotated(b,lambda:b.C((0,0,0),11,5,'g'),(0,0,math.pi/2),(-15,10,0));rotated(b,lambda:gear(b,(0,0,0),12,8,'m'),(0,0,math.pi/2),(24,10,0));b.R((26,10,0),(34,10,0),.5,'m')
++    elif k=='watch_hand_setting_press':
++        base(b,39,33);b.B((-11,1,-10),(6,48,7),'a');b.B((0,23,-8),(27,6,13),'s');pipe(b,(8,10,0),4,20,1,'a');b.R((8,-2,0),(8,32,0),1.3,'m');b.E((8,34,0),(7,3,7),'s');b.C((8,-20,0),11,6,'d');b.C((8,-15,0),8,4,'g')
++    elif k=='watch_hand_remover':
++        for sign in (-1,1):
++            rodpath(b,[(sign*3,-19,0),(sign*11,-8,0),(sign*11,18,0),(sign*3,26,0)],1.8,'a');b.B((sign*5,-20,0),(8,1.5,7),'m');b.B((sign*11,-16,7),(5,9,5),'w')
++        b.R((-3,26,0),(3,26,0),1.6,'m')
++    elif k=='watch_crystal_lift':
++        pipe(b,(0,0,0),15,13,2,'a');knurl(b,(0,17,0),9,10,'s');b.R((0,7,0),(0,12,0),2,'m')
++        for a in np.linspace(0,math.tau,13)[:-1]:rodpath(b,[(14*math.cos(a),3,14*math.sin(a)),(17*math.cos(a),-13,17*math.sin(a)),(13*math.cos(a),-17,13*math.sin(a))],.8,'m')
++    elif k=='watch_bezel_remover':
++        b.C((0,0,0),19,9,'a');knurl(b,(0,17,0),10,12,'s');b.R((0,4,0),(0,12,0),2,'m');b.C((0,-12,0),9,5,'w')
++        for a in (0,math.tau/3,2*math.tau/3):rodpath(b,[(15*math.cos(a),0,15*math.sin(a)),(23*math.cos(a),-5,23*math.sin(a)),(18*math.cos(a),-16,18*math.sin(a))],2,'m');b.E((18*math.cos(a),-16,18*math.sin(a)),(3,1,3),'d')
++    elif k=='watch_caseback_wrench':
++        b.B((0,0,0),(36,8,27),'a');b.R((0,0,-13),(0,0,-43),3,'s')
++        for x,z in [(-12,8),(12,8),(0,-8)]:b.C((x,6,z),3,5,'m');b.R((x,8,z),(x,16,z),1.2,'d')
++        b.B((0,5,3),(25,1,3),'m');b.O((0,0,-33),4,.7,'d','xz')
++    elif k=='watch_case_press':
++        base(b,44,35);rodpath(b,[(-15,-23,-8),(-15,26,-8),(8,26,-8)],4,'a');b.C((7,-17,0),14,10,'d');b.C((7,7,0),12,7,'w');b.R((7,11,0),(7,26,0),2,'m');b.R((0,27,-7),(28,39,-7),2.3,'s');b.E((30,40,-7),(4,4,4),'t')
++    elif k=='watch_movement_holder':
++        for sign in (-1,1):
++            b.B((sign*13,0,0),(10,18,30),'a')
++            for z in (-12,12):b.B((sign*8,5,z),(4,5,4),'m')
++        b.R((-23,-4,0),(25,-4,0),1.5,'m');rotated(b,lambda:knurl(b,(0,0,0),5,8,'s'),(0,0,math.pi/2),(26,-4,0));b.R((-13,-7,-9),(13,-7,-9),1,'m');b.R((-13,-7,9),(13,-7,9),1,'m')
++    elif k=='watch_demagnetizer':
++        for x in (-19,19):b.B((x,0,0),(10,25,34),'a')
++        for y in (-13,13):b.B((0,y,0),(39,5,34),'a')
++        rotated(b,lambda:pipe(b,(0,0,0),10,19,2,'m'),(math.pi/2,0,0));b.B((0,-19,0),(47,7,37),'s');b.C((15,-13,12),2,4,'r');rodpath(b,[(-23,-18,-8),(-32,-18,-8),(-35,-18,-20)],1,'d')
++    elif k=='watch_timegrapher':
++        base(b,46,30,-21);rotated(b,lambda:b.B((0,0,0),(42,27,8),'a'),(-.3,0,0),(0,1,-4));rotated(b,lambda:b.B((0,0,0),(34,18,1),'d'),(-.3,0,0),(0,1,1))
++        for j in range(9):b.B((-14+j*3.5,2+math.sin(j*.3),3),(2,.7,.7),'g')
++        b.C((30,-15,2),9,8,'s');b.R((30,-11,2),(30,0,2),2,'m');b.B((30,2,2),(16,5,13),'a');b.B((30,8,2),(13,3,7),'m');rodpath(b,[(21,-17,-2),(31,-24,-8),(39,-15,-7)],.7,'d')
++    elif k=='watch_water_resistance_tester':
++        base(b,42,32,-29);b.C((0,-24,0),16,6,'a');b.O((0,18,0),16,2,'m','xz');b.C((0,21,0),17,4,'s')
++        for a in np.linspace(.1,math.pi*1.6,13):b.R((16*math.cos(a),-21,16*math.sin(a)),(16*math.cos(a),17,16*math.sin(a)),.6,'v')
++        b.R((0,20,0),(0,-8,0),.8,'m');b.O((0,-9,0),5,.8,'g','xy');dial(b,(0,34,0),9);b.R((0,24,0),(0,25,0),1,'m');rodpath(b,[(15,20,0),(24,20,0),(24,-20,0)],1,'m')
++    elif k=='watch_escapement_test_frame':
++        b.B((0,-5,0),(59,5,39),'a');gear(b,(-14,0,0),15,15,'g');balance(b,(18,0,0),13,'m');b.R((-1,2,0),(8,2,7),1.2,'s');b.R((8,2,7),(8,2,-8),1.2,'s')
++        for p in [(-3,2,3),(2,2,-8)]:b.B(p,(3,2,3),'r')
++        spiral(b,(18,3,0),10,3);b.C((8,0,0),2,7,'m')
++    elif k=='watch_pallet_warmer':
++        base(b,35,29,-16);b.B((0,-4,0),(29,19,23),'a');b.B((0,7,0),(31,3,24),'m');b.C((10,0,13),3,3,'s');b.R((-8,9,-4),(11,9,6),.8,'m');b.R((-8,9,6),(11,9,-4),.8,'m')
++        for x in (-7,6):b.B((x,10,0),(3,2,3),'r')
++    elif k=='watch_balance_staff_straightener':
++        b.C((0,-7,0),22,12,'a');b.O((0,0,0),17,1,'g','xz');b.C((0,1,0),5,4,'s')
++        for j in range(12):a=j*math.tau/12;b.C((14*math.cos(a),0,14*math.sin(a)),.8,1,'d')
++        b.R((-17,0,-6),(-17,19,-6),2,'m');b.R((-17,19,-6),(7,19,-6),2,'m');b.R((7,19,-6),(7,4,-6),.8,'m');knurl(b,(7,24,-6),5,6,'s');b.B((0,5,9),(23,2,2),'m')
++    elif k=='watch_pivot_burnisher':
++        rotated(b,lambda:b.L((0,0,0),[(0,-16),(4,-15),(5,5),(3,15),(0,16)],'t'),(0,0,math.pi/2),(-17,0,0));b.B((16,0,0),(35,2,4),'m');b.B((-1,0,0),(4,6,6),'s')
++    elif k=='watch_oil_cup_stand':
++        b.B((0,-6,0),(47,5,34),'a')
++        for x in (-14,0,14):pipe(b,(x,-1,0),5,7,1,'w');b.C((x,-3,0),4,1,'g')
++        rotated(b,lambda:b.B((0,0,0),(46,3,33),'s'),(.8,0,0),(0,10,-17));b.R((-23,-2,-17),(23,-2,-17),1,'m');b.R((-22,-1,13),(22,-1,13),.5,'m')
++    elif k=='watch_endshake_gauge':
++        base(b,39,29,-24);b.R((-13,-21,-8),(-13,28,-8),2,'m');b.R((-13,21,-8),(6,21,-8),2,'m');dial(b,(8,21,-5),11);b.R((8,10,-5),(8,-1,-5),.8,'m');b.C((8,-18,-5),7,8,'a');knurl(b,(8,-10,-5),5,6,'s');b.R((8,-7,-5),(8,-2,-5),.8,'m')
++    elif k=='watch_dial_foot_welder':
++        base(b,51,37);b.C((-7,-16,0),14,13,'a');b.C((-7,-8,0),15,2,'g');b.R((20,-22,-7),(20,12,-7),2,'m');rodpath(b,[(20,12,-7),(0,12,-7),(-7,-5,0)],1,'m');b.B((25,-12,14),(13,20,12),'s');b.B((25,-7,21),(8,5,1),'d');rodpath(b,[(20,-10,14),(31,-24,10),(20,8,-7)],.7,'d')
++    elif k=='watch_gasket_fitting_cone':
++        b.L((0,0,0),[(0,-27),(18,-27),(2,29),(0,31)],'a');b.C((0,-30,0),22,5,'s');b.O((0,-10,0),13,1,'d','xz');b.O((28,-28,0),10,1,'m','xz')
++    elif k=='watch_spring_bar_tool':
++        rotated(b,lambda:knurl(b,(0,0,0),3,35,'a'),(0,0,math.pi/2),(0,0,0));b.R((-17,0,0),(-31,0,0),.8,'m');b.R((17,0,0),(29,0,0),1,'m')
++        for z in (-1.5,1.5):b.R((28,0,0),(33,0,z),.65,'s')
++    elif k=='watch_bracelet_pin_press':
++        b.B((0,-12,0),(53,5,27),'s');b.B((-20,1,0),(6,23,26),'a');b.B((19,1,0),(7,23,26),'a');b.R((-29,2,0),(-2,2,0),1,'m');rotated(b,lambda:knurl(b,(0,0,0),5,9,'s'),(0,0,math.pi/2),(-31,2,0))
++        for z in (-6,6):b.B((6,-4,z),(22,11,4),'a')
++        b.R((-2,2,0),(8,2,0),.4,'m')
++    elif k=='watch_screw_polishing_jig':
++        b.C((0,4,0),14,5,'a');pipe(b,(0,13,0),5,16,1,'s');knurl(b,(0,24,0),6,6,'g');b.R((0,4,0),(0,-11,0),1,'m')
++        for j in range(3):a=j*math.tau/3;b.R((10*math.cos(a),4,10*math.sin(a)),(17*math.cos(a),-14,17*math.sin(a)),1.3,'m');b.E((17*math.cos(a),-14,17*math.sin(a)),(3,2,3),'d')
++    else:raise KeyError(k)
++    _pose(b,0,.06,.42,-.25);xyz=np.concatenate([v[:,:3] for (v,_),*rest in b.parts]);center=(xyz.min(0)+xyz.max(0))/2;scale=69/max(xyz.max(0)-xyz.min(0));out=[]
++    for (v,ix),c,m,r in b.parts:v=v.copy();v[:,:3]=(v[:,:3]-center)*scale;out.append(((v,ix),c,m,r))
++    return out
+diff --git "a/history/47\354\260\250/source/src/decade_registry46.py" "b/history/47\354\260\250/source/src/decade_registry46.py"
+new file mode 100644
+index 0000000..e60adf9
+--- /dev/null
++++ "b/history/47\354\260\250/source/src/decade_registry46.py"
+@@ -0,0 +1,75 @@
++"""독립 제작 묶음의 연결. 실제 모형이 없는 날짜를 만들어내지 않습니다."""
++from dataclasses import replace
++from subject_names46 import display_name
++import importlib
++import hashlib,json,re,sys
++from pathlib import Path
++from functools import lru_cache
++
++MODULES=('decade_botanical46','decade_nature46','decade_objects46')
++
++def batch_manifest():
++    root=Path(getattr(sys,'_MEIPASS',Path(__file__).resolve().parents[1]))
++    path=root/'assets/daily-subjects/production-batches.json'
++    if not path.exists():return []
++    data=json.loads(path.read_bytes())
++    if data.get('schema_version')!=1:raise ValueError('제작 묶음 버전 오류')
++    seen=set();result=[]
++    for row in data.get('modules',[]):
++        name=row['module']
++        if not re.fullmatch(r'decade_(botanical|nature|objects)_b[0-9]{2,4}_46',name) or name in seen:raise ValueError('제작 묶음 이름 오류: '+name)
++        if not row.get('ready_keys') or len(row['ready_keys'])!=len(set(row['ready_keys'])):raise ValueError('제작 준비 목록 오류: '+name)
++        seen.add(name);result.append(row)
++    return result
++
++@lru_cache(maxsize=1)
++def modules():
++    result=[]
++    additional=batch_manifest()
++    for name in (*MODULES,*(row['module'] for row in additional)):
++        try:module=importlib.import_module(name)
++        except ModuleNotFoundError as error:
++            if error.name==name:continue
++            raise
++        result.append(module)
++        if name not in MODULES:
++            row=next(row for row in additional if row['module']==name)
++            if set(module.SUBJECTS)!=set(row['ready_keys']):raise ValueError('공개한 모형과 준비 목록 불일치: '+name)
++            # 배포본은 소스 대신 번들 모듈을 사용하며 빌드 때 같은 목록을 수집합니다.
++            if not getattr(sys,'frozen',False) and hashlib.sha256(Path(module.__file__).read_bytes()).hexdigest()!=row['source_sha256']:
++                raise ValueError('준비 확인 뒤 제작 묶음이 변경됨: '+name)
++    return tuple(result)
++
++def subjects():
++    result={}
++    for module in modules():
++        for key,spec in module.SUBJECTS.items():
++            if key in result:raise ValueError('제작 묶음 사이의 소재 ID 중복: '+key)
++            if key!=spec.key or not spec.recipe.startswith(module.__name__.removesuffix('46').rstrip('_')+'_'):
++                raise ValueError('제작 묶음의 모형 식별 불일치: '+key)
++            result[key]=replace(spec,name=display_name(key,spec.name))
++    return result
++
++def subject_for_id(key):
++    for module in modules():
++        if key in module.SUBJECTS:
++            spec=module.SUBJECTS[key];return replace(spec,name=display_name(key,spec.name))
++    raise KeyError(key)
++
++def geometry(spec,color):
++    for module in modules():
++        if spec.key in module.SUBJECTS:return module.geometry(spec,color)
++    raise KeyError(spec.key)
++
++def metadata(key):
++    for module in modules():
++        if key in module.SUBJECTS:
++            source_info=getattr(module,'SOURCE_INFO',{}).get(key,{})
++            # Keep source attribution and declared display adaptations together.
++            from art_direction46 import owner
++            visual=owner(key)
++            source_info=getattr(visual,'SOURCE_INFO',{}).get(key,source_info)
++            return {'module':module.__name__,'event_kinds':getattr(module,'EVENT_KINDS',{}).get(key,[]),
++                    'theme':getattr(module,'SUBJECT_THEMES',{}).get(key,''),
++                    'source_info':source_info}
++    raise KeyError(key)
+diff --git "a/history/47\354\260\250/source/src/design_sync47.py" "b/history/47\354\260\250/source/src/design_sync47.py"
+new file mode 100644
+index 0000000..426114f
+--- /dev/null
++++ "b/history/47\354\260\250/source/src/design_sync47.py"
+@@ -0,0 +1,237 @@
++"""Public Drive artwork packages. Network failures retain the last verified pack."""
++from pathlib import Path,PurePosixPath
++from datetime import date
++from functools import lru_cache
++from bisect import bisect_right
++import hashlib,io,json,re,sys,threading,time,urllib.request,urllib.parse,zipfile,os
++from PySide6.QtCore import QObject,Signal
++from PySide6.QtGui import QImage
++
++MAX_PACK=64*1024*1024
++_active=None
++
++def valid_month(month):
++    return isinstance(month,str) and bool(re.fullmatch(r'20[2-9][0-9]-(0[1-9]|1[0-2])',month)) and '2026-12'<=month<='2099-12'
++
++def drive_url(identity):
++    if not isinstance(identity,str) or not re.fullmatch(r'[A-Za-z0-9_-]{10,140}',identity):raise ValueError('배포 파일 ID 오류')
++    return 'https://drive.google.com/uc?export=download&id='+identity
++
++class _GoogleRedirect(urllib.request.HTTPRedirectHandler):
++    def redirect_request(self,req,fp,code,msg,headers,newurl):
++        p=urllib.parse.urlsplit(newurl)
++        if p.scheme!='https' or p.hostname not in ('drive.google.com','drive.usercontent.google.com','usercontent.google.com') or p.username or p.password:raise ValueError('허용되지 않은 디자인 다운로드 이동')
++        return super().redirect_request(req,fp,code,msg,headers,newurl)
++
++def fetch(identity,limit):
++    request=urllib.request.Request(drive_url(identity),headers={'User-Agent':'CodexOrbit-DesignSync/47'})
++    with urllib.request.build_opener(_GoogleRedirect()).open(request,timeout=15) as response:
++        chunks=[];size=0
++        while True:
++            block=response.read(min(65536,limit-size+1))
++            if not block:break
++            size+=len(block)
++            if size>limit:raise ValueError('디자인 다운로드 크기 초과')
++            chunks.append(block)
++    return b''.join(chunks)
++
++def verify_package(raw,month):
++    from PIL import Image
++    if not valid_month(month):raise ValueError('디자인 연월 오류')
++    with zipfile.ZipFile(io.BytesIO(raw)) as archive:
++        names=archive.namelist()
++        if len(names)>100 or len(set(names))!=len(names) or sum(x.file_size for x in archive.infolist())>128*1024*1024:raise ValueError('디자인 압축 크기·항목 오류')
++        for name in names:
++            p=PurePosixPath(name)
++            if p.is_absolute() or len(p.parts)!=1 or '\\' in name or '..' in p.parts or not (name=='calendar.json' or re.fullmatch(r'[A-Za-z0-9_-]+\.gif',name)):raise ValueError('디자인 파일 경로 오류')
++        metadata=json.loads(archive.read('calendar.json'))
++        if metadata.get('schema_version')!=1 or metadata.get('month')!=month:raise ValueError('디자인 달력 형식 오류')
++        rows=list(metadata['dates'].values())+list(metadata.get('specials',{}).values())
++        files=set()
++        for key,row in [*metadata['dates'].items(),*metadata.get('specials',{}).items()]:
++            day=date.fromisoformat(key)
++            if day.isoformat()[:7]!=month:raise ValueError('다른 달의 디자인 포함')
++            for field in ('name','theme','render_key'):
++                value=row.get(field)
++                if not isinstance(value,str) or not 1<=len(value)<=200 or any(ord(c)<32 for c in value):raise ValueError('디자인 이름 형식 오류')
++            gif=row['gif']
++            if gif not in names or not gif.endswith('.gif'):raise ValueError('디자인 모션 누락')
++            files.add(gif)
++            with Image.open(io.BytesIO(archive.read(gif))) as image:
++                if image.n_frames!=24 or not 32<=image.width<=1024 or not 32<=image.height<=1024:raise ValueError('디자인 회전 프레임 오류')
++                for n in range(24):image.seek(n);image.load()
++        if set(names)!={'calendar.json',*files}:raise ValueError('사용하지 않는 배포 파일 포함')
++        return metadata
++
++def validate_manifest(value):
++    if value.get('schema_version')!=1 or type(value.get('revision')) is not int or value['revision']<1:raise ValueError('디자인 배포 목록 형식 오류')
++    packs=value.get('months')
++    if not isinstance(packs,dict) or len(packs)>877:raise ValueError('디자인 배포 월 수 오류')
++    for month,row in packs.items():
++        drive_url(row['file_id'])
++        if not valid_month(month) or not re.fullmatch('[a-f0-9]{64}',row['sha256']) or type(row['bytes']) is not int or not 1<=row['bytes']<=MAX_PACK:raise ValueError('디자인 배포 항목 오류')
++    for country,identity in value.get('countries',{}).items():
++        if not re.fullmatch('[A-Z]{2}',country):raise ValueError('국가별 배포 목록 오류')
++        drive_url(identity)
++    for city,identity in value.get('cities',{}).items():
++        if not re.fullmatch(r'(?:g[1-9][0-9]*|Q[1-9][0-9]*)',city):raise ValueError('도시별 배포 목록 오류')
++        drive_url(identity)
++    return value
++
++def region_city(city):
++    if not city:return None
++    from calendar_city import normalize_calendar_city
++    city=normalize_calendar_city(city)
++    return 'g'+str(city['geonames_id']) if city.get('geonames_id') else city.get('wikidata_qid')
++
++class DesignSync(QObject):
++    changed=Signal()
++    status=Signal(dict)
++    def __init__(self,directory,config,download=fetch,parent=None):
++        super().__init__(parent)
++        self.root=Path(directory)/'design-sync47';self.root.mkdir(parents=True,exist_ok=True)
++        self.config=config;self.download=download;self.stop_event=threading.Event();self.wake_event=threading.Event();self.lock=threading.RLock();self.packages={};self.thread=None
++        self.wanted_month=None;self.wanted_country='KR';self.wanted_city=None;self.last_app_check=0
++        for marker in self.root.glob('*.active.json'):
++            try:
++                record=json.loads(marker.read_bytes());self._load(record)
++            except (OSError,ValueError,KeyError,zipfile.BadZipFile):continue
++
++    def _load(self,row):
++        month=row['month'];digest=row['sha256']
++        if not re.fullmatch('[a-f0-9]{64}',digest):raise ValueError('캐시 해시 오류')
++        path=self.root/(digest+'.zip');raw=path.read_bytes()
++        if hashlib.sha256(raw).hexdigest()!=digest:raise ValueError('캐시 손상')
++        meta=verify_package(raw,month)
++        scope=row.get('scope','');key=month+scope
++        if scope and not re.fullmatch(r'@[A-Z]{2}(?:@(?:g[1-9][0-9]*|Q[1-9][0-9]*))?',scope):raise ValueError('지역 캐시 형식 오류')
++        with self.lock:self.packages[key]=(meta,path,digest)
++
++    def refresh(self,month):
++        with self.lock:country=self.wanted_country;city=self.wanted_city
++        identity=self.config.get('manifest_file_id')
++        if not identity:return {'state':'not_published','message':'디자인 배포 연결 준비 중'}
++        manifest=validate_manifest(json.loads(self.download(identity,2*1024*1024)))
++        results=[self._refresh_pack(manifest,month,'')]
++        country_id=manifest.get('countries',{}).get(country)
++        if country_id:
++            local=validate_manifest(json.loads(self.download(country_id,8*1024*1024)))
++            if local.get('country_code')!=country:raise ValueError('다른 국가의 배포 목록')
++            results.append(self._refresh_pack(local,month,'@'+country))
++            city_id=local.get('cities',{}).get(city)
++            if city_id:
++                urban=validate_manifest(json.loads(self.download(city_id,2*1024*1024)))
++                if urban.get('country_code')!=country or urban.get('city_id')!=city:raise ValueError('다른 도시의 배포 목록')
++                results.append(self._refresh_pack(urban,month,'@'+country+'@'+city))
++        return next((r for r in results if r['state']=='updated'),next((r for r in reversed(results) if r['state']=='current'),results[0]))
++
++    def _refresh_pack(self,manifest,month,scope):
++        row=manifest['months'].get(month)
++        if row is None:return {'state':'not_prepared','month':month}
++        with self.lock:current=self.packages.get(month+scope)
++        if current and current[2]==row['sha256']:return {'state':'current','month':month}
++        raw=self.download(row['file_id'],MAX_PACK)
++        if len(raw)!=row['bytes'] or hashlib.sha256(raw).hexdigest()!=row['sha256']:raise ValueError('디자인 크기·해시 불일치')
++        verify_package(raw,month)
++        target=self.root/(row['sha256']+'.zip');temporary=target.with_suffix('.tmp')
++        temporary.write_bytes(raw);os.replace(temporary,target)
++        record={'month':month,'scope':scope,'sha256':row['sha256'],'revision':manifest['revision']}
++        marker=self.root/(month+scope+'.active.json');temp=marker.with_suffix('.tmp');temp.write_text(json.dumps(record),encoding='utf-8');os.replace(temp,marker)
++        self._load(record)
++        decoded_frames.cache_clear();self.changed.emit()
++        return {'state':'updated','month':month,'revision':manifest['revision']}
++
++    def start(self):
++        if self.thread and self.thread.is_alive():return
++        self.thread=threading.Thread(target=self._run,name='orbit-design-sync47',daemon=True);self.thread.start()
++
++    def _run(self):
++        while not self.stop_event.is_set():
++            self.wake_event.clear()
++            try:
++                month=self.wanted_month or date.today().isoformat()[:7]
++                result=self.refresh(month);self.status.emit(result)
++            except Exception as error:
++                if not self.stop_event.is_set():self.status.emit({'state':'offline','message':'마지막 정상 디자인을 사용합니다.','detail':type(error).__name__})
++            if not self.stop_event.is_set() and time.monotonic()-self.last_app_check>=21600:
++                self.last_app_check=time.monotonic()
++                try:
++                    from safe_update import SafeUpdater
++                    from update_widgets import VERSION
++                    result=SafeUpdater(self.root.parent).check(VERSION)
++                    if not self.stop_event.is_set():self.status.emit({'state':'app_update','result':result})
++                except Exception as error:
++                    if not self.stop_event.is_set():self.status.emit({'state':'app_update_offline','detail':type(error).__name__})
++            self.wake_event.wait(max(15,min(300,int(self.config.get('poll_seconds',15)))))
++
++    def request_region(self,month,country,city):
++        with self.lock:
++            changed=(month,country,city)!=(self.wanted_month,self.wanted_country,self.wanted_city)
++            self.wanted_month,self.wanted_country,self.wanted_city=month,country,city
++        if changed:self.wake_event.set()
++
++    def close(self):self.stop_event.set();self.wake_event.set()
++
++def install(service):
++    global _active
++    _active=service
++
++def enabled():return _active is not None
++
++def remote_record(day,country,city_ref=None):
++    if _active is None:return None
++    from regional_calendar46 import get_mode,selection,same_city
++    month=day.isoformat()[:7];city=region_city(city_ref) if get_mode() in ('city','auto') else None
++    _active.request_region(month,country,city)
++    with _active.lock:
++        packages=[_active.packages[k] for k in [month+'@'+country+'@'+str(city),month+'@'+country,month] if k in _active.packages]
++    if not packages:return None
++    if get_mode()!='monthly':
++        decision=selection(day,country,city_ref)
++        for meta,path,digest in packages:
++            special=meta.get('specials',{}).get(day.isoformat())
++            city_matches=bool(special) and (not special.get('city_ref') or same_city(special['city_ref'],city_ref))
++            if get_mode()=='country' and special and special.get('city_ref'):city_matches=False
++            if get_mode()=='city':city_matches=bool(special and same_city(special.get('city_ref'),city_ref))
++            if special and city_matches and country in special.get('eligible_countries',[]) and decision.get('kind')==special.get('event_kind'):return special,path,digest
++        if decision['status']!='monthly':return None
++    for meta,path,digest in packages:
++        row=meta['dates'].get(day.isoformat())
++        if row:return row,path,digest
++    return None
++
++def remote_design(day,country,city_ref=None):
++    found=remote_record(day,country,city_ref)
++    if not found:return None
++    row,path,digest=found
++    from calendar_art import Design,_seed_for_date
++    return Design(day,row['name'],row['theme'],'drive:'+digest+':'+day.isoformat(),'#91d8b4',_seed_for_date(day),day.day-1,0.,row['render_key'],'','','','배포된 날짜별 회전 모션','cloud')
++
++@lru_cache(maxsize=2)
++def decoded_frames(path,gif,digest):
++    from PIL import Image
++    result=[];ends=[];total=0
++    with zipfile.ZipFile(path) as archive,Image.open(io.BytesIO(archive.read(gif))) as image:
++        for n in range(24):
++            image.seek(n);rgba=image.convert('RGBA');raw=rgba.tobytes()
++            result.append(QImage(raw,rgba.width,rgba.height,rgba.width*4,QImage.Format.Format_RGBA8888).copy())
++            # GIF timing belongs to the artwork, including unequal frame delays.
++            total+=max(10,int(image.info.get('duration',100)))
++            ends.append(total)
++    return tuple(result),tuple(ends),total
++
++def timed_frame(animation,elapsed):
++    frames,ends,total=animation
++    return QImage(frames[bisect_right(ends,(elapsed*1000)%total)])
++
++@lru_cache(maxsize=4)
++def package_metadata(path,digest):
++    with zipfile.ZipFile(path) as archive:return json.loads(archive.read('calendar.json'))
++
++def remote_frame(design,elapsed,country):
++    digest=design.key.split(':')[1];path=_active.root/(digest+'.zip')
++    # A painter that began just before a refresh finishes with the same pack.
++    meta=package_metadata(str(path),digest)
++    candidates=[meta['dates'].get(design.date.isoformat()),meta.get('specials',{}).get(design.date.isoformat())]
++    row=next(row for row in candidates if row and row['render_key']==design.object_id)
++    return timed_frame(decoded_frames(str(path),row['gif'],digest),elapsed)
+diff --git "a/history/47\354\260\250/source/src/dessert_structure46.py" "b/history/47\354\260\250/source/src/dessert_structure46.py"
+new file mode 100644
+index 0000000..c1392f9
+--- /dev/null
++++ "b/history/47\354\260\250/source/src/dessert_structure46.py"
+@@ -0,0 +1,60 @@
++"""Existing desserts rebuilt without shared circular-cake silhouettes."""
++import math
++import numpy as np
++from decade_botanical_b02_46 import _Builder
++from botanical_b05_finalcontrast46 import _finish
++
++def C(h):
++    a=np.array([int(h[i:i+2],16)/255 for i in (0,2,4)])
++    return tuple(np.where(a<=.04045,a/12.92,((a+.055)/1.055)**2.4))
++
++COLORS={'baumkuchen':'#D6A456','dobos_torte':'#BE702D',
++        'paris_brest':'#B87B40','halva':'#C9B88C'}
++FEATURES={'baumkuchen':'옆으로 세운 나이테 단면의 바움쿠헨과 잘라낸 호',
++ 'dobos_torte':'스펀지와 초콜릿 크림 단면 위로 솟은 캐러멜 부채 조각',
++ 'paris_brest':'열린 고리 슈와 굽은 프랄린 크림 물결, 비스듬히 얹은 뚜껑',
++ 'halva':'깨 섬유질 결이 드러난 부서진 직육면체 할바와 작은 부스러기'}
++
++def geometry(spec,color,base_parts=None):
++    k=spec.key;b=_Builder(color);cream=C('EAD5A6');dark=C('583023');gold=C('C4802C')
++    if k=='baumkuchen':
++        # Upright annular segment, alternating real concentric baked layers.
++        for j in range(12):
++            r=10+j*.95
++            pts=[(r*math.cos(t),r*math.sin(t),z) for z in (-7,7)
++                 for t in np.linspace(-.45,math.pi*1.5,90)]
++            ix=[]
++            for n in range(89):ix += [n,n+1,n+90,n+1,n+91,n+90]
++            b.mesh(pts,ix,cream if j%2 else gold)
++        for z in (-7,7):
++            for j in range(12):
++                r=10+j*.95;b.tube([(r*math.cos(t),r*math.sin(t),z)
++                    for t in np.linspace(-.45,math.pi*1.5,90)],.55,cream if j%2 else gold)
++        b.box((16,-22,11),(18,4,11),cream,angle=.3)
++        for j in range(5):b.tube([(8,-20+j*.7,7),(24,-20+j*.7,14)],.35,gold)
++    elif k=='dobos_torte':
++        triangle=[(-22,-16),(23,-16),(-14,19)]
++        for j in range(11):b.wedge(triangle,1.7,cream if j%2 else dark,y=-16+j*1.7)
++        # Three angled sugar-glass sails, not another closed round cake.
++        for j in range(3):
++            x=-15+j*11;pts=[(x,2.7,-12),(x+9,2.7,-12),(x+8,25-j*3,4)]
++            b.mesh(pts,[0,1,2,2,1,0],C('E4A127'))
++            b.ball((x+4,2.5,-9),(3,2,3),dark)
++        for j in range(14):b.ball((-20+j%5*8,-17,(-1)**j*14),(1,.6,1.3),gold)
++    elif k=='paris_brest':
++        arc=np.linspace(-.25,math.pi*1.65,95)
++        b.tube([(22*math.cos(t),-13,16*math.sin(t)) for t in arc],4.5,C('95602C'))
++        for j,t in enumerate(np.linspace(-.2,math.pi*1.6,29)):
++            b.ball((22*math.cos(t),-6+math.sin(j*1.5),16*math.sin(t)),(3,5,3),C('C8A174'))
++        b.tube([(22*math.cos(t),8+6*math.cos(t),16*math.sin(t)-5) for t in arc],4,C('D69B54'))
++        for j,t in enumerate(np.linspace(0,math.pi*1.5,24)):
++            b.ball((22*math.cos(t),11+6*math.cos(t),16*math.sin(t)-5),(1.8,.4,.8),cream)
++    else:
++        b.wedge([(-25,-13),(7,-13),(10,12),(-24,15)],22,C('D5C49A'),y=-18)
++        b.box((20,-13,7),(12,10,14),C('BCA675'),angle=.45)
++        for j in range(47):
++            x=-23+(j%12)*2;z=-11+(j//12)*7
++            b.tube([(x,-6.8,z),(x+2,-6.6,z+2),(x+4,-6.8,z+1)],.28,cream if j%3 else C('8D7851'))
++        for j in range(13):
++            t=j*2.399;b.ball((20+7*math.cos(t),-18,12*math.sin(t)),(.7+j%3,.6,1),C('C7B17E'))
++    return _finish(b)
+diff --git "a/history/47\354\260\250/source/src/element_frames.py" "b/history/47\354\260\250/source/src/element_frames.py"
+new file mode 100644
+index 0000000..0e9bbb7
+--- /dev/null
++++ "b/history/47\354\260\250/source/src/element_frames.py"
+@@ -0,0 +1,146 @@
++"""오늘 원소 하나의 압축 프레임만 여는 제한 메모리 재생기입니다."""
++from collections import OrderedDict
++import atexit
++import hashlib
++import json
++import math
++from pathlib import Path
++import re
++import struct
++import sys
++import zipfile
++from PySide6.QtGui import QImage
++from elements import ELEMENTS,daily_element
++
++CACHE_LIMIT=24
++FRAME_SIZE=192
++FRAME_COUNT=540
++FPS=30
++PERIOD_SECONDS=18
++MAX_ARCHIVE_BYTES=64*1024*1024
++MAX_FRAME_BYTES=512*1024
++
++
++class ElementAssetError(RuntimeError):
++    """필수 원소 자산 실패를 숨기지 않고 앱의 시작·표시 오류로 전달합니다."""
++
++
++def asset_directory():
++    return Path(getattr(sys,'_MEIPASS',Path(__file__).resolve().parents[1]))/'assets/elements3d'
++
++
++def _number(element):
++    number=element if type(element) is int else getattr(element,'number',None)
++    if type(number) is not int or not 1<=number<=31:
++        raise ElementAssetError('원소 번호는1~31 정수여야 합니다.')
++    return number
++
++
++def _identity(path):
++    value=path.stat()
++    return value.st_dev,value.st_ino,value.st_size,value.st_mtime_ns
++
++
++def _object(pairs):
++    result={}
++    for key,value in pairs:
++        if key in result:raise ElementAssetError('원소 매니페스트 중복 필드: '+key)
++        result[key]=value
++    return result
++
++
++class ElementFrames:
++    def __init__(self,number,directory=None):
++        self.number=_number(number);self.cache=OrderedDict();self.archive=None;self.stream=None
++        root=asset_directory() if directory is None else Path(directory)
++        self.directory=root/f'{self.number:02d}_{ELEMENTS[self.number-1].symbol}'
++        try:self._prepare()
++        except Exception as error:
++            self.close()
++            if isinstance(error,ElementAssetError):raise
++            raise ElementAssetError('필수 원소 자산 읽기 실패: '+str(error)) from error
++
++    def _prepare(self):
++        manifest=self.directory/'manifest.json';archive=self.directory/'frames.zip'
++        if not 0<manifest.stat().st_size<=64*1024:raise ElementAssetError('원소 매니페스트 크기 오류')
++        self.manifest=json.loads(manifest.read_text(encoding='utf-8'),object_pairs_hook=_object)
++        expected={'schema_version':1,'number':self.number,'symbol':ELEMENTS[self.number-1].symbol,'width':192,'height':192,
++                  'fps':30,'period_seconds':18,'frame_count':540,'frame_pattern':'frame_{:04d}.png','archive':'frames.zip'}
++        if not isinstance(self.manifest,dict):raise ElementAssetError('원소 매니페스트는 객체여야 합니다.')
++        for key,value in expected.items():
++            actual=self.manifest.get(key)
++            if type(actual) is not type(value) or actual!=value:raise ElementAssetError('원소 계약 불일치: '+key)
++        digest=self.manifest.get('archive_sha256')
++        if not isinstance(digest,str) or not re.fullmatch('[0-9a-f]{64}',digest):raise ElementAssetError('원소 해시 형식 오류')
++        if not 0<archive.stat().st_size<=MAX_ARCHIVE_BYTES:raise ElementAssetError('원소 압축파일 크기 초과')
++        self.identities=(_identity(manifest),_identity(archive));self.stream=archive.open('rb');hasher=hashlib.sha256()
++        while block:=self.stream.read(1024*1024):hasher.update(block)
++        if hasher.hexdigest()!=digest:raise ElementAssetError('원소 ZIP 해시 불일치')
++        self.stream.seek(0);self.archive=zipfile.ZipFile(self.stream);members=self.archive.infolist()
++        if len(members)!=540 or {m.filename for m in members}!={f'frame_{i:04d}.png' for i in range(540)}:
++            raise ElementAssetError('원소 ZIP 정확한540프레임 목록 불일치')
++        if sum(m.file_size for m in members)>128*1024*1024:raise ElementAssetError('원소 해제 크기 초과')
++        for member in members:
++            if (member.is_dir() or member.flag_bits&1 or member.compress_type not in (zipfile.ZIP_STORED,zipfile.ZIP_DEFLATED)
++                    or not 0<member.file_size<=MAX_FRAME_BYTES):raise ElementAssetError('원소 ZIP 멤버 형식 오류')
++        self.cache[0]=self._decode(0);self._check_unchanged()
++
++    def _check_unchanged(self):
++        try:actual=(_identity(self.directory/'manifest.json'),_identity(self.directory/'frames.zip'))
++        except OSError as error:raise ElementAssetError('원소 자산 경로가 변경됐습니다.') from error
++        if actual!=self.identities:raise ElementAssetError('실행 중 원소 자산이 변경됐습니다.')
++
++    def _decode(self,index):
++        try:
++            with self.archive.open(f'frame_{index:04d}.png') as stream:data=stream.read(MAX_FRAME_BYTES+1)
++            if (len(data)>MAX_FRAME_BYTES or len(data)<33 or data[:8]!=b'\x89PNG\r\n\x1a\n' or data[12:16]!=b'IHDR'
++                    or struct.unpack('>II',data[16:24])!=(192,192) or data[24:26]!=bytes((8,6))):raise ElementAssetError('원소 PNG 형식 오류')
++            image=QImage.fromData(data,'PNG')
++            if image.isNull() or image.size().width()!=192 or image.height()!=192 or not image.hasAlphaChannel():raise ElementAssetError('원소 PNG 디코딩 오류')
++            if any(image.pixelColor(x,y).alpha() for x,y in ((0,0),(191,0),(0,191),(191,191))):raise ElementAssetError('원소 PNG 투명 모서리 오류')
++            return image.convertToFormat(QImage.Format.Format_ARGB32_Premultiplied)
++        except ElementAssetError:raise
++        except Exception as error:raise ElementAssetError('원소 프레임 읽기 실패: '+str(error)) from error
++
++    def frame(self,elapsed):
++        if isinstance(elapsed,bool) or not isinstance(elapsed,(int,float)) or not math.isfinite(elapsed):raise ElementAssetError('원소 재생 시각은 유한한 숫자여야 합니다.')
++        if self.archive is None:raise ElementAssetError('원소 재생기가 닫혔습니다.')
++        self._check_unchanged();index=int((elapsed%18)*30)%540
++        if index not in self.cache:
++            self.cache[index]=self._decode(index)
++            while len(self.cache)>CACHE_LIMIT:self.cache.popitem(last=False)
++        self.cache.move_to_end(index);return self.cache[index]
++
++    @property
++    def cache_bytes(self):return sum(image.sizeInBytes() for image in self.cache.values())
++
++    def close(self):
++        if self.archive is not None:self.archive.close();self.archive=None
++        if self.stream is not None:self.stream.close();self.stream=None
++        self.cache.clear()
++
++
++_active=None
++
++
++def close_element_frames():
++    global _active
++    previous,_active=_active,None
++    if previous is not None:previous.close()
++
++
++def preflight_element_frames(element=None):
++    """활성 원소의 해시·목록·첫 프레임을 확인합니다.31개를 적재하지 않습니다."""
++    global _active
++    number=_number(daily_element() if element is None else element)
++    if _active is None or _active.number!=number:
++        close_element_frames();_active=ElementFrames(number)
++    else:_active._check_unchanged()
++    return _active
++
++
++def get_element_frame(element,elapsed):
++    return preflight_element_frames(element).frame(elapsed)
++
++
++atexit.register(close_element_frames)
+diff --git "a/history/47\354\260\250/source/src/element_visuals.py" "b/history/47\354\260\250/source/src/element_visuals.py"
+new file mode 100644
+index 0000000..6c7471e
+--- /dev/null
++++ "b/history/47\354\260\250/source/src/element_visuals.py"
+@@ -0,0 +1,19 @@
++"""원본3D 자산을 변경하지 않는 제한 메모리 Qt 색 합성입니다."""
++from PySide6.QtGui import QColor, QImage, QPainter
++
++
++def colorize_atom(image, element):
++    """SourceAtop은 원본 알파를 유지하며 명암에 부드러운 영감색을 더합니다."""
++    result = image.convertToFormat(QImage.Format.Format_ARGB32_Premultiplied)
++    if result.isNull():
++        return result
++    painter = QPainter(result)
++    try:
++        painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceAtop)
++        tint = QColor(element.color)
++        tint.setAlpha(48)
++        painter.fillRect(result.rect(),tint)
++    finally:
++        painter.end()
++    # 색 프레임은 보관하지 않습니다. 원본24장 캐시는 기존 재생기만 소유합니다.
++    return result
+diff --git "a/history/47\354\260\250/source/src/elements.py" "b/history/47\354\260\250/source/src/elements.py"
+new file mode 100644
+index 0000000..f5e6067
+--- /dev/null
++++ "b/history/47\354\260\250/source/src/elements.py"
+@@ -0,0 +1,48 @@
++"""한국 날짜의1~31일에 대응하는 원소와 디자인 영감 팔레트입니다."""
++from dataclasses import dataclass
++from datetime import datetime, timedelta, timezone
++
++KST = timezone(timedelta(hours=9))
++SOURCES = ('https://pml.nist.gov/PhysRefData/Elements/per.html',
++           'https://periodic-table.rsc.org/element/26/Iron')
++PALETTE_NOTE = '원소에서 영감받은 디자인 색이며 실제 원소·불꽃색이나 전자배치 재현이 아닙니다.'
++
++
++@dataclass(frozen=True)
++class Element:
++    number: int
++    symbol: str
++    name: str
++    color: str
++    accent: str
++
++
++# 번호·기호는 NIST 표를 따르며 색은 시각 디자인을 위한 별도 선택입니다.
++_ROWS = (
++    ('H','수소','#53c9ef','#c3ecf9'), ('He','헬륨','#b3a0f5','#e4defc'),
++    ('Li','리튬','#ef718c','#f9cdd7'), ('Be','베릴륨','#69c8b5','#caece5'),
++    ('B','붕소','#a77bcb','#e0d1ed'), ('C','탄소','#99ddf4','#dbf3fb'),
++    ('N','질소','#668ce9','#c9d7f7'), ('O','산소','#e96d7e','#f7ccd2'),
++    ('F','플루오린','#a1cf62','#deeec8'), ('Ne','네온','#f68d58','#fcd7c5'),
++    ('Na','나트륨','#f1c455','#faeac4'), ('Mg','마그네슘','#c4dbe9','#eaf2f7'),
++    ('Al','알루미늄','#9ebbd5','#dde7f0'), ('Si','규소','#7889d9','#d0d6f2'),
++    ('P','인','#dc8167','#f3d3ca'), ('S','황','#e9d34a','#f7f0c0'),
++    ('Cl','염소','#84c754','#d4ebc3'), ('Ar','아르곤','#a197e5','#dedbf6'),
++    ('K','칼륨','#c284dd','#ead4f3'), ('Ca','칼슘','#ddd0a6','#f3efe0'),
++    ('Sc','스칸듐','#77bdc8','#cfe8ec'), ('Ti','타이타늄','#96adce','#dae2ee'),
++    ('V','바나듐','#7b83cb','#d1d4ed'), ('Cr','크로뮴','#69b6ae','#cae5e3'),
++    ('Mn','망가니즈','#b67db5','#e5d2e5'), ('Fe','철','#b87561','#e6cfc8'),
++    ('Co','코발트','#477bd9','#bfd1f2'), ('Ni','니켈','#91b59b','#d8e5dc'),
++    ('Cu','구리','#d38951','#f0d6c2'), ('Zn','아연','#81acc2','#d3e2ea'),
++    ('Ga','갈륨','#a7c3e4','#e0eaf6'),
++)
++ELEMENTS = tuple(Element(index,symbol,name,color,accent)
++                 for index,(symbol,name,color,accent) in enumerate(_ROWS,1))
++
++
++def daily_element(when=None):
++    """매 호출 실제 날짜를 다시 읽어 자정·절전 복귀·시계 되돌림을 반영합니다."""
++    value = datetime.now(KST) if when is None else when
++    if value.tzinfo is None or value.utcoffset() is None:
++        raise ValueError('원소 날짜에는 시간대가 있는 datetime이 필요합니다.')
++    return ELEMENTS[value.astimezone(KST).day-1]
+diff --git "a/history/47\354\260\250/source/src/emoji_widgets47.py" "b/history/47\354\260\250/source/src/emoji_widgets47.py"
+new file mode 100644
+index 0000000..3e6de1a
+--- /dev/null
++++ "b/history/47\354\260\250/source/src/emoji_widgets47.py"
+@@ -0,0 +1,120 @@
++"""Bundled Unicode emoji images, independent of operating-system emoji fonts."""
++from pathlib import Path
++from functools import lru_cache
++import json,sys,html,re
++from PySide6.QtCore import Qt,QEvent
++from PySide6.QtWidgets import QLabel,QTextEdit,QApplication
++from PySide6.QtGui import QTextCursor,QTextImageFormat,QTextFormat
++
++@lru_cache(maxsize=1)
++def catalog():
++    folder=Path(getattr(sys,'_MEIPASS',Path(__file__).resolve().parents[1]))/'assets/emoji17'
++    data=json.loads((folder/'index.json').read_bytes());trie={}
++    for sequence,name in data['sequences'].items():
++        node=trie
++        for character in sequence:node=node.setdefault(character,{})
++        node[None]=(folder/name).as_uri()
++    return trie
++
++def emoji_html(text,size=20,rich=False):
++    """Longest Unicode sequence first: ZWJ, flags and skin tones stay together."""
++    trie=catalog();replaced=0
++    def segment(value):
++        nonlocal replaced
++        result=[];i=0;plain=[]
++        def flush():
++            if plain:result.append(html.escape(''.join(plain)).replace('\n','<br>'));plain.clear()
++        while i<len(value):
++            node=trie;j=i;best=None
++            while j<len(value) and value[j] in node:
++                node=node[value[j]];j+=1
++                if None in node:best=(j,node[None])
++            if best:
++                end,url=best
++                # Explicit text presentation is not an emoji request.
++                if end<len(value) and value[end]=='\ufe0e':plain.extend(value[i:end+1]);i=end+1;continue
++                flush();original=value[i:end]
++                result.append(f'<img src="{url}" width="{size}" height="{size}" alt="{html.escape(original,quote=True)}" style="vertical-align:middle">')
++                replaced+=1;i=end
++            else:plain.append(value[i]);i+=1
++        flush();return ''.join(result)
++    if rich:
++        # Existing trusted application markup is retained. Text is decoded once.
++        parts=re.split(r'(<[^>]*>)',text)
++        output=''.join(part if part.startswith('<') else segment(html.unescape(part)) for part in parts)
++    else:output=segment(text)
++    return output,replaced
++
++class EmojiLabel(QLabel):
++    def __init__(self,*args,**kwargs):
++        self._emoji_ready=False;self._source='';self._source_format=Qt.TextFormat.AutoText;self._has_picture=False
++        super().__init__(*args,**kwargs)
++        self._source=super().text();self._emoji_ready=True;self._render()
++
++    def text(self):return self._source if self._emoji_ready else super().text()
++
++    def setText(self,text):
++        self._source=str(text);self._has_picture=False
++        if self._emoji_ready:self._render()
++        else:super().setText(text)
++
++    def setTextFormat(self,value):
++        self._source_format=value
++        if self._emoji_ready:self._render()
++        else:super().setTextFormat(value)
++
++    def _render(self):
++        if self._has_picture:return
++        rich=self._source_format==Qt.TextFormat.RichText or (self._source_format==Qt.TextFormat.AutoText and bool(re.search(r'<(?:b|p|span|div|br|small|strong)\b',self._source)))
++        rendered,count=emoji_html(self._source,max(14,self.fontMetrics().height()),rich)
++        super().setTextFormat(Qt.TextFormat.RichText if count else self._source_format)
++        super().setText(rendered if count else self._source)
++
++    def changeEvent(self,event):
++        super().changeEvent(event)
++        if self._emoji_ready and event.type()==QEvent.Type.FontChange:self._render()
++
++    def setPixmap(self,pixmap):
++        self._source='';self._has_picture=True;super().setPixmap(pixmap)
++
++    def clear(self):
++        self._source='';self._has_picture=False;super().clear()
++
++
++class EmojiTextEdit(QTextEdit):
++    """Expandable plain-text explanations with image emoji and exact text copying."""
++    def setPlainText(self,text):
++        text=str(text);self.clear();cursor=self.textCursor();trie=catalog();i=0;plain=[]
++        def flush():
++            if plain:cursor.insertText(''.join(plain));plain.clear()
++        while i<len(text):
++            node=trie;j=i;best=None
++            while j<len(text) and text[j] in node:
++                node=node[text[j]];j+=1
++                if None in node:best=(j,node[None])
++            if best and not (best[0]<len(text) and text[best[0]]=='\ufe0e'):
++                flush();end,url=best;image=QTextImageFormat();image.setName(url)
++                image.setWidth(max(14,self.fontMetrics().height()));image.setHeight(max(14,self.fontMetrics().height()))
++                image.setProperty(QTextFormat.Property.UserProperty,text[i:end]);cursor.insertImage(image);i=end
++            else:plain.append(text[i]);i+=1
++        flush();cursor.movePosition(QTextCursor.MoveOperation.Start);self.setTextCursor(cursor)
++
++    def _plain_range(self,start,end):
++        result=[];cursor=QTextCursor(self.document());cursor.setPosition(start)
++        while cursor.position()<end:
++            before=cursor.position();cursor.movePosition(QTextCursor.MoveOperation.NextCharacter,QTextCursor.MoveMode.KeepAnchor)
++            if cursor.position()==before:break
++            value=cursor.selectedText().replace('\u2029','\n')
++            if value=='\ufffc':value=cursor.charFormat().property(QTextFormat.Property.UserProperty) or value
++            result.append(value);cursor.clearSelection()
++        return ''.join(result)
++
++    def toPlainText(self):return self._plain_range(0,self.document().characterCount()-1)
++
++    def copy(self):
++        cursor=self.textCursor()
++        if cursor.hasSelection():QApplication.clipboard().setText(self._plain_range(cursor.selectionStart(),cursor.selectionEnd()))
++
++    def appendPlainText(self,text):self.setPlainText(self.toPlainText()+'\n'+str(text))
++
++    def setMaximumBlockCount(self,count):self.document().setMaximumBlockCount(count)
+diff --git "a/history/47\354\260\250/source/src/external_subjects46.py" "b/history/47\354\260\250/source/src/external_subjects46.py"
+new file mode 100644
+index 0000000..1d47294
+--- /dev/null
++++ "b/history/47\354\260\250/source/src/external_subjects46.py"
+@@ -0,0 +1,57 @@
++"""오프라인 배포 가능한 실제 입체 픽셀 메시 로더. 후보와 검토 완료를 구분합니다."""
++from pathlib import Path
++from functools import lru_cache
++import sys,json,hashlib,re,zipfile
++from calendar_catalog import ObjectSpec
++
++def root():
++    return Path(getattr(sys,'_MEIPASS',Path(__file__).resolve().parents[1]))/'assets/daily-subjects'
++
++@lru_cache(maxsize=1)
++def models():
++    path=root()/'external-models.json'
++    if not path.exists():return {}
++    if path.stat().st_size>24*1024*1024:raise ValueError('외부 소재 사전 크기 상한 초과')
++    value=json.loads(path.read_bytes())
++    if value.get('schema_version')!=1 or not isinstance(value.get('models'),dict):raise ValueError('외부 소재 사전 버전 오류')
++    return value['models']
++
++def record(key,require_reviewed=False):
++    if not re.fullmatch(r'external46_[a-z][a-z0-9_]{0,100}',key):raise KeyError(key)
++    row=models()[key]
++    if require_reviewed and row.get('subject_reviewed') is not True:raise ValueError('소재·실제 그림 검토 미완료: '+key)
++    if row.get('license') not in ('CC0-1.0','CC-BY-4.0'):raise ValueError('배포 조건이 지원되지 않는 소재')
++    if not row.get('author') or not str(row.get('source_url','')).startswith('https://'):raise ValueError('원본 출처 누락')
++    if not re.fullmatch(r'[a-z][a-z0-9_]{0,100}',row.get('material_key','')):raise ValueError('정규 소재 식별자 오류')
++    return row
++
++def subject_for_id(key):
++    row=record(key)
++    return ObjectSpec(key,row['name'],'외부 입체 픽셀','asset46_'+key,'#CCD7D1',1,1,24,30,row['name'])
++
++@lru_cache(maxsize=2)
++def load_geometry(key):
++    import numpy as np
++    row=record(key)
++    base=root().resolve();raw=base/row['file'];path=raw.resolve()
++    if not path.is_relative_to(base) or raw.is_symlink() or path.suffix!='.npz':raise ValueError('메시 경로 범위 오류')
++    if path.stat().st_size>32*1024*1024:raise ValueError('메시 압축 파일 상한 초과')
++    if hashlib.sha256(path.read_bytes()).hexdigest()!=row['sha256']:raise ValueError('메시 해시 불일치')
++    with zipfile.ZipFile(path) as archive:
++        if sum(x.file_size for x in archive.infolist())>96*1024*1024:raise ValueError('메시 해제 크기 상한 초과')
++    parts=[];total=0
++    with np.load(path,allow_pickle=False) as values:
++        if values['format_version'].tolist()!=[1]:raise ValueError('메시 파일 버전 오류')
++        count=values['part_count'].tolist()[0]
++        if not 1<=count<=64:raise ValueError('메시 부품 수 상한 오류')
++        for index in range(count):
++            v=values[f'v{index}'];ix=values[f'i{index}'];color=values[f'c{index}']
++            if v.dtype!=np.dtype('f4') or v.ndim!=2 or v.shape[1]!=6 or not len(v) or not np.isfinite(v).all():raise ValueError('메시 정점 오류')
++            if ix.dtype!=np.dtype('u4') or ix.ndim!=1 or not len(ix) or len(ix)%3 or int(ix.max())>=len(v):raise ValueError('삼각형 인덱스 오류')
++            if color.shape!=(3,) or not np.isfinite(color).all() or (color<0).any() or (color>1).any():raise ValueError('표면 색 오류')
++            if (np.linalg.norm(v[:,3:],axis=1)<.5).any():raise ValueError('표면 법선 오류')
++            total+=len(v)
++            if total>1500000:raise ValueError('정점 수 상한 초과')
++            v.setflags(write=False);ix.setflags(write=False)
++            parts.append(((v,ix),tuple(float(x) for x in color),0.,.7))
++    return tuple(parts)
+diff --git "a/history/47\354\260\250/source/src/fern_reproductive_scene46.py" "b/history/47\354\260\250/source/src/fern_reproductive_scene46.py"
+new file mode 100644
+index 0000000..f7eeb43
+--- /dev/null
++++ "b/history/47\354\260\250/source/src/fern_reproductive_scene46.py"
+@@ -0,0 +1,129 @@
++"""Reproductive fern morphology staged as three-dimensional plants and underside studies.
++
++Existing taxa only. No new subject, hue-derived identity, or date-seeded geometry.
++"""
++import math
++import numpy as np
++import decade_botanical_b08_46 as B
++from botanical_visual46 import _copy_pose
++
++KEYS=tuple(B.GROUPS['botanical_b08_fern_sporophytes'])
++COLORS={k:B.COLORS[k] for k in KEYS}
++SOURCE_INFO={k:dict(B.SOURCE_INFO[k],display_scope='Pixel interpretation: reproductive structure and curved frond, not a botanical measurement') for k in KEYS}
++# Authored orientation and continuous depth curvature, preserving connected organs.
++VIEWS={
++ 'osmunda_regalis':((.24,-.45,-.34),(.45,-.2,.30)),
++ 'osmundastrum_cinnamomeum':((.12,.36,.10),(-.35,.24,.40)),
++ 'botrychium_lunaria':((.35,-.35,.55),(.50,.24,-.35)),
++ 'ophioglossum_vulgatum':((.30,.18,-.62),(.65,-.20,.30)),
++ 'angiopteris_evecta':((.20,.36,.21),(-.45,.35,.45)),
++ 'ptisana_salicina':((.35,-.35,-.47),(.6,.15,-.30)),
++ 'sphaeropteris_medullaris':((.35,.35,-.12),(.45,-.40,.25)),
++ 'dicksonia_antarctica':((.25,-.4,.34),(-.5,.4,-.25)),
++ 'leptopteris_hymenophylloides':((.45,.12,-.36),(.75,-.2,.35)),
++ 'todea_barbara':((.20,-.32,.53),(-.35,.25,.45)),
++ 'dipteris_conjugata':((.45,.2,.08),(.70,.10,-.25)),
++ 'matonia_pectinata':((.35,-.25,-.54),(-.5,.15,.35)),
++ 'schizaea_dichotoma':((.15,.25,.26),(.35,-.2,-.3)),
++ 'actinostachys_pennula':((.30,-.2,-.4),(-.45,.3,.25)),
++ 'anemia_mexicana':((.28,.22,.26),(.6,-.2,.35)),
++ 'onoclea_sensibilis':((.25,-.4,-.29),(-.40,.3,.3)),
++ 'matteuccia_struthiopteris':((.38,.32,.12),(.45,.20,-.4)),
++ 'oceaniopteris_gibba':((.28,-.3,-.46),(-.35,-.15,.5)),
++ 'diplazium_esculentum':((.38,-.34,-.67),(.35,-.2,.45)),
++ 'athyrium_filix_femina':((.28,.28,.63),(-.45,.25,.35)),
++ 'asplenium_scolopendrium':((.42,-.25,.37),(.70,.2,-.4)),
++ 'polystichum_aculeatum':((.25,.42,-.29),(-.4,.25,.5)),
++ 'dryopteris_filix_mas':((.40,-.32,.56),(.65,-.25,.35)),
++ 'pteris_cretica':((.38,.35,-.38),(-.5,.15,.5)),
++ 'adiantopsis_radiata':((.45,-.28,.42),(.45,-.3,.25)),
++ 'astrolepis_sinuata':((.25,.4,-.53),(.65,.2,-.4)),
++ 'parahemionitis_arifolia':((.45,-.3,.28),(-.5,.25,.35)),
++ 'pellaea_rotundifolia':((.36,.4,-.47),(.4,-.15,-.5)),
++ 'cyrtomium_falcatum':((.30,-.38,.61),(-.5,.3,.45)),
++ 'woodwardia_radicans':((.42,.26,-.28),(.7,-.25,.3)),
++ 'cibotium_barometz':((.22,-.4,.45),(-.4,.25,-.35)),
++}
++MACROS={
++ 'ptisana_salicina':('synangium',15,0),
++ 'diplazium_esculentum':('paired',12,1),
++ 'athyrium_filix_femina':('j',17,5),
++ 'asplenium_scolopendrium':('line',10,0),
++ 'polystichum_aculeatum':('shield',14,6),
++ 'dryopteris_filix_mas':('kidney',16,3),
++ 'astrolepis_sinuata':('scales',10,2),
++ 'parahemionitis_arifolia':('net',19,0),
++ 'cyrtomium_falcatum':('round',15,1),
++}
++FEATURES={k:B.FEATURES[k]+' · 입체 잎과 생식 구조 중심 구성' for k in KEYS}
++
++def macro_leaf(b,k,a,fertile,stem):
++    kind,width,lobes=MACROS[k]
++    start=(-6,-26,0);end=(5,29,0)
++    B.twig(b,(-10,-34,-1),start,stem,1)
++    if kind=='net':B.veinleaf(b,start,end,width,a,stem,n=7,heart=True)
++    else:B.leaf(b,start,end,width,a,stem,lobes=lobes)
++    count=9 if kind in ('line','paired') else 7
++    for j in range(count):
++        u=.18+j*.67/(count-1);y=-26+55*u;x=-6+11*u
++        radius=width*math.sin(math.pi*u)**.65
++        if lobes:radius*=.65+.35*math.cos(u*math.tau*lobes)
++        radius*=.84
++        z=2*math.sin(math.pi*u)+1.3
++        for side in (-1,1):
++            px=x+side*radius*.46
++            if kind=='line':
++                b.tube([(x+side*.9,y,z),(x+side*radius*.84,y+3.4,z)],.60,fertile)
++            elif kind=='paired':
++                for delta in (-.8,.8):b.tube([(x+side*2,y+delta,z),(x+side*radius*.81,y+3+delta,z)],.38,fertile)
++            elif kind=='net':
++                b.tube([(x,y,z),(x+side*radius*.78,y+3,z),(x+side*radius*.4,y+8,z)],.46,fertile)
++            elif kind=='scales':
++                for n in range(3):
++                    q=(x+side*radius*(.25+n*.22),y+1.4*n,z)
++                    for dx,dy in ((-1.2,0),(1.2,0),(0,-1.2),(0,1.2)):b.tube([q,(q[0]+dx,q[1]+dy,q[2]+.2)],.22,fertile)
++            elif kind=='round':
++                for n in range(2):b.ball((x+side*radius*(.34+n*.30),y+n*2,z),(1.1,1.1,.6),fertile)
++            else:B.sori(b,(px,y,z),1,fertile,kind,step=3)
++    if k=='asplenium_scolopendrium':
++        # Continuous blade and parallel lines form a tongue, not a second pinnate branch.
++        for side in (-1,1):b.tube([(-6+11*u+side*width*math.sin(math.pi*u)**.65,-26+55*u,2*math.sin(math.pi*u)) for u in np.linspace(.05,.96,45)],.32,a)
++    if k=='ptisana_salicina':
++        # A broad attached fertile pinna with paired fused sporangia.
++        b.ball((-10,-30,-2),(5,4,4),stem)
++    if k=='cyrtomium_falcatum':
++        B.twig(b,(-10,-34,-2),(-19,-9,-3),stem,.65)
++        B.leaf(b,(-19,-9,-3),(-30,10,-3),6,a,stem,1)
++
++def organic_depth(parts,coefficients):
++    ax,ay,twist=coefficients;output=[]
++    for (vertices,indices),color,metal,rough in parts:
++        v=vertices.copy();x=v[:,0].astype(float);y=v[:,1].astype(float)
++        v[:,2]+=ax*x*x/70+ay*y*y/70+twist*x*y/70
++        dx=(2*ax*x+twist*y)/70;dy=(2*ay*y+twist*x)/70
++        normals=v[:,3:].astype(float);normals[:,0]-=dx*normals[:,2];normals[:,1]-=dy*normals[:,2]
++        normals/=np.maximum(np.linalg.norm(normals,axis=1)[:,None],1e-12);v[:,3:]=normals
++        output.append(((v,indices),color,.01,.72))
++    return output
++
++def geometry(spec,color,base_parts=None):
++    k=spec.key
++    if k not in COLORS:return base_parts
++    a,fertile,stem=map(B.C,B.DATA[k][3:6]);b=B._Builder(color)
++    if k in MACROS:macro_leaf(b,k,a,fertile,stem)
++    else:
++        B._fern(b,k,a,fertile,stem)
++        if k=='osmundastrum_cinnamomeum':
++            # Dense central cinnamon fertile crown gains volume around its stem.
++            B.fertile_panicle(b,(1,-18,5),(5,32,5),fertile,19,4.8)
++        elif k=='matteuccia_struthiopteris':
++            for angle in (-.55,.75):
++                q=B._Builder(color);B.fern(q,(0,-23,0),(0,24,0),10,8,a,stem,1.6)
++                b.parts+=_copy_pose(q.finish(),(.10,angle,.1 if angle<0 else -.1))
++        elif k=='woodwardia_radicans':
++            for x,z in ((23,-2),(27,1),(29,3)):b.tube([(26,-9,1),(x,-14,z),(x-2,-24,z+1)],.30,stem)
++        elif k=='cibotium_barometz':
++            B.crozier(b,(5,13,6),9,fertile,stem)
++    angles,curvature=VIEWS[k]
++    result=organic_depth(b.finish(),curvature)
++    return _copy_pose(result,angles)
+diff --git "a/history/47\354\260\250/source/src/flowers_month_scene46.py" "b/history/47\354\260\250/source/src/flowers_month_scene46.py"
+new file mode 100644
+index 0000000..633b1de
+--- /dev/null
++++ "b/history/47\354\260\250/source/src/flowers_month_scene46.py"
+@@ -0,0 +1,367 @@
++"""Rebuild all 31 original garden flower subjects from actual January GPU review.
++No new subjects, dates, or formal sources. Individual plant silhouettes and petal anatomy.
++"""
++import math
++import numpy as np
++from decade_botanical_b02_46 import _Builder
++from botanical_visual46 import _copy_pose
++PALETTES={
++'rose':('B82957','F07858','477C72'),'tulip':('ED403C','FFE7A4','4E9684'),'daffodil':('FFF0BF','EA8B23','5A9971'),
++'lily':('FFF1DB','E778A6','4E9789'),'lotus':('E66B9E','F1C6D5','77A58A'),'cherry':('F2D4E1','C96392','75987A'),
++'plum':('C94E75','F3B7BD','76564C'),'camellia':('DB3D45','F3BE48','387F70'),'magnolia':('F0E2CC','B67A9E','896F56'),
++'hibiscus':('C45CC2','F1B8D7','549B72'),'sunflower':('EBC337','B8792D','527A6D'),'daisy':('F2E5CE','D7B648','70A583'),
++'cosmos':('DF5792','F3AEBF','549C8B'),'chrysanthemum':('DDAF3D','F3D991','7F9A69'),'gerbera':('ED7852','FFBA82','4A8B83'),
++'dahlia':('8A5BC5','CE96D1','5A997A'),'zinnia':('D15D6C','F0C583','639276'),'marigold':('E79530','F4C64F','4D956A'),
++'carnation':('EC969E','FFF0DB','729C98'),'peony':('D856A1','F3C6DB','648F78'),'poppy':('E85143','9E3F5D','789C75'),
++'anemone':('7675CA','B3B7E4','5B8F80'),'ranunculus':('E4BC5C','F6E0A7','538B7E'),'bellflower':('7166CA','B4A6E4','679C84'),
++'morning_glory':('438BCB','D7E7E9','5E9B76'),'petunia':('B34EA5','E7A3D3','7B9B65'),'foxglove':('C76B9D','F3D6CD','6C9A79'),
++'lavender':('9271BF','CCB5DB','8FA9A3'),'hydrangea':('6CB5CC','B6D6DA','548F78'),'lilac':('B285BB','E8C4D9','62997E'),
++'gujeolcho':('E9DFD1','D9B54A','5F9D84')}
++COLORS={k:'#'+p[0] for k,p in PALETTES.items()}
++REVISION='flowers.month_scene.1'
++def C(h):return tuple((int(h[j:j+2],16)/255)**2.2 for j in (0,2,4))
++W=C('F0DDB5');D=C('593745');POLLEN=C('DDB04E');BARK=C('856450')
++def place(b,q,p=(0,0,0),rot=(0,0,0),sc=1):b.parts+=_copy_pose(q.finish(),rot,(sc,sc,sc),p)
++def petal(b,ang,L,w,col,r0=1,cup=2,curl=1,ruffle=0,notch=0,point=False,rim=None):
++ # Longitudinal rows and real undulating/serrated margins; no triangle-wise color noise.
++ vs=[];ix=[];nu=13;nt=27
++ for j,t in enumerate(np.linspace(0,1,nt)):
++  ww=w*(math.sin(math.pi*t)**.6 if point else math.sin(math.pi*.86*t)**.7)
++  for u in np.linspace(-1,1,nu):
++   edge=abs(u)**4;rr=r0+L*t-notch*math.exp(-u*u*20)*t**8
++   x=ww*u;y=cup*t*t+curl*math.sin(math.pi*t)+edge*ruffle*(.5+.5*math.sin(u*math.pi*8+t*11))*t*t
++   rr+=ruffle*.3*math.cos(u*math.pi*10)*t**10
++   vs.append((x*math.cos(ang)+rr*math.sin(ang),y,-x*math.sin(ang)+rr*math.cos(ang)))
++ for j in range(nt-1):
++  for n in range(nu-1):q=j*nu+n;ix += [q,q+1,q+nu,q+1,q+nu+1,q+nu]
++ b.mesh(vs,ix,col)
++ if rim is not None:
++  pts=[]
++  for u in np.linspace(-1,1,45):
++   t=1;ww=w*(0 if point else math.sin(math.pi*.86)**.7);rr=r0+L-notch*math.exp(-u*u*20)+ruffle*.3*math.cos(u*math.pi*10);x=ww*u;y=cup+abs(u)**4*ruffle*(.5+.5*math.sin(u*math.pi*8+11));pts.append((x*math.cos(ang)+rr*math.sin(ang),y,-x*math.sin(ang)+rr*math.cos(ang)))
++  b.tube(pts,.13,rim)
++def stalk(b,points,c,r=.65):b.tube(points,r,c)
++def leaf(b,p,end,w,c,vein=W,lobes=0):
++ p=np.array(p,float);v=np.array(end)-p;s=np.cross(v,(0,1,0));s=s/np.linalg.norm(s) if np.linalg.norm(s)>.001 else np.array((1.,0,0));vs=[];mid=[]
++ for j,t in enumerate(np.linspace(0,1,35)):
++  m=p+v*t+np.array((0,2*math.sin(t*math.pi),0));ww=w*math.sin(t*math.pi)**.7*(1 if not lobes else .5+.5*(.5+.5*math.cos(t*math.tau*lobes)));vs += [tuple(m-s*ww),tuple(m+np.array((0,.4,0))),tuple(m+s*ww)];mid.append(tuple(m+np.array((0,.5,0))))
++ ix=[v for j in range(34) for v in (j*3,j*3+1,j*3+3,j*3+1,j*3+4,j*3+3,j*3+1,j*3+2,j*3+4,j*3+2,j*3+5,j*3+4)];b.mesh(vs,ix,c);b.tube(mid,.18,vein)
++def sepals(b,n,r,c):
++ for j in range(n):petal(b,j*math.tau/n,r,r*.18,c,r0=0,cup=-r*.3,curl=0,point=True)
++def seeddisc(b,r,c,florets=POLLEN,n=70,y=0):
++ b.ball((0,y,0),(r,.8,r),c)
++ for j in range(n):t=j*2.39996;rr=r*math.sqrt((j+.5)/n);b.ball((rr*math.cos(t),y+.9,rr*math.sin(t)),(.32,.35,.32),florets)
++def stamen(b,n,r,height,c=POLLEN,anther=D):
++ for j in range(n):t=j*math.tau/n;x=r*math.cos(t);z=r*math.sin(t);b.tube([(x*.4,.5,z*.4),(x,height,z)],.16,c);b.ball((x,height,z),(.45,.35,.7),anther)
++def rayhead(b,n,L,w,a,i,center=D,r=3,cup=0,ruffle=0,notch=0):
++ for j in range(n):petal(b,j*math.tau/n,L,w,a,r0=r,cup=cup,curl=.7,ruffle=ruffle,notch=notch,rim=i)
++ seeddisc(b,r,center,i,45)
++def bud(b,p,size,c,petalcolor):
++ b.ball(p,size,petalcolor)
++ for j in range(5):
++  t=j*math.tau/5;b.tube([(p[0]+size[0]*math.cos(t),p[1]-size[1]*.6,p[2]+size[2]*math.sin(t)),(p[0]+size[0]*.4*math.cos(t),p[1]+size[1]*.7,p[2]+size[2]*.4*math.sin(t))],.45,c)
++def stemleaves(b,c,style='oval',p=(0,-15,0)):
++ if style=='needle':
++  for j in range(7):leaf(b,(0,-22+j*3,0),((-1)**j*8,-16+j*3,1),.6,c,c)
++ elif style=='pinnate':
++  for side in (-1,1):
++   stalk(b,[(0,-15,0),(side*15,-12,0)],c,.3)
++   for j in range(5):leaf(b,(sid

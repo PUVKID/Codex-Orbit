@@ -1,5 +1,9 @@
 # LEVEL 4 - Advanced
 
+| Round | Same-level details |
+|---|---|
+| 47차 | [LEVEL 4](../orbit47.md#reading-level-4) |
+
 [Project home](../../README.md) · [한국어](../../../docs/읽기안내/레벨4.md)
 
 [LEVEL 1](level1.md) · [LEVEL 2](level2.md) · [LEVEL 3](level3.md) · [LEVEL 5](level5.md)
