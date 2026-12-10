@@ -1,3 +1,9 @@
+## Revision 49 follow-up · 4.9.1
+
+Shared three-color gradients, compact HUD, original model versions and a saved-palette startup screen.
+
+[Details and LEVEL 1–5](../history/49차/4.9.1/README.en.md)
+
 ## Revision 49 · Settings, history and weather
 
 Bounded recent-setting detection, compact history, shared date artwork, a smaller widget and separate weather/location intervals.

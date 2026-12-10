@@ -2,9 +2,22 @@
 from pathlib import Path
 from functools import lru_cache
 import json,sys,html,re
-from PySide6.QtCore import Qt,QEvent
+from PySide6.QtCore import Qt,QEvent,QUrl
 from PySide6.QtWidgets import QLabel,QTextEdit,QApplication
-from PySide6.QtGui import QTextCursor,QTextImageFormat,QTextFormat
+from PySide6.QtGui import QTextCursor,QTextImageFormat,QTextFormat,QPixmap
+
+@lru_cache(maxsize=256)
+def emoji_pixmap(sequence,size=20):
+    node=catalog()
+    for character in sequence:
+        node=node.get(character,{})
+    url=node.get(None)
+    if not url:return QPixmap()
+    picture=QPixmap(QUrl(url).toLocalFile())
+    if picture.isNull():return picture
+    picture=picture.scaled(size*3,size*3,Qt.AspectRatioMode.KeepAspectRatio,Qt.TransformationMode.SmoothTransformation)
+    picture.setDevicePixelRatio(3)
+    return picture
 
 @lru_cache(maxsize=1)
 def catalog():

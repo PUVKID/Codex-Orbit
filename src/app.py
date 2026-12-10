@@ -540,9 +540,10 @@ class OrbitWidget(QWidget):
         self.language_changed = lambda language: None
         self.motion_speed_changed = lambda value: None
         self.special_mode_changed = lambda value: None
-        size = settings.values.get('size', [220, 432])
+        size = settings.values.get('size', [220, 350])
+        if size == [220,432]:size=[220,350]
         if not isinstance(size, (list, tuple)) or len(size) != 2 or any(type(v) is not int for v in size):
-            size = [220, 432]
+            size = [220, 350]
         self.resize(max(180, min(size[0], 4096)), max(250, min(size[1], 4096)))
         self.quit_app = quit_app
         self.origin_time = brand_clock().origin
@@ -686,7 +687,7 @@ class OrbitWidget(QWidget):
             if hasattr(self,'experience') and self.settings.values.get('scene_mode','calendar')=='observatory':
                 from dataclasses import replace
                 model=self.experience.scene.get('model')
-                name={'gpt-6.1-sol':'Sol','gpt-6-sol':'Sol','gpt-6-astra':'Astra','gpt-6.1-terra':'Terra','gpt-6-luna':'Luna'}.get(model,t('모델 확인 불가'))
+                name=display_model(model) if model else t('모델 확인 불가')
                 design=replace(design,title=name,accent='#77c9aa')
             source=get_calendar_frame(elapsed)
             from visuals import DesktopOverlayCache
@@ -697,7 +698,7 @@ class OrbitWidget(QWidget):
                 painter.translate(0,-self.desktop_scroll48.value())
                 draw_desktop_orbit(painter, self._desktop_canvas_width48, max(self.height(),self._desktop_content_height48), source, design,
                                    self.usage_fraction, self.usage_state, self.clock_text(), self.weather_text, self.location_text,
-                                   cache=self._desktop_overlay_cache,text_scale=self.settings.values.get('text_scale',100)/100,weather_extras=self.weather_extras,weather_metrics=self.weather_metrics)
+                                   cache=self._desktop_overlay_cache,text_scale=self.settings.values.get('text_scale',100)/100,weather_extras=self.weather_extras,weather_metrics=self.weather_metrics,reduced_motion=bool(self.settings.values.get('reduced_motion',False)))
             finally:painter.restore()
             record_calendar_presentation(self,source)
             from theme import colors
@@ -823,6 +824,14 @@ def notice_plain(value):
 
 def notice_symbol(kind, size=20):
     """글꼴 설치 여부와 관계없이 동일하게 보이는 고해상도 알림 아이콘입니다."""
+    from emoji_widgets47 import emoji_pixmap
+    sequence={'sol':'☀️','astra':'✨','terra':'🌍','luna':'🌙','model':'🤖',
+              'fast_on':'⚡','fast_off':'🐢','fast_unknown':'❔',
+              'effort:none':'⚪','effort:minimal':'💧','effort:low':'🌱',
+              'effort:medium':'⚖️','effort:high':'🔥','effort:xhigh':'🚀','effort:ultra':'⚡'}.get(kind)
+    if sequence:
+        picture=emoji_pixmap(sequence,size)
+        if not picture.isNull():return picture
     image=QPixmap(size*3,size*3);image.fill(Qt.GlobalColor.transparent)
     painter=QPainter(image);painter.setRenderHint(QPainter.RenderHint.Antialiasing)
     painter.scale(size*3/24,size*3/24)
@@ -876,7 +885,7 @@ def notice_symbol(kind, size=20):
 class NoticeValue(QLabel):
     """값과 독립된 그림을 함께 그려 글자 누락과 아이콘 겹침을 방지합니다."""
     def __init__(self, text=''):
-        super().__init__(text);self.symbol_kind='';self.setContentsMargins(26,0,0,0);self.setMinimumHeight(24)
+        super().__init__(text);self.symbol_kind='';self.setContentsMargins(24,0,0,0);self.setMinimumHeight(22)
 
     def set_symbol(self, kind):
         self.symbol_kind=kind
@@ -887,7 +896,7 @@ class NoticeValue(QLabel):
         self.sync_icon_margin();self.update()
 
     def sync_icon_margin(self):
-        margin=round(26*float(self.property('orbit_text_scale31') or 1))
+        margin=round(24*float(self.property('orbit_text_scale31') or 1))
         rtl=self.layoutDirection()==Qt.LayoutDirection.RightToLeft
         self.setContentsMargins(0 if rtl else margin,0,margin if rtl else 0,0)
 
@@ -904,7 +913,7 @@ class NoticeValue(QLabel):
     def paintEvent(self, event):
         super().paintEvent(event)
         if self.symbol_kind:
-            side=round(20*float(self.property('orbit_text_scale31') or 1))
+            side=round(18*float(self.property('orbit_text_scale31') or 1))
             x=self.width()-side-2 if self.layoutDirection()==Qt.LayoutDirection.RightToLeft else 2
             painter=QPainter(self);painter.drawPixmap(x,max(0,(self.height()-side)//2),notice_symbol(self.symbol_kind,side));painter.end()
 
@@ -963,7 +972,7 @@ def display_notice_comparison(owner, event):
     for key, labels in (('model', (owner.model_previous, owner.model_current)), ('effort', (owner.effort_previous, owner.effort_current))):
         changed = event.get('kind') != 'activity' and before is not None and before.get(key) and after_map.get(key) and before.get(key) != after_map.get(key)
         for index,label in enumerate(labels):
-            size=16 if key=='model' else 14
+            size=14 if key=='model' else 13
             set_ui_style(label,f'font-size:{size}px;font-weight:700;color:#193c36;padding:5px;' + ('background:#d4f3e7;border-radius:6px;' if changed and index==1 else ''))
     fit_comparison_captions(owner)
 
@@ -1984,7 +1993,7 @@ class Details(QDialog):
         card_layout.setContentsMargins(18, 16, 18, 16)
         card_layout.setSpacing(8)
         self.chat_title = QLabel(t('변경을 기다리고 있습니다'))
-        set_ui_style(self.chat_title,'font-size:20px;font-weight:700;color:#193c36;padding:0;')
+        set_ui_style(self.chat_title,'font-size:18px;font-weight:700;color:#193c36;padding:0;')
         self.change_heading = QLabel(t('변경을 기다리고 있습니다'))
         set_ui_style(self.change_heading,'font-size:13px;color:#14785d;padding:5px 8px;')
         self.model_previous = NoticeValue()
@@ -3128,7 +3137,7 @@ def main():
             from startup_overlay48 import StartupSession
             startup=StartupSession(args.data_dir,t('감시 준비 중'),
                 theme=settings.values.get('ui_theme','system'),reduced=bool(settings.values.get('reduced_motion',False)),
-                quality=settings.values.get('render_quality','balanced'))
+                quality=settings.values.get('render_quality','balanced'),appearance=settings.values.get('appearance35'))
         if not (args.smoke_test or args.usage_smoke_test):
             # 필수 캐시 오류를 UI 구성보다 먼저 알리고 준비 중 변경은 start_monitor에서 다시 검사합니다.
             stage = 'monitor-preflight'

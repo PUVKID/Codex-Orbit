@@ -1,8 +1,8 @@
 """Compact account-limit presentation; stale readings never become false zeroes."""
 import math
-from PySide6.QtCore import Qt,QRectF
+from PySide6.QtCore import Qt,QRectF,QTimer
 from PySide6.QtGui import QPainter
-from PySide6.QtWidgets import QFrame,QHBoxLayout,QVBoxLayout,QProgressBar,QSizePolicy
+from PySide6.QtWidgets import QFrame,QHBoxLayout,QVBoxLayout,QProgressBar,QSizePolicy,QApplication
 from emoji_widgets47 import EmojiLabel as QLabel
 from i18n import translate as t
 from percentage_display import usage_percentage as percentage_text,percentage_tooltip
@@ -11,6 +11,14 @@ from theme import set_ui_style,colors
 class UsageProgressBar(QProgressBar):
     def __init__(self,stale=False,parent=None):
         super().__init__(parent);self.stale=stale
+        self.motion=QTimer(self);self.motion.setInterval(33);self.motion.timeout.connect(self.motion_tick)
+    def motion_tick(self):
+        if not QApplication.instance().property('orbit_motion_static491'):self.update()
+    def showEvent(self,event):
+        super().showEvent(event)
+        if not self.stale:self.motion.start()
+    def hideEvent(self,event):
+        self.motion.stop();super().hideEvent(event)
     def paintEvent(self,event):
         from usage_meter48 import paint_usage_meter
         painter=QPainter(self)
@@ -19,7 +27,8 @@ class UsageProgressBar(QProgressBar):
                 painter.translate(self.width(),0);painter.scale(-1,1)
             span=self.maximum()-self.minimum()
             fraction=(self.value()-self.minimum())/span if self.isEnabled() and span>0 else None
-            paint_usage_meter(painter,QRectF(self.rect()),fraction,colors(),stale=self.stale)
+            paint_usage_meter(painter,QRectF(self.rect()),fraction,colors(),stale=self.stale,
+                              phase=0 if QApplication.instance().property('orbit_motion_static491') else None)
         finally:painter.end()
 
 class UsageLimitRow(QFrame):

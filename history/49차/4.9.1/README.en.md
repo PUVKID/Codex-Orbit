@@ -1,0 +1,43 @@
+# Revision 49 follow-up · Codex Orbit 4.9.1
+
+This patch refines the small HUD, shared colors, model labels and startup screen. The original 4.9.0 candidate and its evidence remain preserved.
+
+| Area | Change | Boundary |
+|---|---|---|
+| HUD | Adjusted text/default height; cached static HUD and separate bar animation | Actual EXE view/motion observations are distinct from source tests. |
+| Color | Three HEX colors shared by preview, allowance bar, logo and startup | Saved palette transfer is checked independently. |
+| Bar | Endpoint stays at the observed allowance | Decoration does not change the actual allowance. |
+| Models | Original 6/6.1/6.2 versions replace a fixed legacy lookup | Bundled color emoji distinguish model, reasoning and fast settings. |
+| Startup | A separate process paints the saved palette and exits | Custom-color paint, state transfer and termination are separate checks. |
+| Locale | New color labels in 20 languages | Language labels do not imply all future artwork is complete. |
+
+<a id="reading-level-1"></a>
+## LEVEL 1 - Beginner
+
+Read a smaller widget without losing its text and remaining-usage display. Choose three colors in settings; the preview, allowance bar and logo share them. The next launch uses the last saved colors in the loading screen.
+
+<a id="reading-level-2"></a>
+## LEVEL 2 - Explorer
+
+The model version is the original value from the record, not a substitute from a fixed list. The allowance is a measurement; the colors are presentation. The bar endpoint stays at the observed allowance while its animation is separate. Preview the three HEX colors before saving them.
+
+<a id="reading-level-3"></a>
+## LEVEL 3 - Practitioner
+
+Update using the installer while preserving settings/history. Check that the saved palette reaches the HUD, logo and startup view. The loading overlay is a separate process and ends when the main view is ready. Actual installation, normal launch and account allowance observations are separate from source regressions.
+
+<a id="reading-level-4"></a>
+## LEVEL 4 - Advanced
+
+Color logic and localized labels live in gradient491.py and gradient_labels491.py. Cache static HUD painting and animate the allowance bar separately. Pass through the original model version rather than a legacy fixed lookup. The startup_overlay48.py child receives the saved palette; state transfer, paint and termination have separate checks.
+
+<a id="reading-level-5"></a>
+## LEVEL 5 - Expert
+
+Keep the verified 19-module production-EXE equivalence, four UI combinations, four original kimbap/sushi frames, anonymous Drive download and custom startup-child checks separate. Same-hash installation, shortcut, normal run, saved-color transfer, transparent motion and actual account allowance are not interchangeable with source unit tests. No complete future-artwork coverage, measured 120 FPS or completed public GitHub online upgrade is claimed. The source already excludes held recipes: zero newly excluded items does not erase the historical 30-day hold record.
+
+## Publication
+
+Scheduled for December 16 at 09:00 KST, retry at 10:00. Publishing the final 4.9.1 release requires all four base packages plus this patch, with matching sizes/SHA-256 for both executables.
+
+[Full comparison](comparison/README.md) · [4.9.0](../README.en.md) · [한국어](README.md)
