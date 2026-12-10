@@ -1,0 +1,25 @@
+{
+  "repository": "PUVKID/Codex-Orbit",
+  "tag_name": "v4.9.1",
+  "release_id": 476461135,
+  "not_before": "2026-12-16T09:00:00+09:00",
+  "required_ids": [
+    "orbit49-fonts",
+    "orbit49-themes",
+    "orbit49-application",
+    "orbit49-data-comparison",
+    "orbit491-finish"
+  ],
+  "assets": [
+    {
+      "name": "CodexOrbit.exe",
+      "bytes": 190968402,
+      "sha256": "144b135f034b98839c9ea66c48d801b9641aa0ebe3d7d6723f9aa2f1fa3a9ef3"
+    },
+    {
+      "name": "CodexOrbit-Setup.exe",
+      "bytes": 192135569,
+      "sha256": "f37725524555e4978362571da41850f17513c18229b0032e8dcd71f556fc97db"
+    }
+  ]
+}

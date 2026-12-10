@@ -15,6 +15,41 @@
       "not_before": "2026-12-06T09:00:00+09:00",
       "payload_commit": "6ba033ea06f570cee2facd1b5cee39228b8c7e7b",
       "payload_sha256": "172b692bbc6d4f0c04bafeddbf975a54b7e0f36819eefed69d71ca37d23cd8e0"
+    },
+    {
+      "id": "orbit49-fonts",
+      "date": "2026-12-12",
+      "not_before": "2026-12-12T09:00:00+09:00",
+      "payload_commit": "669a6740d0ff7cc7511cec6c5ea1d874bce12948",
+      "payload_sha256": "cf441d0a0b5f14eee7a3b07a8e647ed2fecfa4b8944d73f0795f935e695fe113"
+    },
+    {
+      "id": "orbit49-themes",
+      "date": "2026-12-13",
+      "not_before": "2026-12-13T09:00:00+09:00",
+      "payload_commit": "e600aa3fc4827796d0414a2e06b7cf8300008b2b",
+      "payload_sha256": "e9dc357841e2357771a72212f9d2dfe1688aeb125a4c801936c66f39a4616ffd"
+    },
+    {
+      "id": "orbit49-application",
+      "date": "2026-12-14",
+      "not_before": "2026-12-14T09:00:00+09:00",
+      "payload_commit": "51d27a556187a41f0b96a9bacd7448f906f78973",
+      "payload_sha256": "ff116a5a761df1af98ccbafd5db8434f061be9b207bcfd9b78f76d1b96b60764"
+    },
+    {
+      "id": "orbit49-data-comparison",
+      "date": "2026-12-15",
+      "not_before": "2026-12-15T09:00:00+09:00",
+      "payload_commit": "2004a549a68e99b71e4001032b881b1ee53d905e",
+      "payload_sha256": "b3a5d761cd22aaf43d1ceefaa94db23073f99368dc64865ddc912cbb3eed5e92"
+    },
+    {
+      "id": "orbit491-finish",
+      "date": "2026-12-16",
+      "not_before": "2026-12-16T09:00:00+09:00",
+      "payload_commit": "060881ff7473dc8f5903f6e0fa78fa03152ce3bb",
+      "payload_sha256": "753e73fc2c8388762d14dc45173aa888071cd8f1f4f0005f17d29c8e2450c32d"
     }
   ]
 }

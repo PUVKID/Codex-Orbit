@@ -9,11 +9,16 @@ def git(*args,input=None):return subprocess.check_output(['git',*args],input=inp
 def safe_path(value):
  p=PurePosixPath(value)
  if not value or p.is_absolute() or '..'in p.parts or '\\'in value or ':'in value or value!=p.as_posix() or any(x.lower()=='.git'for x in p.parts):raise ValueError('Unsafe publication path')
- if value.startswith('.github/') or value.startswith('scripts/queued_publication') or value.startswith('tests/test_queued_publication'):raise ValueError('Payload cannot replace publication controls')
+ control=value.casefold()
+ if control.startswith('.github/') or control.startswith('scripts/queued_publication') or control.startswith('scripts/queued_release') or control.startswith('tests/test_queue'):raise ValueError('Payload cannot replace publication controls')
  return p
 def plan_files(root,payload):
  result=[];seen=set();total=0
- if not 0<len(payload['files'])<=1000:raise ValueError('Invalid payload file count')
+ version=payload.get('schema_version',1)
+ if version not in [1,2]:raise ValueError('Unsupported payload schema')
+ file_limit=10000 if version==2 else 1000
+ byte_limit=(32 if version==2 else 5)*1024**2
+ if not 0<len(payload['files'])<=file_limit:raise ValueError('Invalid payload file count')
  for row in payload['files']:
   name=row['path'];p=safe_path(name)
   if name in seen:raise ValueError('Duplicate payload path')
@@ -21,7 +26,7 @@ def plan_files(root,payload):
   if target.is_symlink() or any(x.is_symlink()for x in target.parents if x!=root.parent):raise ValueError('Symlink publication target')
   if not target.resolve().is_relative_to(root.resolve()):raise ValueError('Publication escaped repository')
   d=base64.b64decode(row['content_base64'],validate=True);total+=len(d)
-  if len(d)>5*1024**2 or total>50*1024**2 or sha(d)!=row['sha256']:raise ValueError('Payload bytes mismatch or too large')
+  if len(d)>byte_limit or total>50*1024**2 or sha(d)!=row['sha256']:raise ValueError('Payload bytes mismatch or too large')
   current=sha(target.read_bytes())if target.is_file()else None
   if current==row['sha256']:continue
   if current!=row['before_sha256']:raise ValueError('Concurrent change: '+name)
