@@ -1,6 +1,7 @@
 """Codex Orbit: 독립 회전 위젯과 로컬 변경 기록·사용 한도."""
 import argparse
 from app_version import VERSION
+from effort_levels import EFFORT_RANK, canonical_effort
 import hashlib
 import math
 import json
@@ -154,7 +155,7 @@ def configuration_change_label(event):
     if before is None or after is None:
         return t('설정 관측 · 현재 값 확인 불가')
     model_changed = before.get('model') != after.get('model')
-    effort_changed = before.get('effort') != after.get('effort')
+    effort_changed = canonical_effort(before.get('effort')) != canonical_effort(after.get('effort'))
     if model_changed and effort_changed:
         return t('모델 · 추론 강도 변경')
     if model_changed:
@@ -839,7 +840,7 @@ def notice_symbol(kind, size=20):
                  'fast_on':'#e9bb4b','fast_off':'#8ca2ae','fast_unknown':'#8ca2ae'}.get(kind,'#759e91'))
     painter.setPen(QPen(color,1.9,Qt.PenStyle.SolidLine,Qt.PenCapStyle.RoundCap,Qt.PenJoinStyle.RoundJoin))
     if kind.startswith('effort:'):
-        count={'none':0,'minimal':1,'low':2,'medium':3,'high':4,'xhigh':5,'max':6,'ultra':7}.get(kind[7:],-1)
+        count=EFFORT_RANK.get(canonical_effort(kind[7:]),-1)
         for i in range(7):
             painter.setPen(Qt.PenStyle.NoPen);painter.setBrush(QColor('#56af93') if i<count else QColor('#7d8c88'))
             painter.setOpacity(1 if i<count else .24);painter.drawRoundedRect(2+i*3,18-i*2,2.1,4+i*2,1,1)
@@ -963,12 +964,12 @@ def display_notice_comparison(owner, event):
             owner.speed_current.setAccessibleName(t('현재 패스트 모드'))
     owner.model_previous.setText(display_model(before.get('model')) if before and before.get('model') else notice_previous_model(before))
     owner.model_current.setText(display_model(after_map.get('model')) if after_map.get('model') else notice_model_label(None))
-    owner.effort_previous.setText(friendly_effort(before.get('effort')).rsplit(' ',1)[0] if before and before.get('effort') in ('none','minimal','low','medium','high','xhigh','ultra') else previous_field(before,'effort'))
-    owner.effort_current.setText(friendly_effort(after_map.get('effort')).rsplit(' ',1)[0] if after_map.get('effort') in ('none','minimal','low','medium','high','xhigh','ultra') else friendly_effort(after_map.get('effort')))
+    owner.effort_previous.setText(previous_field(before, 'effort', with_icon=False))
+    owner.effort_current.setText(friendly_effort(after_map.get('effort'), with_icon=False))
     for value,model_label,effort_label in ((before or {},owner.model_previous,owner.effort_previous),(after_map,owner.model_current,owner.effort_current)):
         family=re.fullmatch(r'gpt-\d+(?:\.\d+)?-(sol|astra|terra|luna)',str(value.get('model') or ''),re.I)
         model_label.set_symbol(family.group(1).lower() if family else 'model')
-        effort_label.set_symbol('effort:'+str(value.get('effort') or 'unknown'))
+        effort_label.set_symbol('effort:'+str(canonical_effort(value.get('effort')) or 'unknown'))
     for key, labels in (('model', (owner.model_previous, owner.model_current)), ('effort', (owner.effort_previous, owner.effort_current))):
         changed = event.get('kind') != 'activity' and before is not None and before.get(key) and after_map.get(key) and before.get(key) != after_map.get(key)
         for index,label in enumerate(labels):
@@ -1454,11 +1455,8 @@ class Notice(QFrame):
     def setting_label(value):
         if value is None:
             return t('이전 기록 없음')
-        effort = value.get('effort')
-        labels = {'none': t('없음'), 'minimal': t('최소'), 'low': t('낮음'), 'medium': t('보통'),
-                  'high': t('높음'), 'xhigh': t('매우 높음'), 'ultra': t('최고')}
-        strength = f'{labels[effort]} ({effort})' if effort in labels else str(effort or t('확인 불가'))
-        return str(value.get('model') or t('모델 확인 불가')) + '\n' + t('추론') + ' ' + strength
+        strength = friendly_effort(value.get('effort'), with_icon=False)
+        return display_model(value.get('model') or t('모델 확인 불가')) + '\n' + t('추론') + ' ' + strength
 
     def mouseReleaseEvent(self, event):
         if event.button() == Qt.MouseButton.LeftButton:

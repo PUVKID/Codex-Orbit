@@ -1,6 +1,7 @@
 """Qt 화면과 Windows 알림이 공유하는 공개 정보 표시 함수입니다."""
 import re
 from i18n import translate as t, get_language
+from effort_levels import canonical_effort
 
 _REASON_MARKER = re.compile(
     r'(?:핵심 이유|모델(?:·추론 강도)? 선택 이유|선택 이유|이유|'
@@ -139,26 +140,29 @@ def notice_reason_original(event):
     return '\n\n'.join(parts)
 
 
-def friendly_effort(value):
-    labels = {'none': t('없음'), 'minimal': t('최소'), 'low': t('낮음'), 'medium': t('보통'),
-              'high': t('높음'), 'xhigh': t('매우 높음'), 'ultra': t('최고')}
-    # 기존 풀이와 정확한 원문 값 뒤에 강도별 이모지만 덧붙입니다.
+def friendly_effort(value, *, with_icon=True):
+    value = canonical_effort(value)
+    key = value if isinstance(value, str) else None
+    labels = {'none': '없음', 'minimal': '최소', 'low': '낮음', 'medium': '보통',
+              'high': '높음', 'xhigh': '매우 높음', 'max': 'Max', 'ultra': 'Ultra'}
     icons = {'none': '⚪', 'minimal': '💧', 'low': '🌱', 'medium': '⚖️',
-             'high': '🔥', 'xhigh': '🚀', 'ultra': '⚡'}
-    label=t(labels.get(value,str(value or '미확인')))
-    code=('XHigh' if value=='xhigh' else value.title()) if value in labels else ''
-    suffix=f' ({code})' if code and label.casefold()!=code.casefold() else ''
-    return label+suffix+' '+icons.get(value,'❔')
+             'high': '🔥', 'xhigh': '🚀', 'max': '💎', 'ultra': '⚡'}
+    label = t(labels.get(key, key or '미확인'))
+    code = ('XHigh' if key == 'xhigh' else key.title()) if key in labels else ''
+    if code and label.casefold() != code.casefold():
+        label += f' ({code})'
+    return label + ' ' + icons.get(key, '❔') if with_icon else label
 
 
-def previous_field(value, key):
+def previous_field(value, key, *, with_icon=True):
     """이전 기록 전체 부재와 개별 필드 미기록을 구분하고 관측값만 표시합니다."""
+    marker = ' ❔' if key == 'effort' and with_icon else ''
     if value is None:
-        return t('이전 기록 없음') + (' ❔' if key == 'effort' else '')
+        return t('이전 기록 없음') + marker
     raw = value.get(key) if isinstance(value, dict) else None
     if not isinstance(raw, str) or not raw:
-        return t('확인 불가') + (' ❔' if key == 'effort' else '')
-    return friendly_effort(raw) if key == 'effort' else display_model(raw)
+        return t('확인 불가') + marker
+    return friendly_effort(raw, with_icon=with_icon) if key == 'effort' else display_model(raw)
 
 
 def short_reason(event, limit=180):

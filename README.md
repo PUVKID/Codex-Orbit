@@ -530,3 +530,5 @@ Windows 10/11 x64와 OpenGL 3.3을 지원하는 그래픽 드라이버가 필요
 </details>
 
 - [**4.9.2 · 제목과 HUD 읽기 개선**](history/49%EC%B0%A8/4.9.2/README.md)
+
+- [**4.9.3 · 상위 추론 단계 구분**](history/49%EC%B0%A8/4.9.3/README.md)

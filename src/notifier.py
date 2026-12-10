@@ -13,6 +13,7 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from core import read_jsonl_tail
+from effort_levels import canonical_configuration, canonical_effort
 from activity import ActivityTracker, safe_public_text, explicit_lifecycle
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -171,7 +172,7 @@ class Watcher:
         return None
 
     def event(self, sid, after, reason='확인 불가', evidence='로컬 turn_context 관측', **extra):
-        before = self.state['models'].get(sid)
+        before = canonical_configuration(self.state['models'].get(sid))
         declared = self.state['declarations'].get(sid)
         if extra.get('kind') == 'settings':
             # 선택의 이전값과 실행 관측의 이전값은 다를 수 있습니다.
@@ -269,10 +270,12 @@ class Watcher:
         nested = mode.get('settings') if isinstance(mode, dict) else None
         # 설치 앱의 선택기와 같이 활성 협업 모드의 모델 설정을 우선합니다.
         selection_source = 'thread_settings'
-        if isinstance(nested, dict) and nested.get('model') is not None:
-            values = nested
+        if isinstance(nested, dict) and (nested.get('model') is not None or 'reasoning_effort' in nested):
+            model = nested.get('model') if nested.get('model') is not None else values.get('model')
+            effort = nested.get('reasoning_effort', values.get('reasoning_effort'))
             selection_source = 'thread_settings.collaboration_mode.settings'
-        model, effort = values.get('model'), values.get('reasoning_effort')
+        else:
+            model, effort = values.get('model'), values.get('reasoning_effort')
         if not isinstance(model, str) or not model.strip() or len(model) > 256:
             return
         if effort is not None and (not isinstance(effort, str) or not effort.strip() or len(effort) > 64):
@@ -280,12 +283,12 @@ class Watcher:
         sid = info['sid']
         if self.old_file_selection(info,'settings',position):return
         if self.older_selection('selection_times',sid,record.get('timestamp')):return
-        after = {'model': model, 'effort': effort if effort is not None else '확인 불가'}
+        after = {'model': model, 'effort': canonical_effort(effort) if effort is not None else '확인 불가'}
         if record.get('timestamp') and self.duplicate_record(
                 ['settings', sid, record['timestamp'], after], baseline):
             return
         self.activity.configuration(sid, after, info, record.get('timestamp'))
-        before = self.state['settings'].get(sid, self.state['models'].get(sid))
+        before = canonical_configuration(self.state['settings'].get(sid, self.state['models'].get(sid)))
         self.state['settings'][sid] = after
         if baseline:
             if before != after:
@@ -454,7 +457,7 @@ class Watcher:
             return
         if info.get('child') and payload.get('turn_id') not in info.get('turns', []):
             return
-        after = {'model': payload['model'][:256], 'effort': str(payload.get('effort') or '확인 불가')[:64]}
+        after = {'model': payload['model'][:256], 'effort': canonical_effort(str(payload.get('effort') or '확인 불가')[:64])}
         if record.get('timestamp') and self.duplicate_record(
                 [sid, record['timestamp'], payload.get('turn_id'), after], baseline):
             return
