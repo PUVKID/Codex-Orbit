@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "language": "it",
+  "names": {
+    "zongzi": {
+      "source_name": "쭝쯔",
+      "text": "Zongzi (riso glutinoso in foglia)",
+      "review_state": "ready"
+    }
+  }
+}

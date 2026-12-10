@@ -3,6 +3,7 @@ from datetime import date
 from functools import lru_cache
 from pathlib import Path
 import hashlib,json,re,sys,unicodedata
+from country_display494 import territory_name
 
 FIRST_YEAR=2026
 LAST_YEAR=2099
@@ -36,9 +37,12 @@ def normalize_country(value):
     return cc
 
 def available_countries(language='ko'):
-    if language not in ('ko','en'):raise ValueError('지원 언어')
-    return [dict(code=cc,name=row['name_'+language],name_ko=row['name_ko'],name_en=row['name_en'])
-            for cc,row in sorted(_index()[1].items(),key=lambda item:item[1]['name_'+language])]
+    from locale_catalog48 import LANGUAGES
+    if language not in dict(LANGUAGES):
+        raise ValueError('지원 언어')
+    rows = [dict(code=cc, name=territory_name(cc, language, row['name_en']) if language not in ('ko','en') else row['name_'+language],
+                 name_ko=row['name_ko'], name_en=row['name_en']) for cc,row in _index()[1].items()]
+    return sorted(rows,key=lambda row: row['name'])
 
 def find_countries(query,language='ko'):
     if not isinstance(query,str) or len(query)>160:return []
@@ -46,7 +50,7 @@ def find_countries(query,language='ko'):
     if not key:return available_countries(language)
     aliases={'KR':('한국','남한','South Korea','Republic of Korea'),'KP':('북한','North Korea'),'US':('USA','미합중국'),'GB':('UK','United Kingdom'),'TW':('대만','타이완'),'AE':('UAE',)}
     return [row for row in available_countries(language) if any(key in str(text).casefold() for text in
-            [row[field] for field in ('code','name_ko','name_en')]+list(aliases.get(row['code'],())))]
+            [row[field] for field in ('code','name','name_ko','name_en')]+list(aliases.get(row['code'],())))]
 
 @lru_cache(maxsize=6)
 def _country(cc):

@@ -300,8 +300,10 @@ class OrbitExperience:
         for key,ko,en,dk,de in [('reduced_motion','움직임 줄이기','Reduce motion','입체 조형의 움직임을 최소화합니다.','Minimize animation of the sculpture.'),('edge_docking','화면 가장자리에 붙이기','Dock at screen edge','가장자리에서는 작게 접고 마우스를 올리면 펼칩니다.','Fold near the edge; hover to expand.'),('notification_sound','알림 소리','Notification sound','변경 알림이 올 때 짧은 소리를 냅니다.','Play a short sound for new notifications.')]:menu_row(self.menu,ko,en,dk,de,key)
         self.add_notice_position_menu(self.menu)
         self.menu.addSeparator();quality=self.menu.addMenu(tr('그래픽 옵션','Graphics options'));self.quality_menu=quality;self.quality_group=QActionGroup(self.menu);self.quality_group.setExclusive(True)
+        self.quality_action_labels=[]
         for value,ko,en,dk,de in [('eco','낮음 · 30 FPS','Low · 30 FPS','초당 30프레임을 목표로 자원 사용을 줄입니다.','Target 30 frames per second with lower resource use.'),('balanced','기본 · 60 FPS','Default · 60 FPS','초당 60프레임을 목표로 재생합니다.','Target 60 frames per second.'),('high','고성능 · 120 FPS','High performance · 120 FPS','초당 120프레임을 목표로 재생합니다. 실제 속도는 기기 성능과 원본 모션에 따라 달라집니다.','Target 120 frames per second. Actual motion depends on hardware and the source artwork.')]:
             action=quality.addAction(tr(ko,en));action.setCheckable(True);action.setData(value);action.setChecked(c.settings.values.get('render_quality','balanced')==value);self.quality_group.addAction(action);action.triggered.connect(lambda checked=False,v=value:self.option('render_quality',v));action.setToolTip(tr(dk,de))
+            self.quality_action_labels.append((action,ko,en,dk,de))
         menu_heading('도움말과 업데이트','Help and updates')
         action,button=menu_row(self.menu,'문제 확인용 파일 저장','Save diagnostic file','개인 원문 없이 진단 ZIP을 저장합니다.','Save a diagnostic ZIP without private source records.');button.clicked.connect(lambda:(self.menu.hide(),self.diagnostics()))
         action,button=menu_row(self.menu,'새 버전 확인','Check for update','공식 저장소에서 새 버전을 확인합니다.','Check the official repository for a newer version.');button.clicked.connect(lambda:(self.menu.hide(),self.check_update()))
@@ -391,20 +393,13 @@ class OrbitExperience:
         self.controls_toggle.setText(tr('화면·위젯 설정','Display and widget'))
         self.controls_toggle.setAccessibleName(tr('화면·위젯 설정','Display and widget'))
         self.controls_toggle.setToolTip(tr('테마·언어·글자 크기·움직임·지역을 설정합니다.','Set theme, language, text size, motion and location.'))
-        pairs=[('작업 현황','Overview'),('변경 기록','Activity'),('사용 한도','Usage'),('★ 보관한 기록','★ Bookmarks'),('전체 기록','All activity'),('입체 관측소','3D observatory'),('날짜별 조형','Daily sculpture'),('화면 설정','Display settings'),('화면 설정','Display settings'),('모션 축소','Reduce motion'),('가장자리 도킹','Edge docking'),('알림음','Notification sound'),('자원 사용','Resource use'),('절전','Eco'),('균형','Balanced'),('고화질','High quality'),('진단 ZIP 저장','Save diagnostics ZIP'),('업데이트 확인','Check for updates')]
-        translations={text:tr(ko,en) for ko,en in pairs for text in (ko,en)}
         for button,ko,en in [(self.nav_buttons[0],'변경 기록','Activity'),(self.nav_buttons[1],'사용 한도','Usage'),
             (self.bookmarks,'★ 보관한 기록','★ Bookmarks'),(self.all_records,'전체 기록','All activity'),
             (self.more,'화면 설정','Display settings'),(self.observatory_button,'작업 현황','Overview')]:
             button.setText(tr(ko,en).lstrip('★ ') if button is self.bookmarks else tr(ko,en))
         self.view.blockSignals(True)
         self.view.setItemText(0,tr('날짜별 조형','Daily sculpture'));self.view.blockSignals(False)
-        def menu_labels(menu):
-            menu.setTitle(translations.get(menu.title(),menu.title()))
-            for action in menu.actions():
-                action.setText(translations.get(action.text(),action.text()))
-                if action.menu():menu_labels(action.menu())
-        menu_labels(self.menu)
+        self.menu.setTitle(tr('화면 설정','Display settings'))
         self.location_button.setText(tr('지역 변경','Change location'))
         self.text_size.setAccessibleName(tr('글자 크기','Text size'));self.panel.live.setText(tr('실시간 복귀','Return to live'))
         for label,ko,en in self.ui_labels:label.setText(tr(ko,en))
@@ -412,7 +407,9 @@ class OrbitExperience:
         for action,ko,en in self.menu_sections:action.setText(tr(ko,en))
         self.refresh_notice_position_menu()
         self.quality_menu.setTitle(tr('그래픽 옵션','Graphics options'))
-        for action,(ko,en) in zip(self.quality_group.actions(),[('낮음 · 30 FPS','Low · 30 FPS'),('기본 · 60 FPS','Default · 60 FPS'),('고성능 · 120 FPS','High performance · 120 FPS')]):action.setText(tr(ko,en))
+        for action,ko,en,description_ko,description_en in self.quality_action_labels:
+            action.setText(tr(ko,en))
+            action.setToolTip(tr(description_ko,description_en))
         self.theme_combo.blockSignals(True)
         for i,(ko,en) in enumerate([('자동','Automatic'),('라이트','Light'),('다크','Dark')]):self.theme_combo.setItemText(i,tr(ko,en))
         self.theme_combo.blockSignals(False)

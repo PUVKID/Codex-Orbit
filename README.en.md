@@ -317,3 +317,5 @@ Actual Qt screens using synthetic events and example values; no private chats or
 - [**4.9.2 · Notification and HUD readability**](history/49%EC%B0%A8/4.9.2/README.en.md)
 
 - [**4.9.3 · Higher reasoning-effort levels**](history/49%EC%B0%A8/4.9.3/README.en.md)
+
+- [**4.9.4 · Territory names and widget localization**](history/49%EC%B0%A8/4.9.4/README.en.md)

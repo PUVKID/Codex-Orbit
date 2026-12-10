@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "language": "nl",
+  "names": {
+    "zongzi": {
+      "source_name": "쭝쯔",
+      "text": "Zongzi (kleefrijst in bladeren)",
+      "review_state": "ready"
+    }
+  }
+}

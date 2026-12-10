@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "language": "tr",
+  "names": {
+    "zongzi": {
+      "source_name": "쭝쯔",
+      "text": "Zongzi (yaprağa sarılı pirinç)",
+      "review_state": "ready"
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "language": "hi",
+  "names": {
+    "zongzi": {
+      "source_name": "쭝쯔",
+      "text": "ज़ोंगज़ी (पत्तों में लिपटा चिपचिपा चावल)",
+      "review_state": "ready"
+    }
+  }
+}

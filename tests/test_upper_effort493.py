@@ -29,8 +29,8 @@ class EffortLabelTests(unittest.TestCase):
         try:
             for language in ('ko', 'en'):
                 set_language(language)
-                self.assertEqual(friendly_effort('max', with_icon=False), 'Max')
-                self.assertEqual(friendly_effort('ULTRA', with_icon=False), 'Ultra')
+                self.assertEqual(friendly_effort('max', with_icon=False), '최대 (Max)' if language == 'ko' else 'Max')
+                self.assertEqual(friendly_effort('ULTRA', with_icon=False), '울트라 (Ultra)' if language == 'ko' else 'Ultra')
                 self.assertNotIn('❔', friendly_effort('max'))
                 self.assertNotEqual(friendly_effort('max').split()[-1],
                                     friendly_effort('ultra').split()[-1])

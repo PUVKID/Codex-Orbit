@@ -2,6 +2,7 @@
 import argparse
 from app_version import VERSION
 from effort_levels import EFFORT_RANK, canonical_effort
+from country_display494 import localized_place_label
 import hashlib
 import math
 import json
@@ -13,6 +14,7 @@ import threading
 from datetime import datetime, timezone, timedelta
 import re
 from collections import deque
+from urllib.parse import urlencode
 from shiboken6 import isValid
 
 from i18n import (translate as t, get_language, set_language, remember_translations, retranslate_widgets,
@@ -20,8 +22,8 @@ from i18n import (translate as t, get_language, set_language, remember_translati
 from notice_format import (display_model, friendly_effort, previous_field, short_reason, public_text,
                            public_reason_original, notice_model_label, notice_previous_model,
                            notice_reason, notice_reason_original, notice_reason_caption)
-from PySide6.QtCore import QEvent, QObject, QLockFile, Qt, QSize, QPoint, QRectF, QThread, QTimer, Signal, Slot, QPropertyAnimation, QParallelAnimationGroup, QEasingCurve
-from PySide6.QtGui import QIcon, QPainter, QPixmap, QColor, QImage, QPen, QPainterPath
+from PySide6.QtCore import QEvent, QObject, QLockFile, Qt, QSize, QPoint, QPointF, QRectF, QUrl, QThread, QTimer, Signal, Slot, QPropertyAnimation, QParallelAnimationGroup, QEasingCurve
+from PySide6.QtGui import QIcon, QPainter, QPixmap, QColor, QImage, QPen, QPainterPath, QDesktopServices
 from PySide6.QtWidgets import (QApplication, QDialog,
                              QFrame, QGridLayout, QHBoxLayout, QLabel, QComboBox,
                              QListWidget, QListWidgetItem, QMenu, QMessageBox,
@@ -35,7 +37,7 @@ from notifier import Watcher, append_log, atomic_json, stamp, POLL_INTERVAL_SECO
 from usage import UsageClient, reset_label
 from weather import WeatherClient, CitySearchClient, PlaceSearchClient, normalize_city
 from holiday_calendar import available_countries, find_countries, country_status, normalize_country
-from visuals import draw_orbit, draw_desktop_orbit, desktop_widget_layout, status_label, usage_bar
+from visuals import draw_orbit, draw_desktop_orbit, desktop_widget_layout, usage_bar
 from atom_frames import get_atom_frames
 from calendar_art import design_for_date, current_date
 from brand import brand_image, AnimatedBrand, brand_clock, symbol_icon, with_symbol, validate_symbols
@@ -560,8 +562,8 @@ class OrbitWidget(QWidget):
         self.weather_extras = ()
         self.weather_metrics = None
         self.location_text = t('위치 정보 없음')
-        self.weather_tooltip = ''
-        self.usage_tooltip = ''
+        self._painted_art_rect = QRectF()
+        self._painted_design = None
         self._desktop_content_height48=self.height()
         self._desktop_canvas_width48=self.width()
         self.desktop_scroll48=QScrollBar(Qt.Orientation.Vertical,self)
@@ -576,7 +578,6 @@ class OrbitWidget(QWidget):
         self.resize_edges = (False, False)
         self.setCursor(Qt.CursorShape.OpenHandCursor)
         self.setMouseTracking(True)
-        self.setToolTip(t('Codex Orbit · 클릭: 상세 · 드래그: 이동 · 오른쪽/아래 가장자리: 크기 조절 · 우클릭: 기록/종료'))
         self.timer = QTimer(self)
         self.timer.timeout.connect(self._refresh_static_clock)
         self.timer.start(1000)
@@ -672,15 +673,7 @@ class OrbitWidget(QWidget):
         super().resizeEvent(event)
         self._request_motion_size()
 
-    def refresh_tooltip(self):
-        self.setToolTip(self.usage_tooltip + '\n' + self.weather_tooltip +
-                        t('\n감시 상태: ') + status_label(self.healthy, self.unread))
-        if hasattr(self, 'health37'):
-            self.setToolTip(self.toolTip() + '\n' + self.health37['label'])
-        if getattr(self,'network_sync_text',''):self.setToolTip(self.toolTip()+'\n'+self.network_sync_text)
-
     def paintEvent(self, _):
-        self.refresh_tooltip()
         elapsed = self.render_time if self.render_time is not None else time.monotonic() - self.origin_time
         painter = QPainter(self)
         try:
@@ -699,10 +692,12 @@ class OrbitWidget(QWidget):
             painter.save()
             try:
                 painter.translate(0,-self.desktop_scroll48.value())
-                draw_desktop_orbit(painter, self._desktop_canvas_width48, max(self.height(),self._desktop_content_height48), source, design,
+                layout = draw_desktop_orbit(painter, self._desktop_canvas_width48, max(self.height(),self._desktop_content_height48), source, design,
                                    self.usage_fraction, self.usage_state, self.clock_text(), self.weather_text, self.location_text,
                                    cache=self._desktop_overlay_cache,text_scale=self.settings.values.get('text_scale',100)/100,weather_extras=self.weather_extras,weather_metrics=self.weather_metrics,reduced_motion=bool(self.settings.values.get('reduced_motion',False)))
             finally:painter.restore()
+            self._painted_art_rect = QRectF(layout['art'])
+            self._painted_design = design
             record_calendar_presentation(self,source)
             from theme import colors
             painter.setPen(QColor(colors()['muted']))
@@ -788,12 +783,57 @@ class OrbitWidget(QWidget):
     def _dock_if_outside(self):
         if not self.underMouse() and hasattr(self,'experience'):self.experience.dock()
 
-    def contextMenuEvent(self, event):
-        menu = self.create_menu()
-        menu.exec(event.globalPos())
+    def artwork_at(self, position):
+        point = QPointF(position)
+        point.setY(point.y() + self.desktop_scroll48.value())
+        return self._painted_design if self._painted_art_rect.contains(point) else None
 
-    def create_menu(self):
+    def contextMenuEvent(self, event):
+        menu = self.create_menu(self.artwork_at(event.pos()))
+        try:
+            menu.exec(self.menu_position(menu, event.globalPos()))
+            event.accept()
+        finally:
+            menu.deleteLater()
+
+    def menu_position(self, menu, anchor):
+        screen = QApplication.screenAt(anchor) or self.screen()
+        if screen is None:
+            return anchor
+        area = screen.availableGeometry()
+        widget = self.frameGeometry()
+        menu.ensurePolished()
+        size = menu.sizeHint()
+        x, y = anchor.x(), anchor.y()
+        gap = 8
+        right = widget.right() + 1 + gap
+        left = widget.left() - size.width() - gap
+        if right + size.width() <= area.right() + 1:
+            x = right
+        elif left >= area.left():
+            x = left
+        elif widget.bottom() + 1 + gap + size.height() <= area.bottom() + 1:
+            y = widget.bottom() + 1 + gap
+        elif widget.top() - size.height() - gap >= area.top():
+            y = widget.top() - size.height() - gap
+        return QPoint(max(area.left(), min(x, area.right() + 1 - size.width())),
+                      max(area.top(), min(y, area.bottom() + 1 - size.height())))
+
+    def create_menu(self, artwork=None):
         menu = QMenu(self)
+        if artwork is not None and artwork.object_id:
+            from design_names48 import display_design_name
+
+            title = ' '.join(display_design_name(artwork).split())
+            topic = title.partition('특집 · ')[2] or title
+            if topic:
+                heading = menu.addAction(title.replace('&', '&&'))
+                heading.setEnabled(False)
+                search = menu.addAction('Google ' + t('검색'))
+                search.setObjectName('searchArtwork')
+                url = QUrl('https://www.google.com/search?' + urlencode({'q': topic}))
+                search.triggered.connect(lambda checked=False: QDesktopServices.openUrl(url))
+                menu.addSeparator()
         menu.addAction(t('상세 이력 열기'), self.details)
         languages = menu.addMenu(t('언어'))
         for language, label in available_languages():
@@ -817,6 +857,8 @@ class OrbitWidget(QWidget):
         if hasattr(self,'experience'):
             menu.addMenu(self.experience.menu)
         menu.addAction(t('종료'), self.quit_app)
+        for popup in (menu, *menu.findChildren(QMenu)):
+            popup.setWindowFlag(Qt.WindowType.WindowStaysOnTopHint, True)
         return menu
 
 
@@ -840,10 +882,17 @@ def notice_symbol(kind, size=20):
                  'fast_on':'#e9bb4b','fast_off':'#8ca2ae','fast_unknown':'#8ca2ae'}.get(kind,'#759e91'))
     painter.setPen(QPen(color,1.9,Qt.PenStyle.SolidLine,Qt.PenCapStyle.RoundCap,Qt.PenJoinStyle.RoundJoin))
     if kind.startswith('effort:'):
-        count=EFFORT_RANK.get(canonical_effort(kind[7:]),-1)
+        level = canonical_effort(kind[7:])
+        full_bar_colors = {'max': '#e04758', 'ultra': '#397ee4'}
+        count = 7 if level in full_bar_colors else EFFORT_RANK.get(level, -1)
+        active_color = QColor(full_bar_colors.get(level, '#56af93'))
+        inactive_color = QColor('#7d8c88')
+        painter.setPen(Qt.PenStyle.NoPen)
         for i in range(7):
-            painter.setPen(Qt.PenStyle.NoPen);painter.setBrush(QColor('#56af93') if i<count else QColor('#7d8c88'))
-            painter.setOpacity(1 if i<count else .24);painter.drawRoundedRect(2+i*3,18-i*2,2.1,4+i*2,1,1)
+            filled = i < count
+            painter.setBrush(active_color if filled else inactive_color)
+            painter.setOpacity(1 if filled else .24)
+            painter.drawRoundedRect(2+i*3,18-i*2,2.1,4+i*2,1,1)
         if count<0:
             painter.setOpacity(1);painter.setPen(QPen(color,1.9));painter.drawLine(3,3,21,21)
     elif kind=='fast_on':
@@ -1630,7 +1679,7 @@ class WeatherLocationDialog(QDialog):
         self.cities.clear()
         self.apply_button.setEnabled(False)
         if self.search_kind.currentData() == 'country':
-            for row in find_countries(self.query.text(),provider_language()):
+            for row in find_countries(self.query.text(),get_language()):
                 item = QListWidgetItem(row['name']+' · '+row['code'])
                 item.setData(Qt.ItemDataRole.UserRole,dict(country_only=True,country_code=row['code']))
                 self.cities.addItem(item)
@@ -2347,15 +2396,9 @@ class Controller(QObject):
     @Slot(dict)
     def _network_status47(self,value):
         if self.closing:return
-        state=value.get('state')
-        labels={'current':'디자인 최신 상태','updated':'새 디자인 적용 완료','offline':'저장된 디자인 사용 중','not_published':'디자인 배포 연결 준비 중','not_prepared':'이 달의 디자인 제작 중'}
-        if state in labels:self.orbit.network_sync_text=t(labels[state])
         self.network_update47=value
-        if state=='app_update':
+        if value.get('state')=='app_update':
             self.available_update47=value.get('result')
-            if self.available_update47 and self.available_update47.get('available'):
-                self.orbit.network_sync_text=t('새 프로그램 버전이 있습니다.')+' '+self.available_update47['version']
-        self.orbit.refresh_tooltip()
 
     def retry_monitor37(self):
         """사용자 재연결은 기존 작업자의 정상 종료를 기다린 뒤 이어갑니다."""
@@ -2572,7 +2615,7 @@ class Controller(QObject):
 
     def refresh_region_summary(self):
         code = self.orbit.theme_country
-        name = next(row['name'] for row in available_countries(provider_language()) if row['code']==code)
+        name = next(row['name'] for row in available_countries(get_language()) if row['code']==code)
         mode = t('수동') if self.settings.values.get('theme_country_mode')=='selected' else t('자동')
         self.orbit29.location_label.setText(t('날씨: ')+self.orbit.location_text+'\n'+t('행사: ')+name+' · '+mode)
         status = country_status(code,regional_calendar_date().year)
@@ -2589,7 +2632,9 @@ class Controller(QObject):
         if self.closing:
             return
         temperature = value.get("temperature")
-        self.orbit.location_text = value.get("region") or t("위치 정보 없음")
+        self.orbit.location_text = localized_place_label(
+            value.get('region') or t('위치 정보 없음'), value.get('country_code'), get_language(),
+            aliases=('대한민국','Republic of Korea','Korea, Republic of') if value.get('country_code') == 'KR' else ())
         if self.settings.values.get('theme_country_mode') == 'auto' and value.get('location_mode') == 'automatic' and value.get('country_code'):
             code=value['country_code']
             if any(row['code']==code for row in available_countries()):self._apply_theme_country(code, estimated=True)
@@ -2600,24 +2645,7 @@ class Controller(QObject):
         self.orbit.weather_text, self.orbit.weather_extras = weather_widget_text(value)
         self.orbit.weather_metrics = desktop_weather_metrics(value)
         if value.get('busy') and temperature is None:self.orbit.weather_text = t('기온 조회 중')
-        checked = value.get("checked_at")
-        checked_label = datetime.fromtimestamp(checked).astimezone().strftime("%Y-%m-%d %H:%M:%S") if checked is not None else t("미확인")
-        observed = value.get("observed_at")
-        observed_label = datetime.fromtimestamp(observed).astimezone().strftime("%Y-%m-%d %H:%M:%S") if observed is not None else t("미확인")
-        location_heading = t('지역: ')
-        location_source = t('지정한 도시 좌표') if value.get('location_mode') == 'manual' else 'ipwho.is'
-        self.orbit.weather_tooltip = (location_heading + (value.get("region") or t("미확인")) +
-                                     t("\n지역 원문: ") + (value.get("region_original") or t("미확인")) +
-                                     t('\n기온 출처: Open-Meteo · 위치: ') + location_source +
-                                     t("\n제공 시각: ") + observed_label +
-                                     t("\n조회 시각: ") + checked_label + "\n" + t(value.get("status", "기온 미확인")))
-        self.orbit.weather_tooltip += t("\n지명 출처: ") + t(str(value.get("region_source") or "GeoNames / Open-Meteo (CC BY 4.0)"))
-        self.orbit.weather_tooltip += '\n'+self.orbit.weather_text+'\n'+'\n'.join(self.orbit.weather_extras)
-        self.orbit.weather_tooltip += '\n'+t('기온·강수량은 소수 둘째 자리 아래 버림 · 백분율은 소수 첫째 자리 반올림 · 원값: ')+json.dumps(
-            {key:value.get(key) for key in ('temperature','humidity','precipitation','precipitation_interval_seconds')},ensure_ascii=False)
-        self.orbit.weather_tooltip += '\n'+percentage_tooltip(value.get('humidity'))
         self.orbit._request_motion_size()
-        self.orbit.refresh_tooltip()
         self.orbit.update()
 
     def restart_usage(self):
@@ -2644,10 +2672,6 @@ class Controller(QObject):
             self.orbit.usage_badge = usage_percentage(min(row['remaining'] for row in valid))
         else:
             self.orbit.usage_badge = '—'
-        self.orbit.usage_tooltip = (t('Codex Orbit · 계정 한도 ') + self.orbit.usage_badge +
-                                    ' · ' + t(value.get('status', '미확인')) + t('\n클릭: 기간별 잔량과 변경 이력 · 드래그: 이동'))
-        if valid:self.orbit.usage_tooltip+='\n'+percentage_tooltip(min(row['remaining'] for row in valid))
-        self.orbit.refresh_tooltip()
         self.orbit._request_motion_size()
         self.orbit.update()
         self.orbit29.feed_scene()

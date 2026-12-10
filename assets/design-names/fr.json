@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "language": "fr",
+  "names": {
+    "zongzi": {
+      "source_name": "쭝쯔",
+      "text": "Zongzi (riz gluant en feuille)",
+      "review_state": "ready"
+    }
+  }
+}

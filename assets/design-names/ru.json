@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "language": "ru",
+  "names": {
+    "zongzi": {
+      "source_name": "쭝쯔",
+      "text": "Цзунцзы",
+      "review_state": "ready"
+    }
+  }
+}

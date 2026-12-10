@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "language": "pt-BR",
+  "names": {
+    "zongzi": {
+      "source_name": "쭝쯔",
+      "text": "Zongzi (arroz glutinoso em folha)",
+      "review_state": "ready"
+    }
+  }
+}

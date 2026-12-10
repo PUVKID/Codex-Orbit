@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "language": "vi",
+  "names": {
+    "zongzi": {
+      "source_name": "쭝쯔",
+      "text": "Bánh ú (tống tử)",
+      "review_state": "ready"
+    }
+  }
+}
