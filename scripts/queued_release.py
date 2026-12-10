@@ -48,4 +48,30 @@ def main():
  result=api('/repos/PUVKID/Codex-Orbit/releases/'+str(config['release_id']),'PATCH',{'draft':False,'target_commitish':head})
  if result['draft']is not False:raise ValueError('Release publication not confirmed')
  print('Published verified release:',result['html_url'])
-if __name__=='__main__':main()
+
+def followups_main():
+ from queued_release_followups import run
+ root=Path.cwd()
+ config=root/'.github/queued-release-followups.json'
+ if not config.is_file():
+  return
+ queue=json.loads((root/'.github/publication-queue.json').read_bytes())
+ path=root/'.github/publication-state.json'
+ state=json.loads(path.read_bytes()) if path.is_file() else {'published':{}}
+ token=os.environ.get('GITHUB_TOKEN')
+ if os.environ.get('GITHUB_REPOSITORY')!='PUVKID/Codex-Orbit' or not token:
+  raise ValueError('Authenticated Orbit release workflow required')
+ def api(path,method='GET',data=None):
+  if not path.startswith('/repos/PUVKID/Codex-Orbit/'):
+   raise ValueError('Unapproved endpoint')
+  body=json.dumps(data).encode() if data is not None else None
+  headers={'Authorization':'Bearer '+token,'User-Agent':'PUVKID-reviewed-releases','Accept':'application/vnd.github+json','Content-Type':'application/json'}
+  req=urllib.request.Request('https://api.github.com'+path,data=body,headers=headers,method=method)
+  with urllib.request.urlopen(req,timeout=30) as response:
+   return json.load(response)
+ run(json.loads(config.read_bytes()),queue,state,dt.datetime.now(dt.timezone.utc),api,check_assets,'--apply' in __import__('sys').argv)
+
+if __name__=='__main__':
+ main()
+ followups_main()
+

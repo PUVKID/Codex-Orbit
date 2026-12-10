@@ -50,6 +50,34 @@
       "not_before": "2026-12-16T09:00:00+09:00",
       "payload_commit": "060881ff7473dc8f5903f6e0fa78fa03152ce3bb",
       "payload_sha256": "753e73fc2c8388762d14dc45173aa888071cd8f1f4f0005f17d29c8e2450c32d"
+    },
+    {
+      "id": "orbit-492",
+      "date": "2026-12-20",
+      "not_before": "2026-12-20T09:00:00+09:00",
+      "payload_commit": "ce2224e55a8dac6c893582a4d07e3ab0c449b721",
+      "payload_sha256": "275ca31e234d62001da59bb7e5142afa15fd05043757f45c626f91a887a31305"
+    },
+    {
+      "id": "orbit-493",
+      "date": "2026-12-20",
+      "not_before": "2026-12-20T09:00:00+09:00",
+      "payload_commit": "8caed2257cd0a43b6dacdfbb19c4f29bc1f33a32",
+      "payload_sha256": "24e66462bb34d2adb611c667f3205122468d927e9a5a0fc3b1f7f7417e4ae4da"
+    },
+    {
+      "id": "orbit-494",
+      "date": "2026-12-21",
+      "not_before": "2026-12-21T09:00:00+09:00",
+      "payload_commit": "18fb34cabb1fe67120ede7f077261ad89eb8e39d",
+      "payload_sha256": "61d6017e09e1c8bf339db435030445eb924409321dfa3733f3fdd3f166d96ae5"
+    },
+    {
+      "id": "orbit-500",
+      "date": "2026-12-21",
+      "not_before": "2026-12-21T09:00:00+09:00",
+      "payload_commit": "3ddce91ddec4f4b7d4faf5add9fd6c9aa955e402",
+      "payload_sha256": "86521f124d470d68596ca41bd41553c009b65787098316bb532f4bbab141b0a6"
     }
   ]
 }

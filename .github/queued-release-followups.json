@@ -1,0 +1,90 @@
+[
+  {
+    "tag_name": "v4.9.2",
+    "release_id": 477107308,
+    "assets": [
+      {
+        "name": "CodexOrbit.exe",
+        "bytes": 190970995,
+        "sha256": "c4dc334e326e18269aaf7882517d2ac0121d2aa4774808b0390cba8454b3061c"
+      },
+      {
+        "name": "CodexOrbit-Setup.exe",
+        "bytes": 192139395,
+        "sha256": "67915a0132c9bff6d84fca38a2b4e8eb06b0c632e5afe2f6b1b08ea10536d9a5"
+      }
+    ],
+    "repository": "PUVKID/Codex-Orbit",
+    "not_before": "2026-12-20T09:00:00+09:00",
+    "required_ids": [
+      "orbit-492"
+    ],
+    "source_commit": "8e2fdb3b9e7c3b5754266e76e17c5a97cec50929"
+  },
+  {
+    "tag_name": "v4.9.3",
+    "release_id": 477107294,
+    "assets": [
+      {
+        "name": "CodexOrbit.exe",
+        "bytes": 190972969,
+        "sha256": "18813e79120da19eef684292bbc5fc9adee44c41d6a2c6d6f3929ecfc3a2a5dd"
+      },
+      {
+        "name": "CodexOrbit-Setup.exe",
+        "bytes": 192140856,
+        "sha256": "58385dd6b5578494103b8bad078b262644cdc11a89389f8587e383b5fec076b4"
+      }
+    ],
+    "repository": "PUVKID/Codex-Orbit",
+    "not_before": "2026-12-20T09:00:00+09:00",
+    "required_ids": [
+      "orbit-493"
+    ],
+    "source_commit": "691e4d157a2b234e42a4c2c9fc7c0d46b1bfc8d0"
+  },
+  {
+    "tag_name": "v4.9.4",
+    "release_id": 477107296,
+    "assets": [
+      {
+        "name": "CodexOrbit.exe",
+        "bytes": 191017817,
+        "sha256": "6a8f1a2eaa79b41b7512d1b1a5674e6176c6a5f52a0ae7bb1e68ca722e692236"
+      },
+      {
+        "name": "CodexOrbit-Setup.exe",
+        "bytes": 192182736,
+        "sha256": "98aab32e961169404cb25888783a6586799d1deb2854fdf2d5c3f60071f138f7"
+      }
+    ],
+    "repository": "PUVKID/Codex-Orbit",
+    "not_before": "2026-12-21T09:00:00+09:00",
+    "required_ids": [
+      "orbit-494"
+    ],
+    "source_commit": "b2ccc367019c0ef84011a7115f132611b6b1da0e"
+  },
+  {
+    "tag_name": "v5.0.0",
+    "release_id": 477107295,
+    "assets": [
+      {
+        "name": "CodexOrbit.exe",
+        "bytes": 191034647,
+        "sha256": "d886962582f886df89b80bc212d60ea25e1ed106cf29892dc013987b5ce4335c"
+      },
+      {
+        "name": "CodexOrbit-Setup.exe",
+        "bytes": 192099175,
+        "sha256": "9e98f3b10a473774dcbe9f0d3beab0f404524af0e27adf3adea269f4da442aa1"
+      }
+    ],
+    "repository": "PUVKID/Codex-Orbit",
+    "not_before": "2026-12-21T09:00:00+09:00",
+    "required_ids": [
+      "orbit-500"
+    ],
+    "source_commit": "7bebc78b98046f6b059a87993e8afe85a2dede4e"
+  }
+]
