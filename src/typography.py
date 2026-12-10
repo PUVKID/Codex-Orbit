@@ -4,10 +4,13 @@ import sys
 from PySide6.QtGui import QFont,QFontDatabase
 
 _family = None
+_fallbacks = []
+FONT_FILES=('NotoSans.ttf','NotoSansArabic.ttf','NotoSansDevanagari.ttf','NotoSansThai.ttf',
+            'NotoSansJP.ttf','NotoSansSC.ttf','NotoSansTC.ttf')
 
 def register_fonts():
     """필수 파일이나 Qt 등록 실패를 숨기지 않고 시작 오류로 전달합니다."""
-    global _family
+    global _family,_fallbacks
     if _family is None:
         root=Path(getattr(sys,'_MEIPASS',Path(__file__).resolve().parents[1]))/'assets'
         for style in ('Regular','Medium','SemiBold'):
@@ -16,21 +19,37 @@ def register_fonts():
             identity=QFontDatabase.addApplicationFont(str(path))
             if identity<0 or 'SUIT' not in QFontDatabase.applicationFontFamilies(identity):
                 raise RuntimeError('필수 SUIT 글꼴 등록 실패: '+str(path))
-        path=root/'NanumGothic-Bold.ttf'
-        identity=QFontDatabase.addApplicationFont(str(path))
-        families=QFontDatabase.applicationFontFamilies(identity) if identity>=0 else []
-        if not families:raise RuntimeError('필수 나눔고딕 글꼴 등록 실패: '+str(path))
-        # 일반 한글은 나눔고딕을 유지하고 컬러 기호는 Windows 이모지 글꼴로 분리합니다.
+        families=[]
+        for filename in ('NanumGothic-Regular.ttf','NanumGothic-Bold.ttf'):
+            path=root/filename
+            identity=QFontDatabase.addApplicationFont(str(path))
+            found=QFontDatabase.applicationFontFamilies(identity) if identity>=0 else []
+            if not found:raise RuntimeError('필수 나눔고딕 글꼴 등록 실패: '+str(path))
+            families=found
+        fallbacks=[]
+        for filename in FONT_FILES:
+            path=root/'fonts'/filename
+            identity=QFontDatabase.addApplicationFont(str(path))
+            found=QFontDatabase.applicationFontFamilies(identity) if identity>=0 else []
+            if not found:raise RuntimeError('Required bundled font could not be loaded: '+str(path))
+            fallbacks.append(found[0])
+        _fallbacks=fallbacks
+        # General text has bundled fallback fonts; emoji stays on its own path.
         available=set(QFontDatabase.families())
         emoji=[name for name in ('Segoe UI Emoji','Noto Color Emoji','Apple Color Emoji') if name in available]
         if emoji:QFontDatabase.setApplicationEmojiFontFamilies(emoji)
         _family=families[0]
     return _family
 
-def app_font(pixels=None,weight=QFont.Weight.Bold):
+def app_font(pixels=None,weight=QFont.Weight.Normal):
     family=register_fonts()
     font=QFont(family,10,weight)
-    font.setFamilies([family,'Segoe UI Emoji','Segoe UI Symbol'])
+    from i18n import get_language
+    language=get_language()
+    preferred={'ja':'Noto Sans JP','zh-Hans':'Noto Sans SC','zh-Hant':'Noto Sans TC',
+        'ar':'Noto Sans Arabic','hi':'Noto Sans Devanagari','th':'Noto Sans Thai'}.get(language,'Noto Sans')
+    names=([family] if language=='ko' else [preferred,family])+_fallbacks+['Segoe UI Emoji','Segoe UI Symbol']
+    font.setFamilies(list(dict.fromkeys(names)))
     if pixels is not None:font.setPixelSize(pixels)
     font.setStyleStrategy(font.styleStrategy() | QFont.StyleStrategy.NoSubpixelAntialias)
     return font

@@ -1,0 +1,118 @@
+{
+  "source": "google/fonts public repository",
+  "downloaded_at": "2026-12-03T12:48:17.254328+00:00",
+  "files": [
+    {
+      "file": "NotoSans.ttf",
+      "source_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/notosans/NotoSans%5Bwdth%2Cwght%5D.ttf",
+      "git_blob_sha": "75575046c015ff623a848096a15779867ba71453",
+      "bytes": 2049096,
+      "sha256": "bfb7bb691513f12e734dc346c03a03f784912432d7e3fa8e56efcf906fe86b3d",
+      "license": "OFL-1.1"
+    },
+    {
+      "file": "notosans-OFL.txt",
+      "source_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/notosans/OFL.txt",
+      "git_blob_sha": "6843f31878c9945e1e71e1baa275546b4eefead8",
+      "bytes": 4396,
+      "sha256": "cee9892f9f0cc8fe882c9e9537ee6a89621d86ee7ceaf70b02e2b2b1c25c061a",
+      "license": "OFL-1.1"
+    },
+    {
+      "file": "NotoSansArabic.ttf",
+      "source_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/notosansarabic/NotoSansArabic%5Bwdth%2Cwght%5D.ttf",
+      "git_blob_sha": "f1d01edce4ebaedcbe9a06fc75fec07b304ec3df",
+      "bytes": 844676,
+      "sha256": "63111b5b2e074dd48cc67692e0a2726d86ee94c1c37fe8598257b7b4e87e869e",
+      "license": "OFL-1.1"
+    },
+    {
+      "file": "notosansarabic-OFL.txt",
+      "source_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/notosansarabic/OFL.txt",
+      "git_blob_sha": "14c589f6384505ede3f8e52627d397513af3662d",
+      "bytes": 4382,
+      "sha256": "07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96",
+      "license": "OFL-1.1"
+    },
+    {
+      "file": "NotoSansDevanagari.ttf",
+      "source_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/notosansdevanagari/NotoSansDevanagari%5Bwdth%2Cwght%5D.ttf",
+      "git_blob_sha": "163f04bddc5a96fc523e4080466cac5c588f6594",
+      "bytes": 641944,
+      "sha256": "14ec4af41f27482216d1c2229f417ff9b1425e1babb014e57d1d40d03229853e",
+      "license": "OFL-1.1"
+    },
+    {
+      "file": "notosansdevanagari-OFL.txt",
+      "source_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/notosansdevanagari/OFL.txt",
+      "git_blob_sha": "cd2cc5c94b4151933eba6ee508e3975274d6fa07",
+      "bytes": 4386,
+      "sha256": "a216f6f8d85c7228093e0ee5e258d9d377e6671f68acb4db1930b29583d0f331",
+      "license": "OFL-1.1"
+    },
+    {
+      "file": "NotoSansThai.ttf",
+      "source_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/notosansthai/NotoSansThai%5Bwdth%2Cwght%5D.ttf",
+      "git_blob_sha": "34b48ab6f74867dbfce19410a2f452abef34e3ff",
+      "bytes": 218652,
+      "sha256": "5a1c559bb539583c8a1fd99d1c5b9491e5e14478c9cd2bd0970d5c3096cc9ef8",
+      "license": "OFL-1.1"
+    },
+    {
+      "file": "notosansthai-OFL.txt",
+      "source_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/notosansthai/OFL.txt",
+      "git_blob_sha": "7fa8dcb08ce4d2667b683ac4a8e79166e44e5277",
+      "bytes": 4380,
+      "sha256": "2e98fd23a52d253db8612cd5942c8f2ff4111b21d2367050fdca91d8ccc374a0",
+      "license": "OFL-1.1"
+    },
+    {
+      "file": "NotoSansJP.ttf",
+      "source_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/notosansjp/NotoSansJP%5Bwght%5D.ttf",
+      "git_blob_sha": "cdd8f083c1f5928ff3361f8cda4d3fc9462cbe89",
+      "bytes": 9589900,
+      "sha256": "c2f3b4d463500a2ddcd3849cded1fceeb9fd6d1c32e6cbecd568453ba50fc68f",
+      "license": "OFL-1.1"
+    },
+    {
+      "file": "notosansjp-OFL.txt",
+      "source_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/notosansjp/OFL.txt",
+      "git_blob_sha": "1c9f43281b8f216c5461fe9ac729afbade7724e4",
+      "bytes": 4388,
+      "sha256": "1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9",
+      "license": "OFL-1.1"
+    },
+    {
+      "file": "NotoSansSC.ttf",
+      "source_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/notosanssc/NotoSansSC%5Bwght%5D.ttf",
+      "git_blob_sha": "fb0637bafbcd804fe32152370a1225990745b4bc",
+      "bytes": 17772300,
+      "sha256": "a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da",
+      "license": "OFL-1.1"
+    },
+    {
+      "file": "notosanssc-OFL.txt",
+      "source_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/notosanssc/OFL.txt",
+      "git_blob_sha": "1c9f43281b8f216c5461fe9ac729afbade7724e4",
+      "bytes": 4388,
+      "sha256": "1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9",
+      "license": "OFL-1.1"
+    },
+    {
+      "file": "NotoSansTC.ttf",
+      "source_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/notosanstc/NotoSansTC%5Bwght%5D.ttf",
+      "git_blob_sha": "82943579ad39c281212df8f14ac999824694a6ab",
+      "bytes": 11941968,
+      "sha256": "864727d210d54f2537bbe23b3a839436c3992af72de9322af5270897246bd44f",
+      "license": "OFL-1.1"
+    },
+    {
+      "file": "notosanstc-OFL.txt",
+      "source_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/notosanstc/OFL.txt",
+      "git_blob_sha": "1c9f43281b8f216c5461fe9ac729afbade7724e4",
+      "bytes": 4388,
+      "sha256": "1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9",
+      "license": "OFL-1.1"
+    }
+  ]
+}

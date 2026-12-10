@@ -1,3 +1,7 @@
+## Revision 49 · 4.9.0
+
+[English details and LEVEL 1–5](history/49차/README.en.md)
+
 <!-- language-choice:start -->
 🔵 **한국어** · [English overview](en/README.md)
 <!-- language-choice:end -->

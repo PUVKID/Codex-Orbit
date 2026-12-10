@@ -134,6 +134,9 @@ class Watcher:
                         info.update(activity_replay_offset=0, activity_replay_end=end,
                                     activity_replay_info={'expected_sid': info.get('sid') or info.get('expected_sid')})
         self.state.setdefault('reasons', {})
+        self.state.setdefault('speeds', {})
+        if not isinstance(self.state['speeds'],dict):
+            raise ValueError('패스트 모드 관측 상태 구조 오류입니다. 원본을 초기화하지 않습니다.')
         self.state.setdefault('seen', [])
         self.seen = set(self.state['seen'])
         self.reason_reads = {}
@@ -235,7 +238,29 @@ class Watcher:
                 self.seen.discard(self.state['seen'].pop(0))
         return duplicate and not baseline
 
-    def settings_record(self, record, payload, info, baseline):
+    def speed_record(self,record,payload,info,baseline,position=None):
+        """Read top-level native service_tier without changing model/runtime baselines."""
+        settings=payload.get('thread_settings')
+        if not isinstance(settings,dict):return
+        tier=settings.get('service_tier')
+        if not isinstance(tier,str) or not tier.strip() or len(tier)>64:return
+        sid=info['sid']
+        if self.old_file_selection(info,'speed',position):return
+        if self.older_selection('speed_times',sid,record.get('timestamp')):return
+        if record.get('timestamp') and self.duplicate_record(
+                ['speed',sid,record['timestamp'],tier],baseline):return
+        before=self.state['speeds'].get(sid)
+        self.state['speeds'][sid]=tier
+        if baseline or before==tier:return
+        current=dict(self.state['settings'].get(sid,self.state['models'].get(sid,{})))
+        self.state['pending'].append({'id':uuid.uuid4().hex,'time':stamp(),'target':sid,
+            'kind':'speed','before':current.copy(),'after':current.copy(),
+            'speed_before':before,'speed_after':tier,'source_time':record.get('timestamp'),
+            'role':info.get('role','main'),'parent':info.get('parent'),'agent_path':info.get('agent_path'),
+            'reason':'확인 불가','task_summary':'이 채팅의 응답 속도 설정 변경',
+            'evidence':'로컬 thread_settings_applied.service_tier 선택값 관측; 실제 응답 속도 보장 아님'})
+
+    def settings_record(self, record, payload, info, baseline,position=None):
         """자기 채팅의 native 설정 필드만 관측하며 변경 주체와 실행 모델은 추정하지 않습니다."""
         values = payload.get('thread_settings')
         if not isinstance(values, dict):
@@ -253,6 +278,8 @@ class Watcher:
         if effort is not None and (not isinstance(effort, str) or not effort.strip() or len(effort) > 64):
             return
         sid = info['sid']
+        if self.old_file_selection(info,'settings',position):return
+        if self.older_selection('selection_times',sid,record.get('timestamp')):return
         after = {'model': model, 'effort': effort if effort is not None else '확인 불가'}
         if record.get('timestamp') and self.duplicate_record(
                 ['settings', sid, record['timestamp'], after], baseline):
@@ -270,7 +297,89 @@ class Watcher:
                    role=info.get('role', '확인 불가'), parent=info.get('parent'),
                    agent_path=info.get('agent_path'), source_time=record.get('timestamp'))
 
-    def record(self, record, info, baseline, activity_only=False):
+    def old_file_selection(self,info,field,position):
+        if position is None:return False
+        positions=info.setdefault('selection_positions',{})
+        if position<=positions.get(field,-1):return True
+        positions[field]=position
+        return False
+
+    def older_selection(self, field, sid, timestamp):
+        current=source_datetime(timestamp)
+        if current is None:return False
+        values=self.state.setdefault(field,{})
+        previous=source_datetime(values.get(sid))
+        if previous is not None and current<previous:return True
+        values[sid]=timestamp
+        return False
+
+    def live_settings(self, paths, known):
+        """Observe appended native settings independently of historical baseline reads.
+
+        Only a session's own settings are read here; public messages and worker
+        activity remain on the normal reader. Complete LF records are required.
+        """
+        budget=4*1024*1024
+        for path in paths:
+            info=known.get(str(path))
+            if not info or ('live_offset' not in info and info.get('baseline_end',0)-info.get('offset',0)<=READ_BYTES):continue
+            try:stat=path.stat()
+            except OSError as error:
+                self.diagnostic(error,path=str(path));continue
+            identity=[stat.st_dev,stat.st_ino]
+            if info.get('baseline_end',0)>stat.st_size:continue
+            if 'live_identity' in info and (identity!=info['live_identity'] or stat.st_size<info.get('live_offset',0)):
+                for key in ('live_offset','live_identity','live_size','live_skipping'):info.pop(key,None)
+                continue  # The normal rotation handler re-establishes ownership.
+            if info.get('live_size')==stat.st_size:continue
+            with path.open('rb') as handle:
+                if 'live_offset' not in info:
+                    if budget<512*1024:break
+                    # Establish ownership from the first complete metadata record.
+                    raw=handle.readline(MAX_RECORD+1)
+                    try:meta=json.loads(raw)
+                    except (ValueError,UnicodeError):continue
+                    if not isinstance(meta,dict) or meta.get('type')!='session_meta':continue
+                    self.record(meta,info,True)
+                    if not info.get('sid'):continue
+                    cut=info.get('baseline_end',0)
+                    start=max(len(raw),cut-512*1024)
+                    handle.seek(start)
+                    if start>len(raw):handle.readline(MAX_RECORD+1)
+                    scan_position=handle.tell()
+                    raw=handle.read(max(0,cut-scan_position));budget-=len(raw)
+                    for line in raw.splitlines(keepends=True):
+                        position=scan_position;scan_position+=len(line)
+                        if not line.endswith(b'\n'):continue
+                        try:item=json.loads(line)
+                        except (ValueError,UnicodeError):continue
+                        payload=item.get('payload',{}) if isinstance(item,dict) else {}
+                        if isinstance(item,dict) and item.get('type')=='event_msg' and isinstance(payload,dict) and payload.get('type')=='thread_settings_applied' and payload.get('thread_id')==info['sid']:
+                            self.settings_record(item,payload,info,True,position);self.speed_record(item,payload,info,True,position)
+                    info.update(live_offset=cut,live_identity=identity)
+                handle.seek(info['live_offset'])
+                consumed=0
+                while consumed<512*1024 and budget>0 and len(self.state['pending'])<MAX_PENDING:
+                    position=handle.tell();raw=handle.readline(MAX_RECORD+1)
+                    if not raw:break
+                    consumed+=len(raw);budget-=len(raw)
+                    if info.get('live_skipping') or len(raw)>MAX_RECORD:
+                        info['live_offset']=handle.tell()
+                        info['live_skipping']=not raw.endswith(b'\n')
+                        continue
+                    if not raw.endswith(b'\n'):break
+                    try:item=json.loads(raw)
+                    except (ValueError,UnicodeError):
+                        info['live_offset']=handle.tell();continue
+                    payload=item.get('payload',{}) if isinstance(item,dict) else {}
+                    if isinstance(item,dict) and item.get('type')=='event_msg' and isinstance(payload,dict) and payload.get('type')=='thread_settings_applied' and payload.get('thread_id')==info.get('sid'):
+                        self.settings_record(item,payload,info,False,position);self.speed_record(item,payload,info,False,position)
+                    info['live_offset']=handle.tell()
+                # Don't mark partial records consumed: retry once the writer adds LF.
+                info['live_size']=stat.st_size if info['live_offset']>=stat.st_size else -1
+            if budget<=0:break
+
+    def record(self, record, info, baseline, activity_only=False,position=None):
         kind, payload = record.get('type'), record.get('payload')
         if not isinstance(payload, dict):
             return
@@ -321,7 +430,8 @@ class Watcher:
             if event_kind == 'thread_settings_applied':
                 info['owner_active'] = payload.get('thread_id') == sid
                 if info['owner_active'] and not activity_only:
-                    self.settings_record(record, payload, info, baseline)
+                    self.settings_record(record, payload, info, baseline,position)
+                    self.speed_record(record, payload, info, baseline,position)
             if event_kind == 'item_completed':
                 result = self.activity.complete(record, info, baseline)
                 if result == 'unmatched' and not baseline and info.get('activity_replay_end'):
@@ -524,6 +634,7 @@ class Watcher:
             info.update(offset=0, identity=identity, sid=None, skipping=False)
             info.pop('legacy_offset', None)
             if changed:
+                info.pop('selection_positions',None)
                 if info.get('activity_replay_end'):
                     # 교체 전 소비 구간과 현재 파일을 혼동하지 않고 현재 길이를 한 번 기준선으로 둡니다.
                     info['activity_baseline_end'] = stat.st_size
@@ -561,7 +672,7 @@ class Watcher:
                         item = record.get('payload', {})
                         if isinstance(item, dict) and item.get('type') == 'item_completed':
                             self.activity.complete(record, info, True)
-                    if self.record(record, info, baseline) is False:
+                    if self.record(record, info, baseline,position=position) is False:
                         break
                 except (ValueError, TypeError, KeyError) as error:
                     self.diagnostic('레코드 오류: ' + str(error), path=str(path), offset=position, bytes=len(raw))
@@ -574,6 +685,8 @@ class Watcher:
             info.pop('legacy_offset', None)
         if info['offset'] >= info.get('activity_baseline_end', 0):
             info.pop('activity_baseline_end', None)
+        if 'live_offset' in info and info['offset']>=max(info['live_offset'],info.get('baseline_end',0)):
+            for key in ('live_offset','live_identity','live_size','live_skipping'):info.pop(key,None)
         return total
 
     def poll(self):
@@ -608,6 +721,7 @@ class Watcher:
                 match = re.search(r'([0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12})\.jsonl$', path.name)
                 known[key] = {'offset': 0, 'baseline_end': baseline_end, 'identity': None,
                               'expected_sid': match.group(1) if match else None}
+        self.live_settings(paths,known)
         # 파일별 예산과 총 예산을 두고 다음 파일부터 이어가므로 큰 과거 파일이 독점하지 않습니다.
         cursor = self.state.get('cursor', 0) % max(1, len(paths))
         rotated = paths[cursor:] + paths[:cursor]
@@ -672,6 +786,8 @@ class Watcher:
             self.state['declarations'] = dict(list(self.state['declarations'].items())[-MAX_FILES * 2:])
         if len(self.state['settings']) > MAX_FILES * 2:
             self.state['settings'] = dict(list(self.state['settings'].items())[-MAX_FILES * 2:])
+        if len(self.state['speeds']) > MAX_FILES * 2:
+            self.state['speeds'] = dict(list(self.state['speeds'].items())[-MAX_FILES * 2:])
         atomic_json(self.state_path, self.state)
         return sent
 

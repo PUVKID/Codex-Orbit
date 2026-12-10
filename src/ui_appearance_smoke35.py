@@ -17,9 +17,15 @@ def check_appearance(controller, directory, number):
     original_config = normalize_config(original_values.get('appearance35'))
     saved = c.settings.path.read_bytes()
     button = c.orbit29.appearance_button
+    if not c.orbit29.controls_dialog.isVisible():
+        QTest.mouseClick(c.orbit29.controls_toggle,Qt.MouseButton.LeftButton)
+    assert c.orbit29.controls_dialog.isVisible(), '화면·위젯 설정창이 열리지 않았습니다.'
+    c.orbit29.controls_scroll.ensureWidgetVisible(button)
+    QTest.qWait(30)
     assert button.isVisible() and button.isEnabled()
-    center = c.window.mapFromGlobal(button.mapToGlobal(button.rect().center()))
-    assert c.window.rect().contains(center), '색상 조절 버튼이 창 밖에 있습니다.'
+    owner=button.window()
+    center = owner.mapFromGlobal(button.mapToGlobal(button.rect().center()))
+    assert owner.rect().contains(center), '색상 조절 버튼이 설정창 밖에 있습니다.'
     scale = c.settings.values.get('text_scale', 100)
     opened = []
     failures = []

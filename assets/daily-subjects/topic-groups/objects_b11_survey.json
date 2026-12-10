@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "groups": [
+    {
+      "id": "objects_b11_survey",
+      "title": "땅과 지형을 측정하는 장비",
+      "description": "측량·지도 작성·음향 측심·지반 변형 관측에 쓰이는 서로 다른 장비의 구조입니다. 기존 나침반·경위의·육분의는 다시 배정하지 않습니다.",
+      "subjects": [
+        "automatic_optical_level",
+        "rotary_laser_level",
+        "survey_plane_table",
+        "sighting_alidade",
+        "groma_survey_cross",
+        "chorobates_level",
+        "gunters_survey_chain",
+        "survey_ranging_rod",
+        "surveyor_plumb_bob",
+        "survey_tribrach",
+        "gnss_survey_receiver",
+        "terrestrial_laser_scanner",
+        "abney_level",
+        "pendulum_clinometer",
+        "polar_planimeter",
+        "drafting_pantograph",
+        "map_curvimeter",
+        "mirror_stereoscope",
+        "analogue_stereoplotter",
+        "side_scan_sonar_towfish",
+        "echo_sounder_transducer",
+        "ground_penetrating_radar_cart",
+        "geophone_sensor",
+        "field_gravimeter",
+        "borehole_inclinometer_probe",
+        "wire_extensometer",
+        "settlement_monitoring_plate",
+        "survey_benchmark_disk",
+        "optical_square",
+        "crack_displacement_gauge"
+      ]
+    }
+  ]
+}

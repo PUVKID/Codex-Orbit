@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "groups": [
+    {
+      "id": "objects_b10_envelope",
+      "title": "건물의 외피와 구조를 만드는 자재",
+      "description": "벽·지붕·구조·접합에 쓰이는 서로 다른 건축 부품의 단면과 조립 구조. 실제 치수의 시공 도면이 아닌 픽셀 모형입니다.",
+      "subjects": [
+        "hollow_clay_block",
+        "concrete_masonry_block",
+        "insulated_concrete_form",
+        "prestressed_hollowcore_slab",
+        "reinforcing_bar_cage",
+        "structural_steel_i_beam",
+        "light_gauge_steel_stud",
+        "standing_seam_roof",
+        "clay_pantile",
+        "bituminous_shingle_strip",
+        "glass_masonry_block",
+        "channel_glass_profile",
+        "multiwall_polycarbonate",
+        "aluminium_honeycomb_panel",
+        "tensile_membrane_canopy",
+        "rainscreen_anchor_bracket",
+        "curtainwall_mullion_section",
+        "external_louver_bank",
+        "expanded_metal_mesh",
+        "gabion_basket",
+        "geocell_confinement",
+        "raised_floor_pedestal",
+        "laminated_seismic_isolator",
+        "finger_expansion_joint",
+        "firestop_pipe_collar",
+        "roof_drain_strainer",
+        "gutter_downspout_elbow",
+        "roof_snow_guard",
+        "terrazzo_floor_tile",
+        "cross_laminated_timber_panel",
+        "rammed_earth_wall_section"
+      ]
+    }
+  ]
+}

@@ -4,13 +4,18 @@ from decimal import Decimal, ROUND_HALF_UP
 from i18n import translate as t
 
 
-def percentage_text(value):
+def percentage_text(value, *, whole=False):
     """저장값은 바꾸지 않고 백분율 요약만 소수 첫째 자리로 반올림합니다."""
     if type(value) not in (int, float) or not math.isfinite(value) or not 0 <= value <= 100:
         return '—'
-    rounded = Decimal(str(value)).quantize(Decimal('0.1'), rounding=ROUND_HALF_UP)
-    text = format(rounded, '.1f') + '%'
+    rounded = Decimal(str(value)).quantize(Decimal('1' if whole else '0.1'), rounding=ROUND_HALF_UP)
+    text = format(rounded, '.0f' if whole else '.1f').removesuffix('.0') + '%'
     return t('약 {value}', value=text) if (rounded == 100 and value < 100) or (rounded == 0 and value > 0) else text
+
+
+def usage_percentage(value):
+    """The account allowance is presented as an integer; the bar keeps raw data."""
+    return percentage_text(value,whole=True)
 
 
 def percentage_tooltip(value):

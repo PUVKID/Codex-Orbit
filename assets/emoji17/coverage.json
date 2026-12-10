@@ -1,0 +1,33 @@
+{
+  "counts": {
+    "fully-qualified": 3944,
+    "unqualified": 243,
+    "minimally-qualified": 1029,
+    "component": 9
+  },
+  "mapped": 5225,
+  "missing": [],
+  "source_manifest": {
+    "twemoji.zip": {
+      "source": "https://codeload.github.com/jdecked/twemoji/zip/refs/tags/v17.0.3",
+      "sha256": "d8a269885d95c78123cc0981c8c76a4c55466cdcb6c7c939434323533e6cd754",
+      "bytes": 10133259
+    },
+    "emoji-test.txt": {
+      "source": "https://www.unicode.org/Public/17.0.0/emoji/emoji-test.txt",
+      "sha256": "1d8a944f88d7952f7ef7c5167fef3c67995bcae24543949710231b03a201acda",
+      "bytes": 669326
+    },
+    "NanumGothic-Regular.ttf": {
+      "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/nanumgothic/NanumGothic-Regular.ttf",
+      "sha256": "76f45ef4a6bcff344c837c95a7dcc26e017e38b5846d5ae0cdcb5b86be2e2d31",
+      "bytes": 2054744
+    },
+    "NanumGothic-OFL.txt": {
+      "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/nanumgothic/OFL.txt",
+      "sha256": "eeacf16032901d0ed0456876ec77b8f0fda6b3fecec7d972f8543eb602e6c30f",
+      "bytes": 4534
+    }
+  },
+  "normalization": "variation-selector aliases preserve ZWJ, skin-tone and regional sequences"
+}

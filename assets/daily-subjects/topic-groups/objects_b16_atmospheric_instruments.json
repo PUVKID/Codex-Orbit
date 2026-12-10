@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "groups": [
+    {
+      "id": "objects_b16_atmospheric_instruments",
+      "title": "날씨와 대기를 관측하는 장비",
+      "description": "날씨와 대기의 상태를 측정하는 관측 장비를 구조별로 표현합니다. 색·크기는 부품 구별을 위한 단순화이며 특정 제조사나 정확한 설치 간격을 뜻하지 않습니다.",
+      "subjects": [
+        "weather_wind_vane",
+        "weather_stevenson_screen",
+        "weather_radiosonde",
+        "weather_sounding_balloon",
+        "weather_ceilometer",
+        "weather_laser_disdrometer",
+        "weather_visibility_transmissometer",
+        "weather_freezing_rain_sensor",
+        "weather_electric_field_mill",
+        "weather_lightning_direction_finder",
+        "weather_sunshine_recorder",
+        "weather_pyranometer",
+        "weather_pyrheliometer",
+        "weather_net_radiometer",
+        "weather_all_sky_camera",
+        "weather_sun_photometer",
+        "weather_brewer_spectrophotometer",
+        "weather_aerosol_nephelometer",
+        "weather_aethalometer",
+        "weather_high_volume_sampler",
+        "weather_cascade_impactor",
+        "weather_deposition_collector",
+        "weather_evaporation_pan",
+        "weather_dew_collector",
+        "weather_snow_pillow",
+        "weather_snow_stake",
+        "weather_snow_core_sampler",
+        "weather_assmann_psychrometer",
+        "weather_hair_hygrograph",
+        "weather_wind_profiler_radar",
+        "weather_sodar_array"
+      ]
+    }
+  ]
+}

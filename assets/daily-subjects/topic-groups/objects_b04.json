@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "groups": [
+    {
+      "id": "objects_b04_mathematical_space",
+      "title": "수학이 만드는 공간",
+      "description": "곡면·연속곡선·사영·재귀 구조를 실제 기하로 표현한 서로 다른 수학적 대상. 유한 구간과 공간 몰입의 조형이며 정확한 모든 위상적 성질을 픽셀 그림만으로 증명하지 않음.",
+      "subjects": [
+        "mobius",
+        "klein",
+        "catenoid",
+        "helicoid",
+        "enneper",
+        "dini",
+        "pseudosphere",
+        "saddle",
+        "scherk",
+        "gyroid",
+        "schwarz_p",
+        "schwarz_d",
+        "trefoil",
+        "figure_eight",
+        "borromean",
+        "sierpinski",
+        "menger",
+        "koch",
+        "morton",
+        "lorenz",
+        "rossler",
+        "hopf",
+        "stereographic",
+        "voronoi",
+        "pythagoras",
+        "dragon",
+        "apollonian",
+        "cantor",
+        "tensegrity",
+        "cyclide",
+        "lissajous"
+      ]
+    }
+  ]
+}

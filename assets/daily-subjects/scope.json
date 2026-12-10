@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "first_date": "2026-12-01",
+  "last_date": "2099-12-31",
+  "removed_display_months": [
+    "2026-01",
+    "2026-02",
+    "2026-03",
+    "2026-04",
+    "2026-05",
+    "2026-06",
+    "2026-07",
+    "2026-08",
+    "2026-09",
+    "2026-10",
+    "2026-11"
+  ],
+  "relocated_topics": {
+    "classic_garden_flowers": {
+      "from": "2026-01",
+      "to": "2033-03"
+    },
+    "botanical_vegetables": {
+      "from": "2026-02",
+      "to": "2033-04"
+    },
+    "botanical_seeds_nuts": {
+      "from": "2026-03",
+      "to": "2033-05"
+    },
+    "classic_orchard_fruits": {
+      "from": "2026-04",
+      "to": "2033-06"
+    },
+    "botanical_plant_growth": {
+      "from": "2026-05",
+      "to": "2033-07"
+    },
+    "classic_forest_leaves": {
+      "from": "2026-06",
+      "to": "2033-08"
+    },
+    "classic_musical_instruments": {
+      "from": "2026-07",
+      "to": "2033-09"
+    },
+    "botanical_breads": {
+      "from": "2026-08",
+      "to": "2033-10"
+    },
+    "botanical_small_pastries": {
+      "from": "2026-09",
+      "to": "2033-11"
+    },
+    "botanical_desserts": {
+      "from": "2026-10",
+      "to": "2033-12"
+    },
+    "botanical_pasta_shapes": {
+      "from": "2026-11",
+      "to": "2034-01"
+    }
+  },
+  "artwork_preserved": true,
+  "special_layout": "separate"
+}

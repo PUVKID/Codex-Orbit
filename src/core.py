@@ -62,9 +62,11 @@ def session_titles(path):
             and r['thread_name'].strip()}
 
 
-def title_catalog(index_path, cache_path):
+def title_catalog(index_path, cache_path, *, on_error=None):
     """공식 앱에서 확인해 저장한 제목과 로컬 색인의 출처를 보존합니다."""
-    rows, _ = read_jsonl_tail(index_path, max_records=10000)
+    rows, problems = read_jsonl_tail(index_path, max_records=10000)
+    if on_error is not None and any(not item.startswith('앞부분 생략:') for item in problems):
+        on_error(ValueError('제목 색인의 일부 레코드를 읽지 못했습니다.'))
     result = {r['id']: {'title': r['thread_name'], 'source': '로컬 session_index.jsonl',
                        'checked_at': r.get('updated_at', '확인 시각 미기록')}
               for r in rows if isinstance(r.get('id'), str) and isinstance(r.get('thread_name'), str)
@@ -72,13 +74,26 @@ def title_catalog(index_path, cache_path):
     if Path(cache_path).exists():
         try:
             cache = json.loads(read_text_strict(cache_path))
-        except (OSError, ValueError, UnicodeError):
+        except (OSError, ValueError, UnicodeError) as error:
+            if on_error is not None:on_error(error)
             cache = {'titles': {}}
         if not isinstance(cache, dict) or not isinstance(cache.get('titles'), dict):
             cache = {'titles': {}}
-        for sid, title in cache['titles'].items():
+        for sid, entry in cache['titles'].items():
+            title = entry
+            checked_at = cache.get('checked_at') or cache.get('observed_at') or '확인 시각 미기록'
+            source = str(cache.get('source', '출처 미기록'))
+            if isinstance(entry, dict):
+                # A newly confirmed remote title must not re-date older entries.
+                title, source, checked_at = (entry.get(key) for key in ('title', 'source', 'checked_at'))
+                if not isinstance(source, str) or not source.strip() or not isinstance(checked_at, str):
+                    continue
+                try:
+                    if datetime.fromisoformat(checked_at.replace('Z', '+00:00')).tzinfo is None:
+                        continue
+                except ValueError:
+                    continue
             if isinstance(sid, str) and isinstance(title, str) and title.strip() and len(title) <= 2000:
-                checked_at = cache.get('checked_at') or cache.get('observed_at') or '확인 시각 미기록'
                 # 두 출처 모두 시각이 확인될 때만 최신 제목을 우선합니다.
                 def confirmed_time(value):
                     try:
@@ -90,7 +105,7 @@ def title_catalog(index_path, cache_path):
                 indexed_time = confirmed_time(result.get(sid, {}).get('checked_at'))
                 if cached_time is not None and indexed_time is not None and indexed_time > cached_time:
                     continue
-                result[sid] = {'title': title, 'source': str(cache.get('source', '출처 미기록')) + ' 확인 캐시',
+                result[sid] = {'title': title, 'source': source + ' 확인 캐시',
                                'checked_at': checked_at}
     # Codex의 표시 이름은 JSONL 색인이 손상되거나 갱신되지 않아도 DB에 남습니다.
     # 읽기 전용으로 현재 DB를 열며 사용자 첫 메시지를 제목으로 합성하지 않습니다.
@@ -107,13 +122,19 @@ def title_catalog(index_path, cache_path):
                     label_columns = {'name', 'title'}
                     label_column = "CASE WHEN trim(coalesce(name,'')) <> '' THEN name ELSE title END"
                 if {'id', 'updated_at'} | label_columns <= columns:
-                    for sid, name, updated in connection.execute(
-                            f"SELECT id,{label_column},updated_at FROM threads WHERE {label_column} IS NOT NULL AND trim({label_column}) <> ''"):
+                    display_column = 'name' if {'name', 'title'} <= columns else 'NULL'
+                    for sid, name, updated, display_name in connection.execute(
+                            f"SELECT id,{label_column},updated_at,{display_column} FROM threads WHERE {label_column} IS NOT NULL AND trim({label_column}) <> ''"):
                         if isinstance(sid, str) and isinstance(name, str) and len(name) <= 2000:
+                            # In newer DBs `title` may contain the initial prompt.
+                            # Do not replace a confirmed UI title with that fallback.
+                            if {'name', 'title'} <= columns and not (isinstance(display_name, str) and display_name.strip()) and sid in result:
+                                continue
                             result[sid] = {'title': name, 'source': '로컬 Codex DB 표시 이름',
                                            'checked_at': datetime.fromtimestamp(updated, timezone.utc).isoformat()
                                            if isinstance(updated, (int, float)) else '확인 시각 미기록'}
-        except (sqlite3.Error, OSError, ValueError, OverflowError):
+        except (sqlite3.Error, OSError, ValueError, OverflowError) as error:
+            if on_error is not None:on_error(error)
             pass  # 기존 색인·캐시가 있으면 그대로 사용하고 다음 주기에 다시 조회합니다.
     return result
 

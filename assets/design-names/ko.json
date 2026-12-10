@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "language": "ko",
+  "names": {
+    "scaphocalyx_spathacea": {
+      "source_name": "스카포칼릭스 스파타케우스",
+      "text": "스카포칼릭스 스파타케아",
+      "review_state": "ready",
+      "basis": "Naturalis / Rijksherbarium의 원 연구 논문에 적힌 Scaphocalyx spathacea를 기준으로 종소명 표기를 교정. 보존 원본과 모형은 그대로 유지하며 실제 모형의 동정을 완료했다는 의미는 아님.",
+      "reference": "https://repository.naturalis.nl/pub/526037/BLUM1973021002003.pdf"
+    },
+    "jelly_tooth": {
+      "source_name": "헛바늘목이",
+      "text": "혓바늘목이",
+      "review_state": "ready",
+      "basis": "국립생물자원관 국가생물적색자료집 제11권 134쪽의 혓바늘목이 / Pseudohydnum gelatinosum 명칭과 대조한 표기 교정. 보존 원본·그림의 종 동정 완료를 뜻하지 않음.",
+      "reference": "https://www.nibr.go.kr/aiibook/access/ecatalogt.jsp?Dir=1483&callmode=admin&catimage=&eclang=ko&start=134&um=s"
+    }
+  }
+}

@@ -1,302 +1,59 @@
-<!-- language-choice:start -->
-🔵 **한국어** · [English overview](../en/README.md)
-<!-- language-choice:end -->
+# Codex Orbit 4.9.0 · User guide
 
-<a name="-codex-orbit-320--user-guide"></a>
-<a id="codex-orbit-340--user-guide"></a>
-# Codex Orbit 3.5.0 · User guide
+This guide describes **4.9.0**. Run the standalone EXE, or use the setup EXE for a per-user installation with a desktop shortcut. Application features and the ongoing daily-art production are separate: unprepared future dates and missing artwork-name translations are not presented as completed artwork.
 
-<!-- user-levels:start -->
-<details>
-<summary>읽기 수준 선택</summary>
+## Open the app and widget
 
-| 레벨 | 읽는 목적 |
-| --- | --- |
-| [LEVEL 1 - Beginner](%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A81.md) | 목적과 입력·출력을 쉬운 말로 이해하기 |
-| [LEVEL 2 - Explorer](%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A82.md) | 주요 기능과 전체 처리 흐름 살펴보기 |
-| [LEVEL 3 - Practitioner](%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A83.md) | 설정·실행 순서와 결과 확인하기 |
-| [LEVEL 4 - Advanced](%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A84.md) | 구현 선택과 조건·한계 비교하기 |
-| [LEVEL 5 - Expert](%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A85.md) | 세부 근거와 재현 조건 검토하기 |
+Use the navy header’s **Display and widget** button for settings. The left navigation opens **Change history**, **Usage limits** and **Notification center**. Select a history entry to compare previous and current model or reasoning settings and inspect the available public explanation. History replay shows saved activity without changing Codex settings.
 
-</details>
-<!-- user-levels:end -->
+The transparent desktop widget displays a single rotating daily pixel artwork subject without rings. Click it for details, drag to move, and drag the right or bottom edge to resize. A compact 2×2 HUD groups usage, weather and time information with weather icons. Unavailable values and earlier observations are marked explicitly.
 
-## Revision 35 · Colors and ambient light
+## Display and motion
 
-Choose System, Light or Dark in **Appearance**, then open **Customize colors** beside it.
+Choose System, Light or Dark, a UI language and text size. All 20 app UI languages are ready and have passed actual Controller language-switch checks. This covers app-owned labels; original chat titles, task descriptions and other event text keep their original language. Artwork-name translation into all 20 languages is unfinished.
 
-Select one of six palettes, enter the accent and dark/light background hex values, or use the color picker.
+Rotation speed changes the artwork’s movement without changing date or time. Pause and reduced motion control animation while monitoring and notifications continue. Quality options target **30 / 60 / 120 fps**; the selected target does not guarantee the display’s actual frame rate.
 
-Ambient light ranges from 0 to 100; **0 turns it off**.
+Open **Customize colors** to choose one of six palettes, enter accent and dark/light background HEX values, or use a color picker. Ambient light ranges from 0 to 100; 0 turns it off. Preview changes apply only within the settings dialog. **Apply** saves; **Cancel** keeps the previous settings. Restore defaults requires Apply. Invalid input prevents saving, and a save failure restores the saved settings. Original chosen colors are retained; display colors adapt for readable contrast, while daily-art colors stay unchanged.
 
-The preview theme affects the preview only.
+## Notifications and task information
 
-**Apply** saves the selection, while **Cancel** keeps your previous settings.
+Choose any of the four screen corners; **bottom right** is the default. Cards form an aligned vertical stack. Entrance takes 1 second and exit takes 850 ms. Hover pauses dismissal, pin keeps a card open, and bookmark saves it in history. Changes hidden by the visible-card limit remain in history. Optional short sounds are off by default.
 
-Restore defaults also requires Apply.
+Cards distinguish model/reasoning changes, new assignments and resumed work. Exact model IDs and previous/current values remain visible. A public explanation and the assigned task are separated by a blank line. If no public task prose is available, an actually recorded native task name can be shown as **Task name**; it is an identifier, not a reconstruction of protected instructions. Missing values or motives are not invented. An observed-action fallback describes what was recorded, without claiming to explain the person’s intent.
 
-Invalid colors show an explanation and disable Apply.
+On first launch, existing records establish a baseline without generating notifications for past events. Monitoring status and recovery are reported separately from model changes. Local evidence does not prove server model identity or private reasoning.
 
-A save failure restores the previous settings and colors.
+## Account limits, weather and location
 
-Your original color values are retained while readable foreground colors are adjusted.
+Usage is the actual account-limit percentage returned through the signed-in Codex installation, **not an exact number of tokens remaining**. It refreshes automatically every 30 seconds. Unknown and stale values are distinguished from a genuine zero.
 
-Daily fruit, flowers, holidays, city events and pixel 3D rotation remain available.
+Status is checked every second. Weather is requested every **15 seconds** and automatic location every **120 seconds**, subject to provider Retry-After limits. Automatic mode estimates a location from the network/IP; VPNs and routing may select the wrong city. The current location link opens location correction: explicitly choose a city or address/place to update weather and event context, or return to Automatic mode. This is not GPS and does not promise address-level accuracy. Choosing only a country changes event context while retaining the weather location.
 
-Usage values, automatic/manual location and model, reasoning and task-resume notifications keep their existing meaning.
+Search queries are sent to the named provider only when you search. Searching or cancelling does not save a manual choice. Check the city, administrative region and country before applying a result. Weather, humidity, precipitation, sunrise/sunset and local time use the selected location and provider data. Earlier or unavailable observations are labelled; precipitation includes the available backward-looking interval.
 
-Ambient lighting adds no full-window blur or separate animation timer.
+**Festivals and sources** distinguishes the event catalog from announced schedules. Exact announced dates can influence prepared special artwork; coverage does not guarantee every city festival or future schedule. Country-level rules and dates may change. When a matching special illustration is unprepared, the UI retains its preparation status or monthly fallback rather than claiming completed artwork.
 
-**3.5.0은 정식 배포 본**입니다.
+## Daily artwork and downloads
 
-EXE·Setup 생성과 기본 실행의 최소 확인, 합성 화면 세 조합 완료와 네 번째 자동 검사 미완료, 설정 검사 시간 초과를 [검사 범위와 배포 상태](35차_최소검사.md)에서 구분합니다.
+The planned range is **2026-12-01 through 2099-12-31**: **877 months / 26,694 dates**. Currently **3,196 dates are prepared**, **23,498 remain**, and the inventory contains **3,508 subjects**. English labels cover **3,190 inventory subjects / 3,188 assigned dates**. These counts do not mean the whole range or all language names are finished.
 
-사용자는 150% 배율의 실사용이 정상이라고 직접 확인했습니다.
+The 4.9.0 source app’s Drive channel provides image/artwork data only, organized by **year / month / day**. Manifest revision **10** lists **103 monthly packages**. Public download, native-pixel rendering and offline-cache checks cover **578 dated models and English names**. These checks were made in source runtime; the packaged executable is checked separately for anonymous downloads; an installed background refresh is tracked separately. Hash checks validate downloaded content, and the cache supports already validated content offline. Missing or unverified assets remain unavailable rather than being counted as prepared.
 
-이는 자동 검사 전체 통과와 구분합니다.
+Emoji use bundled **Unicode 17 / Twemoji 17.0.3** coverage: **5,225 sequences / 3,953 PNGs**, with vector UI controls and bundled text-font fallbacks. No OS emoji-font installation is required. Daily pixel artwork and emoji/UI icons are separate assets.
 
+## Privacy, Markdown and updates
 
-## Revision 34 · Pixel 3D sculptures
+**Privacy mode** masks chat titles and task descriptions on screen, including open details and notifications. Saved originals remain unchanged. Keep private conversations, account details, live readings and personal paths out of shared screenshots or documents.
 
-The daily fruit, flower, calendar and announced city-event subjects are preserved in pixel rendering of actual 3D meshes.
+The optional basic Markdown starter is a starting point you choose to use. Review it for your project, remove private material, and explicitly place applicable instructions in that project’s supported `AGENTS.md`. The app does not automatically inject the starter into chats or expose protected instructions.
 
-The sculpture rotates through a full turn around its vertical axis.
+**Save diagnostics ZIP** exports whitelisted diagnostics locally. It excludes conversation/event originals, credentials and personal paths and does not upload the archive automatically.
 
-Labels, weather and account usage remain sharp.
+**Check for updates** uses official `PUVKID/Codex-Orbit` GitHub HTTPS releases. The source update flow validates download size, SHA-256 and EXE format before offering installation and restart. It backs up the existing executable; on startup/restart failure it attempts to restore and start the previous one, preserving settings and Markdown. This verified source flow is **not evidence of a completed 4.9.0 release or actual upgrade**. A source run does not install itself as a distributed EXE.
 
-Location controls use Automatic and Manual; the widget shows the place name without repeated source warnings.
+## Sources and requirements
 
-Percentage summaries round to one decimal place while original values remain available in tooltips.
+Windows 10/11 x64 and an OpenGL 3.3-capable graphics driver are required. App data are stored in the per-user data folder; uninstall does not silently erase saved personal data.
 
-Revision 33 remains an unfinished historical working revision; its separate build and publication were not completed.
-
-Revision 34 continues these location and weather features with the new pixel sculpture work.
-
-## Revision 33 · Automatic location and precipitation
-
-Automatic network estimation is the default.
-
-The location dialog explicitly separates Automatic and Manual.
-
-Searching or cancelling does not save a manual selection.
-
-Switching to Automatic clears the manual override and requests a new estimate.
-
-Choosing only a country changes calendar events while keeping the weather location separate.
-
-IP location is neither GPS nor a verified building address.
-
-The humidity row shows precipitation in mm and the response’s actual backward-looking aggregation interval.
-
-Zero differs from unavailable (—); stale observations are marked as earlier information.
-
-Sunrise and sunset retain the provider’s local offset.
-
-Appearance, language and text size are grouped at the top.
-
-Choose System, Light or Dark; the choice is saved and System follows the operating system.
-
-Overview shows recorded activity.
-
-Display settings explains reduced motion, edge docking, sound and performance options.
-
-Privacy mode hides chat titles and task descriptions on screen; stored records are unchanged.
-
-The original daily calendar sculpture is the default desktop view.
-
-Model notifications keep its date-based title and artwork.
-
-The 3D observatory remains available as an explicit display-mode choice.
-
-Run the portable `CodexOrbit.exe` or install `CodexOrbit-Setup.exe` for the current Windows user.
-
-Do not run both against the same data directory.
-
-Click the transparent widget for history and account usage; drag to move and use the right/bottom edges to resize.
-
-## City festivals and announced schedules
-
-Open Festivals and sources in location settings to separate catalog items from announced schedules for the selected or estimated city.
-
-Items include verified series, editions and unclassified records; the total is not presented as a verified series count.
-
-City identity requires supported identifiers and matching country, not merely a name or nearby coordinates.
-
-A place without a validated city identifier may have unavailable event coverage.
-
-Only announced exact dates can activate one of eight 3D motifs: music, film, snow, lights, carnival, flowers, culture or balloon.
-
-Major fixed specials remain.
-
-These are category motifs, not individually handcrafted models for every festival.
-
-Dates, source and license remain accessible.
-
-Refresh schedules explicitly downloads validated country data and refreshes the same city/date when data changes; a failed update keeps previous verified data.
-
-The catalog is not a complete list of every city event worldwide and unannounced future dates are not invented.
-
-
-**Appearance**, language and text size are grouped at the top.
-
-Choose System, Light or Dark; the choice is saved and System follows the operating system.
-
-Overview shows recorded activity.
-
-Display settings explains reduced motion, edge docking, sound and performance options.
-
-Privacy mode hides chat titles and task descriptions on screen; stored records are unchanged.
-
-The original daily calendar sculpture is the default desktop view.
-
-Model notifications keep its date-based title and artwork.
-
-The 3D observatory remains available as an explicit display-mode choice.
-
-Run the portable `CodexOrbit.exe` or install `CodexOrbit-Setup.exe` for the current Windows user.
-
-Do not run both against the same data directory.
-
-Click the transparent widget for history and account usage; drag to move and use the right/bottom edges to resize.
-
-## Notifications
-
-Notifications show the chat title, previous model and reasoning effort, current model and reasoning effort, and a short explanation.
-
-Decorative emoji are removed from the displayed title without renaming the original chat. ☀️ Sol, ✨ Astra, 🌍 Terra and 🌙 Luna retain exact model IDs.
-
-Effort levels use distinct emoji.
-
-Unknown values and unpublished reasons are never invented.
-
-Each change is presented independently.
-
-Hover pauses dismissal; pin keeps a card open; bookmark saves it in history.
-
-Changes beyond the visible-card limit remain in history.
-
-Assignment and resumed work are distinguished from setting changes.
-
-## Live 3D observatory
-
-Three thick metallic rings rotate on independent axes with actual depth and lighting.
-
-Model cores use a sun, crystal, globe or crescent; an unknown model uses a neutral core.
-
-Observed workers appear as satellites.
-
-Click a satellite or list entry to open its history.
-
-Pinned chats take priority, with up to 24 satellites and all workers available in the list.
-
-Only explicit local records supply running, completed, waiting, error or aborted states.
-
-Selected settings and observed execution settings are shown separately.
-
-Previous and current values have equal emphasis; only changed fields are highlighted.
-
-The history slider replays saved events without changing Codex settings.
-
-Since-last-visit summaries and bookmarks help find changes.
-
-Direct chat navigation is not claimed; copying a chat ID is available instead.
-
-## Display controls
-
-Choose English or Korean, observatory or calendar mode, rotation speed, pause, reduced motion, and Eco/Balanced/High quality.
-
-Text scale is independent of widget size.
-
-Use the left navigation to view the observatory, activity or usage separately, including in smaller windows.
-
-Edge docking folds the widget into a handle near a screen edge and expands it on hover.
-
-Monitor changes correct off-screen positions.
-
-High-quality source frames are 3840×2160 and are delivered at the required display size.
-
-A fixed 240 fps is not promised or newly targeted.
-
-Pausing motion keeps monitoring, notifications and the clock active.
-
-Privacy mode immediately masks titles and work descriptions in existing notifications and the open detail view, while preserving stored originals.
-
-Optional short notification sounds are off by default.
-
-## Usage, temperature and time
-
-Remaining usage is the actual account-limit percentage provided through the signed-in Codex installation, **not an exact remaining-token count**.
-
-Numbers, bars and the 3D container distinguish unavailable data from 0%.
-
-Stale data retain an explicit status.
-
-Click the location label to search and explicitly select a city, address/place, or country.
-
-A selected city/place supplies coordinates for temperature, weather, humidity, sunrise and sunset.
-
-Country-only selection changes the calendar country while keeping the weather location explicit.
-
-Automatic IP location is an estimate; VPNs and routing can select another city.
-
-Windows Location Services are not required.
-
-Detailed addresses are shown only when returned by the search provider.
-
-The app does not claim automatic building-level accuracy.
-
-Failed or outdated responses retain an explicit status.
-
-Calendar mode retains 888 monthly themes for 2026–2099 and procedural daily subjects.
-
-See the monthly-theme Markdown and CSV.
-
-The desktop calendar displays one subject without rings or side decorations.
-
-Supported country holidays and observances override ordinary daily artwork.
-
-Data cover 250 countries/territories for 2026–2099, with source limitations preserved; future legislation and every local festival are not guaranteed.
-
-Verified city time offsets apply to the matching calendar country; otherwise the Korean-date basis is explicit.
-
-This does not mean that every date has a separately hand-built model file.
-
-## MD, diagnostics and updates
-
-`기본_지침.md` is a shareable starter.
-
-Remove personal conversations, contact information and secrets before sharing your own Markdown.
-
-To apply instructions in Codex, use a supported instruction file in the intended project; this widget does not force instructions into all chats or expose private reasoning.
-
-Save diagnostic file writes only whitelisted, non-sensitive diagnostics locally.
-
-It excludes conversation/event originals, credentials and personal paths, and never sends the archive automatically.
-
-Check for update uses only official `PUVKID/Codex-Orbit` HTTPS releases.
-
-Downloads are SHA-256 verified before the user installs and restarts.
-
-A failed restart check restores the previous executable.
-
-Personal settings and Markdown are preserved.
-
-Source runs do not install themselves as a distributed EXE.
-
-## Requirements and limits
-
-Windows 10/11 x64 with an OpenGL 3.3 graphics driver.
-
-Monitoring uses locally available Codex records and settings, not server identity proof or private reasoning.
-
-Unrecorded reasons, previous values and activity states remain unknown.
-
-Monitor interruption/recovery notifications are emitted only when the state changes.
-
-Personal data stay in the user's AppData/CodexOrbit folder; uninstall does not silently erase them.
-
-Bundled license notices cover redistribution.
-
-Place and address results: © OpenStreetMap contributors. [Copyright and ODbL](https://www.openstreetmap.org/copyright).
-
-Explicit search queries are sent to the public search service; coverage and building-level accuracy are not guaranteed.
+Weather: Open-Meteo. City-name data: Open-Meteo / GeoNames. Address/place search: Photon / OpenStreetMap, © OpenStreetMap contributors. Provider coverage and accuracy are limited; attribution and licenses remain available in the app and bundled notices. See [OpenStreetMap notice](../assets/OpenStreetMap-NOTICE.txt), [GeoNames license information](../assets/GeoNames-LICENSE.txt), [city-event sources](../assets/City-Festivals-NOTICE.txt), [emoji graphics license](../assets/emoji17/LICENSE-GRAPHICS) and [bundled font notices](../assets/fonts/NOTICE.md). Keep these notices with redistributed assets.

@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "groups": [
+    {
+      "id": "nature_b07_marine_annelids",
+      "title": "바다 갯지렁이의 몸과 집",
+      "description": "바다 환형동물의 서로 다른 몸·강모·아가미 관과 스스로 만든 집. 학명 음역과 분류 확인을 포함합니다.",
+      "subjects": [
+        "eunice_aphroditois",
+        "aphrodita_aculeata",
+        "alitta_virens",
+        "poeobius_meseres",
+        "swima_bombiviridis",
+        "tomopteris_helgolandica",
+        "chaetopterus_pugaporcinus",
+        "lagis_koreni",
+        "lanice_conchilega",
+        "sabellaria_alveolata",
+        "owenia_fusiformis",
+        "arenicola_marina",
+        "alvinella_pompejana",
+        "glycera_dibranchiata",
+        "nephtys_hombergii",
+        "harmothoe_imbricata",
+        "lepidonotus_squamatus",
+        "euphrosine_foliosa",
+        "amphinome_rostrata",
+        "hermodice_carunculata",
+        "sabella_spallanzanii",
+        "bispira_brunnea",
+        "branchiomma_bombyx",
+        "spirobranchus_giganteus",
+        "serpula_vermicularis",
+        "hydroides_elegans",
+        "spirorbis_spirorbis",
+        "ditrupa_arietina",
+        "phragmatopoma_californica",
+        "riftia_pachyptila"
+      ]
+    }
+  ]
+}

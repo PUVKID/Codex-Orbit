@@ -1,6 +1,7 @@
 """같은 논리 크기의 최신 모션 이미지를 부모 재배치 없이 표시합니다."""
 from PySide6.QtGui import QIcon, QPainter
 from PySide6.QtWidgets import QLabel, QStyle
+from emoji_widgets47 import EmojiLabel as QLabel
 
 
 class MotionImageLabel(QLabel):

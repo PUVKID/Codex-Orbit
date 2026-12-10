@@ -176,10 +176,10 @@ class ActivityTracker:
             return
         message = safe_public_text(arguments.get('message'))
         reason = safe_public_text(commentary)
-        summary = message
+        summary = message or reason
         calls[parent + '|' + call_id] = {'operation': name, 'target': target, 'task_name': task,
             'reason': reason, 'task_summary': re.sub(r'\s+', ' ', summary)[:600],
-            'task_source': ('읽을 수 있는 공개 호출 message' if message else
+            'task_source': ('읽을 수 있는 공개 호출 message' if message else '호출 직전 공개 안내문' if reason else
                             '비공개 저장' if isinstance(arguments.get('message'), str) and
                             arguments['message'].startswith('gAAAA') else '확인 불가'),
             'requested': {'model': _text(arguments.get('model')),

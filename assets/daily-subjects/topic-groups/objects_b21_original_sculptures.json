@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "groups": [
+    {
+      "id": "objects_b21_original_sculptures",
+      "title": "빛과 균형의 창작 조각",
+      "description": "접힌 판·매달린 추·곡선과 빈 공간으로 독립 구성한 새 조각 작품. 기존 조각 작품이나 수학 입체 모형의 재현이 아니며 서로 다른 구성을 각 날짜에 한 번 배정합니다.",
+      "subjects": [
+        "orbit_folded_horizon",
+        "orbit_suspended_cove",
+        "orbit_coral_ladder",
+        "orbit_cobalt_sail",
+        "orbit_twin_comets",
+        "orbit_green_courtyard",
+        "orbit_amber_balance",
+        "orbit_violet_rain",
+        "orbit_split_sun",
+        "orbit_teal_fountain",
+        "orbit_paper_thunder",
+        "orbit_red_canopy",
+        "orbit_blue_echo",
+        "orbit_apricot_bridge",
+        "orbit_silver_nest",
+        "orbit_lemon_turn",
+        "orbit_rose_pendulum",
+        "orbit_indigo_fan",
+        "orbit_mint_cantilever",
+        "orbit_copper_orbit",
+        "orbit_saffron_gate",
+        "orbit_white_wake",
+        "orbit_plum_cradle",
+        "orbit_aqua_trellis",
+        "orbit_burnt_orange_beacon",
+        "orbit_periwinkle_cloud",
+        "orbit_carmine_crosswind",
+        "orbit_olive_spiral_steps",
+        "orbit_peach_seesaw",
+        "orbit_turquoise_drift",
+        "orbit_gold_afterimage"
+      ]
+    }
+  ]
+}

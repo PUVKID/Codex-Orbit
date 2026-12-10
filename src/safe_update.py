@@ -95,6 +95,7 @@ def fetch_bytes(url, maximum):
         if parts.hostname != 'github.com' or not parts.path.startswith(prefix) or parts.query:
             raise UpdateError('공식 릴리스 요청만 허용합니다.')
     request = urllib.request.Request(url, headers={'User-Agent': 'CodexOrbit-Updater',
+             'Cache-Control': 'no-cache',
              'Accept': 'application/vnd.github+json' if url == API else 'application/octet-stream',
              'X-GitHub-Api-Version': '2026-03-10'})
     opener = urllib.request.build_opener(_OfficialRedirect())
@@ -364,11 +365,13 @@ def _wait_for_parent(pid):
         kernel.CloseHandle(handle)
 
 
-def _smoke(executable, folder):
+def _smoke(executable, folder, expected_version=None):
     data = folder / 'smoke-data'
     sessions = data / 'sessions'
     sessions.mkdir(parents=True, exist_ok=True)
     report = folder / 'smoke-result.json'
+    # A prior attempt must never count as evidence that this executable started.
+    report.unlink(missing_ok=True)
     with WindowsJob() as job:
         process = job.start([str(executable), '--smoke-test', '--data-dir', str(data),
                   '--sessions', str(sessions), '--smoke-report', str(report)], cwd=executable.parent,
@@ -381,8 +384,11 @@ def _smoke(executable, folder):
         finally:
             # 부모 선종료·상속 pipe도 Job의 후손 전체가 종료된 뒤 기존 5초 안에 회수합니다.
             job.finish(timeout=5)
-        return (not timed_out and process.returncode == 0 and report.is_file() and report.stat().st_size <= 65536
-                and json.loads(report.read_text(encoding='utf-8')).get('ok') is True)
+        if timed_out or process.returncode != 0 or not report.is_file() or report.stat().st_size > 65536:
+            return False
+        value = json.loads(report.read_text(encoding='utf-8'))
+        return (isinstance(value, dict) and value.get('ok') is True
+                and (expected_version is None or value.get('version') == expected_version))
 
 
 def _restart(executable, data_directory):
@@ -396,6 +402,27 @@ def _restart(executable, data_directory):
 
 
 def apply_update_plan(plan_path, *, wait_for_parent=None, smoke=None, restart=None):
+    """검증 실패로 끝난 시도도 자신이 소유한 잠금만 해제합니다."""
+    try:
+        return _apply_update_plan(plan_path, wait_for_parent=wait_for_parent,
+                                  smoke=smoke, restart=restart)
+    finally:
+        # Early validation used to bypass transaction cleanup, blocking every
+        # later retry. Never delete a lock belonging to another update plan.
+        try:
+            plan = Path(plan_path).resolve()
+            root = _stage_root()
+            lock = root / 'apply.lock'
+            if plan.is_relative_to(root) and plan.name == 'plan.json':
+                with lock.open('r', encoding='utf-8') as stream:
+                    owner = stream.read(65537)
+                if owner == str(plan):
+                    lock.unlink(missing_ok=True)
+        except (OSError, ValueError, TypeError):
+            pass
+
+
+def _apply_update_plan(plan_path, *, wait_for_parent=None, smoke=None, restart=None):
     """앱 종료 후에만 EXE를 바꾸며 새 검사·시작이 실패하면 이전 EXE를 복원합니다."""
     plan = Path(plan_path).resolve()
     if not plan.is_relative_to(_stage_root()) or plan.name != 'plan.json' or not plan.is_file() or plan.stat().st_size > 65536:
@@ -414,7 +441,9 @@ def apply_update_plan(plan_path, *, wait_for_parent=None, smoke=None, restart=No
     backup, candidate = staged.parent / 'previous.exe', executable.with_name('CodexOrbit.pending.exe')
     if backup.exists() or candidate.exists():
         raise UpdateError('이전 교체 자료가 남아 있어 자동으로 덮어쓰지 않습니다.')
-    wait_for_parent, smoke, restart = wait_for_parent or _wait_for_parent, smoke or _smoke, restart or _restart
+    wait_for_parent = wait_for_parent or _wait_for_parent
+    smoke = smoke or (lambda exe, folder: _smoke(exe, folder, value['staged']['version']))
+    restart = restart or _restart
     moved = False
     error_code = 'apply_failed'
     try:
@@ -453,7 +482,6 @@ def apply_update_plan(plan_path, *, wait_for_parent=None, smoke=None, restart=No
                               error_code if recovered else 'rollback_restart_failed')
     finally:
         candidate.unlink(missing_ok=True)
-        (_stage_root() / 'apply.lock').unlink(missing_ok=True)
     return result
 
 

@@ -51,3 +51,8 @@
 | 차수 | 자료 | 설명 | 비교 |
 |---|---|---|---|
 | [47차](../history/47차/) | [소스](../history/47차/source/) | [상세](../history/47차/docs/차수설명.md) | [비교](../history/47차/docs/차수비교.md) |
+
+
+| 차수 | 자료 | 상세 | 직전 비교 |
+|---|---|---|---|
+| 49차 · 4.9.0 | [자료](../history/49차/) | [상세](../history/49차/README.md) | [비교](../history/49차/comparison/code/README.md) |

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "manifest_file_id": "1me4LBjWs_rWeWvf5ZAVLSjnx13QD1UpQ",
+  "poll_seconds": 15,
+  "github_check_seconds": 21600,
+  "public_download_verified": true
+}

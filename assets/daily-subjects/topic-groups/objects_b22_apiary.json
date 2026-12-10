@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "groups": [
+    {
+      "id": "objects_b22_apiary",
+      "title": "양봉장의 벌집 관리와 채밀 기구",
+      "description": "벌통 출입과 급이·여왕벌 육성·벌집 틀 관리·밀개 제거·밀랍 가공·꿀 충전에 쓰는 서로 다른 기구. 이미 쓴 훈연기·원심분리기·굴절계·벌집 원물은 제외.",
+      "subjects": [
+        "apiary_queen_excluder",
+        "apiary_empty_frame",
+        "apiary_entrance_reducer",
+        "apiary_entrance_feeder",
+        "apiary_pollen_trap",
+        "apiary_propolis_mat",
+        "apiary_porter_escape",
+        "apiary_queen_shipping_cage",
+        "apiary_queen_marking_tube",
+        "apiary_larva_grafting_tool",
+        "apiary_queen_cell_bar",
+        "apiary_comb_spacing_comb",
+        "apiary_frame_lifting_grip",
+        "apiary_frame_rest",
+        "apiary_uncapping_knife",
+        "apiary_uncapping_fork",
+        "apiary_uncapping_tray",
+        "apiary_solar_wax_melter",
+        "apiary_spur_wire_embedder",
+        "apiary_wax_tube_fastener",
+        "apiary_frame_wiring_jig",
+        "apiary_comb_section_cutter",
+        "apiary_honey_gate",
+        "apiary_queen_cup_mould",
+        "apiary_langstroth_hive",
+        "apiary_bee_veil",
+        "apiary_queen_clip_catcher",
+        "apiary_wire_crimper",
+        "apiary_uncapping_roller",
+        "apiary_queen_cell_protector",
+        "apiary_honey_bottle_filler"
+      ]
+    }
+  ]
+}

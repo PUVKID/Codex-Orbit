@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "groups": [
+    {
+      "id": "objects_b13_ceramic_studio",
+      "title": "도예 공방의 성형과 소성 도구",
+      "description": "점토를 준비하고 성형·장식·건조·소성하는 실제 도구와 가마 보조 부품. 기존 볼 밀·집게·붓·저울은 재사용하지 않으며, 같은 도구의 색상·크기 변형은 별도 소재로 세지 않습니다.",
+      "subjects": [
+        "pottery_wheel",
+        "ceramic_slab_roller",
+        "clay_pug_mill",
+        "wall_clay_extruder",
+        "clay_cutoff_wire",
+        "pottery_loop_tool",
+        "pottery_rib",
+        "throwing_stick",
+        "pottery_paddle",
+        "potters_anvil",
+        "pottery_wheel_bat",
+        "pottery_trimming_chuck",
+        "plaster_slip_cast_mold",
+        "ceramic_jigger_machine",
+        "ceramic_electric_kiln",
+        "kiln_tripod_stilt",
+        "kiln_shelf",
+        "kiln_post",
+        "pyrometric_cone_pack",
+        "kiln_sitter",
+        "glaze_spray_booth",
+        "ceramic_slip_mixer",
+        "slip_trailing_bulb",
+        "clay_scoring_tool",
+        "pottery_wedging_table",
+        "pottery_damp_cabinet",
+        "glaze_test_tile",
+        "glaze_test_tile_rack",
+        "kiln_spyhole_plug",
+        "ceramic_bead_firing_rack",
+        "pottery_drying_rack"
+      ]
+    }
+  ]
+}

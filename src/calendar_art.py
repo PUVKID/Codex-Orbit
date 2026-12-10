@@ -8,7 +8,7 @@ from functools import lru_cache
 from calendar_catalog import OBJECTS, collection_for_month, all_collections
 from calendar_specials import special_for_date, normalize_country
 
-FIRST_DATE = date(2026,1,1)
+FIRST_DATE = date(2026,12,1)
 LAST_DATE = date(2099,12,31)
 KST = timezone(timedelta(hours=9))
 THEMES = tuple(row.title for row in all_collections())
@@ -29,6 +29,7 @@ class Design:
     anchor_id: str
     companion_id: str
     composition: str
+    artwork_state: str = 'prepared'
 
 
 def current_date(utc_offset=None):
@@ -72,10 +73,8 @@ def _month_palette(year, month):
     return tuple(colors)
 
 
-# 초기화 한 번에 유한한 888개 월 색상을 준비합니다. 화면 조회는 직접 인덱스만 사용합니다.
-for _year in range(2026,2100):
-    for _month in range(1,13):
-        _month_palette(_year,_month)
+# 46차 실행 경로는 반복 소재용 월 색상 888개를 시작할 때 미리 계산하지 않습니다.
+# 보존한 이전 달력 비교 도구가 필요할 때만 캐시를 지연 생성합니다.
 
 
 @lru_cache(maxsize=4)
@@ -84,7 +83,7 @@ def _design_for_date(value, country, city_identity, catalog_revision):
     if type(value) is not date:
         raise TypeError('조형 날짜는 datetime.date여야 합니다.')
     if not FIRST_DATE <= value <= LAST_DATE:
-        raise ValueError('날짜별 조형 지원 범위는 2026-01-01부터 2099-12-31까지입니다.')
+        raise ValueError('날짜별 조형 지원 범위는 2026-12-01부터 2099-12-31까지입니다.')
     country=normalize_country(country)
     key=value.isoformat()
     seed=_seed_for_date(value)
@@ -105,17 +104,28 @@ def _design_for_date(value, country, city_identity, catalog_revision):
 
 
 def design_for_date(value, country='KR', city_ref=None):
-    """도시 문맥이 없는 기존 호출은 그대로 유지합니다."""
-    from calendar_city import city_key
-    if city_ref is not None:
-        from city_festivals import get_city_catalog_revision
-        revision=get_city_catalog_revision()
-    else:revision=''
-    return _design_for_date(value,country,city_key(city_ref),revision)
+    """46차는 미준비 날짜를 이전 반복 모형으로 대체하지 않습니다."""
+    from daily_runtime46 import subject_for_date
+    from calendar_specials import subject_for_id
+    from regional_calendar46 import selection
+    if type(value) is not date or not FIRST_DATE<=value<=LAST_DATE:raise ValueError('지원 날짜 범위 오류')
+    from design_sync47 import remote_design
+    remote=remote_design(value,normalize_country(country),city_ref)
+    if remote is not None:return remote
+    regional=selection(value,country,city_ref)
+    if regional['status']=='pending':
+        return Design(value,regional['title']+' · 특집 제작 중','특집 · '+regional['title'],value.isoformat(),
+                      '#91d8b4',_seed_for_date(value),value.day-1,0.,'','', '', '', '기념일 그림 미준비','pending')
+    if regional['status']=='prepared':subject=regional['subject'];theme='특집 · '+regional['title']
+    else:subject,theme=subject_for_date(value,normalize_country(country))
+    spec=subject_for_id(subject.render_key)
+    return Design(value,subject.name,theme,value.isoformat(),spec.color,_seed_for_date(value),
+                  value.day-1,0.,spec.key,spec.recipe,'','','날짜별 새 소재 하나')
 
 
-design_for_date.cache_clear=_design_for_date.cache_clear
-design_for_date.cache_info=_design_for_date.cache_info
+from daily_runtime46 import clear as _clear_unique_calendar,subject_for_date as _unique_subject
+design_for_date.cache_clear=_clear_unique_calendar
+design_for_date.cache_info=_unique_subject.cache_info
 
 
 def all_designs():

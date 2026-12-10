@@ -1,3 +1,9 @@
+## Revision 49 · Settings, history and weather
+
+Bounded recent-setting detection, compact history, shared date artwork, a smaller widget and separate weather/location intervals.
+
+[Revision and LEVEL 1–5](../history/49차/README.en.md) · [Complete source comparison](../history/49차/comparison/code/README.md)
+
 # Codex-Orbit
 
 [한국어](../README.md)

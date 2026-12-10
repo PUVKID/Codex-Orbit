@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "groups": [
+    {
+      "id": "objects_b14_ore_processing",
+      "title": "광석을 캐고 가려내는 장치",
+      "description": "갱도 천공과 절삭·막장 지지·수직 운반·광석 선별·시료 채취에 쓰는 실제 장치의 작동 구조. 기존 볼 밀·사이클론 집진기·필터 프레스·곡물 승강기를 재사용하지 않습니다.",
+      "subjects": [
+        "mining_drill_jumbo",
+        "mining_roadheader",
+        "longwall_shearer",
+        "powered_roof_support",
+        "armoured_face_conveyor",
+        "mine_headframe",
+        "mine_personnel_cage",
+        "mine_skip_bucket",
+        "ore_transfer_chute",
+        "grizzly_bar_screen",
+        "jaw_rock_crusher",
+        "ore_trommel_screen",
+        "spiral_ore_classifier",
+        "spiral_gravity_concentrator",
+        "mineral_shaking_table",
+        "mineral_jig_separator",
+        "ore_flotation_cell",
+        "magnetic_drum_separator",
+        "ore_riffle_splitter",
+        "rotary_sample_divider",
+        "xray_ore_sorter",
+        "ore_disc_pelletizer",
+        "vacuum_drum_filter",
+        "ore_apron_feeder",
+        "cone_rock_crusher",
+        "mineral_sluice_box",
+        "gold_prospecting_pan",
+        "mine_ventilation_fan",
+        "mine_refuge_chamber",
+        "cross_stream_sampler"
+      ]
+    }
+  ]
+}

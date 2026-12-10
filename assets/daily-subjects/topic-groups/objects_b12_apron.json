@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "groups": [
+    {
+      "id": "objects_b12_apron",
+      "title": "비행장을 움직이는 지상지원 장비",
+      "description": "항공기의 탑승·견인·수하물·급유·전원·정비와 비행장 시각 유도를 돕는 서로 다른 장비입니다. 기존 일반 운송수단과 행사 그림은 다시 배정하지 않습니다.",
+      "subjects": [
+        "aircraft_towbar",
+        "towbarless_aircraft_tug",
+        "passenger_boarding_stairs",
+        "passenger_jet_bridge",
+        "airport_belt_loader",
+        "uld_container_dolly",
+        "aircraft_uld_container",
+        "airport_high_loader",
+        "aircraft_refuelling_vehicle",
+        "airport_hydrant_pit",
+        "airport_ground_power_unit",
+        "aircraft_air_start_cart",
+        "airport_preconditioned_air",
+        "aircraft_lavatory_service_cart",
+        "aircraft_potable_water_cart",
+        "aircraft_wheel_chocks",
+        "jet_engine_inlet_cover",
+        "pitot_probe_cover",
+        "aircraft_grounding_reel",
+        "airport_blast_deflector",
+        "aircraft_docking_guidance",
+        "airport_papi_lights",
+        "airport_windsock",
+        "aircraft_deicing_truck",
+        "aircraft_maintenance_dock",
+        "engine_service_platform",
+        "aircraft_nitrogen_service",
+        "aircraft_engine_wash_cart",
+        "aircraft_tripod_jack",
+        "airport_inset_runway_light",
+        "aircraft_wheel_change_trolley"
+      ]
+    }
+  ]
+}

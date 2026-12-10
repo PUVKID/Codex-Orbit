@@ -6,17 +6,18 @@ from datetime import datetime, timedelta
 import io
 import json
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt,QEvent,QTimer
 from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QFileDialog,
     QFormLayout, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem,
     QMessageBox, QPushButton, QScrollArea, QSpinBox, QTabWidget, QVBoxLayout, QWidget, QFrame, QGridLayout, QSizePolicy, QLayout)
-from i18n import get_language
+from emoji_widgets47 import EmojiLabel as QLabel
+from i18n import get_language,translate_pair
 from orbit_features import changed_fields
-from ui_layout import OrbitComboBox as QComboBox, ResponsiveRow
+from ui_layout import OrbitComboBox as QComboBox, OrbitSpinBox as QSpinBox, ResponsiveRow
 
 
 def tr(ko, en):
-    return en if get_language() == 'en' else ko
+    return translate_pair(ko,en)
 
 
 def event_time(event):
@@ -46,6 +47,8 @@ def filter_events(events, query='', kind='all', period='all', bookmarked=False,
             continue
         if kind == 'resumed' and event.get('activity_type') != 'resumed':
             continue
+        if kind == 'speed' and event.get('kind') != 'speed' and 'speed_after' not in event:
+            continue
         if bookmarked and event.get('id') not in bookmarks:
             continue
         if pinned and event.get('target') not in pins:
@@ -56,6 +59,7 @@ def filter_events(events, query='', kind='all', period='all', bookmarked=False,
         if period == 'week' and (stamp is None or not now - timedelta(days=7) <= stamp <= now):
             continue
         searchable = [title(event), event.get('reason', ''), event.get('task_summary', ''), event.get('task_name', '')]
+        searchable.extend((event.get('speed_before',''),event.get('speed_after','')))
         for state in ('before', 'after'):
             value = event.get(state)
             if isinstance(value, dict):
@@ -75,7 +79,23 @@ def group_events(events):
     return groups
 
 
-EXPORT_FIELDS = ('time', 'kind', 'title', 'previous_model', 'model', 'previous_effort', 'effort', 'reason', 'task')
+EXPORT_FIELDS = ('time', 'kind', 'title', 'previous_model', 'model', 'previous_effort', 'effort', 'reason', 'task', 'previous_speed', 'speed')
+
+
+def record_display(event, private=False):
+    """목록에는 읽기 쉬운 현지 날짜와 이름을 쓰고 내보내기 원문은 보존합니다."""
+    from notice_format import display_model, friendly_effort, friendly_speed
+    row=export_rows([event],private)[0]
+    observed=event_time(event)
+    when=observed.strftime('%Y/%m/%d %H:%M:%S') if observed else tr('시각 미확인','Time unavailable')
+    def effort(value):
+        return friendly_effort(value).rsplit(' ',1)[0] if value else tr('미확인','Unknown')
+    if event.get('kind')=='speed' or 'speed_after' in event:
+        return (f'{when} · {row["title"]}\n'+tr('패스트 모드','Fast mode')+': '+
+            friendly_speed(event.get('speed_before'))+' → '+friendly_speed(event.get('speed_after')))
+    return (f'{when} · {row["title"]}\n'
+            f'{display_model(row["previous_model"])} → {display_model(row["model"])} · '
+            f'{effort(row["previous_effort"])} → {effort(row["effort"])}')
 
 
 def export_rows(events, private=False):
@@ -87,7 +107,7 @@ def export_rows(events, private=False):
         row = dict(zip(EXPORT_FIELDS, (event.get('source_time') or event.get('time', ''),
             event.get('kind', ''), title(event), before.get('model', ''), after.get('model', ''),
             before.get('effort', ''), after.get('effort', ''), event.get('reason', ''),
-            event.get('task_summary') or event.get('task_name', ''))))
+            event.get('task_summary') or event.get('task_name', ''),event.get('speed_before',''),event.get('speed_after',''))))
         if private:
             for key in ('title', 'reason', 'task'):
                 row[key] = tr('비공개', 'Private')
@@ -111,7 +131,8 @@ def summary_text(event, private=False):
     labels = (('시각', 'Time'), ('종류', 'Kind'), ('채팅 제목', 'Chat title'),
               ('이전 모델', 'Previous model'), ('현재 모델', 'Current model'),
               ('이전 추론 강도', 'Previous effort'), ('현재 추론 강도', 'Current effort'),
-              ('이유 원문', 'Original reason'), ('작업', 'Task'))
+              ('이유 원문', 'Original reason'), ('작업', 'Task'),
+              ('이전 패스트 모드','Previous fast mode'),('현재 패스트 모드','Current fast mode'))
     missing = tr('확인 불가', 'Unavailable')
     return '\n'.join(f'{tr(*label)}: {row[key] or missing}' for key, label in zip(EXPORT_FIELDS, labels))
 
@@ -127,6 +148,7 @@ class WorkspaceComparison(QFrame):
 class WorkspacePanel(QWidget):
     def __init__(self, controller, parent=None):
         super().__init__(parent)
+        self.setObjectName('workspacePanel')
         self.controller = controller
         self._rows = []
         self._texts = []
@@ -147,11 +169,15 @@ class WorkspacePanel(QWidget):
         settings = QWidget()
         self.tabs.addTab(history, '')
         self.tabs.addTab(settings, '')
-        history_layout = QVBoxLayout(history)
+        history_layout = QVBoxLayout(history);self.history_layout=history_layout
+        history_layout.setSpacing(12)
         self.search = QLineEdit()
-        history_layout.addWidget(self.search)
+        self.search.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Preferred)
+        search_row=QHBoxLayout();history_layout.addLayout(search_row)
+        search_row.addWidget(self.search,1)
         self.search.textChanged.connect(self.refresh)
-        self._button(history_layout, '검색 초기화', 'Reset search', self._reset)
+        reset=self._button(history_layout, '검색 초기화', 'Reset search', self._reset)
+        history_layout.removeWidget(reset);search_row.addWidget(reset)
         self.kind = QComboBox()
         self.period = QComboBox()
         self.order = QComboBox()
@@ -166,16 +192,19 @@ class WorkspacePanel(QWidget):
         history_layout.addWidget(self.count)
         from observatory_panel import WrappedAgents
         self.records = WrappedAgents()
+        self._records_reflow_pending=False
+        self.records.installEventFilter(self)
+        self.records.setObjectName('workspaceRecords')
         self.records.setWordWrap(True)
         self.records.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        self.records.setMinimumHeight(160)
+        self.records.setMinimumHeight(72)
         history_layout.addWidget(self.records)
         self.records.currentItemChanged.connect(self._select)
         from app import NoticeValue, notice_symbol
         from theme import set_ui_style
         self.comparison=WorkspaceComparison(self._fit_comparison);self.comparison.setObjectName('noticeComparison')
         set_ui_style(self.comparison,'QFrame#noticeComparison {background:#edf8f2;border:1px solid #c4dfd0;border-radius:10px;}')
-        grid=QGridLayout(self.comparison);self.comparison_grid=grid;grid.setContentsMargins(10,10,10,10);grid.setSpacing(8)
+        grid=QGridLayout(self.comparison);self.comparison_grid=grid;self.values_layout=grid;grid.setContentsMargins(14,14,14,14);grid.setSpacing(10)
         self.comparison_previous=QLabel();self.comparison_current=QLabel()
         self.comparison_model=QLabel();self.comparison_effort=QLabel()
         arrow=QLabel();self.comparison_arrow=arrow;arrow.setPixmap(notice_symbol('arrow',16))
@@ -191,6 +220,11 @@ class WorkspacePanel(QWidget):
         self.comparison_model_current=QLabel();self.comparison_effort_current=QLabel()
         for label in (self.comparison_model_current,self.comparison_effort_current):label.setWordWrap(True);label.setMaximumWidth(68)
         self.comparison_columns=None
+        self.record_title=QLabel();self.record_title.setWordWrap(True)
+        self.record_title.setTextFormat(Qt.TextFormat.PlainText)
+        self.record_title.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        set_ui_style(self.record_title,'font-size:18px;font-weight:700;padding:4px 0;')
+        history_layout.addWidget(self.record_title)
         history_layout.addWidget(self.comparison)
         self.detail = QLabel()
         self.detail.setTextFormat(Qt.TextFormat.PlainText)
@@ -205,17 +239,22 @@ class WorkspacePanel(QWidget):
             ('선택 채팅 30분 무음', 'Mute chat: 30 min', self._mute)):
             self.selection_buttons.append(self._button(history_layout, ko, en, call))
         history_layout.addWidget(ResponsiveRow(self.selection_buttons))
-        self._button(history_layout, '현재 결과 CSV 저장', 'Save filtered CSV', lambda: self._export('csv'))
-        self._button(history_layout, '현재 결과 JSON 저장', 'Save filtered JSON', lambda: self._export('json'))
+        exports=[self._button(history_layout, '현재 결과 CSV 저장', 'Save filtered CSV', lambda: self._export('csv')),
+                 self._button(history_layout, '현재 결과 JSON 저장', 'Save filtered JSON', lambda: self._export('json'))]
+        history_layout.addWidget(ResponsiveRow(exports))
         policy_layout = QVBoxLayout(settings)
         form = QFormLayout()
         form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
+        form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.FieldsStayAtSizeHint)
+        form.setLabelAlignment(Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignVCenter)
+        form.setHorizontalSpacing(18);form.setVerticalSpacing(12)
         policy_layout.addLayout(form)
         self.option_controls = {}
         for key, low, high, ko, en in (
             ('notice_duration_seconds', 5, 120, '알림 표시 시간(초)', 'Notification duration (seconds)'),
             ('visible_limit', 1, 8, '동시 표시 개수', 'Visible notification limit')):
             spin = QSpinBox()
+            spin.setMinimumWidth(120);spin.setMaximumWidth(180)
             spin.setRange(low, high)
             label = QLabel()
             label.setWordWrap(True)
@@ -227,14 +266,18 @@ class WorkspacePanel(QWidget):
                             ('compact_activity', '작업 알림 간결하게', 'Compact activity alerts'),
                             ('sound', '알림음', 'Notification sound')):
             self.option_controls[key] = self._check(policy_layout, ko, en, lambda value, name=key: self._set_option(name, value))
-        for minutes in (15, 30, 60):
-            self._button(policy_layout, f'{minutes}분 집중', f'Focus for {minutes} minutes', lambda checked=False, value=minutes: self._policy('focus', value))
-        self._button(policy_layout, '알림 다시 받기', 'Resume notifications', lambda: self._policy('resume'))
-        self._button(policy_layout, '모든 무음 해제', 'Clear all chat mutes', lambda: self._policy('clear_mutes'))
+        focus_buttons=[self._button(policy_layout, f'{minutes}분 집중', f'Focus for {minutes} minutes',
+            lambda checked=False, value=minutes: self._policy('focus', value)) for minutes in (15,30,60)]
+        policy_layout.addWidget(ResponsiveRow(focus_buttons))
+        resume_buttons=[self._button(policy_layout, '알림 다시 받기', 'Resume notifications', lambda: self._policy('resume')),
+                        self._button(policy_layout, '모든 무음 해제', 'Clear all chat mutes', lambda: self._policy('clear_mutes'))]
+        policy_layout.addWidget(ResponsiveRow(resume_buttons))
+        previews=[]
         for kind, ko, en in (('model', '모델 알림 미리보기', 'Preview model notification'),
                              ('effort', '추론 알림 미리보기', 'Preview effort notification'),
                              ('activity', '작업 알림 미리보기', 'Preview activity notification')):
-            self._button(policy_layout, ko, en, lambda checked=False, value=kind: controller.preview_notice37(value))
+            previews.append(self._button(policy_layout, ko, en, lambda checked=False, value=kind: controller.preview_notice37(value)))
+        policy_layout.addWidget(ResponsiveRow(previews))
         self._button(policy_layout, '고정하지 않은 알림 모두 닫기', 'Close unpinned alerts', controller.dismiss_unpinned37)
         self.policy_summary = QLabel()
         self.policy_summary.setTextFormat(Qt.TextFormat.PlainText)
@@ -297,18 +340,31 @@ class WorkspacePanel(QWidget):
             else:
                 prefix = ''
             for index, event in enumerate(rows):
-                row = export_rows([event], self._private())[0]
-                item = QListWidgetItem((prefix if index == 0 else '') + f'{row["time"]} · {row["title"]}\n{row["previous_model"] or "?"} → {row["model"] or "?"} · {row["previous_effort"] or "?"} → {row["effort"] or "?"}')
+                item = QListWidgetItem((prefix if index == 0 else '') + record_display(event,self._private()))
                 item.setData(Qt.ItemDataRole.UserRole, event.get('id'))
                 self.records.addItem(item)
                 if event.get('id') == identity:
                     chosen = item
         self.records.setCurrentItem(chosen or self.records.item(0))
         self.records.blockSignals(False)
-        self.records.fit_rows()
+        self._fit_records()
         self.count.setText(f'{len(self._rows)} {tr("건", "records")}' + ('' if self._rows else ' · ' + tr('검색 결과가 없습니다. 필터를 바꿔 주세요.', 'No results. Change the filters.')))
         self._select()
         self._sync_policy()
+
+    def eventFilter(self,watched,event):
+        if watched is getattr(self,'records',None) and event.type() in (QEvent.Type.Resize,QEvent.Type.FontChange,QEvent.Type.StyleChange):
+            if not self._records_reflow_pending:
+                self._records_reflow_pending=True
+                QTimer.singleShot(0,self,self._fit_records)
+        return super().eventFilter(watched,event)
+
+    def _fit_records(self):
+        self._records_reflow_pending=False
+        self.records.fit_rows()
+        overhead=max(16,self.records.height()-self.records.viewport().height())
+        height=max(72,min(220,sum(self.records.sizeHintForRow(i) for i in range(min(3,self.records.count())))+overhead))
+        if self.records.height()!=height or self.records.minimumHeight()!=height:self.records.setFixedHeight(height)
 
     def _selected(self):
         item = self.records.currentItem()
@@ -319,7 +375,7 @@ class WorkspacePanel(QWidget):
         event = self._selected()
         from observatory_panel import present_event
         from app import display_notice_comparison
-        from notice_format import notice_reason
+        from notice_format import notice_reason,notice_reason_caption
         shown=present_event(event,self._private()) if event else None
         self.comparison_previous.setText(tr('이전','Previous'));self.comparison_current.setText(tr('현재','Current'))
         for label in (self.comparison_model,self.comparison_model_current):label.setText(tr('모델','Model'))
@@ -328,31 +384,48 @@ class WorkspacePanel(QWidget):
         self.comparison.setVisible(shown is not None)
         if shown:display_notice_comparison(self,shown)
         self._fit_comparison()
-        self.detail.setText(title(shown)+'\n'+tr('이유: ','Reason: ')+notice_reason(shown,140,max_sentences=1) if shown else tr('기록을 선택하면 이전·현재 값과 이유가 표시됩니다.','Select a record to compare values and read its reason.'))
+        self.record_title.setText(title(shown) if shown else '')
+        self.record_title.setVisible(shown is not None)
+        self.detail.setText(notice_reason_caption(shown)+notice_reason(shown,140,max_sentences=1) if shown else tr('기록을 선택하면 이전·현재 값과 이유가 표시됩니다.','Select a record to compare values and read its reason.'))
         for button in self.selection_buttons:
             button.setEnabled(event is not None)
 
     def _fit_comparison(self):
         if not hasattr(self,'comparison_columns'):return
-        values=(self.model_previous,self.model_current,self.effort_previous,self.effort_current)
+        speed_visible=hasattr(self,'speed_previous') and not self.speed_previous.isHidden()
+        values=(self.model_previous,self.model_current,self.effort_previous,self.effort_current)+((self.speed_previous,self.speed_current) if speed_visible else ())
         value_width=max(label.fontMetrics().horizontalAdvance(label.text())+label.contentsMargins().left()+16 for label in values)
         columns=2 if self.comparison.width()>=2*value_width+116 else 1
-        if columns==self.comparison_columns:return
+        if hasattr(self,'speed_previous'):
+            self.speed_caption.setText(tr('패스트 모드','Fast mode'))
+            if not hasattr(self,'speed_caption_current'):self.speed_caption_current=QLabel()
+            self.speed_caption_current.setText(tr('패스트 모드','Fast mode'))
+            self.speed_caption_current.setWordWrap(True);self.speed_caption_current.setMaximumWidth(68)
+        signature=(columns,speed_visible)
+        if signature==getattr(self,'comparison_layout_signature',None):return
+        self.comparison_layout_signature=signature
         self.comparison_columns=columns;grid=self.comparison_grid
         while grid.count():grid.takeAt(0)
         self.comparison_arrow.setVisible(columns==2)
         for label in (self.comparison_model_current,self.comparison_effort_current):label.setVisible(columns==1)
+        if hasattr(self,'speed_previous'):
+            self.speed_caption_current.setVisible(speed_visible and columns==1)
         if columns==2:
             for widget,row,column in [(self.comparison_previous,0,1),(self.comparison_arrow,0,2),(self.comparison_current,0,3),
                 (self.comparison_model,1,0),(self.model_previous,1,1),(self.model_current,1,3),
                 (self.comparison_effort,2,0),(self.effort_previous,2,1),(self.effort_current,2,3)]:grid.addWidget(widget,row,column)
+            if speed_visible:
+                for column,widget in ((0,self.speed_caption),(1,self.speed_previous),(3,self.speed_current)):grid.addWidget(widget,3,column)
         else:
             for offset,heading,model_caption,effort_caption,model,effort in [
                 (0,self.comparison_previous,self.comparison_model,self.comparison_effort,self.model_previous,self.effort_previous),
-                (3,self.comparison_current,self.comparison_model_current,self.comparison_effort_current,self.model_current,self.effort_current)]:
+                (4 if speed_visible else 3,self.comparison_current,self.comparison_model_current,self.comparison_effort_current,self.model_current,self.effort_current)]:
                 grid.addWidget(heading,offset,1,1,3)
                 grid.addWidget(model_caption,offset+1,0);grid.addWidget(model,offset+1,1,1,3)
                 grid.addWidget(effort_caption,offset+2,0);grid.addWidget(effort,offset+2,1,1,3)
+            if speed_visible:
+                grid.addWidget(self.speed_caption,3,0);grid.addWidget(self.speed_previous,3,1,1,3)
+                grid.addWidget(self.speed_caption_current,7,0);grid.addWidget(self.speed_current,7,1,1,3)
 
     def _copy(self):
         event = self._selected()
@@ -412,7 +485,7 @@ class WorkspacePanel(QWidget):
         self.tabs.setTabText(0, tr('기록 탐색', 'History explorer'))
         self.tabs.setTabText(1, tr('알림 설정', 'Notification settings'))
         self.search.setPlaceholderText(tr('제목·모델·이유·작업 통합 검색', 'Search title, model, reason and task'))
-        for combo, values in ((self.kind, [('all', '모든 종류', 'All kinds'), ('model', '모델 변경', 'Model changes'), ('effort', '추론 강도 변경', 'Effort changes'), ('resumed', '작업 재개', 'Resumed tasks')]),
+        for combo, values in ((self.kind, [('all', '모든 종류', 'All kinds'), ('model', '모델 변경', 'Model changes'), ('effort', '추론 강도 변경', 'Effort changes'), ('resumed', '작업 재개', 'Resumed tasks'),('speed','패스트 모드','Fast mode')]),
                               (self.period, [('all', '전체 기간', 'All dates'), ('today', '오늘', 'Today'), ('week', '최근 7일', 'Last 7 days')]),
                               (self.order, [('newest', '최신순', 'Newest first'), ('oldest', '오래된순', 'Oldest first')])):
             selected = combo.currentData()
