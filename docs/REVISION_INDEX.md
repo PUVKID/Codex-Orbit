@@ -57,3 +57,5 @@
 |---|---|---|---|
 | 49차 · 4.9.0 | [자료](../history/49차/) | [상세](../history/49차/README.md) | [비교](../history/49차/comparison/code/README.md) |
 | 49차 후속 · 4.9.1 | [자료](../history/49차/4.9.1/) | [상세](../history/49차/4.9.1/README.md) | [비교](../history/49차/4.9.1/comparison/README.md) |
+
+- [**4.9.2 · 제목과 HUD 읽기 개선**](../history/49%EC%B0%A8/4.9.2/README.md)

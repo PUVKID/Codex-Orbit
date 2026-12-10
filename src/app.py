@@ -196,10 +196,12 @@ def activity_message(event):
 
 
 def history_label(event):
-    from orbit_features import clean_chat_title
-    title = clean_chat_title(str(event.get('chat_name') or t('채팅 제목 확인 불가')))
+    title = str(event.get('chat_name') or t('채팅 제목 확인 불가'))
     # Keep the list scannable; the selected card owns the full task and reason.
-    return title+'\n'+notice_plain(event_kind(event))
+    marker = ('⚡' if event.get('kind') == 'speed' else
+              '▶️' if event.get('activity_type') == 'resumed' else
+              '📌' if event.get('kind') == 'activity' else '🔄')
+    return title+'\n'+marker+' '+notice_plain(event_kind(event))
 
 
 def event_icon(event):
@@ -826,9 +828,7 @@ def notice_symbol(kind, size=20):
     """글꼴 설치 여부와 관계없이 동일하게 보이는 고해상도 알림 아이콘입니다."""
     from emoji_widgets47 import emoji_pixmap
     sequence={'sol':'☀️','astra':'✨','terra':'🌍','luna':'🌙','model':'🤖',
-              'fast_on':'⚡','fast_off':'🐢','fast_unknown':'❔',
-              'effort:none':'⚪','effort:minimal':'💧','effort:low':'🌱',
-              'effort:medium':'⚖️','effort:high':'🔥','effort:xhigh':'🚀','effort:ultra':'⚡'}.get(kind)
+              'fast_on':'⚡','fast_off':'🐢','fast_unknown':'❔'}.get(kind)
     if sequence:
         picture=emoji_pixmap(sequence,size)
         if not picture.isNull():return picture
@@ -839,10 +839,10 @@ def notice_symbol(kind, size=20):
                  'fast_on':'#e9bb4b','fast_off':'#8ca2ae','fast_unknown':'#8ca2ae'}.get(kind,'#759e91'))
     painter.setPen(QPen(color,1.9,Qt.PenStyle.SolidLine,Qt.PenCapStyle.RoundCap,Qt.PenJoinStyle.RoundJoin))
     if kind.startswith('effort:'):
-        count={'none':0,'minimal':1,'low':2,'medium':3,'high':4,'xhigh':5,'ultra':6}.get(kind[7:],-1)
-        for i in range(6):
+        count={'none':0,'minimal':1,'low':2,'medium':3,'high':4,'xhigh':5,'max':6,'ultra':7}.get(kind[7:],-1)
+        for i in range(7):
             painter.setPen(Qt.PenStyle.NoPen);painter.setBrush(QColor('#56af93') if i<count else QColor('#7d8c88'))
-            painter.setOpacity(1 if i<count else .24);painter.drawRoundedRect(2+i*3.5,18-i*2,2.4,4+i*2,1,1)
+            painter.setOpacity(1 if i<count else .24);painter.drawRoundedRect(2+i*3,18-i*2,2.1,4+i*2,1,1)
         if count<0:
             painter.setOpacity(1);painter.setPen(QPen(color,1.9));painter.drawLine(3,3,21,21)
     elif kind=='fast_on':
@@ -1979,6 +1979,8 @@ class Details(QDialog):
         self.history_layout_timer=QTimer(self);self.history_layout_timer.setSingleShot(True);self.history_layout_timer.timeout.connect(self.update_history_layout)
         self.history = QListWidget()
         self.history.setObjectName('historyList')
+        from emoji_widgets47 import EmojiListDelegate
+        self.history.setItemDelegate(EmojiListDelegate(self.history))
         self.history.setWordWrap(True)
         self.history.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.history.currentItemChanged.connect(self.select_event)

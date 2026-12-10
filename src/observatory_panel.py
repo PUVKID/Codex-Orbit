@@ -20,16 +20,12 @@ def tr(ko,en):
 
 def present_event(event,private=False):
     """저장 원문은 유지하고 표시 사본만 정리합니다."""
-    from orbit_features import clean_chat_title
     if private:
         keys=('id','target','time','before','after','kind','role','activity_type','activity_action','speed_before','speed_after')
         value={key:deepcopy(event[key]) for key in keys if key in event}
         value.update(chat_name=tr('비공개 채팅','Private chat'),task_summary='',reason=tr('프라이버시 모드에서 설명을 가렸습니다.','Details hidden in privacy mode.'))
         return value
-    value=deepcopy(event)
-    for key in ('chat_name','title','chat_title'):
-        if key in value:value[key]=clean_chat_title(value[key])
-    return value
+    return deepcopy(event)
 
 
 def pause_notice(notice):
@@ -341,6 +337,7 @@ class OrbitExperience:
         install_dialog_chrome(self.controls_dialog,preferences_layout)
         preferences_layout.addWidget(self.controls_scroll,1)
         self.controls_toggle=QPushButton(tr('화면·위젯 설정','Display and widget'))
+        self.controls_toggle.setObjectName('windowSettings')
         self.controls_toggle.setCheckable(True)
         self.controls_toggle.setAccessibleName(tr('화면·위젯 설정','Display and widget'))
         self.controls_toggle.setToolTip(tr('테마·언어·글자 크기·움직임·지역을 설정합니다.','Set theme, language, text size, motion and location.'))

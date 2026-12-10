@@ -15,7 +15,8 @@ class WindowButton(QPushButton):
         painter=QPainter(self)
         try:
             painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-            pen=QPen(QColor('#E5EDF6'),1.5);pen.setCapStyle(Qt.PenCapStyle.RoundCap);painter.setPen(pen)
+            from theme import colors
+            pen=QPen(QColor(colors()['text']),1.5);pen.setCapStyle(Qt.PenCapStyle.RoundCap);painter.setPen(pen)
             x=self.width()/2;y=self.height()/2
             if self.kind=='minimize':painter.drawLine(QPointF(x-5,y+3),QPointF(x+5,y+3))
             elif self.kind=='close':

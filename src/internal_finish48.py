@@ -10,6 +10,10 @@ def main_window_style(palette):
     QDialog#orbitMainWindow QFrame#windowHeader QPushButton {background:transparent;border:1px solid transparent;padding:0;}
     QDialog#orbitMainWindow QFrame#windowHeader QPushButton:hover {background:RAISED;}
     QDialog#orbitMainWindow QFrame#windowHeader QPushButton:focus {border:1px solid FOCUS;}
+    QDialog#orbitMainWindow QFrame#windowHeader QPushButton#windowSettings {padding:7px 14px;min-height:24px;border:1px solid BORDER;border-radius:8px;}
+    QDialog#orbitMainWindow QFrame#windowHeader QPushButton#windowSettings:hover,
+    QDialog#orbitMainWindow QFrame#windowHeader QPushButton#windowSettings:focus {background:RAISED;border-color:FOCUS;}
+    QDialog#orbitMainWindow QFrame#windowHeader QPushButton#windowSettings:checked {background:SELECTED;border-color:FOCUS;}
     QDialog#orbitPreferences QPushButton {border-radius:10px;}
     QDialog#orbitMainWindow QFrame#navigationSurface {background:SURFACE;border:1px solid BORDER;border-radius:14px;}
     QDialog#orbitMainWindow QFrame#navigationSurface QPushButton {background:transparent;border:0;border-left:3px solid transparent;border-radius:8px;min-height:44px;text-align:left;padding:0 12px;}

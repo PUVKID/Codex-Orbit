@@ -1,6 +1,6 @@
-# Codex Orbit 4.9.1 · User guide
+# Codex Orbit 4.9.2 · User guide
 
-This guide describes **4.9.1**. Run the standalone EXE, or use the setup EXE for a per-user installation with a desktop shortcut. Application features and the ongoing daily-art production are separate: unprepared future dates and missing artwork-name translations are not presented as completed artwork.
+This guide describes **4.9.2**. Run the standalone EXE, or use the setup EXE for a per-user installation with a desktop shortcut. Application features and the ongoing daily-art production are separate: unprepared future dates and missing artwork-name translations are not presented as completed artwork.
 
 ## Open the app and widget
 
@@ -38,7 +38,7 @@ Search queries are sent to the named provider only when you search. Searching or
 
 The planned range is **2026-12-01 through 2099-12-31**: **877 months / 26,694 dates**. Currently **3,196 dates are prepared**, **23,498 remain**, and the inventory contains **3,508 subjects**. English labels cover **3,190 inventory subjects / 3,188 assigned dates**. These counts do not mean the whole range or all language names are finished.
 
-The 4.9.1 source app’s Drive channel provides image/artwork data only, organized by **year / month / day**. Manifest revision **10** lists **103 monthly packages**. Public download, native-pixel rendering and offline-cache checks cover **578 dated models and English names**. These checks were made in source runtime; the packaged executable is checked separately for anonymous downloads; an installed background refresh is tracked separately. Hash checks validate downloaded content, and the cache supports already validated content offline. Missing or unverified assets remain unavailable rather than being counted as prepared.
+The 4.9.2 source app’s Drive channel provides image/artwork data only, organized by **year / month / day**. Manifest revision **10** lists **103 monthly packages**. Public download, native-pixel rendering and offline-cache checks cover **578 dated models and English names**. These checks were made in source runtime; the packaged executable is checked separately for anonymous downloads; an installed background refresh is tracked separately. Hash checks validate downloaded content, and the cache supports already validated content offline. Missing or unverified assets remain unavailable rather than being counted as prepared.
 
 Emoji use bundled **Unicode 17 / Twemoji 17.0.3** coverage: **5,225 sequences / 3,953 PNGs**, with vector UI controls and bundled text-font fallbacks. No OS emoji-font installation is required. Daily pixel artwork and emoji/UI icons are separate assets.
 
@@ -50,7 +50,7 @@ The optional basic Markdown starter is a starting point you choose to use. Revie
 
 **Save diagnostics ZIP** exports whitelisted diagnostics locally. It excludes conversation/event originals, credentials and personal paths and does not upload the archive automatically.
 
-**Check for updates** uses official `PUVKID/Codex-Orbit` GitHub HTTPS releases. The source update flow validates download size, SHA-256 and EXE format before offering installation and restart. It backs up the existing executable; on startup/restart failure it attempts to restore and start the previous one, preserving settings and Markdown. This verified source flow is **not evidence of a completed 4.9.1 release or actual upgrade**. A source run does not install itself as a distributed EXE.
+**Check for updates** uses official `PUVKID/Codex-Orbit` GitHub HTTPS releases. The source update flow validates download size, SHA-256 and EXE format before offering installation and restart. It backs up the existing executable; on startup/restart failure it attempts to restore and start the previous one, preserving settings and Markdown. This verified source flow is **not evidence of a completed 4.9.2 release or actual upgrade**. A source run does not install itself as a distributed EXE.
 
 ## Sources and requirements
 

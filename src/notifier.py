@@ -845,9 +845,8 @@ class NativeToast:
         visual = ET.SubElement(toast, 'visual')
         binding = ET.SubElement(visual, 'binding', {'template': 'ToastGeneric'})
         before, after = event.get('before'), event.get('after') or {}
-        from orbit_features import clean_chat_title
-        title = limited(clean_chat_title(event.get('chat_name') or event.get('title'))
-                        or t('채팅 제목 확인 불가'), 64)
+        title = limited(str(event.get('chat_name') or event.get('title')
+                            or t('채팅 제목 확인 불가')), 64)
         # Shell 본문 한도 안에서 네 값의 이름을 구분하고 원문 ID는 명시적으로만 줄입니다.
         fields = [limited(t('이전 모델') + ': ' + notice_previous_model(before), 52),
                   limited(t('이전 추론 강도') + ': 🧠 ' + previous_field(before, 'effort'), 52),

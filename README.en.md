@@ -313,3 +313,5 @@ Actual Qt screens using synthetic events and example values; no private chats or
 
 
 **37차 픽셀 모션 수리:** 날짜별 대상 133종과 도시 행사 형상 8종의 회전을 확인했습니다. [실제 확인 범위와 장면 준비 수리](docs/37차_3D초기화.md)를 함께 읽어 주세요.
+
+- [**4.9.2 · Notification and HUD readability**](history/49%EC%B0%A8/4.9.2/README.en.md)
