@@ -102,6 +102,7 @@ def _run_ui_scenario(args, argv):
                     controller.window.add_event({**event,'id':f'list-check-{index}',
                         'chat_name':f'🔄 작업 채팅 {index+1}','kind':'activity','activity_type':'resumed',
                         'task_summary':'이 설명은 선택한 상세 카드에만 표시합니다. '*12})
+                controller.orbit29.open_page(0)
                 for number, (theme, language, scale) in enumerate((('light','ko',100), ('dark','en',100), ('light','ko',150), ('dark','en',150))):
                     controller.orbit29.option('ui_theme', theme)
                     controller.set_language(language)
@@ -110,16 +111,17 @@ def _run_ui_scenario(args, argv):
                     from ui_appearance_smoke35 import check_appearance
                     appearance_checks=check_appearance(controller,directory,number)
                     from PySide6.QtWidgets import QLabel as QtLabel
-                    from emoji_widgets47 import EmojiListDelegate, emoji_html
+                    from emoji_widgets47 import emoji_html
+                    from orbit_dashboard50 import ActivityDelegate
                     from theme import colors, configure_appearance, themed_stylesheet
                     restored = application.property('orbit_appearance35')
-                    old_header = themed_stylesheet()
+                    old_header = controller.window.chrome.grab().toImage()
                     configure_appearance({**restored,'accent':'#ED7652','gradient_mid':'#B17DD8','gradient_end':'#36C9A1'})
-                    assert themed_stylesheet().split('QFrame#windowHeader {',1)[1].split('}',1)[0] != old_header.split('QFrame#windowHeader {',1)[1].split('}',1)[0]
+                    assert controller.window.chrome.grab().toImage()!=old_header
                     configure_appearance(restored)
                     settings_button = controller.orbit29.controls_toggle
                     assert settings_button.sizeHint().width()-settings_button.fontMetrics().horizontalAdvance(settings_button.text())>=22
-                    assert isinstance(controller.window.history.itemDelegate(), EmojiListDelegate)
+                    assert isinstance(controller.window.history.itemDelegate(), ActivityDelegate)
                     current = controller.window.history.currentItem()
                     assert emoji_html(current.text())[1]>=2, current.text()
                     assert '<img ' in QtLabel.text(controller.window.chat_title)
@@ -352,6 +354,8 @@ def _run_ui_scenario(args, argv):
                                             'city_time_warning':True,'city_missing_dates_accessible':True,
                                             'plain_location_labels':True})
             report['languages_widget'] = _check_widget_languages(controller, directory, application, product)
+            from ui_quality50 import check_dashboard_languages
+            report['dashboard_languages50']=check_dashboard_languages(controller,directory,application)
         report['ok'] = True
     except Exception as error:
         report['error'] = f'{type(error).__name__}: {error}'
@@ -429,10 +433,10 @@ def _check_widget_languages(controller, directory, application, product):
                    for child in menu.findChildren(product.QMenu))
         action = next(node for node in menu.actions() if node.objectName() == 'searchArtwork')
         assert action.text() == 'Google ' + product.t('검색')
-        assert controller.orbit29.menu.title() == product.t('화면 설정'), code
-        for quality_action,ko,en,description_ko,description_en in controller.orbit29.quality_action_labels:
-            assert quality_action.text() == translate_pair(ko,en), (code, quality_action.text(),ko)
-            assert quality_action.toolTip() == translate_pair(description_ko,description_en), (code, description_ko)
+        combo=controller.orbit29.quality_combo
+        assert combo.count()==3 and combo.currentText(),code
+        assert all(combo.itemData(i,product.Qt.ItemDataRole.ToolTipRole)
+                   for i in range(combo.count())),code
         assert any(node.text() == name and not node.isEnabled() for node in menu.actions())
         plain = widget.create_menu(widget.artwork_at(product.QPoint(0, 0)))
         assert not any(node.objectName() == 'searchArtwork' for node in plain.actions())

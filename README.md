@@ -534,3 +534,5 @@ Windows 10/11 x64와 OpenGL 3.3을 지원하는 그래픽 드라이버가 필요
 - [**4.9.3 · 상위 추론 단계 구분**](history/49%EC%B0%A8/4.9.3/README.md)
 
 - [**4.9.4 · 국가 이름과 위젯 지역화**](history/49%EC%B0%A8/4.9.4/README.md)
+
+- [**5.0.0 · 첫 실행 대시보드와 색상 설정**](history/50%EC%B0%A8/README.md)

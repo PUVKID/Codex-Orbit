@@ -352,6 +352,9 @@ class Settings:
             if not isinstance(value, dict):
                 raise ValueError('앱 설정은 JSON 객체여야 합니다.')
             self.values.update(value)
+        if 'palettes50' in self.values:
+            from appearance35 import normalize_palette_library
+            self.values['palettes50']=normalize_palette_library(self.values['palettes50'])
         if self.values.get('special_mode') not in ('auto','country','city','monthly'):self.values['special_mode']='auto'
         # Revision 48 removes the model observatory; preserve every other preference.
         if 'scene_mode' in self.values:self.values['scene_mode']='calendar'
@@ -834,7 +837,11 @@ class OrbitWidget(QWidget):
                 url = QUrl('https://www.google.com/search?' + urlencode({'q': topic}))
                 search.triggered.connect(lambda checked=False: QDesktopServices.openUrl(url))
                 menu.addSeparator()
-        menu.addAction(t('상세 이력 열기'), self.details)
+        def open_activity():
+            self.details()
+            if hasattr(self,'experience'):
+                self.experience.open_page(0)
+        menu.addAction(t('상세 이력 열기'),open_activity)
         languages = menu.addMenu(t('언어'))
         for language, label in available_languages():
             action = languages.addAction(label)
@@ -855,7 +862,12 @@ class OrbitWidget(QWidget):
             action.triggered.connect(lambda checked=False,value=mode:self.special_mode_changed(value))
         menu.addSeparator()
         if hasattr(self,'experience'):
-            menu.addMenu(self.experience.menu)
+            settings_button=self.experience.controls_toggle
+            def open_preferences():
+                self.details()
+                settings_button.setChecked(True)
+                self.experience.show_controls(True)
+            menu.addAction(settings_button.text(),open_preferences)
         menu.addAction(t('종료'), self.quit_app)
         for popup in (menu, *menu.findChildren(QMenu)):
             popup.setWindowFlag(Qt.WindowType.WindowStaysOnTopHint, True)
@@ -1519,6 +1531,7 @@ class WeatherLocationDialog(QDialog):
         super().__init__(controller.window)
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         self.controller = controller
+        self.setObjectName('orbitLocation50')
         self.setWindowTitle(t('지역 선택'))
         self.resize(640, 560)
         layout = QVBoxLayout(self)
@@ -1531,12 +1544,14 @@ class WeatherLocationDialog(QDialog):
         self.location_scroll48.setMinimumSize(160,100)
         self.location_content48 = QWidget()
         layout = QVBoxLayout(self.location_content48)
-        layout.setContentsMargins(12,8,12,8)
+        layout.setContentsMargins(16,13,16,14)
+        layout.setSpacing(11)
         self.location_scroll48.setWidget(self.location_content48)
         outer.addWidget(self.location_scroll48,1)
         explanation = QLabel(t('도시·장소를 고르면 행사와 날씨를 함께 바꿉니다.'))
         explanation.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Preferred)
         explanation.setWordWrap(True)
+        explanation.setObjectName('dialogCaption50')
         layout.addWidget(explanation)
         mode_row = QVBoxLayout()
         mode_row.addWidget(QLabel(t('위치 모드')))
@@ -1587,6 +1602,7 @@ class WeatherLocationDialog(QDialog):
         self.attribution.setOpenExternalLinks(True)
         layout.addWidget(self.attribution)
         self.cities = QListWidget()
+        self.cities.setObjectName('locationMatches50')
         self.cities.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.cities.setWordWrap(True)
         self.cities.setTextElideMode(Qt.TextElideMode.ElideNone)
@@ -1783,19 +1799,20 @@ class Details(QDialog):
         super().__init__(owner if owner is not None else _application_gui_root())
         self.setWindowFlag(Qt.WindowType.FramelessWindowHint,True)
         self.controller = controller
-        self.setWindowTitle(t('Codex Orbit · 로컬 모델 변경 기록'))
+        from app_version import VERSION
+        self.setWindowTitle(f'Codex Orbit {VERSION}')
         self.setObjectName('orbitMainWindow')
         self.resize(1120, 780)
         self.setMinimumSize(740, 540)
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(24, 16, 24, 20)
-        layout.setSpacing(10)
+        layout.setContentsMargins(16, 12, 16, 14)
+        layout.setSpacing(9)
         from window_chrome48 import WindowHeader,ResizeBoundary
         self.chrome=WindowHeader(self)
         self.header_layout=header=self.chrome.content_layout
         self.resize_boundary=ResizeBoundary(self)
-        from motion_widgets48 import MotionLogo
-        self.brand_mark = MotionLogo(40)
+        from orbit_dashboard50 import OrbitMark
+        self.brand_mark = OrbitMark(34,self)
         header.addWidget(self.brand_mark)
         self.setWindowIcon(QIcon(QPixmap.fromImage(brand_image(32))))
         heading = QLabel('Codex Orbit')
@@ -1810,7 +1827,8 @@ class Details(QDialog):
         header.addWidget(self.language_combo)
         self.usage_compact = QLabel(t('사용 한도 미확인'))
         set_ui_style(self.usage_compact,'font-size:12px;')
-        header.addWidget(with_symbol(self.usage_compact, 'quota'))
+        self.usage_header50=with_symbol(self.usage_compact,'quota')
+        header.addWidget(self.usage_header50)
         layout.addWidget(self.chrome)
         motion_controls = QHBoxLayout()
         self.motion_speed_label = QLabel(t('회전 속도'))
@@ -1851,12 +1869,31 @@ class Details(QDialog):
         self.build_usage(usage_layout)
         usage_outer=QScrollArea();usage_outer.setWidgetResizable(True);usage_outer.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff);usage_outer.setWidget(usage_page)
         self.tabs.insertTab(1, usage_outer, symbol_icon('quota'), t('사용 한도'))
+        from orbit_dashboard50 import Dashboard
+        self.dashboard50=Dashboard(self)
+        self.home_scroll50=QScrollArea(self)
+        self.home_scroll50.setObjectName('dashboardScroll50')
+        self.home_scroll50.setFrameShape(QFrame.Shape.NoFrame)
+        self.home_scroll50.setWidgetResizable(True)
+        self.home_scroll50.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.home_scroll50.setWidget(self.dashboard50)
+        self.home_index50=self.tabs.addTab(self.home_scroll50,t('대시보드'))
         self.setStyleSheet('')
         remember_translations(self)
+
+    @staticmethod
+    def activity_summary50(event):
+        return notice_plain(event_kind(event))
 
     def resizeEvent(self,event):
         super().resizeEvent(event)
         if hasattr(self,'history_layout_timer'):self.history_layout_timer.start(0)
+        if hasattr(self,'usage_header50'):self.fit_header50()
+
+    def fit_header50(self):
+        scale=self.controller.settings.values.get('text_scale',100)/100
+        reserve=round(655*max(1.,scale*.99))
+        self.usage_header50.setVisible(self.width()>=reserve)
 
     def update_history_layout(self):
         if not hasattr(self,'history_splitter'):return
@@ -1912,6 +1949,9 @@ class Details(QDialog):
         self.language_combo.blockSignals(False)
         self.tabs.setTabText(0, t('변경 기록'))
         self.tabs.setTabText(1, t('사용 한도'))
+        self.tabs.setTabText(self.home_index50,t('대시보드'))
+        self.dashboard50.retranslate()
+        self.fit_header50()
         for index in range(self.history.count()):
             item = self.history.item(index)
             item.setText(history_label(item.data(Qt.ItemDataRole.UserRole)))
@@ -1926,10 +1966,11 @@ class Details(QDialog):
         panel = QFrame()
         panel.setObjectName('usagePanel')
         self.usage_panel = panel
+        self.usage_rows_by_key50 = {}
         self.usage_page_layout = layout
         box = QVBoxLayout(panel)
-        box.setContentsMargins(22, 20, 22, 20)
-        box.setSpacing(12)
+        box.setContentsMargins(16, 17, 16, 17)
+        box.setSpacing(15)
         heading = QHBoxLayout()
         title = QLabel(t('계정 사용 한도'))
         set_ui_style(title,'color:#355c50;font-size:21px;font-weight:700;')
@@ -1950,8 +1991,10 @@ class Details(QDialog):
         box.addWidget(self.usage_status)
         from usage_widgets import CalendarHero
         self.usage_hero=CalendarHero(panel)
-        self.usage_hero.setFixedHeight(170)
-        box.addWidget(self.usage_hero,0,Qt.AlignmentFlag.AlignHCenter)
+        self.usage_hero.setFixedHeight(128)
+        self.usage_hero.setMaximumWidth(165)
+        heading.addWidget(self.usage_hero)
+
         self.usage_scroll = QScrollArea()
         self.usage_scroll.setWidgetResizable(True)
         self.usage_scroll.setMinimumHeight(120)
@@ -1962,11 +2005,12 @@ class Details(QDialog):
         self.usage_rows_layout = QVBoxLayout(self.usage_rows)
         # Keep the large amount and fill away from either-side scrollbars (LTR/RTL).
         self.usage_rows_layout.setContentsMargins(12, 0, 12, 0)
-        self.usage_rows_layout.setSpacing(10)
+        self.usage_rows_layout.setSpacing(12)
         self.usage_values = QLabel(t('계정 한도 미확인'))
         self.usage_values.setWordWrap(True)
         self.usage_values.setTextFormat(Qt.TextFormat.PlainText)
         self.usage_rows_layout.addWidget(self.usage_values)
+        self.usage_rows_layout.addStretch()
         self.usage_scroll.setWidget(self.usage_rows)
         box.addWidget(self.usage_scroll, 1)
         layout.addWidget(panel, 0)
@@ -1982,26 +2026,34 @@ class Details(QDialog):
         self.usage_refresh.setEnabled(not busy)
         rows = value.get('rows', [])
         self.usage_scroll.setMinimumHeight(180 if rows else 100)
-        self.usage_panel.setMaximumHeight(430 if len(rows) <= 1 else 16777215)
+        self.usage_panel.setMaximumHeight(16777215)
         self.usage_page_layout.setStretch(1, 1 if len(rows) <= 1 else 0)
-        while self.usage_rows_layout.count() > 1:
-            item = self.usage_rows_layout.takeAt(1)
-            if item.widget():
-                # 지연 삭제 전에도 이전 언어의 행이 새 행과 겹쳐 보이지 않게 합니다.
-                item.widget().hide()
-                item.widget().deleteLater()
-        texts = []
-        for row in rows:
-            remaining = row['remaining']
-            label = remaining_text(remaining)
-            text = str(row['bucket']) + " · " + t(row['period']) + "  " + label + "  ·  " + t("초기화: ") + t(reset_label(row['resets_at']))
-            if stale:
-                text += t('  ·  이전 조회 값')
-            texts.append(text)
-            from usage_limit48 import UsageLimitRow
-            self.usage_rows_layout.addWidget(UsageLimitRow(row['bucket'],t(row['period']),
-                remaining,t(reset_label(row['resets_at'])),stale=stale))
-        self.usage_rows_layout.addStretch()
+        wanted={}
+        texts=[]
+        from usage_limit48 import UsageLimitRow
+        for position,row in enumerate(rows,1):
+            remaining=row['remaining']
+            label=remaining_text(remaining)
+            period=t(row['period'])
+            reset=t(reset_label(row['resets_at']))
+            text=str(row['bucket'])+' · '+period+'  '+label+'  ·  '+t('초기화: ')+reset
+            texts.append(text+t('  ·  이전 조회 값') if stale else text)
+            key=(row['bucket'],row['period'])
+            limit=self.usage_rows_by_key50.get(key)
+            if limit is None:
+                limit=UsageLimitRow(row['bucket'],period,remaining,reset,stale=stale)
+            else:
+                limit.update_row(row['bucket'],period,remaining,reset,stale=stale)
+                self.usage_rows_layout.removeWidget(limit)
+            self.usage_rows_layout.insertWidget(position,limit)
+            wanted[key]=limit
+        for key,widget in self.usage_rows_by_key50.items():
+            if key not in wanted:
+                self.usage_rows_layout.removeWidget(widget)
+                widget.hide()
+                widget.deleteLater()
+        self.usage_rows_by_key50=wanted
+        self.dashboard50.update_usage(value)
         self.usage_compact.setText((t('이전 조회 · ') if stale and checked else '') + (remaining_text(rows[0]['remaining']) if rows and rows[0].get('remaining') is not None else t('사용 한도 미확인')))
         self.usage_compact.setToolTip(percentage_tooltip(rows[0]['remaining']) if rows else t('미확인'))
         self.usage_values.setText('\n'.join(texts) if texts else t('계정 한도 미확인 · 남은 토큰 개수가 아닌 사용 한도 비율입니다.'))
@@ -2010,8 +2062,12 @@ class Details(QDialog):
     def build_history(self):
         page = QWidget()
         layout = QVBoxLayout(page)
-        layout.setContentsMargins(0, 12, 0, 0)
-        layout.setSpacing(8)
+        layout.setContentsMargins(10, 12, 8, 0)
+        layout.setSpacing(9)
+        self.history_page_title50=QLabel(t('변경 기록'))
+        self.history_page_title50.setWordWrap(True)
+        set_ui_style(self.history_page_title50,'font-size:25px;font-weight:700;')
+        layout.addWidget(self.history_page_title50)
         self.summary = QLabel(t('감시 준비 중'))
         set_ui_style(self.summary,'color:#55736b;font-size:11px;')
         self.summary.setTextFormat(Qt.TextFormat.PlainText)
@@ -2026,25 +2082,29 @@ class Details(QDialog):
         self.history_layout_timer=QTimer(self);self.history_layout_timer.setSingleShot(True);self.history_layout_timer.timeout.connect(self.update_history_layout)
         self.history = QListWidget()
         self.history.setObjectName('historyList')
-        from emoji_widgets47 import EmojiListDelegate
-        self.history.setItemDelegate(EmojiListDelegate(self.history))
+        from orbit_dashboard50 import ActivityDelegate
+        self.history.setItemDelegate(ActivityDelegate(self.history))
+        self.history.setMouseTracking(True)
+        self.history.setSpacing(2)
+        self.history.setUniformItemSizes(True)
         self.history.setWordWrap(True)
         self.history.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.history.currentItemChanged.connect(self.select_event)
         panel = QWidget();panel.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Preferred)
         cards = QVBoxLayout(panel)
-        cards.setContentsMargins(16, 6, 0, 0)
+        cards.setContentsMargins(16, 0, 6, 0)
+        cards.setSpacing(13)
         cards.setSizeConstraint(QLayout.SizeConstraint.SetMinAndMaxSize)
         self.card = QFrame()
-        self.card.setObjectName('eventCard')
+        self.card.setObjectName('historyDetail50')
         self.card.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Minimum)
         card_layout = QVBoxLayout(self.card)
-        card_layout.setContentsMargins(18, 16, 18, 16)
-        card_layout.setSpacing(8)
+        card_layout.setContentsMargins(16, 16, 16, 17)
+        card_layout.setSpacing(11)
         self.chat_title = QLabel(t('변경을 기다리고 있습니다'))
-        set_ui_style(self.chat_title,'font-size:18px;font-weight:700;color:#193c36;padding:0;')
+        set_ui_style(self.chat_title,'font-size:23px;font-weight:700;color:#193c36;')
         self.change_heading = QLabel(t('변경을 기다리고 있습니다'))
-        set_ui_style(self.change_heading,'font-size:13px;color:#14785d;padding:5px 8px;')
+        set_ui_style(self.change_heading,'font-size:13px;color:#14785d;padding:0 0 4px;')
         self.model_previous = NoticeValue()
         self.model_transition = self.model_previous
         self.model_current = NoticeValue()
@@ -2077,17 +2137,19 @@ class Details(QDialog):
             label.setWordWrap(True)
             label.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Minimum)
             label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-        card_layout.addWidget(with_symbol(self.event_time, 'time'))
-        for label in (self.chat_title, self.change_heading):
-            card_layout.addWidget(label)
+        card_layout.addWidget(self.chat_title)
+        metadata50=QHBoxLayout()
+        metadata50.setSpacing(12)
+        metadata50.addWidget(self.change_heading,1)
+        metadata50.addWidget(with_symbol(self.event_time,'time'),1)
+        card_layout.addLayout(metadata50)
         self.comparison = QFrame()
-        self.comparison.setObjectName('noticeComparison')
-        set_ui_style(self.comparison,'QFrame#noticeComparison {background:#edf8f2;border:1px solid #c4dfd0;border-radius:10px;}')
+        self.comparison.setObjectName('historyComparison50')
         values = QGridLayout(self.comparison)
         self.values_layout = values
-        values.setContentsMargins(10,10,10,10)
-        values.setHorizontalSpacing(8)
-        values.setVerticalSpacing(8)
+        values.setContentsMargins(12,12,12,13)
+        values.setHorizontalSpacing(12)
+        values.setVerticalSpacing(11)
         self.notice_after_heading = QLabel(t('변경 후'))
         for column, text in ((1, t('이전')), (2, ''), (3, t('현재'))):
             label = self.notice_after_heading if column == 3 else QLabel(text)
@@ -2125,7 +2187,6 @@ class Details(QDialog):
         self.task_value.hide()
         self.selection_reason.hide()
         self.diagnostics = DiagnosticLabel()
-        cards.addWidget(self.diagnostics)
         cards.addWidget(self.card)
         self.evidence_toggle = EvidenceButton48(t('▸ 원문 · ID · 근거 펼치기'))
         self.evidence_toggle.setObjectName('disclosure')
@@ -2138,7 +2199,8 @@ class Details(QDialog):
         self.detail.setPlainText(self.empty_history_text)
         self.detail.hide()
         self.evidence_toggle.toggled.connect(self.toggle_evidence)
-        cards.addWidget(self.detail, 1)
+        cards.addWidget(self.detail)
+        cards.addWidget(self.diagnostics)
         cards.addStretch()
         # 카드와 펼친 원문이 서로 높이를 빼앗지 않도록 우측 전체를 스크롤합니다.
         self.history_detail_scroll = QScrollArea()
@@ -2150,7 +2212,7 @@ class Details(QDialog):
         split.addWidget(self.history_detail_scroll)
         split.setChildrenCollapsible(False)
         self.history.setMinimumWidth(200)
-        split.setSizes([310, 700])
+        split.setSizes([285, 680])
         layout.addWidget(split, 1)
         self.tabs.addTab(page, symbol_icon('history'), t('변경 기록'))
 
@@ -2257,6 +2319,7 @@ class Details(QDialog):
         while self.history.count() > 500:
             self.history.takeItem(self.history.count() - 1)
         self.history.setCurrentItem(item)
+        self.dashboard50.refresh_recent()
 
 
 
@@ -2475,6 +2538,21 @@ class Controller(QObject):
             raise
         self.window.update_motion_speed()
         self.window.show_motion_speed_error('')
+
+    def save_palettes50(self, library):
+        from appearance35 import normalize_palette_library
+        values=self.settings.values
+        prior=values.get('palettes50')
+        values['palettes50']=normalize_palette_library(library)
+        try:
+            self.settings.save()
+        except Exception:
+            if prior is None:
+                values.pop('palettes50',None)
+            else:
+                values['palettes50']=prior
+            raise
+        return True
 
     @Slot(str)
     def set_language(self, language):
@@ -2955,6 +3033,7 @@ class Controller(QObject):
             value = {**value, 'notice_presentation_error': self.presentation_error,
                      'operation_log_error': self.operation_log_error}
         self.last_monitor_status = dict(value)
+        self.window.dashboard50.update_monitor(value)
         self.orbit.healthy = value.get('state') == '감시 중'
         self.orbit29.health(value)
         from operations37 import refresh_workspace
@@ -2975,8 +3054,13 @@ class Controller(QObject):
             if not found and event_id in self.notices:
                 # 화면 이력 상한 밖으로 밀려나도 클릭한 원래 알림을 정확히 엽니다.
                 self.window.add_event(self.notices[event_id].notice_event)
-        self.orbit29.open_page(0)
+        if event_id:
+            self.orbit29.open_page(0)
+        elif not self.window.isVisible():
+            self.orbit29.open_page(self.window.home_index50)
+            self.window.dashboard50.heading.setFocus(Qt.FocusReason.OtherFocusReason)
         self.orbit29.panel.refresh()
+        self.window.dashboard50.refresh_recent()
         self.features.mark_seen()
         self.window.show()
         self.window.raise_()
@@ -3157,30 +3241,34 @@ def main():
         lock = QLockFile(str(args.data_dir / 'app.lock'))
         if not lock.tryLock(100):
             raise RuntimeError('같은 데이터 폴더의 Codex Orbit가 이미 실행 중이거나 잠금 파일에 접근할 수 없습니다.')
+        set_language(settings.values.get('language','ko'))
         if not (args.smoke_test or args.usage_smoke_test):
             from startup_overlay48 import StartupSession
+            startup_stages50=(t('기준선 준비 중'),t('입체 이미지 준비 중'),t('달력 모션 준비 중'),t('감시 준비 중'))
             startup=StartupSession(args.data_dir,t('감시 준비 중'),
                 theme=settings.values.get('ui_theme','system'),reduced=bool(settings.values.get('reduced_motion',False)),
-                quality=settings.values.get('render_quality','balanced'),appearance=settings.values.get('appearance35'))
+                quality=settings.values.get('render_quality','balanced'),appearance=settings.values.get('appearance35'),
+                language=get_language(),stages=startup_stages50)
         if not (args.smoke_test or args.usage_smoke_test):
             # 필수 캐시 오류를 UI 구성보다 먼저 알리고 준비 중 변경은 start_monitor에서 다시 검사합니다.
             stage = 'monitor-preflight'
             log_error = operation_record(args.data_dir, stage, effective_sessions, lock_acquired=True) or log_error
             title_catalog(Path(effective_sessions).parent / 'session_index.jsonl', args.data_dir / 'title-cache.json')
         stage = 'visual-assets-preflight'
-        if startup:startup.stage(t('입체 이미지 준비 중'))
+        if startup:startup.stage(startup_stages50[1],step=1)
         log_error = operation_record(args.data_dir, stage, effective_sessions, lock_acquired=True) or log_error
         get_atom_frames()
         design_for_date(current_date())
         validate_symbols()
         stage = 'calendar-motion-prepare'
+        if startup:startup.stage(startup_stages50[2],step=2)
         from calendar_motion import prepare_calendar_motion
         preparation = prepare_calendar_motion()
         log_error = operation_record(args.data_dir, stage, effective_sessions,
                                      ready=preparation['ready'], error=preparation['error'] or None,
                                      renderer=preparation['renderer']) or log_error
         stage = 'controller-prepare'
-        if startup:startup.stage(t('감시 준비 중'))
+        if startup:startup.stage(startup_stages50[3],step=3)
         log_error = operation_record(args.data_dir, stage, effective_sessions, lock_acquired=True) or log_error
         controller = Controller(settings, start_worker=not (args.smoke_test or args.usage_smoke_test),
                                 start_weather=not (args.smoke_test or args.usage_smoke_test))
@@ -3198,7 +3286,7 @@ def main():
     app.aboutToQuit.connect(controller.close)
     from calendar_motion import close_calendar_motion
     app.aboutToQuit.connect(close_calendar_motion)
-    if args.show_details:
+    if args.show_details or (not (args.smoke_test or args.usage_smoke_test) and not args.show_event):
         controller.show()
     if args.usage_smoke_test and not args.smoke_test:
         controller.show()

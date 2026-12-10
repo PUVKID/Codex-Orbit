@@ -7,17 +7,21 @@ import io
 import json
 
 from PySide6.QtCore import Qt,QEvent,QTimer
+from PySide6.QtGui import QKeySequence,QShortcut
 from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QFileDialog,
-    QFormLayout, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem,
+    QFormLayout, QHBoxLayout, QLineEdit, QListWidgetItem,
     QMessageBox, QPushButton, QScrollArea, QSpinBox, QTabWidget, QVBoxLayout, QWidget, QFrame, QGridLayout, QSizePolicy, QLayout)
 from emoji_widgets47 import EmojiLabel as QLabel
-from i18n import get_language,translate_pair
+from i18n import get_language
+from panel_locales50 import panel_text as tr
 from orbit_features import changed_fields
 from ui_layout import OrbitComboBox as QComboBox, OrbitSpinBox as QSpinBox, ResponsiveRow
 
 
-def tr(ko, en):
-    return translate_pair(ko,en)
+def record_count(count):
+    if count == 1:
+        return tr('기록 1건', '1 record')
+    return f'{count} {tr("건", "records")}'
 
 
 def event_time(event):
@@ -153,58 +157,82 @@ class WorkspacePanel(QWidget):
         self._rows = []
         self._texts = []
         outer = QVBoxLayout(self)
-        scroll = QScrollArea(self)
-        scroll.setWidgetResizable(True)
-        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        outer.addWidget(scroll)
-        body = QWidget()
-        body.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Preferred)
-        scroll.setWidget(body)
-        layout = QVBoxLayout(body)
-        layout.setSizeConstraint(QLayout.SizeConstraint.SetNoConstraint)
+        outer.setContentsMargins(0, 0, 0, 0)
         self.tabs = QTabWidget()
-        self.tabs.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Preferred)
-        layout.addWidget(self.tabs)
-        history = QWidget()
-        settings = QWidget()
-        self.tabs.addTab(history, '')
-        self.tabs.addTab(settings, '')
-        history_layout = QVBoxLayout(history);self.history_layout=history_layout
+        self.tabs.setObjectName('workspaceTabs')
+        self.tabs.setDocumentMode(True)
+        self.tabs.tabBar().setExpanding(False)
+        self.tabs.tabBar().setDrawBase(False)
+        self.tabs.tabBar().setUsesScrollButtons(True)
+        self.tabs.tabBar().setElideMode(Qt.TextElideMode.ElideNone)
+        outer.addWidget(self.tabs)
+
+        history = self._page()
+        history_layout = QVBoxLayout(history)
+        history_layout.setContentsMargins(8, 16, 14, 16)
         history_layout.setSpacing(12)
         self.search = QLineEdit()
-        self.search.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Preferred)
-        search_row=QHBoxLayout();history_layout.addLayout(search_row)
-        search_row.addWidget(self.search,1)
+        self.search.setMinimumHeight(44)
+        self.search.setClearButtonEnabled(True)
+        self.search.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        search_row = QHBoxLayout()
+        search_row.setSpacing(8)
+        search_row.addWidget(self.search, 1)
+        search_row.addWidget(self._button('검색 초기화', 'Reset search', self._reset))
+        history_layout.addLayout(search_row)
         self.search.textChanged.connect(self.refresh)
-        reset=self._button(history_layout, '검색 초기화', 'Reset search', self._reset)
-        history_layout.removeWidget(reset);search_row.addWidget(reset)
+        find = QShortcut(QKeySequence.StandardKey.Find, history)
+        find.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
+        find.activated.connect(self._focus_search)
         self.kind = QComboBox()
         self.period = QComboBox()
         self.order = QComboBox()
         for combo in (self.kind, self.period, self.order):
+            combo.setMinimumHeight(44)
             combo.currentIndexChanged.connect(self.refresh)
         history_layout.addWidget(ResponsiveRow([self.kind, self.period, self.order]))
-        self.bookmarked = self._check(history_layout, '보관 기록만', 'Bookmarked records', self.refresh)
-        self.pinned = self._check(history_layout, '관심 채팅만', 'Pinned chats', self.refresh)
-        self.grouped = self._check(history_layout, '채팅별 묶음', 'Group by chat', self.refresh)
+        self.bookmarked = self._check('보관 기록만', 'Bookmarked records', self.refresh)
+        self.pinned = self._check('관심 채팅만', 'Pinned chats', self.refresh)
+        self.grouped = self._check('채팅별 묶음', 'Group by chat', self.refresh)
         history_layout.addWidget(ResponsiveRow([self.bookmarked, self.pinned, self.grouped]))
+        self._divider(history_layout)
+
+        self.record_master = QWidget()
+        self.record_inspector = QWidget()
+        self.record_master.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        self.record_inspector.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        self.master_layout = QVBoxLayout(self.record_master)
+        self.inspector_layout = QVBoxLayout(self.record_inspector)
+        for section in (self.master_layout, self.inspector_layout):
+            section.setContentsMargins(0, 0, 0, 0)
+            section.setSpacing(12)
+        self.record_grid = QGridLayout()
+        self.record_grid.setContentsMargins(0, 0, 0, 0)
+        self.record_grid.setHorizontalSpacing(24)
+        self.record_grid.setVerticalSpacing(16)
+        self.record_grid.setAlignment(Qt.AlignmentFlag.AlignTop)
+        history_layout.addLayout(self.record_grid)
         self.count = QLabel()
-        history_layout.addWidget(self.count)
+        self.count.setObjectName('workspaceMeta')
+        self.count.setWordWrap(True)
+        self.master_layout.addWidget(self.count)
         from observatory_panel import WrappedAgents
         self.records = WrappedAgents()
-        self._records_reflow_pending=False
+        self._records_reflow_pending = False
         self.records.installEventFilter(self)
         self.records.setObjectName('workspaceRecords')
+        self.records.setFrameShape(QFrame.Shape.NoFrame)
         self.records.setWordWrap(True)
         self.records.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.records.setVerticalScrollMode(self.records.ScrollMode.ScrollPerPixel)
         self.records.setMinimumHeight(72)
-        history_layout.addWidget(self.records)
+        self.master_layout.addWidget(self.records)
         self.records.currentItemChanged.connect(self._select)
         from app import NoticeValue, notice_symbol
         from theme import set_ui_style
-        self.comparison=WorkspaceComparison(self._fit_comparison);self.comparison.setObjectName('noticeComparison')
-        set_ui_style(self.comparison,'QFrame#noticeComparison {background:#edf8f2;border:1px solid #c4dfd0;border-radius:10px;}')
-        grid=QGridLayout(self.comparison);self.comparison_grid=grid;self.values_layout=grid;grid.setContentsMargins(14,14,14,14);grid.setSpacing(10)
+        self.comparison = WorkspaceComparison(self._fit_comparison)
+        self.comparison.setObjectName('workspaceComparison')
+        grid=QGridLayout(self.comparison);self.comparison_grid=grid;self.values_layout=grid;grid.setContentsMargins(12,12,12,12);grid.setSpacing(10)
         self.comparison_previous=QLabel();self.comparison_current=QLabel()
         self.comparison_model=QLabel();self.comparison_effort=QLabel()
         arrow=QLabel();self.comparison_arrow=arrow;arrow.setPixmap(notice_symbol('arrow',16))
@@ -212,37 +240,53 @@ class WorkspacePanel(QWidget):
         self.model_previous=NoticeValue();self.model_current=NoticeValue()
         self.effort_previous=NoticeValue();self.effort_current=NoticeValue()
         for row,caption,previous,current in [(1,self.comparison_model,self.model_previous,self.model_current),(2,self.comparison_effort,self.effort_previous,self.effort_current)]:
-            caption.setWordWrap(True);caption.setMaximumWidth(68);grid.addWidget(caption,row,0)
+            caption.setWordWrap(True);caption.setMaximumWidth(112);grid.addWidget(caption,row,0)
             for column,label in [(1,previous),(3,current)]:
                 label.setWordWrap(True);label.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Minimum)
                 label.setTextFormat(Qt.TextFormat.PlainText);grid.addWidget(label,row,column)
         grid.setColumnStretch(1,1);grid.setColumnStretch(3,1)
         self.comparison_model_current=QLabel();self.comparison_effort_current=QLabel()
-        for label in (self.comparison_model_current,self.comparison_effort_current):label.setWordWrap(True);label.setMaximumWidth(68)
+        for label in (self.comparison_model_current,self.comparison_effort_current):label.setWordWrap(True);label.setMaximumWidth(112)
         self.comparison_columns=None
         self.record_title=QLabel();self.record_title.setWordWrap(True)
         self.record_title.setTextFormat(Qt.TextFormat.PlainText)
         self.record_title.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-        set_ui_style(self.record_title,'font-size:18px;font-weight:700;padding:4px 0;')
-        history_layout.addWidget(self.record_title)
-        history_layout.addWidget(self.comparison)
+        self.record_title.setObjectName('workspaceSection')
+        set_ui_style(self.record_title, 'font-size:19px;font-weight:600;')
+        self.inspector_layout.addWidget(self.record_title)
+        self.inspector_layout.addWidget(self.comparison)
         self.detail = QLabel()
         self.detail.setTextFormat(Qt.TextFormat.PlainText)
         self.detail.setWordWrap(True)
         self.detail.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-        history_layout.addWidget(self.detail)
+        self.detail.setObjectName('workspaceMeta')
+        self.inspector_layout.addWidget(self.detail)
         self.selection_buttons = []
         for ko, en, call in (
             ('선택 요약 복사', 'Copy summary', self._copy),
             ('알림 다시 보기', 'Replay notification', lambda: self._event_action('replay_event')),
             ('전체 설명·근거 보기', 'Full details', lambda: self._event_action('show')),
             ('선택 채팅 30분 무음', 'Mute chat: 30 min', self._mute)):
-            self.selection_buttons.append(self._button(history_layout, ko, en, call))
-        history_layout.addWidget(ResponsiveRow(self.selection_buttons))
-        exports=[self._button(history_layout, '현재 결과 CSV 저장', 'Save filtered CSV', lambda: self._export('csv')),
-                 self._button(history_layout, '현재 결과 JSON 저장', 'Save filtered JSON', lambda: self._export('json'))]
-        history_layout.addWidget(ResponsiveRow(exports))
+            self.selection_buttons.append(self._button(ko, en, call))
+        self.inspector_layout.addWidget(ResponsiveRow(self.selection_buttons, maximum_columns=2))
+        self.inspector_layout.addStretch(1)
+        exports=[self._button('현재 결과 CSV 저장', 'Save filtered CSV', lambda: self._export('csv')),
+                 self._button('현재 결과 JSON 저장', 'Save filtered JSON', lambda: self._export('json'))]
+        self.master_layout.addWidget(ResponsiveRow(exports, maximum_columns=2))
+        self.master_layout.addStretch(1)
+        history_layout.addStretch(1)
+        self._reflow_history()
+        settings = self._page()
         policy_layout = QVBoxLayout(settings)
+        policy_layout.setContentsMargins(8, 16, 14, 16)
+        policy_layout.setSpacing(12)
+        self.policy_summary = QLabel()
+        self.policy_summary.setObjectName('workspaceSection')
+        self.policy_summary.setTextFormat(Qt.TextFormat.PlainText)
+        self.policy_summary.setWordWrap(True)
+        set_ui_style(self.policy_summary, 'font-size:17px;font-weight:600;')
+        policy_layout.addWidget(self.policy_summary)
+        self._divider(policy_layout)
         form = QFormLayout()
         form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
         form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.FieldsStayAtSizeHint)
@@ -255,50 +299,94 @@ class WorkspacePanel(QWidget):
             ('visible_limit', 1, 8, '동시 표시 개수', 'Visible notification limit')):
             spin = QSpinBox()
             spin.setMinimumWidth(120);spin.setMaximumWidth(180)
+            spin.setMinimumHeight(44)
             spin.setRange(low, high)
             label = QLabel()
             label.setWordWrap(True)
+            label.setBuddy(spin)
             self._texts.append((label, ko, en))
             form.addRow(label, spin)
             spin.valueChanged.connect(lambda value, name=key: self._set_option(name, value))
             self.option_controls[key] = spin
+        policy_checks = []
         for key, ko, en in (('activity_popup', '작업 알림 표시', 'Activity alerts'),
                             ('compact_activity', '작업 알림 간결하게', 'Compact activity alerts'),
                             ('sound', '알림음', 'Notification sound')):
-            self.option_controls[key] = self._check(policy_layout, ko, en, lambda value, name=key: self._set_option(name, value))
-        focus_buttons=[self._button(policy_layout, f'{minutes}분 집중', f'Focus for {minutes} minutes',
-            lambda checked=False, value=minutes: self._policy('focus', value)) for minutes in (15,30,60)]
-        policy_layout.addWidget(ResponsiveRow(focus_buttons))
-        resume_buttons=[self._button(policy_layout, '알림 다시 받기', 'Resume notifications', lambda: self._policy('resume')),
-                        self._button(policy_layout, '모든 무음 해제', 'Clear all chat mutes', lambda: self._policy('clear_mutes'))]
+            check = self._check(ko, en, lambda value, name=key: self._set_option(name, value))
+            self.option_controls[key] = check
+            policy_checks.append(check)
+        policy_layout.addWidget(ResponsiveRow(policy_checks))
+        self._divider(policy_layout)
+        self.focus_buttons = {minutes: self._button('{minutes}분 집중', 'Focus for {minutes} minutes',
+            lambda checked=False, value=minutes: self._policy('focus', value)) for minutes in (15, 30, 60)}
+        policy_layout.addWidget(ResponsiveRow(list(self.focus_buttons.values())))
+        resume_buttons=[self._button('알림 다시 받기', 'Resume notifications', lambda: self._policy('resume')),
+                        self._button('모든 무음 해제', 'Clear all chat mutes', lambda: self._policy('clear_mutes'))]
         policy_layout.addWidget(ResponsiveRow(resume_buttons))
         previews=[]
         for kind, ko, en in (('model', '모델 알림 미리보기', 'Preview model notification'),
                              ('effort', '추론 알림 미리보기', 'Preview effort notification'),
                              ('activity', '작업 알림 미리보기', 'Preview activity notification')):
-            previews.append(self._button(policy_layout, ko, en, lambda checked=False, value=kind: controller.preview_notice37(value)))
+            previews.append(self._button(ko, en, lambda checked=False, value=kind: controller.preview_notice37(value)))
         policy_layout.addWidget(ResponsiveRow(previews))
-        self._button(policy_layout, '고정하지 않은 알림 모두 닫기', 'Close unpinned alerts', controller.dismiss_unpinned37)
-        self.policy_summary = QLabel()
-        self.policy_summary.setTextFormat(Qt.TextFormat.PlainText)
-        self.policy_summary.setWordWrap(True)
-        policy_layout.addWidget(self.policy_summary)
+        dismiss = self._button('고정하지 않은 알림 모두 닫기', 'Close unpinned alerts', controller.dismiss_unpinned37)
+        policy_layout.addWidget(dismiss, alignment=Qt.AlignmentFlag.AlignLeading)
         policy_layout.addStretch()
         self.retranslate()
 
-    def _button(self, layout, ko, en, callback):
+    def _page(self):
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        page = QWidget()
+        page.setObjectName('workspaceCanvas')
+        page.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        scroll.setWidget(page)
+        self.tabs.addTab(scroll, '')
+        return page
+
+    @staticmethod
+    def _divider(layout):
+        divider = QFrame()
+        divider.setObjectName('workspaceDivider')
+        divider.setFixedHeight(1)
+        layout.addWidget(divider)
+
+    def _button(self, ko, en, callback):
         button = QPushButton()
+        button.setMinimumHeight(44)
         self._texts.append((button, ko, en))
         button.clicked.connect(callback)
-        layout.addWidget(button)
         return button
 
-    def _check(self, layout, ko, en, callback):
+    def _check(self, ko, en, callback):
         check = QCheckBox()
+        check.setMinimumHeight(44)
         self._texts.append((check, ko, en))
         check.toggled.connect(callback)
-        layout.addWidget(check)
         return check
+
+    def _focus_search(self):
+        self.search.setFocus()
+        self.search.selectAll()
+
+    def _reflow_history(self):
+        text_scale = self.controller.settings.values.get('text_scale', 100) / 100
+        wide = self.width() >= max(650, round(text_scale * 580))
+        if wide == getattr(self, '_history_wide', None):
+            return
+        self._history_wide = wide
+        self.record_grid.removeWidget(self.record_master)
+        self.record_grid.removeWidget(self.record_inspector)
+        self.record_grid.addWidget(self.record_master, 0, 0)
+        self.record_grid.addWidget(self.record_inspector, 0 if wide else 1, 1 if wide else 0)
+        self.record_grid.setColumnStretch(0, 5 if wide else 1)
+        self.record_grid.setColumnStretch(1, 6 if wide else 0)
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self._reflow_history()
 
     def _private(self):
         return bool(self.controller.settings.values.get('broadcast_mode', False))
@@ -333,7 +421,7 @@ class WorkspacePanel(QWidget):
         chosen = None
         for target, rows in groups.items():
             if self.grouped.isChecked():
-                header = QListWidgetItem(f'{tr("비공개", "Private") if self._private() else title(rows[0])} · {len(rows)} {tr("건", "records")}')
+                header = QListWidgetItem(f'{tr("비공개", "Private") if self._private() else title(rows[0])} · {record_count(len(rows))}')
                 header.setFlags(Qt.ItemFlag.NoItemFlags)
                 # 그룹 헤더는 별도 항목을 늘리지 않고 첫 기록의 표시 접두사로 사용합니다.
                 prefix = header.text() + '\n'
@@ -348,7 +436,7 @@ class WorkspacePanel(QWidget):
         self.records.setCurrentItem(chosen or self.records.item(0))
         self.records.blockSignals(False)
         self._fit_records()
-        self.count.setText(f'{len(self._rows)} {tr("건", "records")}' + ('' if self._rows else ' · ' + tr('검색 결과가 없습니다. 필터를 바꿔 주세요.', 'No results. Change the filters.')))
+        self.count.setText(record_count(len(self._rows)) + ('' if self._rows else ' · ' + tr('검색 결과가 없습니다. 필터를 바꿔 주세요.', 'No results. Change the filters.')))
         self._select()
         self._sync_policy()
 
@@ -363,7 +451,9 @@ class WorkspacePanel(QWidget):
         self._records_reflow_pending=False
         self.records.fit_rows()
         overhead=max(16,self.records.height()-self.records.viewport().height())
-        height=max(72,min(220,sum(self.records.sizeHintForRow(i) for i in range(min(3,self.records.count())))+overhead))
+        shown = 5 if self._history_wide else 3
+        rows = sum(self.records.sizeHintForRow(i) for i in range(min(shown, self.records.count())))
+        height = max(72, min(380 if self._history_wide else 240, rows + overhead))
         if self.records.height()!=height or self.records.minimumHeight()!=height:self.records.setFixedHeight(height)
 
     def _selected(self):
@@ -381,6 +471,7 @@ class WorkspacePanel(QWidget):
         for label in (self.comparison_model,self.comparison_model_current):label.setText(tr('모델','Model'))
         for label in (self.comparison_effort,self.comparison_effort_current):
             label.setText(tr('추론 강도','Effort'));label.setAccessibleName(tr('추론 강도','Reasoning effort'))
+        self.record_inspector.setVisible(shown is not None)
         self.comparison.setVisible(shown is not None)
         if shown:display_notice_comparison(self,shown)
         self._fit_comparison()
@@ -395,12 +486,12 @@ class WorkspacePanel(QWidget):
         speed_visible=hasattr(self,'speed_previous') and not self.speed_previous.isHidden()
         values=(self.model_previous,self.model_current,self.effort_previous,self.effort_current)+((self.speed_previous,self.speed_current) if speed_visible else ())
         value_width=max(label.fontMetrics().horizontalAdvance(label.text())+label.contentsMargins().left()+16 for label in values)
-        columns=2 if self.comparison.width()>=2*value_width+116 else 1
+        columns=2 if self.comparison.width()>=2*value_width+144 else 1
         if hasattr(self,'speed_previous'):
             self.speed_caption.setText(tr('패스트 모드','Fast mode'))
             if not hasattr(self,'speed_caption_current'):self.speed_caption_current=QLabel()
             self.speed_caption_current.setText(tr('패스트 모드','Fast mode'))
-            self.speed_caption_current.setWordWrap(True);self.speed_caption_current.setMaximumWidth(68)
+            self.speed_caption_current.setWordWrap(True);self.speed_caption_current.setMaximumWidth(112)
         signature=(columns,speed_visible)
         if signature==getattr(self,'comparison_layout_signature',None):return
         self.comparison_layout_signature=signature
@@ -482,9 +573,18 @@ class WorkspacePanel(QWidget):
         self._display_language=get_language()
         for widget, ko, en in self._texts:
             widget.setText(tr(ko, en))
+            if isinstance(widget, QLabel) and widget.buddy() is not None:
+                widget.buddy().setAccessibleName(widget.text())
+        for minutes, button in self.focus_buttons.items():
+            button.setText(tr('{minutes}분 집중', 'Focus for {minutes} minutes').format(minutes=minutes))
         self.tabs.setTabText(0, tr('기록 탐색', 'History explorer'))
         self.tabs.setTabText(1, tr('알림 설정', 'Notification settings'))
-        self.search.setPlaceholderText(tr('제목·모델·이유·작업 통합 검색', 'Search title, model, reason and task'))
+        search_label = tr('제목·모델·이유·작업 통합 검색', 'Search title, model, reason and task')
+        self.search.setPlaceholderText(tr('검색', 'Search'))
+        self.search.setToolTip(search_label)
+        self.search.setAccessibleName(search_label)
+        self.records.setAccessibleName(tr('기록 탐색', 'History explorer'))
+        self._reflow_history()
         for combo, values in ((self.kind, [('all', '모든 종류', 'All kinds'), ('model', '모델 변경', 'Model changes'), ('effort', '추론 강도 변경', 'Effort changes'), ('resumed', '작업 재개', 'Resumed tasks'),('speed','패스트 모드','Fast mode')]),
                               (self.period, [('all', '전체 기간', 'All dates'), ('today', '오늘', 'Today'), ('week', '최근 7일', 'Last 7 days')]),
                               (self.order, [('newest', '최신순', 'Newest first'), ('oldest', '오래된순', 'Oldest first')])):

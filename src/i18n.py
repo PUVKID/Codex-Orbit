@@ -122,6 +122,9 @@ _EN.update({'현재 모델': 'Current model', '현재 추론 강도': 'Current r
 _EN.update({'⬅️ 이전': '⬅️ Previous', '이전 추론 강도 🧠': 'Previous reasoning effort 🧠'})
 
 
+_EN.update({'대시보드': 'Dashboard', '최근 활동': 'Recent activity', '달력 모션 준비 중': 'Preparing calendar animation'})
+
+
 def get_language():
     return _language
 

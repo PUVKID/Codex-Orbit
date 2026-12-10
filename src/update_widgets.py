@@ -4,7 +4,7 @@ import sys
 import threading
 from PySide6.QtCore import QObject, Signal, Qt, QUrl, QTimer
 from PySide6.QtGui import QDesktopServices, QGuiApplication
-from PySide6.QtWidgets import QDialog, QVBoxLayout, QLabel, QPushButton, QPlainTextEdit, QScrollArea, QWidget, QSizePolicy
+from PySide6.QtWidgets import QDialog, QHBoxLayout, QVBoxLayout, QLabel, QPushButton, QPlainTextEdit, QScrollArea, QWidget, QSizePolicy
 from emoji_widgets47 import EmojiTextEdit as QPlainTextEdit
 from emoji_widgets47 import EmojiLabel as QLabel
 from shiboken6 import isValid
@@ -23,6 +23,7 @@ class UpdateBridge(QObject):
 class UpdateDialog(QDialog):
     def __init__(self, controller):
         super().__init__(controller.window)
+        self.setObjectName('orbitUpdate50')
         self.controller = controller
         self.release = self.staged = None
         self.busy = self.latest = False
@@ -41,32 +42,40 @@ class UpdateDialog(QDialog):
         self.content_scroll.setMinimumSize(160,100)
         self.content = QWidget()
         body = QVBoxLayout(self.content)
-        body.setContentsMargins(12,8,12,8)
-        body.setSpacing(10)
+        body.setContentsMargins(17, 16, 17, 15)
+        body.setSpacing(14)
         self.content_scroll.setWidget(self.content)
         layout.addWidget(self.content_scroll,1)
         self.label = QLabel()
         self.label.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Preferred)
         self.label.setWordWrap(True)
         self.label.setTextFormat(Qt.TextFormat.PlainText)
+        self.label.setObjectName('dialogTitle50')
         body.addWidget(self.label)
         self.recent_label = QLabel()
         self.recent_label.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Preferred)
         self.recent_label.setWordWrap(True)
         self.recent_label.setTextFormat(Qt.TextFormat.PlainText)
+        self.recent_label.setObjectName('dialogCaption50')
         body.addWidget(self.recent_label)
+        secondary=QHBoxLayout()
+        secondary.setSpacing(8)
         self.release_button = QPushButton()
         self.release_button.clicked.connect(self.open_release)
-        body.addWidget(self.release_button)
+        secondary.addWidget(self.release_button,1)
         self.copy_button = QPushButton()
         self.copy_button.clicked.connect(self.copy_sha)
-        body.addWidget(self.copy_button)
+        secondary.addWidget(self.copy_button,1)
+        body.addLayout(secondary)
         self.action = QPushButton()
         self.action.clicked.connect(self.next_step)
-        body.addWidget(self.action)
+        actions=QHBoxLayout()
+        self.action.setObjectName('updatePrimary50')
+        actions.addWidget(self.action,1)
         self.check_button = QPushButton()
         self.check_button.clicked.connect(self.check_again)
-        body.addWidget(self.check_button)
+        actions.addWidget(self.check_button,1)
+        body.addLayout(actions)
         self.details_button = QPushButton()
         self.details_button.setCheckable(True)
         body.addWidget(self.details_button)

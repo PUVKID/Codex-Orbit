@@ -739,12 +739,15 @@
     "최소화": "最小化",
     "최대화": "最大化",
     "이전 크기로 복원": "还原窗口",
-    "창 크기 조절": "调整窗口大小"
+    "창 크기 조절": "调整窗口大小",
+    "대시보드": "仪表板",
+    "최근 활동": "最近活动",
+    "달력 모션 준비 중": "正在准备日历动画"
   },
   "review": {
-    "source_sha256": "6daaa3ab7d271850232aac020aa3f21dba85b1ee0efad70019a6a84d281d138d",
-    "strings_sha256": "9ebb2981818f3ace419ba82ea6639f4a9c79ef4b1c5c549495684182d38a766f",
-    "reviewed_entries": 737,
+    "source_sha256": "4a0391a851fbdc793a3f5575c5a32c2d7adde544b66c3992bab243f6377faeee",
+    "strings_sha256": "3ebce8722d1b0a09a37a64ddf3a39c05adc2ead8e086c8f595815ff96e3050ad",
+    "reviewed_entries": 740,
     "text_review_receipt": "evidence/18개언어_문구검토_현재지문48_8fbc42ceafe41837.json",
     "text_review_receipt_sha256": "8fbc42ceafe41837e42d93f45fe775321c7ff7a874b9bd97b1b913c2aa1a8004",
     "render_review_receipt": "evidence/locale-render-final48-east-followup.json",

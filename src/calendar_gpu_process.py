@@ -234,6 +234,7 @@ class ProcessCalendarRenderer:
         self.initializing = False
         self._thread_id = threading.get_ident()
         self._lifecycle_lock=threading.Lock()
+        self._remote_model_mapping = None
 
     def _raise_committed_error(self):
         channel=self.channel
@@ -366,14 +367,34 @@ class ProcessCalendarRenderer:
                  'country': country, 'city_ref': city,'special_mode':special_mode, 'identity': identity}
         from design_sync47 import remote_design,remote_model_descriptor
         design=remote_design(value,country,city)
-        descriptor=remote_model_descriptor(design) if design is not None else None
+        descriptor = self._map_remote_model(remote_model_descriptor(design))
         if descriptor is not None:
             payload['model']=descriptor
             identity['model']={'sha256':descriptor['model']['sha256'],'identity':descriptor['identity'],'category':descriptor['model']['category']}
         return self._render(payload)
 
+    def _map_remote_model(self, remote):
+        with self._lifecycle_lock:
+            if self.closed or self.stopping.is_set():
+                raise GpuCancelled()
+            current = self._remote_model_mapping
+            if remote is None:
+                if current is not None:
+                    current.close()
+                    self._remote_model_mapping = None
+                return None
+            model = remote['model']
+            key = (model['sha256'], remote['identity'], model['category'])
+            if current is None or key != current.key:
+                from remote_assets48 import GpuModelMapping
+                self._remote_model_mapping = GpuModelMapping(**remote)
+                if current is not None:
+                    current.close()
+            return self._remote_model_mapping.descriptor
+
     def render_observatory(self, scene, elapsed=0):
         from observatory_scene import normalize_scene
+        self._map_remote_model(None)
         return self._render({'kind': 'observatory', 'scene': normalize_scene(scene), 'elapsed': elapsed,
                              'identity': {'mode': 'observatory'}})
 
@@ -390,6 +411,9 @@ class ProcessCalendarRenderer:
             if not self.owner.release(): return False
         with self._lifecycle_lock:
             if self.channel is not None:self.channel.close()
+            if self._remote_model_mapping is not None:
+                self._remote_model_mapping.close()
+                self._remote_model_mapping = None
             self.closed=True
         return True
 

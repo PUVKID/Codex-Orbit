@@ -1,3 +1,3 @@
 """Revision and application version."""
-REVISION = 49
-VERSION = '4.9.4'
+REVISION = 50
+VERSION = '5.0.0'

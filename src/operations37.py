@@ -148,7 +148,7 @@ def install_workspace(controller):
     c.workspace_page37 = c.orbit29.stack.addWidget(c.workspace_panel)
     c.workspace_button37 = QPushButton(); c.workspace_button37.setCheckable(True)
     nav = c.orbit29.observatory_button.parentWidget().layout()
-    nav.insertWidget(2, c.workspace_button37)
+    nav.insertWidget(3, c.workspace_button37)
     def open_workspace():
         c.orbit29.stack.setCurrentIndex(c.workspace_page37)
         c.workspace_panel.refresh()
@@ -180,6 +180,8 @@ def refresh_workspace(c, translate=False):
                               ' · Last progress {age}s ago · {retries} retries · {files} observed files').format(
                                   age=health['age'],retries=health['retries'],files=health['files'])
     c.health_label37.setText(health['label'])
+    c.window.dashboard50.update_monitor({'state':health['label'],
+        'time':(c.last_monitor_status or {}).get('time')})
     c.health_label37.setToolTip(info+'\n'+str(source) + '\n' + c.workspace_policy.summary() + '\n' +
         tr('관측된 채팅 ', 'Observed chats ') + health['chats'] + '\n' +
         tr('잔량 조회 ', 'Usage checked ') + freshness(c.usage.snapshot) + '\n' +

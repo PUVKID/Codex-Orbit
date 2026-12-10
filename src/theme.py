@@ -299,22 +299,6 @@ def themed_stylesheet():
               'QFrame#navigationSurface QPushButton {padding:0 12px;min-height:44px;border-radius:10px;}'
               'QTabBar::tab {padding:12px 16px;}'
               'QListWidget::item {padding:12px;border-radius:10px;}')
-    style += '''
-    QFrame#windowHeader {background:qlineargradient(x1:0,y1:0,x2:1,y2:.6,stop:0 HEADERSTART,stop:.5 HEADERMID,stop:1 HEADEREND);border:1px solid HEADERBORDER;border-radius:14px;}
-    QFrame#windowHeader QWidget {background:transparent;color:HEADERINK;}
-    QFrame#windowHeader QPushButton#windowControl,QFrame#windowHeader QPushButton#windowClose {min-width:38px;max-width:38px;min-height:36px;max-height:36px;padding:0;border:1px solid transparent;background:transparent;border-radius:8px;}
-    QFrame#windowHeader QPushButton#windowControl:hover {background:rgba(255,255,255,24);border-color:#7993B1;}
-    QFrame#windowHeader QPushButton#windowClose:hover {background:#A52E42;border-color:#D56C7B;}
-    QFrame#windowHeader QPushButton#windowControl:focus,QFrame#windowHeader QPushButton#windowClose:focus {border:2px solid #8AD1E2;}
-    QSizeGrip#windowSizeGrip {background:transparent;}
-    '''
-    from appearance35 import _mix, _safe_surface
-    for marker, key in (('HEADERSTART','accent_raw'),('HEADERMID','gradient_mid'),('HEADEREND','gradient_end')):
-        style = style.replace(marker,_safe_surface(c['raised'],_mix(c['raised'],c[key],.32),c['text']))
-    style = style.replace('HEADERBORDER',_mix(c['border'],c['accent_raw'],.25)).replace('HEADERINK',c['text'])
-    style += ('QDialog QListWidget#historyList {border:0;background:'+c['surface']+';padding:6px;}'
-              'QDialog QFrame#eventCard {border:0;background:'+c['surface']+';}'
-              'QDialog QFrame#usagePanel {border:1px solid '+c['border']+';}')
     from internal_finish48 import main_window_style
     return style + main_window_style(c)
 
