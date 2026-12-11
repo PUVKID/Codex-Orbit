@@ -6,9 +6,12 @@
 
 # LEVEL 2 - Explorer
 
+<img src="../../../assets/ky/section.svg" width="46" height="5" alt=""/>
+
+
 | Round | Same-level details |
-|---|---|
-| 47차 | [LEVEL 2](../orbit47.md#reading-level-2) |
+| :---: | :---: |
+| **47차** | [LEVEL 2](../orbit47.md#reading-level-2) |
 
 [Project home](../../README.md) · [한국어](../../../docs/읽기안내/레벨2.md)
 
@@ -17,7 +20,7 @@
 **Read the new revisions at the selected level.**
 
 | Revision | Same-level explanation |
-|---|---|
-| 42차 | [Read](../round42.md#reading-level-2) |
+| :---: | :---: |
+| **42차** | [Read](../round42.md#reading-level-2) |
 
 Earlier revisions remain available in the [Korean historical guide](../../../docs/읽기안내/레벨2.md). New source validation is distinct from completed research performance.

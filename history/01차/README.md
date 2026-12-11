@@ -7,9 +7,12 @@
 <div align="center">
 
 <a name="-codex-orbit--1차"></a>
+
 # Codex Orbit·1차
 
-현재 사용자 세션 JSONL을 감시하고 상태 JSON·알림·진단 JSONL을 관리하는 초기 명령 행 감 시기입니다. 중복 실행 잠금과 파일·레코드 읽기 상한을 둡니다.
+**현재 사용자 세션 JSONL을 감시하고 상태 JSON·알림·진단 JSONL을 관리하는 초기 명령 행 감 시기입니다.**
+
+중복 실행 잠금과 파일·레코드 읽기 상한을 둡니다.
 
 **기술 분류:** Windows 데스크톱 · Python · 로컬 JSONL 감시
 
@@ -22,18 +25,25 @@
 프로젝트 전체의 설명은 [LEVEL 1 - Beginner](../../docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A81.md)부터 [LEVEL 5 - Expert](../../docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A85.md)까지 같은 범위로 연결됩니다.
 
 <details open>
-<summary>LEVEL 1 · Beginner — 목적과 동작부터</summary>
+<summary><strong>LEVEL 1 · Beginner — 목적과 동작부터</strong></summary>
 
 <a id="reading-level-1"></a>
+
+<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
+
 ## LEVEL 1 - Beginner
 
 ### LEVEL 1 · 이 자료가 하는 일과 달라진 점
 
-현재 사용자 세션 JSONL을 감시하고 상태 JSON·알림·진단 JSONL을 관리하는 초기 명령 행 감 시기입니다. 중복 실행 잠금과 파일·레코드 읽기 상한을 둡니다.
+**현재 사용자 세션 JSONL을 감시하고 상태 JSON·알림·진단 JSONL을 관리하는 초기 명령 행 감 시기입니다.**
+
+중복 실행 잠금과 파일·레코드 읽기 상한을 둡니다.
 
 ### LEVEL 1 · 실제 동작을 따라 읽기
 
-현재 사용자 세션 JSONL을 감시하고 상태 JSON·알림·진단 JSONL을 관리하는 초기 명령 행 감 시기입니다. 중복 실행 잠금과 파일·레코드 읽기 상한을 둡니다.
+**현재 사용자 세션 JSONL을 감시하고 상태 JSON·알림·진단 JSONL을 관리하는 초기 명령 행 감 시기입니다.**
+
+중복 실행 잠금과 파일·레코드 읽기 상한을 둡니다.
 
 로컬 세션 기록에서 모델·추론 강도의 변경과 명시된 배정을 구분합니다. 감시기는 외부 통신 없이 로컬 자료를 읽습니다.
 
@@ -56,14 +66,14 @@ Windows에서 Python과 PowerShell을 준비합니다. 1차의 `src/notifier.py`
 #### LEVEL 1 · 소스에서 제공하는 CLI 옵션
 
 | 진입 소스 | 옵션 |
-| --- | --- |
-| [notifier.py](src/notifier.py) | `--sessions`, `--work` |
+| :---: | :--- |
+| **[notifier.py](src/notifier.py)** | `--sessions`, `--work` |
 
 각 옵션의 기본 값·필수값·부작용은 해당 main과 인자 정의를 함께 확인합니다.
 
 
 <details>
-<summary>함수 역할·기본값·입력 거부 조건의 세부 참조</summary>
+<summary><strong>함수 역할·기본값·입력 거부 조건의 세부 참조</strong></summary>
 
 다음 항목은 이 자료의 Python 소스에 명시된 선언입니다. 전체 분기와 호출 순서는 각 행의 코드 위치에서 이어서 읽을 수 있습니다.
 
@@ -71,7 +81,7 @@ Windows에서 Python과 PowerShell을 준비합니다. 1차의 `src/notifier.py`
 
 
 | 설정·옵션 | 선언 |
-| --- | --- |
+| :--- | :--- |
 | [`--sessions`](src/notifier.py#L436) | `type=Path; default=Path.home() / '.codex/sessions'` |
 | [`--work`](src/notifier.py#L437) | `type=Path; default=ROOT / 'work'` |
 | [`ROOT`](src/notifier.py#L16) | `정의=Path(__file__).resolve().parents[1]` |
@@ -116,7 +126,9 @@ Windows에서 Python과 PowerShell을 준비합니다. 1차의 `src/notifier.py`
 
 ### LEVEL 1 · 결과와 주의할 범위
 
-변경 전·후 모델과 추론 강도, 공개된 이유, 관측 시각과 근거 수준을 함께 읽습니다. 기록되지 않은 값은 미확인으로 남깁니다. 로컬 기록은 서버 모델 신원 증명이 아닙니다.
+**변경 전·후 모델과 추론 강도, 공개된 이유, 관측 시각과 근거 수준을 함께 읽습니다.**
+
+기록되지 않은 값은 미확인으로 남깁니다. 로컬 기록은 서버 모델 신원 증명이 아닙니다.
 
 **상황:** 알림이 나타나지 않음
 
@@ -154,7 +166,9 @@ JSON은 항목 이름과 값을 짝으로 저장하는 자료 형식입니다.
 
 Windows·Python·PowerShell을 준비합니다. 알림에는 같은 차수 [src/toast.ps1](src/toast.ps1)이 쓰입니다. 이 차수에는 requirements.txt와 GUI app.py가 없고 표준 라이브러리 감시기 [src/notifier.py](src/notifier.py)를 사용합니다.
 
-확인 순서는 **같은 차수 자료 준비 → 감시 경로 확인 → 새 기록과 알림·상세 대조 → 누락값과 오류 확인**입니다. 예를 들어 기록에 모델 변경이 남았다면 알림의 이전·현재 값과 상세 이력을 비교합니다. 원문에 이유나 이전값이 없다면 모르는 상태로 읽고 채워 넣지 않습니다.
+확인 순서는 **같은 차수 자료 준비 → 감시 경로 확인 → 새 기록과 알림·상세 대조 → 누락값과 오류 확인**입니다. 예를 들어 기록에 모델 변경이 남았다면 알림의 이전·현재 값과 상세 이력을 비교합니다.
+
+원문에 이유나 이전값이 없다면 모르는 상태로 읽고 채워 넣지 않습니다.
 
 **자료를 찾는 순서**
 
@@ -335,14 +349,19 @@ A와 B는 이해용 예시 이름이며 관측한 실제 모델·성능 수치�
 </details>
 
 <details>
-<summary>LEVEL 2 · Explorer — 구성과 연결 원리</summary>
+<summary><strong>LEVEL 2 · Explorer — 구성과 연결 원리</strong></summary>
 
 <a id="reading-level-2"></a>
+
+<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
+
 ## LEVEL 2 - Explorer
 
 ### LEVEL 2 · 목적과 구성의 연결
 
-현재 사용자 세션 JSONL을 감시하고 상태 JSON·알림·진단 JSONL을 관리하는 초기 명령 행 감 시기입니다. 중복 실행 잠금과 파일·레코드 읽기 상한을 둡니다.
+**현재 사용자 세션 JSONL을 감시하고 상태 JSON·알림·진단 JSONL을 관리하는 초기 명령 행 감 시기입니다.**
+
+중복 실행 잠금과 파일·레코드 읽기 상한을 둡니다.
 
 현재 사용자 세션 JSONL을 감시하고 상태 JSON·알림·진단 JSONL을 관리하는 초기 명령 행 감 시기입니다. 중복 실행 잠금과 파일·레코드 읽기 상한을 둡니다.
 
@@ -351,10 +370,10 @@ A와 B는 이해용 예시 이름이며 관측한 실제 모델·성능 수치�
 ### LEVEL 2 · 입력에서 출력으로
 
 | 단계 | 내용 |
-| --- | --- |
-| 입력 | 현재 사용자 Codex의 로컬 JSONL과 이 차수의 앱 설정 |
-| 처리 | 변경 감시 → 공개 이유·전후 모델 정리 → 알림 |
-| 출력 | 알림·변경 이력·로컬 진단 기록 |
+| :---: | :--- |
+| **입력** | 현재 사용자 Codex의 로컬 JSONL과 이 차수의 앱 설정 |
+| **처리** | 변경 감시 → 공개 이유·전후 모델 정리 → 알림 |
+| **출력** | 알림·변경 이력·로컬 진단 기록 |
 
 
 입력·처리·출력은 위의 같은 자료 흐름을 다른 단계에서 읽는 기준입니다. 처리 조건과 출력의 의미를 함께 확인합니다.
@@ -374,14 +393,14 @@ Windows에서 Python과 PowerShell을 준비합니다. 1차의 `src/notifier.py`
 #### LEVEL 2 · 소스에서 제공하는 CLI 옵션
 
 | 진입 소스 | 옵션 |
-| --- | --- |
-| [notifier.py](src/notifier.py) | `--sessions`, `--work` |
+| :---: | :--- |
+| **[notifier.py](src/notifier.py)** | `--sessions`, `--work` |
 
 각 옵션의 기본 값·필수값·부작용은 해당 main과 인자 정의를 함께 확인합니다.
 
 
 <details>
-<summary>함수 역할·기본값·입력 거부 조건의 세부 참조</summary>
+<summary><strong>함수 역할·기본값·입력 거부 조건의 세부 참조</strong></summary>
 
 다음 항목은 이 자료의 Python 소스에 명시된 선언입니다. 전체 분기와 호출 순서는 각 행의 코드 위치에서 이어서 읽을 수 있습니다.
 
@@ -389,7 +408,7 @@ Windows에서 Python과 PowerShell을 준비합니다. 1차의 `src/notifier.py`
 
 
 | 설정·옵션 | 선언 |
-| --- | --- |
+| :--- | :--- |
 | [`--sessions`](src/notifier.py#L436) | `type=Path; default=Path.home() / '.codex/sessions'` |
 | [`--work`](src/notifier.py#L437) | `type=Path; default=ROOT / 'work'` |
 | [`ROOT`](src/notifier.py#L16) | `정의=Path(__file__).resolve().parents[1]` |
@@ -430,7 +449,9 @@ Windows에서 Python과 PowerShell을 준비합니다. 1차의 `src/notifier.py`
 
 ### LEVEL 2 · 관측과 해석을 구분하기
 
-변경 전·후 모델과 추론 강도, 공개된 이유, 관측 시각과 근거 수준을 함께 읽습니다. 기록되지 않은 값은 미확인으로 남깁니다. 로컬 기록은 서버 모델 신원 증명이 아닙니다.
+**변경 전·후 모델과 추론 강도, 공개된 이유, 관측 시각과 근거 수준을 함께 읽습니다.**
+
+기록되지 않은 값은 미확인으로 남깁니다. 로컬 기록은 서버 모델 신원 증명이 아닙니다.
 
 **상황:** 알림이 나타나지 않음
 
@@ -450,7 +471,9 @@ Windows에서 Python과 PowerShell을 준비합니다. 1차의 `src/notifier.py`
 
 ### LEVEL 2·1차의 구체적인 기능과 확인
 
-기록 수집과 알림 전달이 연결되는 최초 구조입니다. 파일의 새 기록을 읽는 경로와 명시적으로 배정을 알리는 경로를 구별하며, 상태 보존으로 다음 조회의 출발점을 관리합니다. 읽기 상한과 잠금은 여러 파일·여러 실행이 겹치는 조건의 경계입니다.
+**기록 수집과 알림 전달이 연결되는 최초 구조입니다.**
+
+파일의 새 기록을 읽는 경로와 명시적으로 배정을 알리는 경로를 구별하며, 상태 보존으로 다음 조회의 출발점을 관리합니다. 읽기 상한과 잠금은 여러 파일·여러 실행이 겹치는 조건의 경계입니다.
 
 **수집·해석·표시·보존**을 연결해 읽습니다. 로컬 JSONL의 관측 변경과 명시된 배정은 다른 종류의 근거입니다. 감시기는 외부 통신 없이 로컬 자료를 읽습니다.
 
@@ -622,14 +645,19 @@ A와 B는 이해용 예시 이름이며 관측한 실제 모델·성능 수치�
 </details>
 
 <details>
-<summary>LEVEL 3 · Practitioner — 준비·실행·결과 확인</summary>
+<summary><strong>LEVEL 3 · Practitioner — 준비·실행·결과 확인</strong></summary>
 
 <a id="reading-level-3"></a>
+
+<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
+
 ## LEVEL 3 - Practitioner
 
 ### LEVEL 3 · 이 차수를 준비하는 범위
 
-현재 사용자 세션 JSONL을 감시하고 상태 JSON·알림·진단 JSONL을 관리하는 초기 명령 행 감 시기입니다. 중복 실행 잠금과 파일·레코드 읽기 상한을 둡니다.
+**현재 사용자 세션 JSONL을 감시하고 상태 JSON·알림·진단 JSONL을 관리하는 초기 명령 행 감 시기입니다.**
+
+중복 실행 잠금과 파일·레코드 읽기 상한을 둡니다.
 
 Windows에서 Python과 PowerShell을 준비합니다. 1차의 `src/notifier.py`는 Python 표준 라이브러리만 사용하므로 별도 pip 패키지를 설치하지 않습니다.
 
@@ -640,14 +668,14 @@ Windows에서 Python과 PowerShell을 준비합니다. 1차의 `src/notifier.py`
 #### LEVEL 3 · 소스에서 제공하는 CLI 옵션
 
 | 진입 소스 | 옵션 |
-| --- | --- |
-| [notifier.py](src/notifier.py) | `--sessions`, `--work` |
+| :---: | :--- |
+| **[notifier.py](src/notifier.py)** | `--sessions`, `--work` |
 
 각 옵션의 기본 값·필수값·부작용은 해당 main과 인자 정의를 함께 확인합니다.
 
 
 <details>
-<summary>함수 역할·기본값·입력 거부 조건의 세부 참조</summary>
+<summary><strong>함수 역할·기본값·입력 거부 조건의 세부 참조</strong></summary>
 
 다음 항목은 이 자료의 Python 소스에 명시된 선언입니다. 전체 분기와 호출 순서는 각 행의 코드 위치에서 이어서 읽을 수 있습니다.
 
@@ -655,7 +683,7 @@ Windows에서 Python과 PowerShell을 준비합니다. 1차의 `src/notifier.py`
 
 
 | 설정·옵션 | 선언 |
-| --- | --- |
+| :--- | :--- |
 | [`--sessions`](src/notifier.py#L436) | `type=Path; default=Path.home() / '.codex/sessions'` |
 | [`--work`](src/notifier.py#L437) | `type=Path; default=ROOT / 'work'` |
 | [`ROOT`](src/notifier.py#L16) | `정의=Path(__file__).resolve().parents[1]` |
@@ -701,15 +729,17 @@ Windows에서 Python과 PowerShell을 준비합니다. 1차의 `src/notifier.py`
 3. 첫 기준선 읽기 이후 새 변경을 관측하고 알림 기록을 확인합니다.
 
 | 단계 | 내용 |
-| --- | --- |
-| 입력 | 현재 사용자 Codex의 로컬 JSONL과 이 차수의 앱 설정 |
-| 처리 | 변경 감시 → 공개 이유·전후 모델 정리 → 알림 |
-| 출력 | 알림·변경 이력·로컬 진단 기록 |
+| :---: | :--- |
+| **입력** | 현재 사용자 Codex의 로컬 JSONL과 이 차수의 앱 설정 |
+| **처리** | 변경 감시 → 공개 이유·전후 모델 정리 → 알림 |
+| **출력** | 알림·변경 이력·로컬 진단 기록 |
 
 
 ### LEVEL 3 · 결과와 실패를 확인하기
 
-변경 전·후 모델과 추론 강도, 공개된 이유, 관측 시각과 근거 수준을 함께 읽습니다. 기록되지 않은 값은 미확인으로 남깁니다. 로컬 기록은 서버 모델 신원 증명이 아닙니다.
+**변경 전·후 모델과 추론 강도, 공개된 이유, 관측 시각과 근거 수준을 함께 읽습니다.**
+
+기록되지 않은 값은 미확인으로 남깁니다. 로컬 기록은 서버 모델 신원 증명이 아닙니다.
 
 **상황:** 알림이 나타나지 않음
 
@@ -726,7 +756,9 @@ Windows에서 Python과 PowerShell을 준비합니다. 1차의 `src/notifier.py`
 
 ### LEVEL 3 · 실행 전 대조할 차수 조건
 
-현재 사용자 세션 JSONL을 감시하고 상태 JSON·알림·진단 JSONL을 관리하는 초기 명령 행 감 시기입니다. 중복 실행 잠금과 파일·레코드 읽기 상한을 둡니다.
+**현재 사용자 세션 JSONL을 감시하고 상태 JSON·알림·진단 JSONL을 관리하는 초기 명령 행 감 시기입니다.**
+
+중복 실행 잠금과 파일·레코드 읽기 상한을 둡니다.
 
 로컬 세션 기록에서 모델·추론 강도의 변경과 명시된 배정을 구분합니다. 감시기는 외부 통신 없이 로컬 자료를 읽습니다.
 
@@ -735,11 +767,15 @@ Windows에서 Python과 PowerShell을 준비합니다. 1차의 `src/notifier.py`
 
 ### LEVEL 3·1차의 구체적인 기능과 확인
 
-Windows의 Python·PowerShell을 준비하고 src/notifier.py와 같은 차수의 src/toast.ps1을 함께 둡니다. 별도 pip 의존성이나 GUI app.py는 없습니다. --sessions로 읽을 세션 폴더, --work로 결과 저장 위치를 지정하는 CLI 정의를 확인한 후 실행합니다.
+**Windows의 Python·PowerShell을 준비하고 src/notifier.py와 같은 차수의 src/toast.ps1을 함께 둡니다.**
+
+별도 pip 의존성이나 GUI app.py는 없습니다. --sessions로 읽을 세션 폴더, --work로 결과 저장 위치를 지정하는 CLI 정의를 확인한 후 실행합니다.
 
 Windows·Python·PowerShell을 준비합니다. 알림에는 같은 차수 [src/toast.ps1](src/toast.ps1)이 쓰입니다. 이 차수에는 requirements.txt와 GUI app.py가 없고 표준 라이브러리 감시기 [src/notifier.py](src/notifier.py)를 사용합니다.
 
-입력은 현재 사용자의 sessions JSONL과 앱 설정입니다. **경로·자산·설정 먼저 확인한 뒤 실행**하고, 알림·변경 이력·로컬 진단을 원본 사건과 대조합니다. 동작 확인에서 모델 전후·추론 전후·이유·시각·근거 수준을 함께 읽고 미기록은 미확인으로 남깁니다.
+입력은 현재 사용자의 sessions JSONL과 앱 설정입니다. **경로·자산·설정 먼저 확인한 뒤 실행**하고, 알림·변경 이력·로컬 진단을 원본 사건과 대조합니다.
+
+동작 확인에서 모델 전후·추론 전후·이유·시각·근거 수준을 함께 읽고 미기록은 미확인으로 남깁니다.
 
 아래 옵션은 실제 소스에 선언된 이름입니다. CLI는 명령 뒤에 옵션을 붙이는 방식이며 각 기본값·부작용은 해당 선언과 함께 확인합니다. smoke라는 이름은 점검용 실행을 뜻하며 이 문서가 그 실행을 대신 수행했다는 뜻은 아닙니다.
 
@@ -925,14 +961,19 @@ A와 B는 이해용 예시 이름이며 관측한 실제 모델·성능 수치�
 </details>
 
 <details>
-<summary>LEVEL 4 · Advanced — 구현·설계·실패 처리</summary>
+<summary><strong>LEVEL 4 · Advanced — 구현·설계·실패 처리</strong></summary>
 
 <a id="reading-level-4"></a>
+
+<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
+
 ## LEVEL 4 - Advanced
 
 ### LEVEL 4 · 설계 의도와 검토 경계
 
-현재 사용자 세션 JSONL을 감시하고 상태 JSON·알림·진단 JSONL을 관리하는 초기 명령 행 감 시기입니다. 중복 실행 잠금과 파일·레코드 읽기 상한을 둡니다.
+**현재 사용자 세션 JSONL을 감시하고 상태 JSON·알림·진단 JSONL을 관리하는 초기 명령 행 감 시기입니다.**
+
+중복 실행 잠금과 파일·레코드 읽기 상한을 둡니다.
 
 현재 사용자 세션 JSONL을 감시하고 상태 JSON·알림·진단 JSONL을 관리하는 초기 명령 행 감 시기입니다. 중복 실행 잠금과 파일·레코드 읽기 상한을 둡니다.
 
@@ -941,14 +982,14 @@ A와 B는 이해용 예시 이름이며 관측한 실제 모델·성능 수치�
 ### LEVEL 4 · 이 차수 구현의 실제 근거
 
 | 파일 | 역할·구성 |
-| --- | --- |
-| [src/notifier.py](src/notifier.py) | 현재 사용자 로컬 JSONL을 읽는 모델 변경 감시기.<br>외부 통신은 하지 않습니다. |
+| :--- | :--- |
+| **[src/notifier.py](src/notifier.py)** | 현재 사용자 로컬 JSONL을 읽는 모델 변경 감시기.<br>외부 통신은 하지 않습니다. |
 
 | 단계 | 내용 |
-| --- | --- |
-| 입력 | 현재 사용자 Codex의 로컬 JSONL과 이 차수의 앱 설정 |
-| 처리 | 변경 감시 → 공개 이유·전후 모델 정리 → 알림 |
-| 출력 | 알림·변경 이력·로컬 진단 기록 |
+| :---: | :--- |
+| **입력** | 현재 사용자 Codex의 로컬 JSONL과 이 차수의 앱 설정 |
+| **처리** | 변경 감시 → 공개 이유·전후 모델 정리 → 알림 |
+| **출력** | 알림·변경 이력·로컬 진단 기록 |
 
 
 ### LEVEL 4 · 조건·변경·결과를 함께 검토하기
@@ -962,14 +1003,14 @@ Windows에서 Python과 PowerShell을 준비합니다. 1차의 `src/notifier.py`
 #### LEVEL 4 · 소스에서 제공하는 CLI 옵션
 
 | 진입 소스 | 옵션 |
-| --- | --- |
-| [notifier.py](src/notifier.py) | `--sessions`, `--work` |
+| :---: | :--- |
+| **[notifier.py](src/notifier.py)** | `--sessions`, `--work` |
 
 각 옵션의 기본 값·필수값·부작용은 해당 main과 인자 정의를 함께 확인합니다.
 
 
 <details>
-<summary>함수 역할·기본값·입력 거부 조건의 세부 참조</summary>
+<summary><strong>함수 역할·기본값·입력 거부 조건의 세부 참조</strong></summary>
 
 다음 항목은 이 자료의 Python 소스에 명시된 선언입니다. 전체 분기와 호출 순서는 각 행의 코드 위치에서 이어서 읽을 수 있습니다.
 
@@ -977,7 +1018,7 @@ Windows에서 Python과 PowerShell을 준비합니다. 1차의 `src/notifier.py`
 
 
 | 설정·옵션 | 선언 |
-| --- | --- |
+| :--- | :--- |
 | [`--sessions`](src/notifier.py#L436) | `type=Path; default=Path.home() / '.codex/sessions'` |
 | [`--work`](src/notifier.py#L437) | `type=Path; default=ROOT / 'work'` |
 | [`ROOT`](src/notifier.py#L16) | `정의=Path(__file__).resolve().parents[1]` |
@@ -1044,7 +1085,9 @@ Windows에서 Python과 PowerShell을 준비합니다. 1차의 `src/notifier.py`
 
 ### LEVEL 4·1차의 구체적인 기능과 확인
 
-src/notifier.py가 수집·상태·명시 배정·알림 연계를 맡는 단일 진입 구조입니다. GUI를 전제해 app.py를 추가 실행하면 보존 본과 다른 실행 조건이 됩니다. 파일·레코드·poll 읽기량·대기량 경계와 상태 버전 검사를 함께 검토해야 합니다.
+**src/notifier.py가 수집·상태·명시 배정·알림 연계를 맡는 단일 진입 구조입니다.**
+
+GUI를 전제해 app.py를 추가 실행하면 보존 본과 다른 실행 조건이 됩니다. 파일·레코드·poll 읽기량·대기량 경계와 상태 버전 검사를 함께 검토해야 합니다.
 
 **로컬 수집 경계와 UI·명시적 파일 작업의 경계**를 분리합니다. JSONL 입력에서 변경 감지·공개 이유 정리·알림·상세 표시로 이어지고, 설정·이력·진단은 로컬 운영 자료입니다. 관측된 변경과 명시 배정의 근거를 혼합하지 않습니다.
 
@@ -1208,15 +1251,20 @@ A와 B는 이해용 예시 이름이며 관측한 실제 모델·성능 수치�
 </details>
 
 <details>
-<summary>LEVEL 5 · Expert — 근거·프로토콜·한계 검토</summary>
+<summary><strong>LEVEL 5 · Expert — 근거·프로토콜·한계 검토</strong></summary>
 
 <a id="reading-level-5"></a>
+
+<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
+
 ## LEVEL 5 - Expert
 
 
 ### LEVEL 5·1차의 구체적인 기능과 확인
 
-최초 확인 소스여서 직전 개발 차수의 성능 비교 기준은 없습니다. 공개 이력의 notifier.py 추가와 바이트 비교가 근거이며, 당시 실행 결과는 보존되지 않았습니다. 입력 스키마·LF 경계·상태 스키마 거부 조건의 재현과 알림 도구 의존성은 각각 독립 검토 대상입니다.
+**최초 확인 소스여서 직전 개발 차수의 성능 비교 기준은 없습니다.**
+
+공개 이력의 notifier.py 추가와 바이트 비교가 근거이며, 당시 실행 결과는 보존되지 않았습니다. 입력 스키마·LF 경계·상태 스키마 거부 조건의 재현과 알림 도구 의존성은 각각 독립 검토 대상입니다.
 
 **증거의 범위는 이 차수 공개 원문과 보존 소스입니다.** 로컬 기록의 모델·추론 값은 서버가 보증한 모델 신원 인증이 아닙니다. 원문에 없는 이유·이전 값·실행 성과는 보 간하지 않습니다. 입력은 현재 사용자 JSONL과 설정, 출력은 알림·이력·로컬 진단이며 관측 변경과 명시 배정은 다른 증거 종류입니다.
 
@@ -1318,13 +1366,21 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 [프로젝트](../../README.md) · [전체 차수](../../docs/REVISION_INDEX.md) · [원본 자료](.) · [다음: 2차 →](../02%EC%B0%A8/README.md)
 
 <a name="-목적과-이-차수의-역할"></a>
+
+<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
+
 ## 목적과 이 차수의 역할
 
-현재 사용자 세션 JSONL을 감시하고 상태 JSON·알림·진단 JSONL을 관리하는 초기 명령 행 감 시기입니다. 중복 실행 잠금과 파일·레코드 읽기 상한을 둡니다.
+**현재 사용자 세션 JSONL을 감시하고 상태 JSON·알림·진단 JSONL을 관리하는 초기 명령 행 감 시기입니다.**
+
+중복 실행 잠금과 파일·레코드 읽기 상한을 둡니다.
 
 <a name="features"></a>
 
 <a name="-핵심-기능과-보존-범위"></a>
+
+<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
+
 ## 핵심 기능과 보존 범위
 
 **항목:** 1
@@ -1337,18 +1393,24 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 
 
 <a name="-입력처리출력"></a>
+
+<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
+
 ## 입력·처리·출력
 
 | 단계 | 내용 |
-| --- | --- |
-| 입력 | 현재 사용자 Codex의 로컬 JSONL과 이 차수의 앱 설정 |
-| 처리 | 변경 감시 → 공개 이유·전후 모델 정리 → 알림 |
-| 출력 | 알림·변경 이력·로컬 진단 기록 |
+| :---: | :--- |
+| **입력** | 현재 사용자 Codex의 로컬 JSONL과 이 차수의 앱 설정 |
+| **처리** | 변경 감시 → 공개 이유·전후 모델 정리 → 알림 |
+| **출력** | 알림·변경 이력·로컬 진단 기록 |
 
 
 <a name="usage"></a>
 
 <a name="️-화면과-사용-흐름"></a>
+
+<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
+
 ## 화면과 사용 흐름
 
 1. `src/notifier.py`의 main과 CLI 인자를 읽어 sessions·work 경로를 확인합니다.
@@ -1358,27 +1420,36 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 <a name="structure"></a>
 
 <a name="-실제-자료-구성"></a>
+
+<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
+
 ## 실제 자료 구성
 
 | 경로 | 자료 종류 |
-| --- | --- |
-| [src/](src) | 하위 자료 폴더 |
-| [README.md](README.md) | MD 파일 |
-| [공개파일_비교.json](%EA%B3%B5%EA%B0%9C%ED%8C%8C%EC%9D%BC_%EB%B9%84%EA%B5%90.json) | JSON 파일 |
-| [보존자료.md](%EB%B3%B4%EC%A1%B4%EC%9E%90%EB%A3%8C.md) | MD 파일 |
-| [부가자료_보존.json](%EB%B6%80%EA%B0%80%EC%9E%90%EB%A3%8C_%EB%B3%B4%EC%A1%B4.json) | JSON 파일 |
-| [직전차수.diff](%EC%A7%81%EC%A0%84%EC%B0%A8%EC%88%98.diff) | DIFF 파일 |
+| :---: | :--- |
+| **[src/](src)** | 하위 자료 폴더 |
+| **[README.md](README.md)** | MD 파일 |
+| **[공개파일_비교.json](%EA%B3%B5%EA%B0%9C%ED%8C%8C%EC%9D%BC_%EB%B9%84%EA%B5%90.json)** | JSON 파일 |
+| **[보존자료.md](%EB%B3%B4%EC%A1%B4%EC%9E%90%EB%A3%8C.md)** | MD 파일 |
+| **[부가자료_보존.json](%EB%B6%80%EA%B0%80%EC%9E%90%EB%A3%8C_%EB%B3%B4%EC%A1%B4.json)** | JSON 파일 |
+| **[직전차수.diff](%EC%A7%81%EC%A0%84%EC%B0%A8%EC%88%98.diff)** | DIFF 파일 |
 
 <a name="-주요-모듈과-코드-읽기"></a>
+
+<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
+
 ## 주요 모듈과 코드 읽기
 
 | 파일 | 역할·구성 |
-| --- | --- |
-| [src/notifier.py](src/notifier.py) | 현재 사용자 로컬 JSONL을 읽는 모델 변경 감시기.<br>외부 통신은 하지 않습니다. |
+| :--- | :--- |
+| **[src/notifier.py](src/notifier.py)** | 현재 사용자 로컬 JSONL을 읽는 모델 변경 감시기.<br>외부 통신은 하지 않습니다. |
 
 <a name="setup"></a>
 
 <a name="-설치-환경과-실행사용법"></a>
+
+<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
+
 ## 설치 환경과 실행·사용법
 
 Windows에서 Python과 PowerShell을 준비합니다. 1차의 `src/notifier.py`는 Python 표준 라이브러리만 사용하므로 별도 pip 패키지를 설치하지 않습니다.
@@ -1388,17 +1459,18 @@ Windows에서 Python과 PowerShell을 준비합니다. 1차의 `src/notifier.py`
 이 차수에는 GUI app.py가 없습니다. `src/notifier.py`의 CLI에서 지정하는 경로로 감시기를 사용합니다. 인자 목록과 기본 경로는 아래 소스 설정 표에서 확인합니다.
 
 <a name="️-소스에서-제공하는-cli-옵션"></a>
+
 ### 소스에서 제공하는 CLI 옵션
 
 | 진입 소스 | 옵션 |
-| --- | --- |
-| [notifier.py](src/notifier.py) | `--sessions`, `--work` |
+| :---: | :--- |
+| **[notifier.py](src/notifier.py)** | `--sessions`, `--work` |
 
 각 옵션의 기본 값·필수값·부작용은 해당 main과 인자 정의를 함께 확인합니다.
 
 
 <details>
-<summary>함수 역할·기본값·입력 거부 조건의 세부 참조</summary>
+<summary><strong>함수 역할·기본값·입력 거부 조건의 세부 참조</strong></summary>
 
 다음 항목은 이 자료의 Python 소스에 명시된 선언입니다. 전체 분기와 호출 순서는 각 행의 코드 위치에서 이어서 읽을 수 있습니다.
 
@@ -1406,7 +1478,7 @@ Windows에서 Python과 PowerShell을 준비합니다. 1차의 `src/notifier.py`
 
 
 | 설정·옵션 | 선언 |
-| --- | --- |
+| :--- | :--- |
 | [`--sessions`](src/notifier.py#L436) | `type=Path; default=Path.home() / '.codex/sessions'` |
 | [`--work`](src/notifier.py#L437) | `type=Path; default=ROOT / 'work'` |
 | [`ROOT`](src/notifier.py#L16) | `정의=Path(__file__).resolve().parents[1]` |
@@ -1448,11 +1520,19 @@ Windows에서 Python과 PowerShell을 준비합니다. 1차의 `src/notifier.py`
 <a name="results"></a>
 
 <a name="-처리-결과와-출력-읽기"></a>
+
+<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
+
 ## 처리 결과와 출력 읽기
 
-변경 전·후 모델과 추론 강도, 공개된 이유, 관측 시각과 근거 수준을 함께 읽습니다. 기록되지 않은 값은 미확인으로 남깁니다. 로컬 기록은 서버 모델 신원 증명이 아닙니다.
+**변경 전·후 모델과 추론 강도, 공개된 이유, 관측 시각과 근거 수준을 함께 읽습니다.**
+
+기록되지 않은 값은 미확인으로 남깁니다. 로컬 기록은 서버 모델 신원 증명이 아닙니다.
 
 <a name="️-제약과-문제-해결"></a>
+
+<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
+
 ## 제약과 문제 해결
 
 **상황:** 알림이 나타나지 않음
@@ -1471,6 +1551,9 @@ Windows에서 Python과 PowerShell을 준비합니다. 1차의 `src/notifier.py`
 <a name="changes"></a>
 
 <a name="-직전-자료와-전체-비교"></a>
+
+<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
+
 ## 직전 자료와 전체 비교
 
 이 자료의 보존 범위와 기준 파일을 연결합니다.
@@ -1480,7 +1563,7 @@ Windows에서 Python과 PowerShell을 준비합니다. 1차의 `src/notifier.py`
 추가·수정·삭제, 주석·공백·개행과 바이너리 크기·해시는 연결된 원래 비교 자료에서 확인합니다.
 
 <details>
-<summary>파일별 비교·크기·해시 자세히 보기</summary>
+<summary><strong>파일별 비교·크기·해시 자세히 보기</strong></summary>
 
 텍스트는 엄격 UTF-8로 판정하며 [전체 텍스트 차이](직전차수.diff)에는 주석과 공백을 포함합니다. 파일별 바이트 수와 SHA-256 및 바이너리 여부는 [비교 명세](공개파일_비교.json)에 기록합니다.
 

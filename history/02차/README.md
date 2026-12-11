@@ -7,9 +7,12 @@
 <div align="center">
 
 <a name="-codex-orbit--2차"></a>
+
 # Codex Orbit·2차
 
-투명 위젯·클릭 알림·상세 이력·설정과 명시적 Markdown 적용 화면을 추가한 초기 GUI입니다. 지침 적용은 사용자가 선택한 대상과 미리 보기를 확인하는 별도 동작입니다.
+**투명 위젯·클릭 알림·상세 이력·설정과 명시적 Markdown 적용 화면을 추가한 초기 GUI입니다.**
+
+지침 적용은 사용자가 선택한 대상과 미리 보기를 확인하는 별도 동작입니다.
 
 **기술 분류:** Windows 데스크톱 · Python · PySide6
 
@@ -22,18 +25,25 @@
 프로젝트 전체의 설명은 [LEVEL 1 - Beginner](../../docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A81.md)부터 [LEVEL 5 - Expert](../../docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A85.md)까지 같은 범위로 연결됩니다.
 
 <details open>
-<summary>LEVEL 1 · Beginner — 목적과 동작부터</summary>
+<summary><strong>LEVEL 1 · Beginner — 목적과 동작부터</strong></summary>
 
 <a id="reading-level-1"></a>
+
+<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
+
 ## LEVEL 1 - Beginner
 
 ### LEVEL 1 · 이 자료가 하는 일과 달라진 점
 
-투명 위젯·클릭 알림·상세 이력·설정과 명시적 Markdown 적용 화면을 추가한 초기 GUI입니다. 지침 적용은 사용자가 선택한 대상과 미리 보기를 확인하는 별도 동작입니다.
+**투명 위젯·클릭 알림·상세 이력·설정과 명시적 Markdown 적용 화면을 추가한 초기 GUI입니다.**
+
+지침 적용은 사용자가 선택한 대상과 미리 보기를 확인하는 별도 동작입니다.
 
 ### LEVEL 1 · 실제 동작을 따라 읽기
 
-투명 위젯·클릭 알림·상세 이력·설정과 명시적 Markdown 적용 화면을 추가한 초기 GUI입니다. 지침 적용은 사용자가 선택한 대상과 미리 보기를 확인하는 별도 동작입니다.
+**투명 위젯·클릭 알림·상세 이력·설정과 명시적 Markdown 적용 화면을 추가한 초기 GUI입니다.**
+
+지침 적용은 사용자가 선택한 대상과 미리 보기를 확인하는 별도 동작입니다.
 
 로컬 세션 기록에서 모델·추론 강도의 변경과 명시된 배정을 구분합니다. 감시기는 외부 통신 없이 로컬 자료를 읽습니다.
 
@@ -75,7 +85,7 @@ PyInstaller==6.22.3
 
 
 <details>
-<summary>함수 역할·기본값·입력 거부 조건의 세부 참조</summary>
+<summary><strong>함수 역할·기본값·입력 거부 조건의 세부 참조</strong></summary>
 
 다음 항목은 이 자료의 Python 소스에 명시된 선언입니다. 전체 분기와 호출 순서는 각 행의 코드 위치에서 이어서 읽을 수 있습니다.
 
@@ -104,7 +114,7 @@ PyInstaller==6.22.3
 
 
 | 거부 조건 | 오류 메시지 |
-| --- | --- |
+| :--- | :--- |
 | [`not lock.tryLock(100)`](src/app.py#L570) | 같은 데이터 폴더의 Codex Orbit가 이미 실행 중이거나 잠금 파일에 접근할 수 없습니다. |
 | [`not isinstance(value, dict)`](src/app.py#L62) | 앱 설정은 JSON 객체여야 합니다. |
 | [`not path.is_dir()`](src/app.py#L348) | 존재하는 sessions 폴더를 선택하세요. |
@@ -114,12 +124,12 @@ PyInstaller==6.22.3
 #### LEVEL 1 · [src/core.py](src/core.py)
 
 | 정의 | 역할 |
-| --- | --- |
+| :--- | :--- |
 | [`read_jsonl_tail`](src/core.py#L18) | 물리적 LF만 나누며 잘 린 앞/뒤 조각은 레코드로 해석하지 않습니다. |
 | [`safe_path`](src/core.py#L65) | 적용 파일과 모든 기존 조상 경로의 링크/재분석 지점을 거부합니다. |
 
 | 설정·옵션 | 선언 |
-| --- | --- |
+| :---: | :--- |
 | [`MAX_TEXT_BYTES`](src/core.py#L9) | `정의=2 * 1024 * 1024` |
 | [`BEGIN`](src/core.py#L10) | `정의=b'&lt;!-- CODEX-ORBIT:BEGIN --&gt;'` |
 | [`END`](src/core.py#L11) | `정의=b'&lt;!-- CODEX-ORBIT:END --&gt;'` |
@@ -181,7 +191,7 @@ PyInstaller==6.22.3
 
 
 | 설정·옵션 | 선언 |
-| --- | --- |
+| :--- | :--- |
 | [`--sessions`](src/notifier.py#L436) | `type=Path; default=Path.home() / '.codex/sessions'` |
 | [`--work`](src/notifier.py#L437) | `type=Path; default=ROOT / 'work'` |
 | [`ROOT`](src/notifier.py#L16) | `정의=Path(__file__).resolve().parents[1]` |
@@ -227,7 +237,9 @@ PyInstaller==6.22.3
 
 ### LEVEL 1 · 결과와 주의할 범위
 
-변경 전·후 모델과 추론 강도, 공개된 이유, 관측 시각과 근거 수준을 함께 읽습니다. 기록되지 않은 값은 미확인으로 남깁니다. 로컬 기록은 서버 모델 신원 증명이 아닙니다.
+**변경 전·후 모델과 추론 강도, 공개된 이유, 관측 시각과 근거 수준을 함께 읽습니다.**
+
+기록되지 않은 값은 미확인으로 남깁니다. 로컬 기록은 서버 모델 신원 증명이 아닙니다.
 
 **상황:** 알림이 나타나지 않음
 
@@ -247,7 +259,9 @@ PyInstaller==6.22.3
 
 ### LEVEL 1·2차의 구체적인 기능과 확인
 
-글자가 아닌 창과 작은 투명 위젯으로 기록을 볼 수 있게한 단계입니다. 위젯은 바탕 화면 위에 놓이는 작은 표시창입니다. 알림을 누르면 상세 이력을 읽고 설정을 바꿀 수 있습니다. Markdown은 제목·목록 등을 적는 문서 형식이며, 지침 적용은 대상 파일을 고르고 바뀔 내용을 미리 본 뒤 따로 수행합니다.
+**글자가 아닌 창과 작은 투명 위젯으로 기록을 볼 수 있게한 단계입니다.**
+
+위젯은 바탕 화면 위에 놓이는 작은 표시창입니다. 알림을 누르면 상세 이력을 읽고 설정을 바꿀 수 있습니다. Markdown은 제목·목록 등을 적는 문서 형식이며, 지침 적용은 대상 파일을 고르고 바뀔 내용을 미리 본 뒤 따로 수행합니다.
 
 **입력은 기록 파일, 출력은 알림과 이력입니다.** Codex의 sessions 폴더에는 이 사용자의 작업 기록이 쌓입니다.
 
@@ -261,7 +275,9 @@ Windows에서 이 차수의 [requirements.txt](requirements.txt)에 맞는 Pytho
 
 현재 루트의 assets가 과거 모든 차수와 호환되는 것은 아니며, history 소스만으로 과거 EXE의 화면·자산 전체가 복원되는 것도 아닙니다.
 
-확인 순서는 **같은 차수 자료 준비 → 감시 경로 확인 → 새 기록과 알림·상세 대조 → 누락값과 오류 확인**입니다. 예를 들어 기록에 모델 변경이 남았다면 알림의 이전·현재 값과 상세 이력을 비교합니다. 원문에 이유나 이전값이 없다면 모르는 상태로 읽고 채워 넣지 않습니다.
+확인 순서는 **같은 차수 자료 준비 → 감시 경로 확인 → 새 기록과 알림·상세 대조 → 누락값과 오류 확인**입니다. 예를 들어 기록에 모델 변경이 남았다면 알림의 이전·현재 값과 상세 이력을 비교합니다.
+
+원문에 이유나 이전값이 없다면 모르는 상태로 읽고 채워 넣지 않습니다.
 
 **함께 준비할 도구 버전**: PySide6-Essentials ==6.12.0·PyInstaller ==6.22.3. PySide6는 창을 만드는 도구이고 PyInstaller는 실행 파일을 묶는 도구입니다. 외부 실행 도구·GPU 드라이버는 별도 조건입니다.
 
@@ -589,14 +605,19 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 </details>
 
 <details>
-<summary>LEVEL 2 · Explorer — 구성과 연결 원리</summary>
+<summary><strong>LEVEL 2 · Explorer — 구성과 연결 원리</strong></summary>
 
 <a id="reading-level-2"></a>
+
+<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
+
 ## LEVEL 2 - Explorer
 
 ### LEVEL 2 · 목적과 구성의 연결
 
-투명 위젯·클릭 알림·상세 이력·설정과 명시적 Markdown 적용 화면을 추가한 초기 GUI입니다. 지침 적용은 사용자가 선택한 대상과 미리 보기를 확인하는 별도 동작입니다.
+**투명 위젯·클릭 알림·상세 이력·설정과 명시적 Markdown 적용 화면을 추가한 초기 GUI입니다.**
+
+지침 적용은 사용자가 선택한 대상과 미리 보기를 확인하는 별도 동작입니다.
 
 투명 위젯·클릭 알림·상세 이력·설정과 명시적 Markdown 적용 화면을 추가한 초기 GUI입니다. 지침 적용은 사용자가 선택한 대상과 미리 보기를 확인하는 별도 동작입니다.
 
@@ -605,17 +626,19 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 ### LEVEL 2 · 입력에서 출력으로
 
 | 단계 | 내용 |
-| --- | --- |
-| 입력 | 현재 사용자 Codex의 로컬 JSONL과 이 차수의 앱 설정 |
-| 처리 | 변경 감시 → 공개 이유·전후 모델 정리 → 알림·상세창 표시 |
-| 출력 | 알림·변경 이력·로컬 진단 기록 |
+| :---: | :--- |
+| **입력** | 현재 사용자 Codex의 로컬 JSONL과 이 차수의 앱 설정 |
+| **처리** | 변경 감시 → 공개 이유·전후 모델 정리 → 알림·상세창 표시 |
+| **출력** | 알림·변경 이력·로컬 진단 기록 |
 
 
 입력·처리·출력은 위의 같은 자료 흐름을 다른 단계에서 읽는 기준입니다. 처리 조건과 출력의 의미를 함께 확인합니다.
 
 ### LEVEL 2 · 설정과 처리 순서의 관계
 
-1. 이 차수의 소스·requirements와 필요한 자산을 한 작업 폴더에 준비합니다.
+1.
+
+이 차수의 소스·requirements와 필요한 자산을 한 작업 폴더에 준비합니다.
 2. 앱을 열고 위젯·상세창에서 감시 경로와 표시되는 기록을 확인합니다.
 3. 새 변경이 기록되면 이전·이후 값과 이유를 비교하고, 기록 종류와 근거 수준을 함께 읽습니다.
 4. 설정·이력은 개인 운영자료로 관리하고 다른 사용자에게 공유하기 전에 내용을 확인합니다.
@@ -648,7 +671,7 @@ PyInstaller==6.22.3
 
 
 <details>
-<summary>함수 역할·기본값·입력 거부 조건의 세부 참조</summary>
+<summary><strong>함수 역할·기본값·입력 거부 조건의 세부 참조</strong></summary>
 
 다음 항목은 이 자료의 Python 소스에 명시된 선언입니다. 전체 분기와 호출 순서는 각 행의 코드 위치에서 이어서 읽을 수 있습니다.
 
@@ -677,7 +700,7 @@ PyInstaller==6.22.3
 
 
 | 거부 조건 | 오류 메시지 |
-| --- | --- |
+| :--- | :--- |
 | [`not lock.tryLock(100)`](src/app.py#L570) | 같은 데이터 폴더의 Codex Orbit가 이미 실행 중이거나 잠금 파일에 접근할 수 없습니다. |
 | [`not isinstance(value, dict)`](src/app.py#L62) | 앱 설정은 JSON 객체여야 합니다. |
 | [`not path.is_dir()`](src/app.py#L348) | 존재하는 sessions 폴더를 선택하세요. |
@@ -687,12 +710,12 @@ PyInstaller==6.22.3
 #### LEVEL 2 · [src/core.py](src/core.py)
 
 | 정의 | 역할 |
-| --- | --- |
+| :--- | :--- |
 | [`read_jsonl_tail`](src/core.py#L18) | 물리적 LF만 나누며 잘 린 앞/뒤 조각은 레코드로 해석하지 않습니다. |
 | [`safe_path`](src/core.py#L65) | 적용 파일과 모든 기존 조상 경로의 링크/재분석 지점을 거부합니다. |
 
 | 설정·옵션 | 선언 |
-| --- | --- |
+| :---: | :--- |
 | [`MAX_TEXT_BYTES`](src/core.py#L9) | `정의=2 * 1024 * 1024` |
 | [`BEGIN`](src/core.py#L10) | `정의=b'&lt;!-- CODEX-ORBIT:BEGIN --&gt;'` |
 | [`END`](src/core.py#L11) | `정의=b'&lt;!-- CODEX-ORBIT:END --&gt;'` |
@@ -754,7 +777,7 @@ PyInstaller==6.22.3
 
 
 | 설정·옵션 | 선언 |
-| --- | --- |
+| :--- | :--- |
 | [`--sessions`](src/notifier.py#L436) | `type=Path; default=Path.home() / '.codex/sessions'` |
 | [`--work`](src/notifier.py#L437) | `type=Path; default=ROOT / 'work'` |
 | [`ROOT`](src/notifier.py#L16) | `정의=Path(__file__).resolve().parents[1]` |
@@ -795,7 +818,9 @@ PyInstaller==6.22.3
 
 ### LEVEL 2 · 관측과 해석을 구분하기
 
-변경 전·후 모델과 추론 강도, 공개된 이유, 관측 시각과 근거 수준을 함께 읽습니다. 기록되지 않은 값은 미확인으로 남깁니다. 로컬 기록은 서버 모델 신원 증명이 아닙니다.
+**변경 전·후 모델과 추론 강도, 공개된 이유, 관측 시각과 근거 수준을 함께 읽습니다.**
+
+기록되지 않은 값은 미확인으로 남깁니다. 로컬 기록은 서버 모델 신원 증명이 아닙니다.
 
 **상황:** 알림이 나타나지 않음
 
@@ -815,7 +840,9 @@ PyInstaller==6.22.3
 
 ### LEVEL 2·2차의 구체적인 기능과 확인
 
-로컬 기록을 읽는 감시기, 창을 만드는 부분, 지침 문서를 다루는 부분이 나뉩니다. 알림을 확인하는 일과 AGENTS.md에 지침을 쓰는 일은 서로 다른 흐름입니다. 미리 보기 당시 파일과 적용 직전 파일이 다르면 같은 내용을 그대로 덮어쓰지 않고 새 확인을 요구합니다.
+**로컬 기록을 읽는 감시기, 창을 만드는 부분, 지침 문서를 다루는 부분이 나뉩니다.**
+
+알림을 확인하는 일과 AGENTS.md에 지침을 쓰는 일은 서로 다른 흐름입니다. 미리 보기 당시 파일과 적용 직전 파일이 다르면 같은 내용을 그대로 덮어쓰지 않고 새 확인을 요구합니다.
 
 **수집·해석·표시·보존**을 연결해 읽습니다. 로컬 JSONL의 관측 변경과 명시된 배정은 다른 종류의 근거입니다. 감시기는 외부 통신 없이 로컬 자료를 읽습니다.
 
@@ -1098,14 +1125,19 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 </details>
 
 <details>
-<summary>LEVEL 3 · Practitioner — 준비·실행·결과 확인</summary>
+<summary><strong>LEVEL 3 · Practitioner — 준비·실행·결과 확인</strong></summary>
 
 <a id="reading-level-3"></a>
+
+<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
+
 ## LEVEL 3 - Practitioner
 
 ### LEVEL 3 · 이 차수를 준비하는 범위
 
-투명 위젯·클릭 알림·상세 이력·설정과 명시적 Markdown 적용 화면을 추가한 초기 GUI입니다. 지침 적용은 사용자가 선택한 대상과 미리 보기를 확인하는 별도 동작입니다.
+**투명 위젯·클릭 알림·상세 이력·설정과 명시적 Markdown 적용 화면을 추가한 초기 GUI입니다.**
+
+지침 적용은 사용자가 선택한 대상과 미리 보기를 확인하는 별도 동작입니다.
 
 Windows와 해당 폴더의 requirements.txt를 기준으로 Python 의존성을 준비합니다. history는 공개 소스 보존 본이며 현재 루트 assets가 과거 모든 차수의 자산과 호환된다는 뜻은 아닙니다.
 
@@ -1135,7 +1167,7 @@ PyInstaller==6.22.3
 
 
 <details>
-<summary>함수 역할·기본값·입력 거부 조건의 세부 참조</summary>
+<summary><strong>함수 역할·기본값·입력 거부 조건의 세부 참조</strong></summary>
 
 다음 항목은 이 자료의 Python 소스에 명시된 선언입니다. 전체 분기와 호출 순서는 각 행의 코드 위치에서 이어서 읽을 수 있습니다.
 
@@ -1164,7 +1196,7 @@ PyInstaller==6.22.3
 
 
 | 거부 조건 | 오류 메시지 |
-| --- | --- |
+| :--- | :--- |
 | [`not lock.tryLock(100)`](src/app.py#L570) | 같은 데이터 폴더의 Codex Orbit가 이미 실행 중이거나 잠금 파일에 접근할 수 없습니다. |
 | [`not isinstance(value, dict)`](src/app.py#L62) | 앱 설정은 JSON 객체여야 합니다. |
 | [`not path.is_dir()`](src/app.py#L348) | 존재하는 sessions 폴더를 선택하세요. |
@@ -1174,12 +1206,12 @@ PyInstaller==6.22.3
 #### LEVEL 3 · [src/core.py](src/core.py)
 
 | 정의 | 역할 |
-| --- | --- |
+| :--- | :--- |
 | [`read_jsonl_tail`](src/core.py#L18) | 물리적 LF만 나누며 잘 린 앞/뒤 조각은 레코드로 해석하지 않습니다. |
 | [`safe_path`](src/core.py#L65) | 적용 파일과 모든 기존 조상 경로의 링크/재분석 지점을 거부합니다. |
 
 | 설정·옵션 | 선언 |
-| --- | --- |
+| :---: | :--- |
 | [`MAX_TEXT_BYTES`](src/core.py#L9) | `정의=2 * 1024 * 1024` |
 | [`BEGIN`](src/core.py#L10) | `정의=b'&lt;!-- CODEX-ORBIT:BEGIN --&gt;'` |
 | [`END`](src/core.py#L11) | `정의=b'&lt;!-- CODEX-ORBIT:END --&gt;'` |
@@ -1241,7 +1273,7 @@ PyInstaller==6.22.3
 
 
 | 설정·옵션 | 선언 |
-| --- | --- |
+| :--- | :--- |
 | [`--sessions`](src/notifier.py#L436) | `type=Path; default=Path.home() / '.codex/sessions'` |
 | [`--work`](src/notifier.py#L437) | `type=Path; default=ROOT / 'work'` |
 | [`ROOT`](src/notifier.py#L16) | `정의=Path(__file__).resolve().parents[1]` |
@@ -1282,21 +1314,25 @@ PyInstaller==6.22.3
 
 ### LEVEL 3 · 실제 사용·실험 순서
 
-1. 이 차수의 소스·requirements와 필요한 자산을 한 작업 폴더에 준비합니다.
+1.
+
+이 차수의 소스·requirements와 필요한 자산을 한 작업 폴더에 준비합니다.
 2. 앱을 열고 위젯·상세창에서 감시 경로와 표시되는 기록을 확인합니다.
 3. 새 변경이 기록되면 이전·이후 값과 이유를 비교하고, 기록 종류와 근거 수준을 함께 읽습니다.
 4. 설정·이력은 개인 운영자료로 관리하고 다른 사용자에게 공유하기 전에 내용을 확인합니다.
 
 | 단계 | 내용 |
-| --- | --- |
-| 입력 | 현재 사용자 Codex의 로컬 JSONL과 이 차수의 앱 설정 |
-| 처리 | 변경 감시 → 공개 이유·전후 모델 정리 → 알림·상세창 표시 |
-| 출력 | 알림·변경 이력·로컬 진단 기록 |
+| :---: | :--- |
+| **입력** | 현재 사용자 Codex의 로컬 JSONL과 이 차수의 앱 설정 |
+| **처리** | 변경 감시 → 공개 이유·전후 모델 정리 → 알림·상세창 표시 |
+| **출력** | 알림·변경 이력·로컬 진단 기록 |
 
 
 ### LEVEL 3 · 결과와 실패를 확인하기
 
-변경 전·후 모델과 추론 강도, 공개된 이유, 관측 시각과 근거 수준을 함께 읽습니다. 기록되지 않은 값은 미확인으로 남깁니다. 로컬 기록은 서버 모델 신원 증명이 아닙니다.
+**변경 전·후 모델과 추론 강도, 공개된 이유, 관측 시각과 근거 수준을 함께 읽습니다.**
+
+기록되지 않은 값은 미확인으로 남깁니다. 로컬 기록은 서버 모델 신원 증명이 아닙니다.
 
 **상황:** 알림이 나타나지 않음
 
@@ -1313,7 +1349,9 @@ PyInstaller==6.22.3
 
 ### LEVEL 3 · 실행 전 대조할 차수 조건
 
-투명 위젯·클릭 알림·상세 이력·설정과 명시적 Markdown 적용 화면을 추가한 초기 GUI입니다. 지침 적용은 사용자가 선택한 대상과 미리 보기를 확인하는 별도 동작입니다.
+**투명 위젯·클릭 알림·상세 이력·설정과 명시적 Markdown 적용 화면을 추가한 초기 GUI입니다.**
+
+지침 적용은 사용자가 선택한 대상과 미리 보기를 확인하는 별도 동작입니다.
 
 로컬 세션 기록에서 모델·추론 강도의 변경과 명시된 배정을 구분합니다. 감시기는 외부 통신 없이 로컬 자료를 읽습니다.
 
@@ -1322,13 +1360,17 @@ PyInstaller==6.22.3
 
 ### LEVEL 3·2차의 구체적인 기능과 확인
 
-이 차수 requirements.txt와 자산을 준비해 python src/app.py로 엽니다. sessions와 data-dir는 읽을 기록과 앱 저장 위치를 나누는 옵션입니다. Markdown 적용은 실제 대상과 미리 보기를 확인하고 진행하며, 되돌리기에는 앱이 만든 유효한 백업이 필요합니다.
+**이 차수 requirements.txt와 자산을 준비해 python src/app.py로 엽니다. sessions와 data-dir는 읽을 기록과 앱 저장 위치를 나누는 옵션입니다.**
+
+Markdown 적용은 실제 대상과 미리 보기를 확인하고 진행하며, 되돌리기에는 앱이 만든 유효한 백업이 필요합니다.
 
 Windows에서 이 차수의 [requirements.txt](requirements.txt)에 맞는 Python 의존성과 해당 자산을 준비한 뒤 **이 차수 폴더에서** `python src/app.py`를 실행합니다.
 
 현재 루트의 assets가 과거 모든 차수와 호환되는 것은 아니며, history 소스만으로 과거 EXE의 화면·자산 전체가 복원되는 것도 아닙니다.
 
-입력은 현재 사용자의 sessions JSONL과 앱 설정입니다. **경로·자산·설정 먼저 확인한 뒤 실행**하고, 알림·변경 이력·로컬 진단을 원본 사건과 대조합니다. 동작 확인에서 모델 전후·추론 전후·이유·시각·근거 수준을 함께 읽고 미기록은 미확인으로 남깁니다.
+입력은 현재 사용자의 sessions JSONL과 앱 설정입니다. **경로·자산·설정 먼저 확인한 뒤 실행**하고, 알림·변경 이력·로컬 진단을 원본 사건과 대조합니다.
+
+동작 확인에서 모델 전후·추론 전후·이유·시각·근거 수준을 함께 읽고 미기록은 미확인으로 남깁니다.
 
 아래 옵션은 실제 소스에 선언된 이름입니다. CLI는 명령 뒤에 옵션을 붙이는 방식이며 각 기본값·부작용은 해당 선언과 함께 확인합니다. smoke라는 이름은 점검용 실행을 뜻하며 이 문서가 그 실행을 대신 수행했다는 뜻은 아닙니다.
 
@@ -1695,14 +1737,19 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 </details>
 
 <details>
-<summary>LEVEL 4 · Advanced — 구현·설계·실패 처리</summary>
+<summary><strong>LEVEL 4 · Advanced — 구현·설계·실패 처리</strong></summary>
 
 <a id="reading-level-4"></a>
+
+<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
+
 ## LEVEL 4 - Advanced
 
 ### LEVEL 4 · 설계 의도와 검토 경계
 
-투명 위젯·클릭 알림·상세 이력·설정과 명시적 Markdown 적용 화면을 추가한 초기 GUI입니다. 지침 적용은 사용자가 선택한 대상과 미리 보기를 확인하는 별도 동작입니다.
+**투명 위젯·클릭 알림·상세 이력·설정과 명시적 Markdown 적용 화면을 추가한 초기 GUI입니다.**
+
+지침 적용은 사용자가 선택한 대상과 미리 보기를 확인하는 별도 동작입니다.
 
 투명 위젯·클릭 알림·상세 이력·설정과 명시적 Markdown 적용 화면을 추가한 초기 GUI입니다. 지침 적용은 사용자가 선택한 대상과 미리 보기를 확인하는 별도 동작입니다.
 
@@ -1711,16 +1758,16 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 ### LEVEL 4 · 이 차수 구현의 실제 근거
 
 | 파일 | 역할·구성 |
-| --- | --- |
-| [src/app.py](src/app.py) | Codex Orbit: 투명 궤도와 로컬 감시, 명시적 Markdown 지침 적용. |
-| [src/notifier.py](src/notifier.py) | 현재 사용자 로컬 JSONL을 읽는 모델 변경 감시기.<br>외부 통신은 하지 않습니다. |
-| [src/core.py](src/core.py) | 외부 통신 없는 로컬 자료 읽기와 명시적 지침 적용. |
+| :--- | :--- |
+| **[src/app.py](src/app.py)** | Codex Orbit: 투명 궤도와 로컬 감시, 명시적 Markdown 지침 적용. |
+| **[src/notifier.py](src/notifier.py)** | 현재 사용자 로컬 JSONL을 읽는 모델 변경 감시기.<br>외부 통신은 하지 않습니다. |
+| **[src/core.py](src/core.py)** | 외부 통신 없는 로컬 자료 읽기와 명시적 지침 적용. |
 
 | 단계 | 내용 |
-| --- | --- |
-| 입력 | 현재 사용자 Codex의 로컬 JSONL과 이 차수의 앱 설정 |
-| 처리 | 변경 감시 → 공개 이유·전후 모델 정리 → 알림·상세창 표시 |
-| 출력 | 알림·변경 이력·로컬 진단 기록 |
+| :---: | :--- |
+| **입력** | 현재 사용자 Codex의 로컬 JSONL과 이 차수의 앱 설정 |
+| **처리** | 변경 감시 → 공개 이유·전후 모델 정리 → 알림·상세창 표시 |
+| **출력** | 알림·변경 이력·로컬 진단 기록 |
 
 
 ### LEVEL 4 · 조건·변경·결과를 함께 검토하기
@@ -1753,7 +1800,7 @@ PyInstaller==6.22.3
 
 
 <details>
-<summary>함수 역할·기본값·입력 거부 조건의 세부 참조</summary>
+<summary><strong>함수 역할·기본값·입력 거부 조건의 세부 참조</strong></summary>
 
 다음 항목은 이 자료의 Python 소스에 명시된 선언입니다. 전체 분기와 호출 순서는 각 행의 코드 위치에서 이어서 읽을 수 있습니다.
 
@@ -1782,7 +1829,7 @@ PyInstaller==6.22.3
 
 
 | 거부 조건 | 오류 메시지 |
-| --- | --- |
+| :--- | :--- |
 | [`not lock.tryLock(100)`](src/app.py#L570) | 같은 데이터 폴더의 Codex Orbit가 이미 실행 중이거나 잠금 파일에 접근할 수 없습니다. |
 | [`not isinstance(value, dict)`](src/app.py#L62) | 앱 설정은 JSON 객체여야 합니다. |
 | [`not path.is_dir()`](src/app.py#L348) | 존재하는 sessions 폴더를 선택하세요. |
@@ -1792,12 +1839,12 @@ PyInstaller==6.22.3
 #### LEVEL 4 · [src/core.py](src/core.py)
 
 | 정의 | 역할 |
-| --- | --- |
+| :--- | :--- |
 | [`read_jsonl_tail`](src/core.py#L18) | 물리적 LF만 나누며 잘 린 앞/뒤 조각은 레코드로 해석하지 않습니다. |
 | [`safe_path`](src/core.py#L65) | 적용 파일과 모든 기존 조상 경로의 링크/재분석 지점을 거부합니다. |
 
 | 설정·옵션 | 선언 |
-| --- | --- |
+| :---: | :--- |
 | [`MAX_TEXT_BYTES`](src/core.py#L9) | `정의=2 * 1024 * 1024` |
 | [`BEGIN`](src/core.py#L10) | `정의=b'&lt;!-- CODEX-ORBIT:BEGIN --&gt;'` |
 | [`END`](src/core.py#L11) | `정의=b'&lt;!-- CODEX-ORBIT:END --&gt;'` |
@@ -1859,7 +1906,7 @@ PyInstaller==6.22.3
 
 
 | 설정·옵션 | 선언 |
-| --- | --- |
+| :--- | :--- |
 | [`--sessions`](src/notifier.py#L436) | `type=Path; default=Path.home() / '.codex/sessions'` |
 | [`--work`](src/notifier.py#L437) | `type=Path; default=ROOT / 'work'` |
 | [`ROOT`](src/notifier.py#L16) | `정의=Path(__file__).resolve().parents[1]` |
@@ -1915,7 +1962,9 @@ PyInstaller==6.22.3
 
 ### LEVEL 4 · 재현과 전체 비교
 
-1. 이 차수의 소스·requirements와 필요한 자산을 한 작업 폴더에 준비합니다.
+1.
+
+이 차수의 소스·requirements와 필요한 자산을 한 작업 폴더에 준비합니다.
 2. 앱을 열고 위젯·상세창에서 감시 경로와 표시되는 기록을 확인합니다.
 3. 새 변경이 기록되면 이전·이후 값과 이유를 비교하고, 기록 종류와 근거 수준을 함께 읽습니다.
 4. 설정·이력은 개인 운영자료로 관리하고 다른 사용자에게 공유하기 전에 내용을 확인합니다.
@@ -2198,15 +2247,20 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 </details>
 
 <details>
-<summary>LEVEL 5 · Expert — 근거·프로토콜·한계 검토</summary>
+<summary><strong>LEVEL 5 · Expert — 근거·프로토콜·한계 검토</strong></summary>
 
 <a id="reading-level-5"></a>
+
+<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
+
 ## LEVEL 5 - Expert
 
 
 ### LEVEL 5·2차의 구체적인 기능과 확인
 
-1차 대비 requirements.txt·app.py·core.py가 추가된 실제 비교를 기준으로 GUI와 문서 적용 경계를 검토합니다. 대상 변경 경쟁, 손상된 관리 표식, 백업 변조, 과대 문서가 거부되는지 원 문 분기와 대조해야 합니다. 공개 이력에는 당시 실행 증거가 없어 동작 성공률은 산출할 수 없습니다.
+**1차 대비 requirements.txt·app.py·core.py가 추가된 실제 비교를 기준으로 GUI와 문서 적용 경계를 검토합니다.**
+
+대상 변경 경쟁, 손상된 관리 표식, 백업 변조, 과대 문서가 거부되는지 원 문 분기와 대조해야 합니다. 공개 이력에는 당시 실행 증거가 없어 동작 성공률은 산출할 수 없습니다.
 
 **증거의 범위는 이 차수 공개 원문과 보존 소스입니다.** 로컬 기록의 모델·추론 값은 서버가 보증한 모델 신원 인증이 아닙니다. 원문에 없는 이유·이전 값·실행 성과는 보 간하지 않습니다. 입력은 현재 사용자 JSONL과 설정, 출력은 알림·이력·로컬 진단이며 관측 변경과 명시 배정은 다른 증거 종류입니다.
 
@@ -2380,13 +2434,21 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 [프로젝트](../../README.md) · [전체 차수](../../docs/REVISION_INDEX.md) · [원본 자료](.) · [← 이전: 1차](../01%EC%B0%A8/README.md) · [다음: 3차 →](../03%EC%B0%A8/README.md)
 
 <a name="-목적과-이-차수의-역할"></a>
+
+<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
+
 ## 목적과 이 차수의 역할
 
-투명 위젯·클릭 알림·상세 이력·설정과 명시적 Markdown 적용 화면을 추가한 초기 GUI입니다. 지침 적용은 사용자가 선택한 대상과 미리 보기를 확인하는 별도 동작입니다.
+**투명 위젯·클릭 알림·상세 이력·설정과 명시적 Markdown 적용 화면을 추가한 초기 GUI입니다.**
+
+지침 적용은 사용자가 선택한 대상과 미리 보기를 확인하는 별도 동작입니다.
 
 <a name="features"></a>
 
 <a name="-핵심-기능과-보존-범위"></a>
+
+<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
+
 ## 핵심 기능과 보존 범위
 
 **항목:** 1
@@ -2399,21 +2461,29 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 
 
 <a name="-입력처리출력"></a>
+
+<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
+
 ## 입력·처리·출력
 
 | 단계 | 내용 |
-| --- | --- |
-| 입력 | 현재 사용자 Codex의 로컬 JSONL과 이 차수의 앱 설정 |
-| 처리 | 변경 감시 → 공개 이유·전후 모델 정리 → 알림·상세창 표시 |
-| 출력 | 알림·변경 이력·로컬 진단 기록 |
+| :---: | :--- |
+| **입력** | 현재 사용자 Codex의 로컬 JSONL과 이 차수의 앱 설정 |
+| **처리** | 변경 감시 → 공개 이유·전후 모델 정리 → 알림·상세창 표시 |
+| **출력** | 알림·변경 이력·로컬 진단 기록 |
 
 
 <a name="usage"></a>
 
 <a name="️-화면과-사용-흐름"></a>
+
+<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
+
 ## 화면과 사용 흐름
 
-1. 이 차수의 소스·requirements와 필요한 자산을 한 작업 폴더에 준비합니다.
+1.
+
+이 차수의 소스·requirements와 필요한 자산을 한 작업 폴더에 준비합니다.
 2. 앱을 열고 위젯·상세창에서 감시 경로와 표시되는 기록을 확인합니다.
 3. 새 변경이 기록되면 이전·이후 값과 이유를 비교하고, 기록 종류와 근거 수준을 함께 읽습니다.
 4. 설정·이력은 개인 운영자료로 관리하고 다른 사용자에게 공유하기 전에 내용을 확인합니다.
@@ -2421,30 +2491,39 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 <a name="structure"></a>
 
 <a name="-실제-자료-구성"></a>
+
+<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
+
 ## 실제 자료 구성
 
 | 경로 | 자료 종류 |
-| --- | --- |
-| [src/](src) | 하위 자료 폴더 |
-| [README.md](README.md) | MD 파일 |
-| [requirements.txt](requirements.txt) | TXT 파일 |
-| [공개파일_비교.json](%EA%B3%B5%EA%B0%9C%ED%8C%8C%EC%9D%BC_%EB%B9%84%EA%B5%90.json) | JSON 파일 |
-| [보존자료.md](%EB%B3%B4%EC%A1%B4%EC%9E%90%EB%A3%8C.md) | MD 파일 |
-| [부가자료_보존.json](%EB%B6%80%EA%B0%80%EC%9E%90%EB%A3%8C_%EB%B3%B4%EC%A1%B4.json) | JSON 파일 |
-| [직전차수.diff](%EC%A7%81%EC%A0%84%EC%B0%A8%EC%88%98.diff) | DIFF 파일 |
+| :--- | :--- |
+| **[src/](src)** | 하위 자료 폴더 |
+| **[README.md](README.md)** | MD 파일 |
+| **[requirements.txt](requirements.txt)** | TXT 파일 |
+| **[공개파일_비교.json](%EA%B3%B5%EA%B0%9C%ED%8C%8C%EC%9D%BC_%EB%B9%84%EA%B5%90.json)** | JSON 파일 |
+| **[보존자료.md](%EB%B3%B4%EC%A1%B4%EC%9E%90%EB%A3%8C.md)** | MD 파일 |
+| **[부가자료_보존.json](%EB%B6%80%EA%B0%80%EC%9E%90%EB%A3%8C_%EB%B3%B4%EC%A1%B4.json)** | JSON 파일 |
+| **[직전차수.diff](%EC%A7%81%EC%A0%84%EC%B0%A8%EC%88%98.diff)** | DIFF 파일 |
 
 <a name="-주요-모듈과-코드-읽기"></a>
+
+<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
+
 ## 주요 모듈과 코드 읽기
 
 | 파일 | 역할·구성 |
-| --- | --- |
-| [src/app.py](src/app.py) | Codex Orbit: 투명 궤도와 로컬 감시, 명시적 Markdown 지침 적용. |
-| [src/notifier.py](src/notifier.py) | 현재 사용자 로컬 JSONL을 읽는 모델 변경 감시기.<br>외부 통신은 하지 않습니다. |
-| [src/core.py](src/core.py) | 외부 통신 없는 로컬 자료 읽기와 명시적 지침 적용. |
+| :--- | :--- |
+| **[src/app.py](src/app.py)** | Codex Orbit: 투명 궤도와 로컬 감시, 명시적 Markdown 지침 적용. |
+| **[src/notifier.py](src/notifier.py)** | 현재 사용자 로컬 JSONL을 읽는 모델 변경 감시기.<br>외부 통신은 하지 않습니다. |
+| **[src/core.py](src/core.py)** | 외부 통신 없는 로컬 자료 읽기와 명시적 지침 적용. |
 
 <a name="setup"></a>
 
 <a name="-설치-환경과-실행사용법"></a>
+
+<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
+
 ## 설치 환경과 실행·사용법
 
 Windows와 해당 폴더의 requirements.txt를 기준으로 Python 의존성을 준비합니다. history는 공개 소스 보존 본이며 현재 루트 assets가 과거 모든 차수의 자산과 호환된다는 뜻은 아닙니다.
@@ -2452,6 +2531,7 @@ Windows와 해당 폴더의 requirements.txt를 기준으로 Python 의존성을
 자산과 의존성을 준비한 이 차수 폴더에서 `python src/app.py`를 실행합니다. history 소스만으로 과거 배포 EXE와 동일한 화면·자산이 모두 복원되지는 않습니다.
 
 <a name="-이-보관본의-의존성-목록"></a>
+
 ### 이 보관본의 의존성 목록
 
 [requirements.txt](requirements.txt)의 실제 항목입니다. 외부 실행 도구와 GPU 드라이버는 별도로 준비합니다.
@@ -2462,6 +2542,7 @@ PyInstaller==6.22.3
 ```
 
 <a name="️-소스에서-제공하는-cli-옵션"></a>
+
 ### 소스에서 제공하는 CLI 옵션
 
 **진입 소스:** [app.py](src/app.py)
@@ -2477,7 +2558,7 @@ PyInstaller==6.22.3
 
 
 <details>
-<summary>함수 역할·기본값·입력 거부 조건의 세부 참조</summary>
+<summary><strong>함수 역할·기본값·입력 거부 조건의 세부 참조</strong></summary>
 
 다음 항목은 이 자료의 Python 소스에 명시된 선언입니다. 전체 분기와 호출 순서는 각 행의 코드 위치에서 이어서 읽을 수 있습니다.
 
@@ -2506,7 +2587,7 @@ PyInstaller==6.22.3
 
 
 | 거부 조건 | 오류 메시지 |
-| --- | --- |
+| :--- | :--- |
 | [`not lock.tryLock(100)`](src/app.py#L570) | 같은 데이터 폴더의 Codex Orbit가 이미 실행 중이거나 잠금 파일에 접근할 수 없습니다. |
 | [`not isinstance(value, dict)`](src/app.py#L62) | 앱 설정은 JSON 객체여야 합니다. |
 | [`not path.is_dir()`](src/app.py#L348) | 존재하는 sessions 폴더를 선택하세요. |
@@ -2516,12 +2597,12 @@ PyInstaller==6.22.3
 ### [src/core.py](src/core.py)
 
 | 정의 | 역할 |
-| --- | --- |
+| :--- | :--- |
 | [`read_jsonl_tail`](src/core.py#L18) | 물리적 LF만 나누며 잘 린 앞/뒤 조각은 레코드로 해석하지 않습니다. |
 | [`safe_path`](src/core.py#L65) | 적용 파일과 모든 기존 조상 경로의 링크/재분석 지점을 거부합니다. |
 
 | 설정·옵션 | 선언 |
-| --- | --- |
+| :---: | :--- |
 | [`MAX_TEXT_BYTES`](src/core.py#L9) | `정의=2 * 1024 * 1024` |
 | [`BEGIN`](src/core.py#L10) | `정의=b'&lt;!-- CODEX-ORBIT:BEGIN --&gt;'` |
 | [`END`](src/core.py#L11) | `정의=b'&lt;!-- CODEX-ORBIT:END --&gt;'` |
@@ -2583,7 +2664,7 @@ PyInstaller==6.22.3
 
 
 | 설정·옵션 | 선언 |
-| --- | --- |
+| :--- | :--- |
 | [`--sessions`](src/notifier.py#L436) | `type=Path; default=Path.home() / '.codex/sessions'` |
 | [`--work`](src/notifier.py#L437) | `type=Path; default=ROOT / 'work'` |
 | [`ROOT`](src/notifier.py#L16) | `정의=Path(__file__).resolve().parents[1]` |
@@ -2625,11 +2706,19 @@ PyInstaller==6.22.3
 <a name="results"></a>
 
 <a name="-처리-결과와-출력-읽기"></a>
+
+<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
+
 ## 처리 결과와 출력 읽기
 
-변경 전·후 모델과 추론 강도, 공개된 이유, 관측 시각과 근거 수준을 함께 읽습니다. 기록되지 않은 값은 미확인으로 남깁니다. 로컬 기록은 서버 모델 신원 증명이 아닙니다.
+**변경 전·후 모델과 추론 강도, 공개된 이유, 관측 시각과 근거 수준을 함께 읽습니다.**
+
+기록되지 않은 값은 미확인으로 남깁니다. 로컬 기록은 서버 모델 신원 증명이 아닙니다.
 
 <a name="️-제약과-문제-해결"></a>
+
+<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
+
 ## 제약과 문제 해결
 
 **상황:** 알림이 나타나지 않음
@@ -2648,6 +2737,9 @@ PyInstaller==6.22.3
 <a name="changes"></a>
 
 <a name="-직전-자료와-전체-비교"></a>
+
+<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
+
 ## 직전 자료와 전체 비교
 
 1차에서 2차로 이어지는 실제 파일 비교입니다.
@@ -2657,7 +2749,7 @@ PyInstaller==6.22.3
 추가·수정·삭제, 주석·공백·개행과 바이너리 크기·해시는 연결된 원래 비교 자료에서 확인합니다.
 
 <details>
-<summary>파일별 비교·크기·해시 자세히 보기</summary>
+<summary><strong>파일별 비교·크기·해시 자세히 보기</strong></summary>
 
 텍스트는 엄격 UTF-8로 판정하며 [전체 텍스트 차이](직전차수.diff)에는 주석과 공백을 포함합니다. 파일별 바이트 수와 SHA-256 및 바이너리 여부는 [비교 명세](공개파일_비교.json)에 기록합니다.
 

@@ -1,72 +1,75 @@
 # 전체 변경 / Full comparison
 
+<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
+
+
 Baseline `80ee3fcc805dcd2fac07d04cd350ccf67a6f4a91`. Join raw parts in order; SHA-256 `74602ff3490b79a4a5faeedbf328763e251e1957b54c1d330d5e78754e169054`. This generated index and its parts are excluded from their own diff.
 
 | Part | Bytes | SHA-256 |
-|---|---:|---|
-| [part-001.diff](orbit47-parts/part-001.diff) | 80000 | `729b62c40e944481172530cfac72a5b42f1c2b36d5bd665a4ee86dbe745957bc` |
-| [part-002.diff](orbit47-parts/part-002.diff) | 80000 | `3c7ab44b85fc27decb78417a3f25f0aea0d22c5107947bf646bda667ef3efd6a` |
-| [part-003.diff](orbit47-parts/part-003.diff) | 79999 | `deaab27e1e94f4067cd6a16ed6b518e4b72a63ac2d8a5c49793798e1701a975b` |
-| [part-004.diff](orbit47-parts/part-004.diff) | 80000 | `58e3497b2b36496fd2f3501ab9cdbc505b2f0631b21f456ca6eb3e01f226445c` |
-| [part-005.diff](orbit47-parts/part-005.diff) | 80000 | `01579b9990d207f456911c9e3f2bd92b4bee5c45bf04bdb22b4fcc8c7781e470` |
-| [part-006.diff](orbit47-parts/part-006.diff) | 79999 | `ef458108488e110d629495ce1d7439396b5131b80ed75524abdfbd1a4bc35670` |
-| [part-007.diff](orbit47-parts/part-007.diff) | 80000 | `4ae3c5fceab9a8aa7eaacae44ac224baaa11efde6805506a6e7d1ce5cdb308d8` |
-| [part-008.diff](orbit47-parts/part-008.diff) | 80000 | `166b6518e3cfcf29c3eb28dfb008ff6360083b32c0ecb5522c483df3c0334b32` |
-| [part-009.diff](orbit47-parts/part-009.diff) | 80000 | `d6ce1ad0e7739bf2c74f6c935ce343390ff4f0580af37c4d914bb4570eaaa3c9` |
-| [part-010.diff](orbit47-parts/part-010.diff) | 80000 | `7619ddbcd9523faf60a6f307e90c3875f37a46db7828dc9834801605c6ac4021` |
-| [part-011.diff](orbit47-parts/part-011.diff) | 80000 | `59be923337c1f5c7a38e5a1a5d233a052bad90fc17686d3981d929500bad58f4` |
-| [part-012.diff](orbit47-parts/part-012.diff) | 79999 | `c8e0c12500aeddf0bd345b59dd7faad2c6e97b84a208d2c30cf2b7a09a0b0e34` |
-| [part-013.diff](orbit47-parts/part-013.diff) | 80000 | `71e91bad174a5965ecb6280d7d2087985750b7e9a70ef51082b2a50e244ce2fd` |
-| [part-014.diff](orbit47-parts/part-014.diff) | 80000 | `e02d77bd5e589ff527850a47b9a224507f43b09e0ec11a9d64b0aec049aa6ac3` |
-| [part-015.diff](orbit47-parts/part-015.diff) | 80000 | `ff50e4b38a9280d7026d78666cdb56f32bf49a5c870df880de56a4d625800864` |
-| [part-016.diff](orbit47-parts/part-016.diff) | 79998 | `a7e44fd63051c197e03a59e13c6a178d28f51f11c625dbd5ab0dfc066cbf02bb` |
-| [part-017.diff](orbit47-parts/part-017.diff) | 80000 | `10aaeea9c4a95e98c6f6d858211949579ae3e90bac7eb6cf322b08318b08ec95` |
-| [part-018.diff](orbit47-parts/part-018.diff) | 80000 | `e9ba914bf4433d327c5de2bd59838fabcc8cfc2923200aba9ea9e2f9bf78f013` |
-| [part-019.diff](orbit47-parts/part-019.diff) | 79998 | `9f539c23c2b8beaee4a1b7d0c0dd1889d1fa629592a499d2fdecee38acfa6ce1` |
-| [part-020.diff](orbit47-parts/part-020.diff) | 80000 | `cad5577d812949f8f1ef9e9467bb52ad72a296383d0158265507a2fe11d17a05` |
-| [part-021.diff](orbit47-parts/part-021.diff) | 80000 | `e17c66ae0da011ebca9a3639c59c3f8e84b0b9563c036562c6d918dea55b4b90` |
-| [part-022.diff](orbit47-parts/part-022.diff) | 80000 | `155495c2ad5cd96b6450fa461546e417a6e2eb1845e7b8f0566d156cd10fcded` |
-| [part-023.diff](orbit47-parts/part-023.diff) | 80000 | `a0a86fd8fa7a7380bb76162fc0b7a106f6589c0f1b45b6dab2a167fc47f31868` |
-| [part-024.diff](orbit47-parts/part-024.diff) | 80000 | `1fcebd09592e1741e3bcfcf2e53bc3fa961a102cad5e681bf239173dd22d7e7d` |
-| [part-025.diff](orbit47-parts/part-025.diff) | 80000 | `5266ee99b09f8f4ccecc184be7078326b7a38650d5e63a80418e94f0b7a20c05` |
-| [part-026.diff](orbit47-parts/part-026.diff) | 80000 | `50406c9630d87ba26c2d28a1bec2c79bee7adc761d2cd7616b32a5603f65ff42` |
-| [part-027.diff](orbit47-parts/part-027.diff) | 80000 | `9d7286ea2bdb61c87b16107e4090d8498957a3c4430e614213b206f44112cc96` |
-| [part-028.diff](orbit47-parts/part-028.diff) | 79998 | `b1c62b7b8a513576fa5e42329a67cf074ca20c5e2b9154f8eee0ce7bb55a5d30` |
-| [part-029.diff](orbit47-parts/part-029.diff) | 80000 | `c38b8451716f9b5930f0bb2e1ab321a17972ada2f2162a0901a1e4682ce8c60c` |
-| [part-030.diff](orbit47-parts/part-030.diff) | 80000 | `889cf77ea3c08606a03993d2e5d37c0a45e958fdd242ea01b812ef951aaabaab` |
-| [part-031.diff](orbit47-parts/part-031.diff) | 80000 | `6bc9b018bb0f69917d1991f6e641b6f8e9c059348a559358d8196e16b8f4f98c` |
-| [part-032.diff](orbit47-parts/part-032.diff) | 80000 | `059bca0a724d700adfc0e82b2af370146090f8ea95c1c39e35eccc1b89185fa2` |
-| [part-033.diff](orbit47-parts/part-033.diff) | 80000 | `1ce2c845093466b280995b593af2fe9eb5b9666136b61dcfeceb958bc2f78506` |
-| [part-034.diff](orbit47-parts/part-034.diff) | 80000 | `c413fe6631fd0599875120ec31124cb5170234501de2e310c4ab05d457342251` |
-| [part-035.diff](orbit47-parts/part-035.diff) | 80000 | `fe9ca38d830da39d9d2a8b7ef30fb902d04b39de29cd0ab16bbeb85479cabdae` |
-| [part-036.diff](orbit47-parts/part-036.diff) | 80000 | `58fb092c3bb7c7d1b3ca0bad85648a8baec0accfb898c02a1acbcbb7f1930240` |
-| [part-037.diff](orbit47-parts/part-037.diff) | 80000 | `3a17d33a0478d130d5ba7f461908da6f7b6f72fba16a1b648501152a5aa50f6b` |
-| [part-038.diff](orbit47-parts/part-038.diff) | 80000 | `70875824fb53e81ee5321714e10694e18a13d6f80ae4c6ed1e350688774cb524` |
-| [part-039.diff](orbit47-parts/part-039.diff) | 80000 | `54377b4084edd012e2c02e2b1e56d2631e8e7cf851d22bbec2492b9ebd6f834d` |
-| [part-040.diff](orbit47-parts/part-040.diff) | 80000 | `190f456a64cdd79c55d4602a37bfe570f811695b69c64a1cae3e10f17e457549` |
-| [part-041.diff](orbit47-parts/part-041.diff) | 80000 | `f87183a1e9666e4b2b8306c9dfc50162370273775a94aea18c2ac163e9291ba3` |
-| [part-042.diff](orbit47-parts/part-042.diff) | 80000 | `0b245cbaf532a4e1595b51578fe01af34600f7dc8ab5018e9ede570d8d39513c` |
-| [part-043.diff](orbit47-parts/part-043.diff) | 80000 | `dcb0f9011b00018622e96889fdca1c455f1637cb8be487d3b0326cbcf103a991` |
-| [part-044.diff](orbit47-parts/part-044.diff) | 80000 | `9b9509fd2a5757f9444124e93701aa6c9338e65584bd40ad33161cf0cc5a963c` |
-| [part-045.diff](orbit47-parts/part-045.diff) | 80000 | `d6d44bdd50a87113a02ed36aef675542778d3248545ee6e74daaf689759215a6` |
-| [part-046.diff](orbit47-parts/part-046.diff) | 80000 | `db98650a7620719406eed0594d2fe5cfed66c31bf9f5ada5dba3b8f8cf9bfcf7` |
-| [part-047.diff](orbit47-parts/part-047.diff) | 80000 | `7d5ed7c70d030e5dc6cee95a12bde54dc81cbe1c0b745128fdb5f39263bd6350` |
-| [part-048.diff](orbit47-parts/part-048.diff) | 80000 | `41a3ca1bd2a9864810b81c34ae4bd044e719c89b144dfd4dabb5975fa1ff6ff3` |
-| [part-049.diff](orbit47-parts/part-049.diff) | 80000 | `a08984338b6a97d176a7dc2435c1977426364e493526be117acb963a5a431058` |
-| [part-050.diff](orbit47-parts/part-050.diff) | 80000 | `2a24119df6697d36a6b01e2a07c5cf99a03bd89c06a451ca7dbfd57efabecad0` |
-| [part-051.diff](orbit47-parts/part-051.diff) | 80000 | `fce98f94fdcbb63167e7cce3a53cd317794f523dd45b54324038654722768d44` |
-| [part-052.diff](orbit47-parts/part-052.diff) | 79998 | `d247ddeab9e3930e2dddabf00c96205da238772754ae3ecb11469efadff1a6f4` |
-| [part-053.diff](orbit47-parts/part-053.diff) | 80000 | `1fe869ac5892b4df1c5ba50c74b96a4d3d7bc882c0bb0372b701d02538539bed` |
-| [part-054.diff](orbit47-parts/part-054.diff) | 80000 | `52eb1861da941f5257c39cf9068c0ad235ff6f2d723f02eda226ed5199779f68` |
-| [part-055.diff](orbit47-parts/part-055.diff) | 80000 | `fe698af8e1ff393c6725b70ec52ce1f5b7a1853b1a901dcb7a4621b12d383b6e` |
-| [part-056.diff](orbit47-parts/part-056.diff) | 80000 | `6afffc357f71fd7d8fc7fc664cccfdd2ec5da81064e559eccc4f9c5a4bea28e0` |
-| [part-057.diff](orbit47-parts/part-057.diff) | 80000 | `7a1895540a6f12aa515dca87b61f238e025f18de83069835587825435eed461d` |
-| [part-058.diff](orbit47-parts/part-058.diff) | 80000 | `0406323855ecba6026cd3d5fe804ae1a90ea71873fa0cbf21c9db985874c3dec` |
-| [part-059.diff](orbit47-parts/part-059.diff) | 80000 | `b29b011eca3a847713c4a37fd1f5124f8cb93e24e36ba02c2f2f6394a0c3cf80` |
-| [part-060.diff](orbit47-parts/part-060.diff) | 30984 | `3cba78bd61d81f8cb0cdceb2137e66404594e81fc39a5a3ac9ea22642ce68c4c` |
+| :--- | ---: | :--- |
+| **[part-001.diff](orbit47-parts/part-001.diff)** | 80000 | `729b62c40e944481172530cfac72a5b42f1c2b36d5bd665a4ee86dbe745957bc` |
+| **[part-002.diff](orbit47-parts/part-002.diff)** | 80000 | `3c7ab44b85fc27decb78417a3f25f0aea0d22c5107947bf646bda667ef3efd6a` |
+| **[part-003.diff](orbit47-parts/part-003.diff)** | 79999 | `deaab27e1e94f4067cd6a16ed6b518e4b72a63ac2d8a5c49793798e1701a975b` |
+| **[part-004.diff](orbit47-parts/part-004.diff)** | 80000 | `58e3497b2b36496fd2f3501ab9cdbc505b2f0631b21f456ca6eb3e01f226445c` |
+| **[part-005.diff](orbit47-parts/part-005.diff)** | 80000 | `01579b9990d207f456911c9e3f2bd92b4bee5c45bf04bdb22b4fcc8c7781e470` |
+| **[part-006.diff](orbit47-parts/part-006.diff)** | 79999 | `ef458108488e110d629495ce1d7439396b5131b80ed75524abdfbd1a4bc35670` |
+| **[part-007.diff](orbit47-parts/part-007.diff)** | 80000 | `4ae3c5fceab9a8aa7eaacae44ac224baaa11efde6805506a6e7d1ce5cdb308d8` |
+| **[part-008.diff](orbit47-parts/part-008.diff)** | 80000 | `166b6518e3cfcf29c3eb28dfb008ff6360083b32c0ecb5522c483df3c0334b32` |
+| **[part-009.diff](orbit47-parts/part-009.diff)** | 80000 | `d6ce1ad0e7739bf2c74f6c935ce343390ff4f0580af37c4d914bb4570eaaa3c9` |
+| **[part-010.diff](orbit47-parts/part-010.diff)** | 80000 | `7619ddbcd9523faf60a6f307e90c3875f37a46db7828dc9834801605c6ac4021` |
+| **[part-011.diff](orbit47-parts/part-011.diff)** | 80000 | `59be923337c1f5c7a38e5a1a5d233a052bad90fc17686d3981d929500bad58f4` |
+| **[part-012.diff](orbit47-parts/part-012.diff)** | 79999 | `c8e0c12500aeddf0bd345b59dd7faad2c6e97b84a208d2c30cf2b7a09a0b0e34` |
+| **[part-013.diff](orbit47-parts/part-013.diff)** | 80000 | `71e91bad174a5965ecb6280d7d2087985750b7e9a70ef51082b2a50e244ce2fd` |
+| **[part-014.diff](orbit47-parts/part-014.diff)** | 80000 | `e02d77bd5e589ff527850a47b9a224507f43b09e0ec11a9d64b0aec049aa6ac3` |
+| **[part-015.diff](orbit47-parts/part-015.diff)** | 80000 | `ff50e4b38a9280d7026d78666cdb56f32bf49a5c870df880de56a4d625800864` |
+| **[part-016.diff](orbit47-parts/part-016.diff)** | 79998 | `a7e44fd63051c197e03a59e13c6a178d28f51f11c625dbd5ab0dfc066cbf02bb` |
+| **[part-017.diff](orbit47-parts/part-017.diff)** | 80000 | `10aaeea9c4a95e98c6f6d858211949579ae3e90bac7eb6cf322b08318b08ec95` |
+| **[part-018.diff](orbit47-parts/part-018.diff)** | 80000 | `e9ba914bf4433d327c5de2bd59838fabcc8cfc2923200aba9ea9e2f9bf78f013` |
+| **[part-019.diff](orbit47-parts/part-019.diff)** | 79998 | `9f539c23c2b8beaee4a1b7d0c0dd1889d1fa629592a499d2fdecee38acfa6ce1` |
+| **[part-020.diff](orbit47-parts/part-020.diff)** | 80000 | `cad5577d812949f8f1ef9e9467bb52ad72a296383d0158265507a2fe11d17a05` |
+| **[part-021.diff](orbit47-parts/part-021.diff)** | 80000 | `e17c66ae0da011ebca9a3639c59c3f8e84b0b9563c036562c6d918dea55b4b90` |
+| **[part-022.diff](orbit47-parts/part-022.diff)** | 80000 | `155495c2ad5cd96b6450fa461546e417a6e2eb1845e7b8f0566d156cd10fcded` |
+| **[part-023.diff](orbit47-parts/part-023.diff)** | 80000 | `a0a86fd8fa7a7380bb76162fc0b7a106f6589c0f1b45b6dab2a167fc47f31868` |
+| **[part-024.diff](orbit47-parts/part-024.diff)** | 80000 | `1fcebd09592e1741e3bcfcf2e53bc3fa961a102cad5e681bf239173dd22d7e7d` |
+| **[part-025.diff](orbit47-parts/part-025.diff)** | 80000 | `5266ee99b09f8f4ccecc184be7078326b7a38650d5e63a80418e94f0b7a20c05` |
+| **[part-026.diff](orbit47-parts/part-026.diff)** | 80000 | `50406c9630d87ba26c2d28a1bec2c79bee7adc761d2cd7616b32a5603f65ff42` |
+| **[part-027.diff](orbit47-parts/part-027.diff)** | 80000 | `9d7286ea2bdb61c87b16107e4090d8498957a3c4430e614213b206f44112cc96` |
+| **[part-028.diff](orbit47-parts/part-028.diff)** | 79998 | `b1c62b7b8a513576fa5e42329a67cf074ca20c5e2b9154f8eee0ce7bb55a5d30` |
+| **[part-029.diff](orbit47-parts/part-029.diff)** | 80000 | `c38b8451716f9b5930f0bb2e1ab321a17972ada2f2162a0901a1e4682ce8c60c` |
+| **[part-030.diff](orbit47-parts/part-030.diff)** | 80000 | `889cf77ea3c08606a03993d2e5d37c0a45e958fdd242ea01b812ef951aaabaab` |
+| **[part-031.diff](orbit47-parts/part-031.diff)** | 80000 | `6bc9b018bb0f69917d1991f6e641b6f8e9c059348a559358d8196e16b8f4f98c` |
+| **[part-032.diff](orbit47-parts/part-032.diff)** | 80000 | `059bca0a724d700adfc0e82b2af370146090f8ea95c1c39e35eccc1b89185fa2` |
+| **[part-033.diff](orbit47-parts/part-033.diff)** | 80000 | `1ce2c845093466b280995b593af2fe9eb5b9666136b61dcfeceb958bc2f78506` |
+| **[part-034.diff](orbit47-parts/part-034.diff)** | 80000 | `c413fe6631fd0599875120ec31124cb5170234501de2e310c4ab05d457342251` |
+| **[part-035.diff](orbit47-parts/part-035.diff)** | 80000 | `fe9ca38d830da39d9d2a8b7ef30fb902d04b39de29cd0ab16bbeb85479cabdae` |
+| **[part-036.diff](orbit47-parts/part-036.diff)** | 80000 | `58fb092c3bb7c7d1b3ca0bad85648a8baec0accfb898c02a1acbcbb7f1930240` |
+| **[part-037.diff](orbit47-parts/part-037.diff)** | 80000 | `3a17d33a0478d130d5ba7f461908da6f7b6f72fba16a1b648501152a5aa50f6b` |
+| **[part-038.diff](orbit47-parts/part-038.diff)** | 80000 | `70875824fb53e81ee5321714e10694e18a13d6f80ae4c6ed1e350688774cb524` |
+| **[part-039.diff](orbit47-parts/part-039.diff)** | 80000 | `54377b4084edd012e2c02e2b1e56d2631e8e7cf851d22bbec2492b9ebd6f834d` |
+| **[part-040.diff](orbit47-parts/part-040.diff)** | 80000 | `190f456a64cdd79c55d4602a37bfe570f811695b69c64a1cae3e10f17e457549` |
+| **[part-041.diff](orbit47-parts/part-041.diff)** | 80000 | `f87183a1e9666e4b2b8306c9dfc50162370273775a94aea18c2ac163e9291ba3` |
+| **[part-042.diff](orbit47-parts/part-042.diff)** | 80000 | `0b245cbaf532a4e1595b51578fe01af34600f7dc8ab5018e9ede570d8d39513c` |
+| **[part-043.diff](orbit47-parts/part-043.diff)** | 80000 | `dcb0f9011b00018622e96889fdca1c455f1637cb8be487d3b0326cbcf103a991` |
+| **[part-044.diff](orbit47-parts/part-044.diff)** | 80000 | `9b9509fd2a5757f9444124e93701aa6c9338e65584bd40ad33161cf0cc5a963c` |
+| **[part-045.diff](orbit47-parts/part-045.diff)** | 80000 | `d6d44bdd50a87113a02ed36aef675542778d3248545ee6e74daaf689759215a6` |
+| **[part-046.diff](orbit47-parts/part-046.diff)** | 80000 | `db98650a7620719406eed0594d2fe5cfed66c31bf9f5ada5dba3b8f8cf9bfcf7` |
+| **[part-047.diff](orbit47-parts/part-047.diff)** | 80000 | `7d5ed7c70d030e5dc6cee95a12bde54dc81cbe1c0b745128fdb5f39263bd6350` |
+| **[part-048.diff](orbit47-parts/part-048.diff)** | 80000 | `41a3ca1bd2a9864810b81c34ae4bd044e719c89b144dfd4dabb5975fa1ff6ff3` |
+| **[part-049.diff](orbit47-parts/part-049.diff)** | 80000 | `a08984338b6a97d176a7dc2435c1977426364e493526be117acb963a5a431058` |
+| **[part-050.diff](orbit47-parts/part-050.diff)** | 80000 | `2a24119df6697d36a6b01e2a07c5cf99a03bd89c06a451ca7dbfd57efabecad0` |
+| **[part-051.diff](orbit47-parts/part-051.diff)** | 80000 | `fce98f94fdcbb63167e7cce3a53cd317794f523dd45b54324038654722768d44` |
+| **[part-052.diff](orbit47-parts/part-052.diff)** | 79998 | `d247ddeab9e3930e2dddabf00c96205da238772754ae3ecb11469efadff1a6f4` |
+| **[part-053.diff](orbit47-parts/part-053.diff)** | 80000 | `1fe869ac5892b4df1c5ba50c74b96a4d3d7bc882c0bb0372b701d02538539bed` |
+| **[part-054.diff](orbit47-parts/part-054.diff)** | 80000 | `52eb1861da941f5257c39cf9068c0ad235ff6f2d723f02eda226ed5199779f68` |
+| **[part-055.diff](orbit47-parts/part-055.diff)** | 80000 | `fe698af8e1ff393c6725b70ec52ce1f5b7a1853b1a901dcb7a4621b12d383b6e` |
+| **[part-056.diff](orbit47-parts/part-056.diff)** | 80000 | `6afffc357f71fd7d8fc7fc664cccfdd2ec5da81064e559eccc4f9c5a4bea28e0` |
+| **[part-057.diff](orbit47-parts/part-057.diff)** | 80000 | `7a1895540a6f12aa515dca87b61f238e025f18de83069835587825435eed461d` |
+| **[part-058.diff](orbit47-parts/part-058.diff)** | 80000 | `0406323855ecba6026cd3d5fe804ae1a90ea71873fa0cbf21c9db985874c3dec` |
+| **[part-059.diff](orbit47-parts/part-059.diff)** | 80000 | `b29b011eca3a847713c4a37fd1f5124f8cb93e24e36ba02c2f2f6394a0c3cf80` |
+| **[part-060.diff](orbit47-parts/part-060.diff)** | 30984 | `3cba78bd61d81f8cb0cdceb2137e66404594e81fc39a5a3ac9ea22642ce68c4c` |
 
 | File | Change | Bytes | SHA-256 |
-|---|---|---:|---|
+| :--- | :--- | ---: | :--- |
 | `README.md` | modified | 44792 | `b57d1a93dc2930797e371a2461afc9f89a93900f4d95dfc841494852a40ec3d1` |
 | `docs/REVISION_INDEX.md` | modified | 5961 | `805e4376185134cd521219c3c77c4abb1f888ba33184bb9654981de66a0560f9` |
 | `docs/changes/orbit47.md` | added | 461 | `94e782738e1c38674409d7af0503d8b90472059be29534065ce09f092862c568` |

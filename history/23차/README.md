@@ -9,12 +9,14 @@
 전체 내용을 아래 페이지 순서로 읽을 수 있습니다.
 
 | 순서 | 본문 |
-| --- | --- |
-| 1 / 5 | [상세 읽기](../../docs/%EC%83%81%EC%84%B8%EC%9E%90%EB%A3%8C/README_5911e08c/%EB%B3%B8%EB%AC%B8_01.md) |
-| 2 / 5 | [상세 읽기](../../docs/%EC%83%81%EC%84%B8%EC%9E%90%EB%A3%8C/README_5911e08c/%EB%B3%B8%EB%AC%B8_02.md) |
-| 3 / 5 | [상세 읽기](../../docs/%EC%83%81%EC%84%B8%EC%9E%90%EB%A3%8C/README_5911e08c/%EB%B3%B8%EB%AC%B8_03.md) |
-| 4 / 5 | [상세 읽기](../../docs/%EC%83%81%EC%84%B8%EC%9E%90%EB%A3%8C/README_5911e08c/%EB%B3%B8%EB%AC%B8_04.md) |
-| 5 / 5 | [상세 읽기](../../docs/%EC%83%81%EC%84%B8%EC%9E%90%EB%A3%8C/README_5911e08c/%EB%B3%B8%EB%AC%B8_05.md) |
+| :---: | :---: |
+| **1 / 5** | [상세 읽기](../../docs/%EC%83%81%EC%84%B8%EC%9E%90%EB%A3%8C/README_5911e08c/%EB%B3%B8%EB%AC%B8_01.md) |
+| **2 / 5** | [상세 읽기](../../docs/%EC%83%81%EC%84%B8%EC%9E%90%EB%A3%8C/README_5911e08c/%EB%B3%B8%EB%AC%B8_02.md) |
+| **3 / 5** | [상세 읽기](../../docs/%EC%83%81%EC%84%B8%EC%9E%90%EB%A3%8C/README_5911e08c/%EB%B3%B8%EB%AC%B8_03.md) |
+| **4 / 5** | [상세 읽기](../../docs/%EC%83%81%EC%84%B8%EC%9E%90%EB%A3%8C/README_5911e08c/%EB%B3%B8%EB%AC%B8_04.md) |
+| **5 / 5** | [상세 읽기](../../docs/%EC%83%81%EC%84%B8%EC%9E%90%EB%A3%8C/README_5911e08c/%EB%B3%B8%EB%AC%B8_05.md) |
+
+<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 항목 바로가기
 
