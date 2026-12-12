@@ -1,7 +1,6 @@
 <!-- ky-reader:start -->
-<p align="center"><a href="../../README.md"><img src="../../assets/ky/mark.svg" alt="Home" width="24"/></a> &nbsp; <a href="README.md">한국어</a> &nbsp; · &nbsp; <a href="../../en/README.md">English overview</a> &nbsp; · &nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=ko#project=Codex-Orbit&amp;view=doc&amp;file=history%2F31%EC%B0%A8%2FREADME.md"><strong>웹에서 보기 ↗</strong></a></p>
-<p align="center"><a href="#reading-level-1"><img src="../../assets/ky/l1.svg" alt="Level 1 · Beginner" width="16%"/></a> <a href="#reading-level-2"><img src="../../assets/ky/l2.svg" alt="Level 2 · Explorer" width="16%"/></a> <a href="#reading-level-3"><img src="../../assets/ky/l3.svg" alt="Level 3 · Practitioner" width="16%"/></a> <a href="#reading-level-4"><img src="../../assets/ky/l4.svg" alt="Level 4 · Advanced" width="16%"/></a> <a href="#reading-level-5"><img src="../../assets/ky/l5.svg" alt="Level 5 · Expert" width="16%"/></a></p>
-<p align="center"><img src="../../assets/ky/rule.svg" alt="" width="560"/></p>
+<p><a href="../../README.md">프로젝트</a> &nbsp;·&nbsp; <a href="README.md">한국어</a> &nbsp;·&nbsp; <a href="../../en/README.md">English overview</a> &nbsp;·&nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=ko#project=Codex-Orbit&amp;view=doc&amp;file=history%2F31%EC%B0%A8%2FREADME.md">웹에서 보기 ↗</a></p>
+<p><a href="#reading-level-1">LEVEL 1</a> &nbsp;·&nbsp; <a href="#reading-level-2">LEVEL 2</a> &nbsp;·&nbsp; <a href="#reading-level-3">LEVEL 3</a> &nbsp;·&nbsp; <a href="#reading-level-4">LEVEL 4</a> &nbsp;·&nbsp; <a href="#reading-level-5">LEVEL 5</a></p>
 <!-- ky-reader:end -->
 
 <a name="-31차--화면-마감과-테마-선택"></a>
@@ -18,8 +17,6 @@
 
 <a id="reading-level-1"></a>
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 1 - Beginner
 
 ### LEVEL 1 · 주요 동작 비교
@@ -29,7 +26,6 @@
 | **화면 설정** | 시스템·라이트·다크, 언어·글자 크기·회전 속도 | 선택을 즉시 적용·저장하며 표시 가림과 원문 보존을 구분합니다. |
 | **보존 범위** | 177개 중 사용법 Markdown 1개 변경 | 나머지 176개는 30차와 SHA가 같습니다. |
 | **검사 근거** | 공개 202개·개발 475개, 건너뜀 1개 | 합성 화면을 개인 계정의 실 측으로 읽지 않습니다. |
-
 
 ### LEVEL 1 · 처음 읽는 분을 위한 동작과 결과
 
@@ -64,7 +60,6 @@
 실제 배포 본의 합성 라이트·다크 화면은 첫 화면에서 확인할 수 있습니다.
 
 [이 차수의 원래 전체 상세](#user-content-reading-level-5) · [같은 수준 프로젝트 안내](../../docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A81.md)
-
 
 ### LEVEL 1·31차의 구체적인 기능과 확인
 
@@ -102,15 +97,12 @@ SHA는 파일 일치를 확인하는 지문입니다.
 
 실제 배포 본의 합성 라이트·다크 화면은 첫 화면에서 확인할 수 있습니다.
 
-
 </details>
 
 <details>
 <summary><strong>LEVEL 2 · Explorer — 구성과 연결 원리</strong></summary>
 
 <a id="reading-level-2"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 2 - Explorer
 
@@ -121,7 +113,6 @@ SHA는 파일 일치를 확인하는 지문입니다.
 | **화면 설정** | 시스템·라이트·다크, 언어·글자 크기·회전 속도 | 선택을 즉시 적용·저장하며 표시 가림과 원문 보존을 구분합니다. |
 | **보존 범위** | 177개 중 사용법 Markdown 1개 변경 | 나머지 176개는 30차와 SHA가 같습니다. |
 | **검사 근거** | 공개 202개·개발 475개, 건너뜀 1개 | 합성 화면을 개인 계정의 실 측으로 읽지 않습니다. |
-
 
 ### LEVEL 2 · 구성과 조건의 관계
 
@@ -153,10 +144,9 @@ SHA는 파일 일치를 확인하는 지문입니다.
 
 [이 차수의 원래 전체 상세](#user-content-reading-level-5) · [같은 수준 프로젝트 안내](../../docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A82.md)
 
-
 ### LEVEL 2·31차의 구체적인 기능과 확인
 
-**화면 테마 선택은 시스템·라이트·다크를 즉시 반영하고 저장하며, 언어·글자 크기·회전 속도와 같은 설정 영역에 연결됩니다.**
+화면 테마 선택은 시스템·라이트·다크를 즉시 반영하고 저장하며, 언어·글자 크기·회전 속도와 같은 설정 영역에 연결됩니다.
 
 작업 현황은 설정 선택과 최근 실행 관측을 구분합니다. 화면 보호는 제목과 작업 설명의 표시만 가리므로 저장 원문이 남습니다.
 
@@ -186,15 +176,12 @@ SHA는 파일 일치를 확인하는 지문입니다.
 
 실제 배포 본의 합성 라이트·다크 화면은 첫 화면에서 확인할 수 있습니다.
 
-
 </details>
 
 <details>
 <summary><strong>LEVEL 3 · Practitioner — 준비·실행·결과 확인</strong></summary>
 
 <a id="reading-level-3"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 3 - Practitioner
 
@@ -205,7 +192,6 @@ SHA는 파일 일치를 확인하는 지문입니다.
 | **화면 설정** | 시스템·라이트·다크, 언어·글자 크기·회전 속도 | 선택을 즉시 적용·저장하며 표시 가림과 원문 보존을 구분합니다. |
 | **보존 범위** | 177개 중 사용법 Markdown 1개 변경 | 나머지 176개는 30차와 SHA가 같습니다. |
 | **검사 근거** | 공개 202개·개발 475개, 건너뜀 1개 | 합성 화면을 개인 계정의 실 측으로 읽지 않습니다. |
-
 
 ### LEVEL 3 · 사용·실험 조건을 대조하는 순서
 
@@ -234,7 +220,6 @@ SHA는 파일 일치를 확인하는 지문입니다.
 실제 배포 본의 합성 라이트·다크 화면은 첫 화면에서 확인할 수 있습니다.
 
 [이 차수의 원래 전체 상세](#user-content-reading-level-5) · [같은 수준 프로젝트 안내](../../docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A83.md)
-
 
 ### LEVEL 3·31차의 구체적인 기능과 확인
 
@@ -268,15 +253,12 @@ SHA는 파일 일치를 확인하는 지문입니다.
 
 실제 배포 본의 합성 라이트·다크 화면은 첫 화면에서 확인할 수 있습니다.
 
-
 </details>
 
 <details>
 <summary><strong>LEVEL 4 · Advanced — 구현·설계·실패 처리</strong></summary>
 
 <a id="reading-level-4"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 4 - Advanced
 
@@ -287,7 +269,6 @@ SHA는 파일 일치를 확인하는 지문입니다.
 | **화면 설정** | 시스템·라이트·다크, 언어·글자 크기·회전 속도 | 선택을 즉시 적용·저장하며 표시 가림과 원문 보존을 구분합니다. |
 | **보존 범위** | 177개 중 사용법 Markdown 1개 변경 | 나머지 176개는 30차와 SHA가 같습니다. |
 | **검사 근거** | 공개 202개·개발 475개, 건너뜀 1개 | 합성 화면을 개인 계정의 실 측으로 읽지 않습니다. |
-
 
 ### LEVEL 4 · 설계·평가·실패 경계
 
@@ -319,10 +300,9 @@ SHA는 파일 일치를 확인하는 지문입니다.
 
 [이 차수의 원래 전체 상세](#user-content-reading-level-5) · [같은 수준 프로젝트 안내](../../docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A84.md)
 
-
 ### LEVEL 4·31차의 구체적인 기능과 확인
 
-**테마 즉시 적용·저장과 언어·크기·속도 설정을 통합하고, 선택 설정과 실행 관측의 경계를 작업 화면에서 유지합니다.**
+테마 즉시 적용·저장과 언어·크기·속도 설정을 통합하고, 선택 설정과 실행 관측의 경계를 작업 화면에서 유지합니다.
 
 테마·배율 변경 시 강조 보존과 150% 저장 설정의 초기·재시작 경로, 창 폭에 따른 세로·가로 배치 복귀가 수정 대상입니다. 프라이버시 모드는 표시 계층에서 제목과 작업 설명을 가리며 원문을 유지합니다.
 
@@ -354,15 +334,12 @@ SHA는 파일 일치를 확인하는 지문입니다.
 
 실제 배포 본의 합성 라이트·다크 화면은 첫 화면에서 확인할 수 있습니다.
 
-
 </details>
 
 <details>
 <summary><strong>LEVEL 5 · Expert — 근거·프로토콜·한계 검토</strong></summary>
 
 <a id="reading-level-5"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 5 - Expert
 
@@ -374,10 +351,9 @@ SHA는 파일 일치를 확인하는 지문입니다.
 | **보존 범위** | 177개 중 사용법 Markdown 1개 변경 | 나머지 176개는 30차와 SHA가 같습니다. |
 | **검사 근거** | 공개 202개·개발 475개, 건너뜀 1개 | 합성 화면을 개인 계정의 실 측으로 읽지 않습니다. |
 
-
 ### LEVEL 5·31차의 구체적인 기능과 확인
 
-**3.1.0은 시스템·라이트·다크의 즉시 적용·저장, 언어·배율·회전 속도 설정, 선택 값과 최근 실행 관측의 구분을 기록합니다.**
+3.1.0은 시스템·라이트·다크의 즉시 적용·저장, 언어·배율·회전 속도 설정, 선택 값과 최근 실행 관측의 구분을 기록합니다.
 
 모션·도킹·소리·성능·진단·업데이트 메뉴와 프라이버시 모드의 표시/저장 경계를 포함합니다. 강조 보존, 저장 150%의 최초·재시작, 좁은 창 세로·넓은 창 가로 복귀가 변경 내용입니다.
 
@@ -409,10 +385,8 @@ SHA는 파일 일치를 확인하는 지문입니다.
 
 실제 배포 본의 합성 라이트·다크 화면은 첫 화면에서 확인할 수 있습니다.
 
-
 기존의 전체 설명·표·코드·함수 참조·파일별 비교는 아래에 그대로 이어집니다. [자료 폴더](.) · [직전 비교·자료 범위](%EC%A7%81%EC%A0%84%EC%B0%A8%EC%88%98.diff) · [이 차수의 원래 전체 상세](#user-content-reading-level-5)
 <!-- reading-levels:end -->
-
 
 3.1.0에서는 시스템·라이트·다크 화면 테마를 즉시 적용하고 선택을 저장합니다.
 
@@ -433,4 +407,3 @@ SHA는 파일 일치를 확인하는 지문입니다.
 실제 배포 본의 합성 라이트·다크 화면은 첫 화면에서 확인할 수 있습니다.
 
 </details>
-

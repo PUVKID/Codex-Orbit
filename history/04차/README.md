@@ -1,7 +1,6 @@
 <!-- ky-reader:start -->
-<p align="center"><a href="../../README.md"><img src="../../assets/ky/mark.svg" alt="Home" width="24"/></a> &nbsp; <a href="README.md">한국어</a> &nbsp; · &nbsp; <a href="../../en/README.md">English overview</a> &nbsp; · &nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=ko#project=Codex-Orbit&amp;view=doc&amp;file=history%2F04%EC%B0%A8%2FREADME.md"><strong>웹에서 보기 ↗</strong></a></p>
-<p align="center"><a href="#reading-level-1"><img src="../../assets/ky/l1.svg" alt="Level 1 · Beginner" width="16%"/></a> <a href="#reading-level-2"><img src="../../assets/ky/l2.svg" alt="Level 2 · Explorer" width="16%"/></a> <a href="#reading-level-3"><img src="../../assets/ky/l3.svg" alt="Level 3 · Practitioner" width="16%"/></a> <a href="#reading-level-4"><img src="../../assets/ky/l4.svg" alt="Level 4 · Advanced" width="16%"/></a> <a href="#reading-level-5"><img src="../../assets/ky/l5.svg" alt="Level 5 · Expert" width="16%"/></a></p>
-<p align="center"><img src="../../assets/ky/rule.svg" alt="" width="560"/></p>
+<p><a href="../../README.md">프로젝트</a> &nbsp;·&nbsp; <a href="README.md">한국어</a> &nbsp;·&nbsp; <a href="../../en/README.md">English overview</a> &nbsp;·&nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=ko#project=Codex-Orbit&amp;view=doc&amp;file=history%2F04%EC%B0%A8%2FREADME.md">웹에서 보기 ↗</a></p>
+<p><a href="#reading-level-1">LEVEL 1</a> &nbsp;·&nbsp; <a href="#reading-level-2">LEVEL 2</a> &nbsp;·&nbsp; <a href="#reading-level-3">LEVEL 3</a> &nbsp;·&nbsp; <a href="#reading-level-4">LEVEL 4</a> &nbsp;·&nbsp; <a href="#reading-level-5">LEVEL 5</a></p>
 <!-- ky-reader:end -->
 
 <div align="center">
@@ -10,7 +9,7 @@
 
 # Codex Orbit·4차
 
-**사용 한도 탭과 Codex 실행 경로 선택·감시 건강 상태 확인·알림 진행·종료 보호를 연결합니다.**
+사용 한도 탭과 Codex 실행 경로 선택·감시 건강 상태 확인·알림 진행·종료 보호를 연결합니다.
 
 한도 미확인 상태를 수치처럼 채우지 않습니다.
 
@@ -29,19 +28,17 @@
 
 <a id="reading-level-1"></a>
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 1 - Beginner
 
 ### LEVEL 1 · 이 자료가 하는 일과 달라진 점
 
-**사용 한도 탭과 Codex 실행 경로 선택·감시 건강 상태 확인·알림 진행·종료 보호를 연결합니다.**
+사용 한도 탭과 Codex 실행 경로 선택·감시 건강 상태 확인·알림 진행·종료 보호를 연결합니다.
 
 한도 미확인 상태를 수치처럼 채우지 않습니다.
 
 ### LEVEL 1 · 실제 동작을 따라 읽기
 
-**사용 한도 탭과 Codex 실행 경로 선택·감시 건강 상태 확인·알림 진행·종료 보호를 연결합니다.**
+사용 한도 탭과 Codex 실행 경로 선택·감시 건강 상태 확인·알림 진행·종료 보호를 연결합니다.
 
 한도 미확인 상태를 수치처럼 채우지 않습니다.
 
@@ -84,9 +81,7 @@ PyInstaller==6.22.3
 
 **정의된 옵션 이름:** `--sessions`, `--work`
 
-
 각 옵션의 기본 값·필수값·부작용은 해당 main과 인자 정의를 함께 확인합니다.
-
 
 <details>
 <summary><strong>함수 역할·기본값·입력 거부 조건의 세부 참조</strong></summary>
@@ -132,7 +127,6 @@ PyInstaller==6.22.3
 
 **코드의 선언:** `정의={'main': '부모 조율', 'triage': '작업 분류', 'quick': '간단한 수정',                'build': '구현', 'deep': '심층 검토·구현', 'verifier': '독립 검증', 'escalate': '판단 재검토·수리'}`
 
-
 **거부 조건:** [`not lock.tryLock(100)`](src/app.py#L1027)
 
 **오류 메시지:** 같은 데이터 폴더의 Codex Orbit가 이미 실행 중이거나 잠금 파일에 접근할 수 없습니다.
@@ -156,7 +150,6 @@ PyInstaller==6.22.3
 **거부 조건:** [`not receipts`](src/app.py#L710)
 
 **오류 메시지:** 앱이 만든 적용 백업이 없습니다.
-
 
 #### LEVEL 1 · [src/core.py](src/core.py)
 
@@ -229,7 +222,6 @@ PyInstaller==6.22.3
 
 **오류 메시지:** 기존 관리구역 표식이 손상되었거나 중복되었습니다.
 
-
 #### LEVEL 1 · [src/notifier.py](src/notifier.py)
 
 | 정의 | 역할 |
@@ -274,7 +266,6 @@ PyInstaller==6.22.3
 
 **오류 메시지:** 명시 알림 파일 상한 초과
 
-
 #### LEVEL 1 · [src/usage.py](src/usage.py)
 
 | 정의 | 역할 |
@@ -301,7 +292,7 @@ PyInstaller==6.22.3
 
 ### LEVEL 1 · 결과와 주의할 범위
 
-**변경 전·후 모델과 추론 강도, 공개된 이유, 관측 시각과 근거 수준을 함께 읽습니다.**
+변경 전·후 모델과 추론 강도, 공개된 이유, 관측 시각과 근거 수준을 함께 읽습니다.
 
 기록되지 않은 값은 미확인으로 남깁니다. 로컬 기록은 서버 모델 신원 증명이 아닙니다.
 
@@ -317,13 +308,11 @@ PyInstaller==6.22.3
 
 **확인할 내용:** 원문 기록에 해당 필드가 있는지 확인합니다. 누락된 동기를 추정해서 채우지 않습니다.
 
-
 [자료 폴더](.) · [직전 비교·자료 범위](%EC%A7%81%EC%A0%84%EC%B0%A8%EC%88%98.diff) · [이 차수의 원래 전체 상세](#user-content-reading-level-5)
-
 
 ### LEVEL 1·4차의 구체적인 기능과 확인
 
-**사용 한도 탭은 계정에서 얼마나 더 쓸 수 있는지를 비율로 보여 주는 곳입니다.**
+사용 한도 탭은 계정에서 얼마나 더 쓸 수 있는지를 비율로 보여 주는 곳입니다.
 
 남은 토큰 개수를 세는 기능은 아닙니다. Codex 실행 파일을 고르는 설정, 감시가 건강한지 보는 표시, 알림 진행과 안전한 종료가 이어집니다. 값을 읽지 못하면 숫자를 만들어 채우지 않습니다.
 
@@ -755,7 +744,6 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 
 [부가자료 원문 안내](보존자료.md)와 [부가자료 보존 명세](부가자료_보존.json)는 실행 소스 비교와 역할을 나눠 읽습니다.
 
-
 </details>
 
 <details>
@@ -763,13 +751,11 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 
 <a id="reading-level-2"></a>
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 2 - Explorer
 
 ### LEVEL 2 · 목적과 구성의 연결
 
-**사용 한도 탭과 Codex 실행 경로 선택·감시 건강 상태 확인·알림 진행·종료 보호를 연결합니다.**
+사용 한도 탭과 Codex 실행 경로 선택·감시 건강 상태 확인·알림 진행·종료 보호를 연결합니다.
 
 한도 미확인 상태를 수치처럼 채우지 않습니다.
 
@@ -788,7 +774,6 @@ Codex App Server의 `account/rateLimits/read`를 읽기 전용으로 조회합�
 | **입력** | 현재 사용자 Codex의 로컬 JSONL과 이 차수의 앱 설정 |
 | **처리** | 변경 감시 → 공개 이유·전후 모델 정리 → 알림·상세창 표시 |
 | **출력** | 알림·변경 이력·로컬 진단 기록 |
-
 
 입력·처리·출력은 위의 같은 자료 흐름을 다른 단계에서 읽는 기준입니다. 처리 조건과 출력의 의미를 함께 확인합니다.
 
@@ -824,9 +809,7 @@ PyInstaller==6.22.3
 
 **정의된 옵션 이름:** `--sessions`, `--work`
 
-
 각 옵션의 기본 값·필수값·부작용은 해당 main과 인자 정의를 함께 확인합니다.
-
 
 <details>
 <summary><strong>함수 역할·기본값·입력 거부 조건의 세부 참조</strong></summary>
@@ -872,7 +855,6 @@ PyInstaller==6.22.3
 
 **코드의 선언:** `정의={'main': '부모 조율', 'triage': '작업 분류', 'quick': '간단한 수정',                'build': '구현', 'deep': '심층 검토·구현', 'verifier': '독립 검증', 'escalate': '판단 재검토·수리'}`
 
-
 **거부 조건:** [`not lock.tryLock(100)`](src/app.py#L1027)
 
 **오류 메시지:** 같은 데이터 폴더의 Codex Orbit가 이미 실행 중이거나 잠금 파일에 접근할 수 없습니다.
@@ -896,7 +878,6 @@ PyInstaller==6.22.3
 **거부 조건:** [`not receipts`](src/app.py#L710)
 
 **오류 메시지:** 앱이 만든 적용 백업이 없습니다.
-
 
 #### LEVEL 2 · [src/core.py](src/core.py)
 
@@ -969,7 +950,6 @@ PyInstaller==6.22.3
 
 **오류 메시지:** 기존 관리구역 표식이 손상되었거나 중복되었습니다.
 
-
 #### LEVEL 2 · [src/notifier.py](src/notifier.py)
 
 | 정의 | 역할 |
@@ -1014,7 +994,6 @@ PyInstaller==6.22.3
 
 **오류 메시지:** 명시 알림 파일 상한 초과
 
-
 #### LEVEL 2 · [src/usage.py](src/usage.py)
 
 | 정의 | 역할 |
@@ -1036,7 +1015,7 @@ PyInstaller==6.22.3
 
 ### LEVEL 2 · 관측과 해석을 구분하기
 
-**변경 전·후 모델과 추론 강도, 공개된 이유, 관측 시각과 근거 수준을 함께 읽습니다.**
+변경 전·후 모델과 추론 강도, 공개된 이유, 관측 시각과 근거 수준을 함께 읽습니다.
 
 기록되지 않은 값은 미확인으로 남깁니다. 로컬 기록은 서버 모델 신원 증명이 아닙니다.
 
@@ -1052,13 +1031,11 @@ PyInstaller==6.22.3
 
 **확인할 내용:** 원문 기록에 해당 필드가 있는지 확인합니다. 누락된 동기를 추정해서 채우지 않습니다.
 
-
 [자료 폴더](.) · [직전 비교·자료 범위](%EC%A7%81%EC%A0%84%EC%B0%A8%EC%88%98.diff) · [이 차수의 원래 전체 상세](#user-content-reading-level-5)
-
 
 ### LEVEL 2·4차의 구체적인 기능과 확인
 
-**세션 기록 감시와 계정 한도 조회는 입력 경로가 다릅니다. usage.py는 App Server에 읽기 전용으로 한도를 요청하고, UI는 조회 상태와 알림 상태를 연결합니다.**
+세션 기록 감시와 계정 한도 조회는 입력 경로가 다릅니다. usage.py는 App Server에 읽기 전용으로 한도를 요청하고, UI는 조회 상태와 알림 상태를 연결합니다.
 
 종료 요청은 감시 작업자의 정리가 끝난 뒤 처리하므로 창이 닫히는 순간과 작업 종료를 구분합니다.
 
@@ -1402,7 +1379,6 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 
 [부가자료 원문 안내](보존자료.md)와 [부가자료 보존 명세](부가자료_보존.json)는 실행 소스 비교와 역할을 나눠 읽습니다.
 
-
 **이 수준에서 연결·실행·설계를 대조하는 순서**
 
 선언의 정확한 코드와 전체 역할 원문은 LEVEL 5 및 연결된 소스에 보존합니다. 입력 사례는 검토 방법을 설명하며 실제 실행 결과가 아닙니다. 옵션 지정·기본값과 정상·거부 사례를 구분하고, 변경 시 호출자·공유 상태·표시 조건에 미치는 영향을 대조합니다.
@@ -1415,7 +1391,6 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 
 - [src/usage.py](src/usage.py): 한도 값은 로컬 세션 감시와 다른 읽기 입력입니다. 실행 파일 탐색→App Server 응답→기간별 한도 묶음→화면 비율로 연결됩니다.
 
-
 </details>
 
 <details>
@@ -1423,13 +1398,11 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 
 <a id="reading-level-3"></a>
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 3 - Practitioner
 
 ### LEVEL 3 · 이 차수를 준비하는 범위
 
-**사용 한도 탭과 Codex 실행 경로 선택·감시 건강 상태 확인·알림 진행·종료 보호를 연결합니다.**
+사용 한도 탭과 Codex 실행 경로 선택·감시 건강 상태 확인·알림 진행·종료 보호를 연결합니다.
 
 한도 미확인 상태를 수치처럼 채우지 않습니다.
 
@@ -1456,9 +1429,7 @@ PyInstaller==6.22.3
 
 **정의된 옵션 이름:** `--sessions`, `--work`
 
-
 각 옵션의 기본 값·필수값·부작용은 해당 main과 인자 정의를 함께 확인합니다.
-
 
 <details>
 <summary><strong>함수 역할·기본값·입력 거부 조건의 세부 참조</strong></summary>
@@ -1504,7 +1475,6 @@ PyInstaller==6.22.3
 
 **코드의 선언:** `정의={'main': '부모 조율', 'triage': '작업 분류', 'quick': '간단한 수정',                'build': '구현', 'deep': '심층 검토·구현', 'verifier': '독립 검증', 'escalate': '판단 재검토·수리'}`
 
-
 **거부 조건:** [`not lock.tryLock(100)`](src/app.py#L1027)
 
 **오류 메시지:** 같은 데이터 폴더의 Codex Orbit가 이미 실행 중이거나 잠금 파일에 접근할 수 없습니다.
@@ -1528,7 +1498,6 @@ PyInstaller==6.22.3
 **거부 조건:** [`not receipts`](src/app.py#L710)
 
 **오류 메시지:** 앱이 만든 적용 백업이 없습니다.
-
 
 #### LEVEL 3 · [src/core.py](src/core.py)
 
@@ -1601,7 +1570,6 @@ PyInstaller==6.22.3
 
 **오류 메시지:** 기존 관리구역 표식이 손상되었거나 중복되었습니다.
 
-
 #### LEVEL 3 · [src/notifier.py](src/notifier.py)
 
 | 정의 | 역할 |
@@ -1646,7 +1614,6 @@ PyInstaller==6.22.3
 
 **오류 메시지:** 명시 알림 파일 상한 초과
 
-
 #### LEVEL 3 · [src/usage.py](src/usage.py)
 
 | 정의 | 역할 |
@@ -1681,10 +1648,9 @@ PyInstaller==6.22.3
 | **처리** | 변경 감시 → 공개 이유·전후 모델 정리 → 알림·상세창 표시 |
 | **출력** | 알림·변경 이력·로컬 진단 기록 |
 
-
 ### LEVEL 3 · 결과와 실패를 확인하기
 
-**변경 전·후 모델과 추론 강도, 공개된 이유, 관측 시각과 근거 수준을 함께 읽습니다.**
+변경 전·후 모델과 추론 강도, 공개된 이유, 관측 시각과 근거 수준을 함께 읽습니다.
 
 기록되지 않은 값은 미확인으로 남깁니다. 로컬 기록은 서버 모델 신원 증명이 아닙니다.
 
@@ -1700,10 +1666,9 @@ PyInstaller==6.22.3
 
 **확인할 내용:** 원문 기록에 해당 필드가 있는지 확인합니다. 누락된 동기를 추정해서 채우지 않습니다.
 
-
 ### LEVEL 3 · 실행 전 대조할 차수 조건
 
-**사용 한도 탭과 Codex 실행 경로 선택·감시 건강 상태 확인·알림 진행·종료 보호를 연결합니다.**
+사용 한도 탭과 Codex 실행 경로 선택·감시 건강 상태 확인·알림 진행·종료 보호를 연결합니다.
 
 한도 미확인 상태를 수치처럼 채우지 않습니다.
 
@@ -1715,10 +1680,9 @@ Codex App Server의 `account/rateLimits/read`를 읽기 전용으로 조회합�
 
 [자료 폴더](.) · [직전 비교·자료 범위](%EC%A7%81%EC%A0%84%EC%B0%A8%EC%88%98.diff) · [이 차수의 원래 전체 상세](#user-content-reading-level-5)
 
-
 ### LEVEL 3·4차의 구체적인 기능과 확인
 
-**사용 한도 탭을 열기 전에 Codex EXE 자동 탐색 또는 존재하는 .exe 선택을 확인합니다. --usage-smoke-test는 실제 계정 잔량·표시 조회 후 종료하는 옵션이므로 일반 화면 검사와 구분합니다.**
+사용 한도 탭을 열기 전에 Codex EXE 자동 탐색 또는 존재하는 .exe 선택을 확인합니다. --usage-smoke-test는 실제 계정 잔량·표시 조회 후 종료하는 옵션이므로 일반 화면 검사와 구분합니다.
 
 미확인·조회 오류·갱신 시각을 함께 읽고 감시 건강 상태와 종료 동작을 따로 확인합니다.
 
@@ -2166,7 +2130,6 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 
 [부가자료 원문 안내](보존자료.md)와 [부가자료 보존 명세](부가자료_보존.json)는 실행 소스 비교와 역할을 나눠 읽습니다.
 
-
 **이 수준에서 연결·실행·설계를 대조하는 순서**
 
 선언의 정확한 코드와 전체 역할 원문은 LEVEL 5 및 연결된 소스에 보존합니다. 입력 사례는 검토 방법을 설명하며 실제 실행 결과가 아닙니다. 옵션 지정·기본값과 정상·거부 사례를 구분하고, 변경 시 호출자·공유 상태·표시 조건에 미치는 영향을 대조합니다.
@@ -2179,7 +2142,6 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 
 - [src/usage.py](src/usage.py): 선택한 EXE·실제 계정 연결·원본 한도 응답을 준비합니다. 숫자 1 과 참 값, 비어 있는 기간과 실제 0 비율을 구분해 표시와 대조합니다.
 
-
 </details>
 
 <details>
@@ -2187,13 +2149,11 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 
 <a id="reading-level-4"></a>
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 4 - Advanced
 
 ### LEVEL 4 · 설계 의도와 검토 경계
 
-**사용 한도 탭과 Codex 실행 경로 선택·감시 건강 상태 확인·알림 진행·종료 보호를 연결합니다.**
+사용 한도 탭과 Codex 실행 경로 선택·감시 건강 상태 확인·알림 진행·종료 보호를 연결합니다.
 
 한도 미확인 상태를 수치처럼 채우지 않습니다.
 
@@ -2220,7 +2180,6 @@ Codex App Server의 `account/rateLimits/read`를 읽기 전용으로 조회합�
 | **처리** | 변경 감시 → 공개 이유·전후 모델 정리 → 알림·상세창 표시 |
 | **출력** | 알림·변경 이력·로컬 진단 기록 |
 
-
 ### LEVEL 4 · 조건·변경·결과를 함께 검토하기
 
 Windows와 해당 폴더의 requirements.txt를 기준으로 Python 의존성을 준비합니다. history는 공개 소스 보존 본이며 현재 루트 assets가 과거 모든 차수의 자산과 호환된다는 뜻은 아닙니다.
@@ -2246,9 +2205,7 @@ PyInstaller==6.22.3
 
 **정의된 옵션 이름:** `--sessions`, `--work`
 
-
 각 옵션의 기본 값·필수값·부작용은 해당 main과 인자 정의를 함께 확인합니다.
-
 
 <details>
 <summary><strong>함수 역할·기본값·입력 거부 조건의 세부 참조</strong></summary>
@@ -2294,7 +2251,6 @@ PyInstaller==6.22.3
 
 **코드의 선언:** `정의={'main': '부모 조율', 'triage': '작업 분류', 'quick': '간단한 수정',                'build': '구현', 'deep': '심층 검토·구현', 'verifier': '독립 검증', 'escalate': '판단 재검토·수리'}`
 
-
 **거부 조건:** [`not lock.tryLock(100)`](src/app.py#L1027)
 
 **오류 메시지:** 같은 데이터 폴더의 Codex Orbit가 이미 실행 중이거나 잠금 파일에 접근할 수 없습니다.
@@ -2318,7 +2274,6 @@ PyInstaller==6.22.3
 **거부 조건:** [`not receipts`](src/app.py#L710)
 
 **오류 메시지:** 앱이 만든 적용 백업이 없습니다.
-
 
 #### LEVEL 4 · [src/core.py](src/core.py)
 
@@ -2391,7 +2346,6 @@ PyInstaller==6.22.3
 
 **오류 메시지:** 기존 관리구역 표식이 손상되었거나 중복되었습니다.
 
-
 #### LEVEL 4 · [src/notifier.py](src/notifier.py)
 
 | 정의 | 역할 |
@@ -2436,7 +2390,6 @@ PyInstaller==6.22.3
 
 **오류 메시지:** 명시 알림 파일 상한 초과
 
-
 #### LEVEL 4 · [src/usage.py](src/usage.py)
 
 | 정의 | 역할 |
@@ -2470,7 +2423,6 @@ PyInstaller==6.22.3
 
 **확인할 내용:** 원문 기록에 해당 필드가 있는지 확인합니다. 누락된 동기를 추정해서 채우지 않습니다.
 
-
 ### LEVEL 4 · 재현과 전체 비교
 
 1.
@@ -2484,10 +2436,9 @@ PyInstaller==6.22.3
 
 [자료 폴더](.) · [직전 비교·자료 범위](%EC%A7%81%EC%A0%84%EC%B0%A8%EC%88%98.diff) · [이 차수의 원래 전체 상세](#user-content-reading-level-5)
 
-
 ### LEVEL 4·4차의 구체적인 기능과 확인
 
-**src/usage.py 추가로 로컬 notifier와 서버 조회의 모듈 경계가 생겼습니다. app.py의 QuitGuard는 비동기 감시 정리와 종료를 결합합니다.**
+src/usage.py 추가로 로컬 notifier와 서버 조회의 모듈 경계가 생겼습니다. app.py의 QuitGuard는 비동기 감시 정리와 종료를 결합합니다.
 
 실행 파일 검증과 오래된 응답·조회 실패·표시 상태 경계를 원문 선언과 대조해야하며 한도 조회를 계정 변경 기능으로 확대하지 않습니다.
 
@@ -2819,7 +2770,6 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 
 [부가자료 원문 안내](보존자료.md)와 [부가자료 보존 명세](부가자료_보존.json)는 실행 소스 비교와 역할을 나눠 읽습니다.
 
-
 **이 수준에서 연결·실행·설계를 대조하는 순서**
 
 선언의 정확한 코드와 전체 역할 원문은 LEVEL 5 및 연결된 소스에 보존합니다. 입력 사례는 검토 방법을 설명하며 실제 실행 결과가 아닙니다. 옵션 지정·기본값과 정상·거부 사례를 구분하고, 변경 시 호출자·공유 상태·표시 조건에 미치는 영향을 대조합니다.
@@ -2832,7 +2782,6 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 
 - [src/usage.py](src/usage.py): 응답 정규화가 기간이나 수치를 만들어 넣으면 자료 의미가 바뀝니다. 잘못된 숫자 거부·공식 복수 한도 우선·읽기 전용 경계를 UI 비율 계산과 함께 검토합니다.
 
-
 </details>
 
 <details>
@@ -2840,10 +2789,7 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 
 <a id="reading-level-5"></a>
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 5 - Expert
-
 
 ### LEVEL 5·4차의 구체적인 기능과 확인
 
@@ -3049,28 +2995,22 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 
 [부가자료 원문 안내](보존자료.md)와 [부가자료 보존 명세](부가자료_보존.json)는 실행 소스 비교와 역할을 나눠 읽습니다.
 
-
 기존의 전체 설명·표·코드·함수 참조·파일별 비교는 아래에 그대로 이어집니다. [자료 폴더](.) · [직전 비교·자료 범위](%EC%A7%81%EC%A0%84%EC%B0%A8%EC%88%98.diff) · [이 차수의 원래 전체 상세](#user-content-reading-level-5)
 <!-- reading-levels:end -->
-
 
 [프로젝트](../../README.md) · [전체 차수](../../docs/REVISION_INDEX.md) · [원본 자료](.) · [← 이전: 3차](../03%EC%B0%A8/README.md) · [다음: 5차 →](../05%EC%B0%A8/README.md)
 
 <a name="-목적과-이-차수의-역할"></a>
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## 목적과 이 차수의 역할
 
-**사용 한도 탭과 Codex 실행 경로 선택·감시 건강 상태 확인·알림 진행·종료 보호를 연결합니다.**
+사용 한도 탭과 Codex 실행 경로 선택·감시 건강 상태 확인·알림 진행·종료 보호를 연결합니다.
 
 한도 미확인 상태를 수치처럼 채우지 않습니다.
 
 <a name="features"></a>
 
 <a name="-핵심-기능과-보존-범위"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 핵심 기능과 보존 범위
 
@@ -3090,10 +3030,7 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 
 **이 차수에서 확인할 내용:** Codex App Server의 `account/rateLimits/read`를 읽기 전용으로 조회합니다. 표시값은 남은 토큰 개수가 아니라 계정 사용 한도 비율입니다.
 
-
 <a name="-입력처리출력"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 입력·처리·출력
 
@@ -3103,12 +3040,9 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 | **처리** | 변경 감시 → 공개 이유·전후 모델 정리 → 알림·상세창 표시 |
 | **출력** | 알림·변경 이력·로컬 진단 기록 |
 
-
 <a name="usage"></a>
 
 <a name="️-화면과-사용-흐름"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 화면과 사용 흐름
 
@@ -3122,8 +3056,6 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 <a name="structure"></a>
 
 <a name="-실제-자료-구성"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 실제 자료 구성
 
@@ -3139,8 +3071,6 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 
 <a name="-주요-모듈과-코드-읽기"></a>
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## 주요 모듈과 코드 읽기
 
 | 파일 | 역할·구성 |
@@ -3153,8 +3083,6 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 <a name="setup"></a>
 
 <a name="-설치-환경과-실행사용법"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 설치 환경과 실행·사용법
 
@@ -3185,9 +3113,7 @@ PyInstaller==6.22.3
 
 **정의된 옵션 이름:** `--sessions`, `--work`
 
-
 각 옵션의 기본 값·필수값·부작용은 해당 main과 인자 정의를 함께 확인합니다.
-
 
 <details>
 <summary><strong>함수 역할·기본값·입력 거부 조건의 세부 참조</strong></summary>
@@ -3233,7 +3159,6 @@ PyInstaller==6.22.3
 
 **코드의 선언:** `정의={'main': '부모 조율', 'triage': '작업 분류', 'quick': '간단한 수정',                'build': '구현', 'deep': '심층 검토·구현', 'verifier': '독립 검증', 'escalate': '판단 재검토·수리'}`
 
-
 **거부 조건:** [`not lock.tryLock(100)`](src/app.py#L1027)
 
 **오류 메시지:** 같은 데이터 폴더의 Codex Orbit가 이미 실행 중이거나 잠금 파일에 접근할 수 없습니다.
@@ -3257,7 +3182,6 @@ PyInstaller==6.22.3
 **거부 조건:** [`not receipts`](src/app.py#L710)
 
 **오류 메시지:** 앱이 만든 적용 백업이 없습니다.
-
 
 ### [src/core.py](src/core.py)
 
@@ -3330,7 +3254,6 @@ PyInstaller==6.22.3
 
 **오류 메시지:** 기존 관리구역 표식이 손상되었거나 중복되었습니다.
 
-
 ### [src/notifier.py](src/notifier.py)
 
 | 정의 | 역할 |
@@ -3375,7 +3298,6 @@ PyInstaller==6.22.3
 
 **오류 메시지:** 명시 알림 파일 상한 초과
 
-
 ### [src/usage.py](src/usage.py)
 
 | 정의 | 역할 |
@@ -3399,17 +3321,13 @@ PyInstaller==6.22.3
 
 <a name="-처리-결과와-출력-읽기"></a>
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## 처리 결과와 출력 읽기
 
-**변경 전·후 모델과 추론 강도, 공개된 이유, 관측 시각과 근거 수준을 함께 읽습니다.**
+변경 전·후 모델과 추론 강도, 공개된 이유, 관측 시각과 근거 수준을 함께 읽습니다.
 
 기록되지 않은 값은 미확인으로 남깁니다. 로컬 기록은 서버 모델 신원 증명이 아닙니다.
 
 <a name="️-제약과-문제-해결"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 제약과 문제 해결
 
@@ -3425,12 +3343,9 @@ PyInstaller==6.22.3
 
 **확인할 내용:** 원문 기록에 해당 필드가 있는지 확인합니다. 누락된 동기를 추정해서 채우지 않습니다.
 
-
 <a name="changes"></a>
 
 <a name="-직전-자료와-전체-비교"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 직전 자료와 전체 비교
 
@@ -3460,4 +3375,3 @@ PyInstaller==6.22.3
 [프로젝트](../../README.md) · [전체 차수](../../docs/REVISION_INDEX.md) · [원본 자료](.) · [← 이전: 3차](../03%EC%B0%A8/README.md) · [다음: 5차 →](../05%EC%B0%A8/README.md)
 
 </details>
-

@@ -1,7 +1,6 @@
 <!-- ky-reader:start -->
-<p align="center"><a href="../../README.md"><img src="../../assets/ky/mark.svg" alt="Home" width="24"/></a> &nbsp; <a href="README.md">한국어</a> &nbsp; · &nbsp; <a href="../../en/README.md">English overview</a> &nbsp; · &nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=ko#project=Codex-Orbit&amp;view=doc&amp;file=history%2F14%EC%B0%A8%2FREADME.md"><strong>웹에서 보기 ↗</strong></a></p>
-<p align="center"><a href="#reading-level-1"><img src="../../assets/ky/l1.svg" alt="Level 1 · Beginner" width="16%"/></a> <a href="#reading-level-2"><img src="../../assets/ky/l2.svg" alt="Level 2 · Explorer" width="16%"/></a> <a href="#reading-level-3"><img src="../../assets/ky/l3.svg" alt="Level 3 · Practitioner" width="16%"/></a> <a href="#reading-level-4"><img src="../../assets/ky/l4.svg" alt="Level 4 · Advanced" width="16%"/></a> <a href="#reading-level-5"><img src="../../assets/ky/l5.svg" alt="Level 5 · Expert" width="16%"/></a></p>
-<p align="center"><img src="../../assets/ky/rule.svg" alt="" width="560"/></p>
+<p><a href="../../README.md">프로젝트</a> &nbsp;·&nbsp; <a href="README.md">한국어</a> &nbsp;·&nbsp; <a href="../../en/README.md">English overview</a> &nbsp;·&nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=ko#project=Codex-Orbit&amp;view=doc&amp;file=history%2F14%EC%B0%A8%2FREADME.md">웹에서 보기 ↗</a></p>
+<p><a href="#reading-level-1">LEVEL 1</a> &nbsp;·&nbsp; <a href="#reading-level-2">LEVEL 2</a> &nbsp;·&nbsp; <a href="#reading-level-3">LEVEL 3</a> &nbsp;·&nbsp; <a href="#reading-level-4">LEVEL 4</a> &nbsp;·&nbsp; <a href="#reading-level-5">LEVEL 5</a></p>
 <!-- ky-reader:end -->
 
 <div align="center">
@@ -28,8 +27,6 @@
 <summary><strong>LEVEL 1 · Beginner — 목적과 동작부터</strong></summary>
 
 <a id="reading-level-1"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 1 - Beginner
 
@@ -90,9 +87,7 @@ PyInstaller==6.22.3
 
 **정의된 옵션 이름:** `--sessions`, `--work`
 
-
 각 옵션의 기본 값·필수값·부작용은 해당 main과 인자 정의를 함께 확인합니다.
-
 
 <details>
 <summary><strong>함수 역할·기본값·입력 거부 조건의 세부 참조</strong></summary>
@@ -139,7 +134,6 @@ PyInstaller==6.22.3
 **설정·옵션:** [`ROLE_LABELS`](src/app.py#L73)
 
 **코드의 선언:** `정의={'main': '부모 조율', 'triage': '작업 분류', 'quick': '간단한 수정',                'build': '구현', 'deep': '심층 검토·구현', 'verifier': '독립 검증', 'escalate': '판단 재검토·수리'}`
-
 
 | 거부 조건 | 오류 메시지 |
 | :--- | :--- |
@@ -217,7 +211,6 @@ PyInstaller==6.22.3
 
 **오류 메시지:** 기존 관리구역 표식이 손상되었거나 중복되었습니다.
 
-
 #### LEVEL 1 · [src/notifier.py](src/notifier.py)
 
 | 정의 | 역할 |
@@ -279,7 +272,6 @@ PyInstaller==6.22.3
 
 **오류 메시지:** 명시 알림 파일 상한 초과
 
-
 #### LEVEL 1 · [src/theme.py](src/theme.py)
 
 | 정의 | 역할 |
@@ -331,7 +323,6 @@ PyInstaller==6.22.3
 
 **코드의 선언:** `정의=((1.00, .0, .16), (1.02, .0, 1.35), (.98, .0, -.8))`
 
-
 </details>
 
 1. 이 차수의 소스·requirements와 필요한 자산을 한 작업 폴더에 준비합니다.
@@ -341,7 +332,7 @@ PyInstaller==6.22.3
 
 ### LEVEL 1 · 결과와 주의할 범위
 
-**변경 전·후 모델과 추론 강도, 공개된 이유, 관측 시각과 근거 수준을 함께 읽습니다.**
+변경 전·후 모델과 추론 강도, 공개된 이유, 관측 시각과 근거 수준을 함께 읽습니다.
 
 기록되지 않은 값은 미확인으로 남깁니다. 로컬 기록은 서버 모델 신원 증명이 아닙니다.
 
@@ -357,13 +348,11 @@ PyInstaller==6.22.3
 
 **확인할 내용:** 원문 기록에 해당 필드가 있는지 확인합니다. 누락된 동기를 추정해서 채우지 않습니다.
 
-
 [자료 폴더](.) · [직전 비교·자료 범위](%EC%A7%81%EC%A0%84%EC%B0%A8%EC%88%98.diff) · [이 차수의 원래 전체 상세](#user-content-reading-level-5)
-
 
 ### LEVEL 1·14차의 구체적인 기능과 확인
 
-**위젯의 오른쪽 버튼 메뉴에서 기록·종료를 찾고, 상세창에서는 모델과 추론 강도의 전후 값을 읽도록 정리합니다.**
+위젯의 오른쪽 버튼 메뉴에서 기록·종료를 찾고, 상세창에서는 모델과 추론 강도의 전후 값을 읽도록 정리합니다.
 
 오류나 지연이 있을 때 필요한 진단만 별도 영역에 보여 줍니다. 진단은 문제를 알아보는 설명이며, 이상이 없을 때도 계속 주인공처럼 나열하는 내용은 아닙니다.
 
@@ -909,15 +898,12 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 
 [부가자료 원문 안내](보존자료.md)와 [부가자료 보존 명세](부가자료_보존.json)는 실행 소스 비교와 역할을 나눠 읽습니다.
 
-
 </details>
 
 <details>
 <summary><strong>LEVEL 2 · Explorer — 구성과 연결 원리</strong></summary>
 
 <a id="reading-level-2"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 2 - Explorer
 
@@ -948,7 +934,6 @@ Codex App Server의 `account/rateLimits/read`를 읽기 전용으로 조회합�
 | **입력** | 현재 사용자 Codex의 로컬 JSONL과 이 차수의 앱 설정 |
 | **처리** | 변경 감시 → 공개 이유·전후 모델 정리 → 알림·상세창 표시 |
 | **출력** | 알림·변경 이력·로컬 진단 기록 |
-
 
 입력·처리·출력은 위의 같은 자료 흐름을 다른 단계에서 읽는 기준입니다. 처리 조건과 출력의 의미를 함께 확인합니다.
 
@@ -984,9 +969,7 @@ PyInstaller==6.22.3
 
 **정의된 옵션 이름:** `--sessions`, `--work`
 
-
 각 옵션의 기본 값·필수값·부작용은 해당 main과 인자 정의를 함께 확인합니다.
-
 
 <details>
 <summary><strong>함수 역할·기본값·입력 거부 조건의 세부 참조</strong></summary>
@@ -1033,7 +1016,6 @@ PyInstaller==6.22.3
 **설정·옵션:** [`ROLE_LABELS`](src/app.py#L73)
 
 **코드의 선언:** `정의={'main': '부모 조율', 'triage': '작업 분류', 'quick': '간단한 수정',                'build': '구현', 'deep': '심층 검토·구현', 'verifier': '독립 검증', 'escalate': '판단 재검토·수리'}`
-
 
 | 거부 조건 | 오류 메시지 |
 | :--- | :--- |
@@ -1111,7 +1093,6 @@ PyInstaller==6.22.3
 
 **오류 메시지:** 기존 관리구역 표식이 손상되었거나 중복되었습니다.
 
-
 #### LEVEL 2 · [src/notifier.py](src/notifier.py)
 
 | 정의 | 역할 |
@@ -1173,7 +1154,6 @@ PyInstaller==6.22.3
 
 **오류 메시지:** 명시 알림 파일 상한 초과
 
-
 #### LEVEL 2 · [src/theme.py](src/theme.py)
 
 | 정의 | 역할 |
@@ -1225,12 +1205,11 @@ PyInstaller==6.22.3
 
 **코드의 선언:** `정의=((1.00, .0, .16), (1.02, .0, 1.35), (.98, .0, -.8))`
 
-
 </details>
 
 ### LEVEL 2 · 관측과 해석을 구분하기
 
-**변경 전·후 모델과 추론 강도, 공개된 이유, 관측 시각과 근거 수준을 함께 읽습니다.**
+변경 전·후 모델과 추론 강도, 공개된 이유, 관측 시각과 근거 수준을 함께 읽습니다.
 
 기록되지 않은 값은 미확인으로 남깁니다. 로컬 기록은 서버 모델 신원 증명이 아닙니다.
 
@@ -1246,9 +1225,7 @@ PyInstaller==6.22.3
 
 **확인할 내용:** 원문 기록에 해당 필드가 있는지 확인합니다. 누락된 동기를 추정해서 채우지 않습니다.
 
-
 [자료 폴더](.) · [직전 비교·자료 범위](%EC%A7%81%EC%A0%84%EC%B0%A8%EC%88%98.diff) · [이 차수의 원래 전체 상세](#user-content-reading-level-5)
-
 
 ### LEVEL 2·14차의 구체적인 기능과 확인
 
@@ -1682,7 +1659,6 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 
 [부가자료 원문 안내](보존자료.md)와 [부가자료 보존 명세](부가자료_보존.json)는 실행 소스 비교와 역할을 나눠 읽습니다.
 
-
 **이 수준에서 연결·실행·설계를 대조하는 순서**
 
 선언의 정확한 코드와 전체 역할 원문은 LEVEL 5 및 연결된 소스에 보존합니다. 입력 사례는 검토 방법을 설명하며 실제 실행 결과가 아닙니다. 옵션 지정·기본값과 정상·거부 사례를 구분하고, 변경 시 호출자·공유 상태·표시 조건에 미치는 영향을 대조합니다.
@@ -1699,15 +1675,12 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 
 - [src/visuals.py](src/visuals.py): 입체·그림 자산과 실제 상태·한도·이름이 합성 단계에서 만납니다. 좌표·회전은 물체 표현이며 숫자 라벨과 실제 비율은 데이터 표현입니다.
 
-
 </details>
 
 <details>
 <summary><strong>LEVEL 3 · Practitioner — 준비·실행·결과 확인</strong></summary>
 
 <a id="reading-level-3"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 3 - Practitioner
 
@@ -1740,9 +1713,7 @@ PyInstaller==6.22.3
 
 **정의된 옵션 이름:** `--sessions`, `--work`
 
-
 각 옵션의 기본 값·필수값·부작용은 해당 main과 인자 정의를 함께 확인합니다.
-
 
 <details>
 <summary><strong>함수 역할·기본값·입력 거부 조건의 세부 참조</strong></summary>
@@ -1789,7 +1760,6 @@ PyInstaller==6.22.3
 **설정·옵션:** [`ROLE_LABELS`](src/app.py#L73)
 
 **코드의 선언:** `정의={'main': '부모 조율', 'triage': '작업 분류', 'quick': '간단한 수정',                'build': '구현', 'deep': '심층 검토·구현', 'verifier': '독립 검증', 'escalate': '판단 재검토·수리'}`
-
 
 | 거부 조건 | 오류 메시지 |
 | :--- | :--- |
@@ -1867,7 +1837,6 @@ PyInstaller==6.22.3
 
 **오류 메시지:** 기존 관리구역 표식이 손상되었거나 중복되었습니다.
 
-
 #### LEVEL 3 · [src/notifier.py](src/notifier.py)
 
 | 정의 | 역할 |
@@ -1929,7 +1898,6 @@ PyInstaller==6.22.3
 
 **오류 메시지:** 명시 알림 파일 상한 초과
 
-
 #### LEVEL 3 · [src/theme.py](src/theme.py)
 
 | 정의 | 역할 |
@@ -1981,7 +1949,6 @@ PyInstaller==6.22.3
 
 **코드의 선언:** `정의=((1.00, .0, .16), (1.02, .0, 1.35), (.98, .0, -.8))`
 
-
 </details>
 
 ### LEVEL 3 · 실제 사용·실험 순서
@@ -1999,10 +1966,9 @@ PyInstaller==6.22.3
 | **처리** | 변경 감시 → 공개 이유·전후 모델 정리 → 알림·상세창 표시 |
 | **출력** | 알림·변경 이력·로컬 진단 기록 |
 
-
 ### LEVEL 3 · 결과와 실패를 확인하기
 
-**변경 전·후 모델과 추론 강도, 공개된 이유, 관측 시각과 근거 수준을 함께 읽습니다.**
+변경 전·후 모델과 추론 강도, 공개된 이유, 관측 시각과 근거 수준을 함께 읽습니다.
 
 기록되지 않은 값은 미확인으로 남깁니다. 로컬 기록은 서버 모델 신원 증명이 아닙니다.
 
@@ -2017,7 +1983,6 @@ PyInstaller==6.22.3
 **상황:** 이유 또는 이전값이 없음
 
 **확인할 내용:** 원문 기록에 해당 필드가 있는지 확인합니다. 누락된 동기를 추정해서 채우지 않습니다.
-
 
 ### LEVEL 3 · 실행 전 대조할 차수 조건
 
@@ -2038,7 +2003,6 @@ Codex App Server의 계정 사용 한도를 읽기 전용으로 조회합니다.
 Codex App Server의 `account/rateLimits/read`를 읽기 전용으로 조회합니다. 표시값은 남은 토큰 개수가 아니라 계정 사용 한도 비율입니다.
 
 [자료 폴더](.) · [직전 비교·자료 범위](%EC%A7%81%EC%A0%84%EC%B0%A8%EC%88%98.diff) · [이 차수의 원래 전체 상세](#user-content-reading-level-5)
-
 
 ### LEVEL 3·14차의 구체적인 기능과 확인
 
@@ -2574,7 +2538,6 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 
 [부가자료 원문 안내](보존자료.md)와 [부가자료 보존 명세](부가자료_보존.json)는 실행 소스 비교와 역할을 나눠 읽습니다.
 
-
 **이 수준에서 연결·실행·설계를 대조하는 순서**
 
 선언의 정확한 코드와 전체 역할 원문은 LEVEL 5 및 연결된 소스에 보존합니다. 입력 사례는 검토 방법을 설명하며 실제 실행 결과가 아닙니다. 옵션 지정·기본값과 정상·거부 사례를 구분하고, 변경 시 호출자·공유 상태·표시 조건에 미치는 영향을 대조합니다.
@@ -2591,15 +2554,12 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 
 - [src/visuals.py](src/visuals.py): 그림에 합성되는 수치·상태가 원문 값과 맞는지 대조하고, 회전하는 그림과 고정 문구의 표시를 별도로 확인할 사례를 준비합니다. 형상 좌표와 실제 계정 비율은 다른 단위입니다.
 
-
 </details>
 
 <details>
 <summary><strong>LEVEL 4 · Advanced — 구현·설계·실패 처리</strong></summary>
 
 <a id="reading-level-4"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 4 - Advanced
 
@@ -2641,7 +2601,6 @@ Codex App Server의 `account/rateLimits/read`를 읽기 전용으로 조회합�
 | **처리** | 변경 감시 → 공개 이유·전후 모델 정리 → 알림·상세창 표시 |
 | **출력** | 알림·변경 이력·로컬 진단 기록 |
 
-
 ### LEVEL 4 · 조건·변경·결과를 함께 검토하기
 
 Windows와 해당 폴더의 requirements.txt를 기준으로 Python 의존성을 준비합니다. history는 공개 소스 보존 본이며 현재 루트 assets가 과거 모든 차수의 자산과 호환된다는 뜻은 아닙니다.
@@ -2667,9 +2626,7 @@ PyInstaller==6.22.3
 
 **정의된 옵션 이름:** `--sessions`, `--work`
 
-
 각 옵션의 기본 값·필수값·부작용은 해당 main과 인자 정의를 함께 확인합니다.
-
 
 <details>
 <summary><strong>함수 역할·기본값·입력 거부 조건의 세부 참조</strong></summary>
@@ -2716,7 +2673,6 @@ PyInstaller==6.22.3
 **설정·옵션:** [`ROLE_LABELS`](src/app.py#L73)
 
 **코드의 선언:** `정의={'main': '부모 조율', 'triage': '작업 분류', 'quick': '간단한 수정',                'build': '구현', 'deep': '심층 검토·구현', 'verifier': '독립 검증', 'escalate': '판단 재검토·수리'}`
-
 
 | 거부 조건 | 오류 메시지 |
 | :--- | :--- |
@@ -2794,7 +2750,6 @@ PyInstaller==6.22.3
 
 **오류 메시지:** 기존 관리구역 표식이 손상되었거나 중복되었습니다.
 
-
 #### LEVEL 4 · [src/notifier.py](src/notifier.py)
 
 | 정의 | 역할 |
@@ -2856,7 +2811,6 @@ PyInstaller==6.22.3
 
 **오류 메시지:** 명시 알림 파일 상한 초과
 
-
 #### LEVEL 4 · [src/theme.py](src/theme.py)
 
 | 정의 | 역할 |
@@ -2908,7 +2862,6 @@ PyInstaller==6.22.3
 
 **코드의 선언:** `정의=((1.00, .0, .16), (1.02, .0, 1.35), (.98, .0, -.8))`
 
-
 </details>
 
 변경 전·후 모델과 추론 강도, 공개된 이유, 관측 시각과 근거 수준을 함께 읽습니다. 기록되지 않은 값은 미확인으로 남깁니다. 로컬 기록은 서버 모델 신원 증명이 아닙니다.
@@ -2925,7 +2878,6 @@ PyInstaller==6.22.3
 
 **확인할 내용:** 원문 기록에 해당 필드가 있는지 확인합니다. 누락된 동기를 추정해서 채우지 않습니다.
 
-
 ### LEVEL 4 · 재현과 전체 비교
 
 1.
@@ -2939,10 +2891,9 @@ PyInstaller==6.22.3
 
 [자료 폴더](.) · [직전 비교·자료 범위](%EC%A7%81%EC%A0%84%EC%B0%A8%EC%88%98.diff) · [이 차수의 원래 전체 상세](#user-content-reading-level-5)
 
-
 ### LEVEL 4·14차의 구체적인 기능과 확인
 
-**13차 →14차의 app.py·brand.py·visuals.py 변경을 대조합니다.**
+13차 →14차의 app.py·brand.py·visuals.py 변경을 대조합니다.
 
 DiagnosticLabel의 조건부 읽기 전용 표시, 전후 필드 배치, 종료 경로의 QuitGuard를 구분합니다. 사용자 화면 간소화가 원문 진단이나 비동기 종료 보호를 없애는 변경인지 확인해야 합니다.
 
@@ -3364,7 +3315,6 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 
 [부가자료 원문 안내](보존자료.md)와 [부가자료 보존 명세](부가자료_보존.json)는 실행 소스 비교와 역할을 나눠 읽습니다.
 
-
 **이 수준에서 연결·실행·설계를 대조하는 순서**
 
 선언의 정확한 코드와 전체 역할 원문은 LEVEL 5 및 연결된 소스에 보존합니다. 입력 사례는 검토 방법을 설명하며 실제 실행 결과가 아닙니다. 옵션 지정·기본값과 정상·거부 사례를 구분하고, 변경 시 호출자·공유 상태·표시 조건에 미치는 영향을 대조합니다.
@@ -3381,7 +3331,6 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 
 - [src/visuals.py](src/visuals.py): 회전 순서·고유 축·합성 영역 변경은 보이는 형태에 영향을 줍니다. 자산 선택과 상태 데이터는 분리해 원소번호·계정 퍼센트가 같은 숫자로 섞이지 않게 해야 합니다.
 
-
 </details>
 
 <details>
@@ -3389,14 +3338,11 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 
 <a id="reading-level-5"></a>
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 5 - Expert
-
 
 ### LEVEL 5·14차의 구체적인 기능과 확인
 
-**전후 값·진단 조건·원문 접근을 요구별로 검토하고 각 변경은 전체 diff에서 확인합니다.**
+전후 값·진단 조건·원문 접근을 요구별로 검토하고 각 변경은 전체 diff에서 확인합니다.
 
 공개 이력에 당시 실행 결과가 없어 실제 모든 오류 원문 접근성·메뉴 상태·종료 안전성을 PASS로 재구성할 수 없습니다. 진단 표시 여부와 자연 운영 오류 발생률은 다른 관측입니다.
 
@@ -3642,16 +3588,12 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 
 [부가자료 원문 안내](보존자료.md)와 [부가자료 보존 명세](부가자료_보존.json)는 실행 소스 비교와 역할을 나눠 읽습니다.
 
-
 기존의 전체 설명·표·코드·함수 참조·파일별 비교는 아래에 그대로 이어집니다. [자료 폴더](.) · [직전 비교·자료 범위](%EC%A7%81%EC%A0%84%EC%B0%A8%EC%88%98.diff) · [이 차수의 원래 전체 상세](#user-content-reading-level-5)
 <!-- reading-levels:end -->
-
 
 [프로젝트](../../README.md) · [전체 차수](../../docs/REVISION_INDEX.md) · [원본 자료](.) · [← 이전: 13차](../13%EC%B0%A8/README.md) · [다음: 15차 →](../15%EC%B0%A8/README.md)
 
 <a name="-목적과-이-차수의-역할"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 목적과 이 차수의 역할
 
@@ -3662,8 +3604,6 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 <a name="features"></a>
 
 <a name="-핵심-기능과-보존-범위"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 핵심 기능과 보존 범위
 
@@ -3695,10 +3635,7 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 
 **이 차수에서 확인할 내용:** Codex App Server의 `account/rateLimits/read`를 읽기 전용으로 조회합니다. 표시값은 남은 토큰 개수가 아니라 계정 사용 한도 비율입니다.
 
-
 <a name="-입력처리출력"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 입력·처리·출력
 
@@ -3708,12 +3645,9 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 | **처리** | 변경 감시 → 공개 이유·전후 모델 정리 → 알림·상세창 표시 |
 | **출력** | 알림·변경 이력·로컬 진단 기록 |
 
-
 <a name="usage"></a>
 
 <a name="️-화면과-사용-흐름"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 화면과 사용 흐름
 
@@ -3728,8 +3662,6 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 
 <a name="-실제-자료-구성"></a>
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## 실제 자료 구성
 
 | 경로 | 자료 종류 |
@@ -3743,8 +3675,6 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 | **[직전차수.diff](%EC%A7%81%EC%A0%84%EC%B0%A8%EC%88%98.diff)** | DIFF 파일 |
 
 <a name="-주요-모듈과-코드-읽기"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 주요 모듈과 코드 읽기
 
@@ -3761,8 +3691,6 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 <a name="setup"></a>
 
 <a name="-설치-환경과-실행사용법"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 설치 환경과 실행·사용법
 
@@ -3793,9 +3721,7 @@ PyInstaller==6.22.3
 
 **정의된 옵션 이름:** `--sessions`, `--work`
 
-
 각 옵션의 기본 값·필수값·부작용은 해당 main과 인자 정의를 함께 확인합니다.
-
 
 <details>
 <summary><strong>함수 역할·기본값·입력 거부 조건의 세부 참조</strong></summary>
@@ -3842,7 +3768,6 @@ PyInstaller==6.22.3
 **설정·옵션:** [`ROLE_LABELS`](src/app.py#L73)
 
 **코드의 선언:** `정의={'main': '부모 조율', 'triage': '작업 분류', 'quick': '간단한 수정',                'build': '구현', 'deep': '심층 검토·구현', 'verifier': '독립 검증', 'escalate': '판단 재검토·수리'}`
-
 
 | 거부 조건 | 오류 메시지 |
 | :--- | :--- |
@@ -3920,7 +3845,6 @@ PyInstaller==6.22.3
 
 **오류 메시지:** 기존 관리구역 표식이 손상되었거나 중복되었습니다.
 
-
 ### [src/notifier.py](src/notifier.py)
 
 | 정의 | 역할 |
@@ -3982,7 +3906,6 @@ PyInstaller==6.22.3
 
 **오류 메시지:** 명시 알림 파일 상한 초과
 
-
 ### [src/theme.py](src/theme.py)
 
 | 정의 | 역할 |
@@ -4034,24 +3957,19 @@ PyInstaller==6.22.3
 
 **코드의 선언:** `정의=((1.00, .0, .16), (1.02, .0, 1.35), (.98, .0, -.8))`
 
-
 </details>
 
 <a name="results"></a>
 
 <a name="-처리-결과와-출력-읽기"></a>
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## 처리 결과와 출력 읽기
 
-**변경 전·후 모델과 추론 강도, 공개된 이유, 관측 시각과 근거 수준을 함께 읽습니다.**
+변경 전·후 모델과 추론 강도, 공개된 이유, 관측 시각과 근거 수준을 함께 읽습니다.
 
 기록되지 않은 값은 미확인으로 남깁니다. 로컬 기록은 서버 모델 신원 증명이 아닙니다.
 
 <a name="️-제약과-문제-해결"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 제약과 문제 해결
 
@@ -4067,12 +3985,9 @@ PyInstaller==6.22.3
 
 **확인할 내용:** 원문 기록에 해당 필드가 있는지 확인합니다. 누락된 동기를 추정해서 채우지 않습니다.
 
-
 <a name="changes"></a>
 
 <a name="-직전-자료와-전체-비교"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 직전 자료와 전체 비교
 
@@ -4104,4 +4019,3 @@ PyInstaller==6.22.3
 [프로젝트](../../README.md) · [전체 차수](../../docs/REVISION_INDEX.md) · [원본 자료](.) · [← 이전: 13차](../13%EC%B0%A8/README.md) · [다음: 15차 →](../15%EC%B0%A8/README.md)
 
 </details>
-

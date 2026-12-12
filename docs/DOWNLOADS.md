@@ -88,8 +88,6 @@
 <details>
 <summary><strong>이전 3.5.0과 36차 설치 파일 기록</strong></summary>
 
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## 3.5.0 정식 다운로드
 
 [35차 상세](../history/35차/README.md#reading-level-1) · [최소 검사 상태](35차_최소검사.md) · [사용법](사용법.md)
@@ -100,8 +98,6 @@
 | :--- | ---: | :--- |
 | **[CodexOrbit.exe](https://github.com/PUVKID/Codex-Orbit/releases/download/v3.5.0/CodexOrbit.exe)** | 105587262 | `b6571ba9d37f431f883f73a425fce93a96f4839810c637cd019a7e3adb78b645` |
 | **[CodexOrbit-Setup.exe](https://github.com/PUVKID/Codex-Orbit/releases/download/v3.5.0/CodexOrbit-Setup.exe)** | 107670093 | `b7978a6c3cf03a9f8278f4c8018555be7df2147e5d7f2f520df861c16dcd9226` |
-
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 36차 설치 파일 교체
 
@@ -122,11 +118,7 @@
 위 현재 Setup은 36차 설치 선택 항목 수정 본이고, EXE는 35차와 같습니다. 아래3.4.0 기록의 크기·해시는 이전 버전의 값입니다.
 <!-- 최소35-다운로드-끝 -->
 
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## 이전3.4.0 배포 기록
-
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 3.4.0 다운로드
 
@@ -167,18 +159,13 @@
 | **[Usage.ko.md](https://github.com/PUVKID/Codex-Orbit/releases/download/v3.4.0/Usage.ko.md)** | 11388 | `ab53e1c8065084e3dcbc61217dce1f00f739c4391ca43cffcb1100983a95c5c5` |
 | **[SHA256SUMS.txt](https://github.com/PUVKID/Codex-Orbit/releases/download/v3.4.0/SHA256SUMS.txt)** | 585 | `4cc212d339132b9fde8d0831bcfa12e975be1304638c6307d13fa8a4a2a3f96d` |
 
-
 </details>
 
 공개 소스는 저장소와 GitHub Source code ZIP에서 받습니다. 개인 위치·운영 원문·비공개 전체 개발 ZIP은 공개 첨부에 넣지 않습니다.
 
-
 <a id="320-다운로드"></a>
 
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## 3.2.0 다운로드
-
 
 Windows 10/11 x64용 단일 실행 본과 현재 사용자 설치 본입니다. [Release](https://github.com/PUVKID/Codex-Orbit/releases/tag/v3.2.0) · [사용법](사용법.md)
 
@@ -229,7 +216,6 @@ Windows 10/11 x64용 단일 실행 본과 현재 사용자 설치 본입니다. 
 **바이트:** 585
 
 **SHA-256:** `1e8f712539e89f949eb863b57f9515ffa8c604f858792b9b24e34baee88989dd`
-
 
 공개 소스는 저장소와 GitHub의 Source code ZIP에서 받습니다. 비공개 전체 개발 ZIP·개인 위치·운영 원문은 공개 첨부에 넣지 않습니다.
 

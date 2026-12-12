@@ -1,18 +1,14 @@
 <!-- ky-reader:start -->
-<p align="center"><a href="../../README.md"><img src="../../assets/ky/mark.svg" alt="Home" width="24"/></a> &nbsp; <a href="README.md">한국어</a> &nbsp; · &nbsp; <a href="../../en/README.md">English overview</a> &nbsp; · &nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=ko#project=Codex-Orbit&amp;view=doc&amp;file=history%2F33%EC%B0%A8%2FREADME.md"><strong>웹에서 보기 ↗</strong></a></p>
-<p align="center"><a href="#reading-level-1"><img src="../../assets/ky/l1.svg" alt="Level 1 · Beginner" width="16%"/></a> <a href="#reading-level-2"><img src="../../assets/ky/l2.svg" alt="Level 2 · Explorer" width="16%"/></a> <a href="#reading-level-3"><img src="../../assets/ky/l3.svg" alt="Level 3 · Practitioner" width="16%"/></a> <a href="#reading-level-4"><img src="../../assets/ky/l4.svg" alt="Level 4 · Advanced" width="16%"/></a> <a href="#reading-level-5"><img src="../../assets/ky/l5.svg" alt="Level 5 · Expert" width="16%"/></a></p>
-<p align="center"><img src="../../assets/ky/rule.svg" alt="" width="560"/></p>
+<p><a href="../../README.md">프로젝트</a> &nbsp;·&nbsp; <a href="README.md">한국어</a> &nbsp;·&nbsp; <a href="../../en/README.md">English overview</a> &nbsp;·&nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=ko#project=Codex-Orbit&amp;view=doc&amp;file=history%2F33%EC%B0%A8%2FREADME.md">웹에서 보기 ↗</a></p>
+<p><a href="#reading-level-1">LEVEL 1</a> &nbsp;·&nbsp; <a href="#reading-level-2">LEVEL 2</a> &nbsp;·&nbsp; <a href="#reading-level-3">LEVEL 3</a> &nbsp;·&nbsp; <a href="#reading-level-4">LEVEL 4</a> &nbsp;·&nbsp; <a href="#reading-level-5">LEVEL 5</a></p>
 <!-- ky-reader:end -->
 
 # 33차·자동 위치·강수량·도시 행사 진행 자료
-
 
 <details open>
 <summary><strong>LEVEL 1 · Beginner — 목적과 동작부터</strong></summary>
 
 <a id="reading-level-1"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 1 - Beginner·33차
 
@@ -23,7 +19,6 @@
 | **위치 선택** | 자동 추정·수동 검색 결과 확정 | 검색·취소만으로 저장하지 않고 자동 복귀 시 수동 지정을 해제합니다. |
 | **강수량** | mm와 실제 직전 집계 간격 | 0·미확인·오래된 값을 구분합니다. |
 | **차수 상태** | 별도 배포를 완료하지 않은 진행 원문 | 34차에서 이어받은 기능과 당시 진행 상태를 구분합니다. |
-
 
 **무엇을 만들고 있었나요:** 지역을 자동으로 추정하거나 직접 고르는 기능, 비가 온 양과 그 양을 모은 시간, 도시 행사 날짜와 모형을 연결하는 기능을 개발했습니다. 그 당시에는 별도로 출시하거나 최종 파일을 교체하는 일을 끝내지 않았습니다.
 
@@ -49,16 +44,12 @@
 
 Markdown 원문은 목록의 SHA 주소 객체에 바이트 그대로 보관해 당시 링크와 현재 안내를 구분합니다.
 
-
-
 </details>
 
 <details>
 <summary><strong>LEVEL 2 · Explorer — 구성과 연결 원리</strong></summary>
 
 <a id="reading-level-2"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 2 - Explorer·33차
 
@@ -69,7 +60,6 @@ Markdown 원문은 목록의 SHA 주소 객체에 바이트 그대로 보관해 
 | **위치 선택** | 자동 추정·수동 검색 결과 확정 | 검색·취소만으로 저장하지 않고 자동 복귀 시 수동 지정을 해제합니다. |
 | **강수량** | mm와 실제 직전 집계 간격 | 0·미확인·오래된 값을 구분합니다. |
 | **차수 상태** | 별도 배포를 완료하지 않은 진행 원문 | 34차에서 이어받은 기능과 당시 진행 상태를 구분합니다. |
-
 
 33차는 자동·수동 위치를 입력으로 받아 강수량과 집계 간격을 표시하고, 도시 식별자와 발표 일정이 맞는 경우 행사 모티프를 연결하던 단계입니다. 진행된 기능과 자료는 34차에 통합했습니다.
 
@@ -97,16 +87,12 @@ Markdown 원문은 목록의 SHA 주소 객체에 바이트 그대로 보관해 
 
 Markdown 원문은 목록의 SHA 주소 객체에 바이트 그대로 보관해 당시 링크와 현재 안내를 구분합니다.
 
-
-
 </details>
 
 <details>
 <summary><strong>LEVEL 3 · Practitioner — 준비·실행·결과 확인</strong></summary>
 
 <a id="reading-level-3"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 3 - Practitioner·33차
 
@@ -117,7 +103,6 @@ Markdown 원문은 목록의 SHA 주소 객체에 바이트 그대로 보관해 
 | **위치 선택** | 자동 추정·수동 검색 결과 확정 | 검색·취소만으로 저장하지 않고 자동 복귀 시 수동 지정을 해제합니다. |
 | **강수량** | mm와 실제 직전 집계 간격 | 0·미확인·오래된 값을 구분합니다. |
 | **차수 상태** | 별도 배포를 완료하지 않은 진행 원문 | 34차에서 이어받은 기능과 당시 진행 상태를 구분합니다. |
-
 
 먼저 진행 원문 목록에서 대상 자료와 SHA를 확인하고, 32차 공개 본과 진행 원문의 전체 비교를 읽습니다. 자동·수동 지역, 강수량 집계 간격, 도시 식별자와 발표 일정·모티프 연결의 당시 상태가 검토 대상입니다.
 
@@ -145,16 +130,12 @@ Markdown 원문은 목록의 SHA 주소 객체에 바이트 그대로 보관해 
 
 Markdown 원문은 목록의 SHA 주소 객체에 바이트 그대로 보관해 당시 링크와 현재 안내를 구분합니다.
 
-
-
 </details>
 
 <details>
 <summary><strong>LEVEL 4 · Advanced — 구현·설계·실패 처리</strong></summary>
 
 <a id="reading-level-4"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 4 - Advanced·33차
 
@@ -165,7 +146,6 @@ Markdown 원문은 목록의 SHA 주소 객체에 바이트 그대로 보관해 
 | **위치 선택** | 자동 추정·수동 검색 결과 확정 | 검색·취소만으로 저장하지 않고 자동 복귀 시 수동 지정을 해제합니다. |
 | **강수량** | mm와 실제 직전 집계 간격 | 0·미확인·오래된 값을 구분합니다. |
 | **차수 상태** | 별도 배포를 완료하지 않은 진행 원문 | 34차에서 이어받은 기능과 당시 진행 상태를 구분합니다. |
-
 
 위치 모드, 강수량 집계 간격과 도시 식별자·발표 일정·모티프 연결은 33차에서 진행됐고 34차가 이어받았습니다. 비교는 당시 공개 가능한 원문을 32차 공개 트리에 대응한 것이며 변경 없는 정제 본을 보존합니다.
 
@@ -191,16 +171,12 @@ GPU 종료 지연에 대한 국소 검사 18건 중 정리 단언이 한 번 실
 
 Markdown 원문은 목록의 SHA 주소 객체에 바이트 그대로 보관해 당시 링크와 현재 안내를 구분합니다.
 
-
-
 </details>
 
 <details>
 <summary><strong>LEVEL 5 · Expert — 근거·프로토콜·한계 검토</strong></summary>
 
 <a id="reading-level-5"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 5 - Expert·33차
 
@@ -211,7 +187,6 @@ Markdown 원문은 목록의 SHA 주소 객체에 바이트 그대로 보관해 
 | **위치 선택** | 자동 추정·수동 검색 결과 확정 | 검색·취소만으로 저장하지 않고 자동 복귀 시 수동 지정을 해제합니다. |
 | **강수량** | mm와 실제 직전 집계 간격 | 0·미확인·오래된 값을 구분합니다. |
 | **차수 상태** | 별도 배포를 완료하지 않은 진행 원문 | 34차에서 이어받은 기능과 당시 진행 상태를 구분합니다. |
-
 
 33차 설명은 자동·수동 위치, 강수량과 집계 간격, 도시 식별자·발표 일정·행사 모티프 연결을 진행 중인 범위로 기록합니다. 이 시점의 별도 릴리스와 최종 교체는 완료되지 않았고, 34차 공개에서 history 폴더와 당시 원문을 보존하고 기능과 자료를 통합했습니다.
 
@@ -254,4 +229,3 @@ Markdown 원문은 목록의 SHA 주소 객체에 바이트 그대로 보관해 
 Markdown 원문은 목록의 SHA 주소 객체에 바이트 그대로 보관해 당시 링크와 현재 안내를 구분합니다.
 
 </details>
-

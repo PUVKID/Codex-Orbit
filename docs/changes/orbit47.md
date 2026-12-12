@@ -1,8 +1,5 @@
 # Codex Orbit 47차
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
-
 **4.7.0 개발 소스 보관본**을 추가했습니다. 기존 앱 소스·설치본을 교체하지 않습니다.
 
 | 반영 | 범위 |

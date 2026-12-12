@@ -1,7 +1,6 @@
 <!-- ky-reader:start -->
-<p align="center"><a href="../../README.md"><img src="../../assets/ky/mark.svg" alt="Home" width="24"/></a> &nbsp; <a href="README.md">한국어</a> &nbsp; · &nbsp; <a href="../../en/README.md">English overview</a> &nbsp; · &nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=ko#project=Codex-Orbit&amp;view=doc&amp;file=history%2F44%EC%B0%A8%2FREADME.md"><strong>웹에서 보기 ↗</strong></a></p>
-<p align="center"><a href="#reading-level-1"><img src="../../assets/ky/l1.svg" alt="Level 1 · Beginner" width="16%"/></a> <a href="#reading-level-2"><img src="../../assets/ky/l2.svg" alt="Level 2 · Explorer" width="16%"/></a> <a href="#reading-level-3"><img src="../../assets/ky/l3.svg" alt="Level 3 · Practitioner" width="16%"/></a> <a href="#reading-level-4"><img src="../../assets/ky/l4.svg" alt="Level 4 · Advanced" width="16%"/></a> <a href="#reading-level-5"><img src="../../assets/ky/l5.svg" alt="Level 5 · Expert" width="16%"/></a></p>
-<p align="center"><img src="../../assets/ky/rule.svg" alt="" width="560"/></p>
+<p><a href="../../README.md">프로젝트</a> &nbsp;·&nbsp; <a href="README.md">한국어</a> &nbsp;·&nbsp; <a href="../../en/README.md">English overview</a> &nbsp;·&nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=ko#project=Codex-Orbit&amp;view=doc&amp;file=history%2F44%EC%B0%A8%2FREADME.md">웹에서 보기 ↗</a></p>
+<p><a href="#reading-level-1">LEVEL 1</a> &nbsp;·&nbsp; <a href="#reading-level-2">LEVEL 2</a> &nbsp;·&nbsp; <a href="#reading-level-3">LEVEL 3</a> &nbsp;·&nbsp; <a href="#reading-level-4">LEVEL 4</a> &nbsp;·&nbsp; <a href="#reading-level-5">LEVEL 5</a></p>
 <!-- ky-reader:end -->
 
 # 44차 · 알림과 내부 화면 통일
@@ -13,8 +12,6 @@
 [전체 비교](직전차수.diff) · [웹 비교](비교.md) · [사용 안내](../../docs/44차_내부화면과날짜별위젯.md)
 
 <a id="reading-level-1"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 1 - Beginner
 
@@ -50,7 +47,6 @@
 
 **이전 값과 이유는 공개 기록에 근거합니다.** 긴 설명을 접어도 원문은 보존하며 비공개 내부 추론을 재구성하지 않습니다. 날짜별 디자인을 모델 아이콘으로 바꾸는 차수가 아닙니다.
 
-
 ### 알림 위치와 부드러운 움직임
 
 | 설정 | 동작 |
@@ -66,8 +62,6 @@
 [같은 수준 프로젝트](../../docs/읽기안내/레벨1.md) · [직전43차 같은 수준](../43차/README.md#user-content-reading-level-1)
 
 <a id="reading-level-2"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 2 - Explorer
 
@@ -103,7 +97,6 @@
 
 **이전 값과 이유는 공개 기록에 근거합니다.** 긴 설명을 접어도 원문은 보존하며 비공개 내부 추론을 재구성하지 않습니다. 날짜별 디자인을 모델 아이콘으로 바꾸는 차수가 아닙니다.
 
-
 ### 알림 위치와 부드러운 움직임
 
 | 설정 | 동작 |
@@ -119,8 +112,6 @@
 [같은 수준 프로젝트](../../docs/읽기안내/레벨2.md) · [직전43차 같은 수준](../43차/README.md#user-content-reading-level-2)
 
 <a id="reading-level-3"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 3 - Practitioner
 
@@ -156,7 +147,6 @@
 
 **이전 값과 이유는 공개 기록에 근거합니다.** 긴 설명을 접어도 원문은 보존하며 비공개 내부 추론을 재구성하지 않습니다. 날짜별 디자인을 모델 아이콘으로 바꾸는 차수가 아닙니다.
 
-
 ### 알림 위치와 부드러운 움직임
 
 | 설정 | 동작 |
@@ -172,8 +162,6 @@
 [같은 수준 프로젝트](../../docs/읽기안내/레벨3.md) · [직전43차 같은 수준](../43차/README.md#user-content-reading-level-3)
 
 <a id="reading-level-4"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 4 - Advanced
 
@@ -209,7 +197,6 @@
 
 **이전 값과 이유는 공개 기록에 근거합니다.** 긴 설명을 접어도 원문은 보존하며 비공개 내부 추론을 재구성하지 않습니다. 날짜별 디자인을 모델 아이콘으로 바꾸는 차수가 아닙니다.
 
-
 ### 알림 위치와 부드러운 움직임
 
 | 설정 | 동작 |
@@ -225,8 +212,6 @@ Notice의 position/opacity 병렬 애니메이션과 notice_positions의 가용 
 [같은 수준 프로젝트](../../docs/읽기안내/레벨4.md) · [직전43차 같은 수준](../43차/README.md#user-content-reading-level-4)
 
 <a id="reading-level-5"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 5 - Expert
 
@@ -262,7 +247,6 @@ Notice의 position/opacity 병렬 애니메이션과 notice_positions의 가용 
 
 **이전 값과 이유는 공개 기록에 근거합니다.** 긴 설명을 접어도 원문은 보존하며 비공개 내부 추론을 재구성하지 않습니다. 날짜별 디자인을 모델 아이콘으로 바꾸는 차수가 아닙니다.
 
-
 ### 알림 위치와 부드러운 움직임
 
 | 설정 | 동작 |
@@ -280,9 +264,6 @@ JSONL 손상은 절대 바이트 위치·내용 해시로 구분하며 진단 �
 [같은 수준 프로젝트](../../docs/읽기안내/레벨5.md) · [직전43차 같은 수준](../43차/README.md#user-content-reading-level-5)
 
 [마감 추가 변경 전체 비교](추가수정.diff) · [웹 보기](추가수정.md)
-
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 제목과 설명·둥근 카드 마감
 

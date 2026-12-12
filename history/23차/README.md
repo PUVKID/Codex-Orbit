@@ -1,7 +1,6 @@
 <!-- ky-reader:start -->
-<p align="center"><a href="../../README.md"><img src="../../assets/ky/mark.svg" alt="Home" width="24"/></a> &nbsp; <a href="README.md">한국어</a> &nbsp; · &nbsp; <a href="../../en/README.md">English overview</a> &nbsp; · &nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=ko#project=Codex-Orbit&amp;view=doc&amp;file=history%2F23%EC%B0%A8%2FREADME.md"><strong>웹에서 보기 ↗</strong></a></p>
-<p align="center"><a href="#reading-level-1"><img src="../../assets/ky/l1.svg" alt="Level 1 · Beginner" width="16%"/></a> <a href="#reading-level-2"><img src="../../assets/ky/l2.svg" alt="Level 2 · Explorer" width="16%"/></a> <a href="#reading-level-3"><img src="../../assets/ky/l3.svg" alt="Level 3 · Practitioner" width="16%"/></a> <a href="#reading-level-4"><img src="../../assets/ky/l4.svg" alt="Level 4 · Advanced" width="16%"/></a> <a href="#reading-level-5"><img src="../../assets/ky/l5.svg" alt="Level 5 · Expert" width="16%"/></a></p>
-<p align="center"><img src="../../assets/ky/rule.svg" alt="" width="560"/></p>
+<p><a href="../../README.md">프로젝트</a> &nbsp;·&nbsp; <a href="README.md">한국어</a> &nbsp;·&nbsp; <a href="../../en/README.md">English overview</a> &nbsp;·&nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=ko#project=Codex-Orbit&amp;view=doc&amp;file=history%2F23%EC%B0%A8%2FREADME.md">웹에서 보기 ↗</a></p>
+<p><a href="#reading-level-1">LEVEL 1</a> &nbsp;·&nbsp; <a href="#reading-level-2">LEVEL 2</a> &nbsp;·&nbsp; <a href="#reading-level-3">LEVEL 3</a> &nbsp;·&nbsp; <a href="#reading-level-4">LEVEL 4</a> &nbsp;·&nbsp; <a href="#reading-level-5">LEVEL 5</a></p>
 <!-- ky-reader:end -->
 
 # Codex Orbit·23차
@@ -9,14 +8,12 @@
 전체 내용을 아래 페이지 순서로 읽을 수 있습니다.
 
 | 순서 | 본문 |
-| :---: | :---: |
+| ---: | :---: |
 | **1 / 5** | [상세 읽기](../../docs/%EC%83%81%EC%84%B8%EC%9E%90%EB%A3%8C/README_5911e08c/%EB%B3%B8%EB%AC%B8_01.md) |
 | **2 / 5** | [상세 읽기](../../docs/%EC%83%81%EC%84%B8%EC%9E%90%EB%A3%8C/README_5911e08c/%EB%B3%B8%EB%AC%B8_02.md) |
 | **3 / 5** | [상세 읽기](../../docs/%EC%83%81%EC%84%B8%EC%9E%90%EB%A3%8C/README_5911e08c/%EB%B3%B8%EB%AC%B8_03.md) |
 | **4 / 5** | [상세 읽기](../../docs/%EC%83%81%EC%84%B8%EC%9E%90%EB%A3%8C/README_5911e08c/%EB%B3%B8%EB%AC%B8_04.md) |
 | **5 / 5** | [상세 읽기](../../docs/%EC%83%81%EC%84%B8%EC%9E%90%EB%A3%8C/README_5911e08c/%EB%B3%B8%EB%AC%B8_05.md) |
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 항목 바로가기
 
@@ -703,4 +700,3 @@
 <a id="직전-자료와-전체-비교"></a>
 
 [직전-자료와-전체-비교](../../docs/%EC%83%81%EC%84%B8%EC%9E%90%EB%A3%8C/README_5911e08c/%EB%B3%B8%EB%AC%B8_05.md#직전-자료와-전체-비교)
-
