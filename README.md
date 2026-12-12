@@ -1,7 +1,7 @@
 <!-- ky-reader:start -->
-<p align="center"><a href="README.md"><img src="assets/ky/mark.svg" alt="Home" width="24"/></a> &nbsp; <a href="README.md">한국어</a> &nbsp; · &nbsp; <a href="en/README.md">English</a> &nbsp; · &nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=ko#project=Codex-Orbit"><strong>웹에서 보기 ↗</strong></a></p>
-<p align="center"><a href="docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A81.md"><img src="assets/ky/l1.svg" alt="Level 1 · Beginner" width="16%"/></a> <a href="docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A82.md"><img src="assets/ky/l2.svg" alt="Level 2 · Explorer" width="16%"/></a> <a href="docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A83.md"><img src="assets/ky/l3.svg" alt="Level 3 · Practitioner" width="16%"/></a> <a href="docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A84.md"><img src="assets/ky/l4.svg" alt="Level 4 · Advanced" width="16%"/></a> <a href="docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A85.md"><img src="assets/ky/l5.svg" alt="Level 5 · Expert" width="16%"/></a></p>
-<p align="center"><img src="assets/ky/rule.svg" alt="" width="560"/></p>
+<p><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/ky/mark-static.svg"><img src="assets/ky/mark.svg" width="34" alt="" /></picture></p>
+<p><a href="README.md">한국어</a> &nbsp;·&nbsp; <a href="en/README.md">English</a> &nbsp;·&nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=ko#project=Codex-Orbit">웹에서 보기 ↗</a></p>
+<p><a href="docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A81.md">LEVEL 1 · Beginner</a> &nbsp;·&nbsp; <a href="docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A82.md">LEVEL 2 · Explorer</a> &nbsp;·&nbsp; <a href="docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A83.md">LEVEL 3 · Practitioner</a> &nbsp;·&nbsp; <a href="docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A84.md">LEVEL 4 · Advanced</a> &nbsp;·&nbsp; <a href="docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A85.md">LEVEL 5 · Expert</a></p>
 <!-- ky-reader:end -->
 
 # Codex-Orbit
@@ -10,15 +10,13 @@
 
 **47차 · 4.7.0 개발 소스 보관본**을 추가했습니다. 실행 파일·런타임·모션 자산과 보류 형상 30종의 생성값은 제외했습니다. 설치 앱과 기존 차수 소스는 보존합니다.
 
-<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## 47차 소스 보관본
 
 | 범위 | 차수 설명 | 비교 |
 | :--- | :---: | :---: |
 | **[47차](history/47차/) · 4.7.0 소스만** | [LEVEL 1–5](history/47차/docs/차수설명.md) | [Diff](history/47차/docs/차수비교.md) |
 
-**현재 공개44차를 보존하고, 빠져 있던42차 UI 소스를 별도 이력으로 연결합니다.**
+현재 공개44차를 보존하고, 빠져 있던42차 UI 소스를 별도 이력으로 연결합니다.
 42차는41차 기반의 Astryx 화면 가지입니다. 설치 앱과 실행 중 프로세스를 교체하지 않습니다.
 
 | 읽기 수준 | 설명 |
@@ -28,8 +26,6 @@
 | **[LEVEL 3 - Practitioner](docs/읽기안내/레벨3.md)** | 구현과 사용 조건 |
 | **[LEVEL 4 - Advanced](docs/읽기안내/레벨4.md)** | 계약과 오류 처리 |
 | **[LEVEL 5 - Expert](docs/읽기안내/레벨5.md)** | 평가와 재현 한계 |
-
-<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 전체 차수
 
@@ -83,7 +79,6 @@
 
 [전체 차수 목차](docs/REVISION_INDEX.md)
 
-
 <details>
 <summary><strong>이전 차수의 당시 설명</strong></summary>
 
@@ -112,12 +107,7 @@
 </picture>
 <!-- readme-header32:end -->
 
-
-
 <a name="-codex-orbit-320"></a>
-
-
-<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 44차 · 알림과 내부 화면 통일
 
@@ -134,12 +124,9 @@
 
 [44차 상세](history/44차/README.md) · [사용 방법](docs/44차_내부화면과날짜별위젯.md) · [정식 다운로드](docs/DOWNLOADS.md)
 
-
-<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## 43차 · 1분 날씨와 위치 보정
 
-**3.12.0은 날씨를 1분마다 조회하고, 사용자가 확인한 도시를 현재 연결에 한해 보정합니다.**
+3.12.0은 날씨를 1분마다 조회하고, 사용자가 확인한 도시를 현재 연결에 한해 보정합니다.
 
 기존 41차 알림 디자인은 유지하며 42차 디자인 작업은 포함하지 않습니다.
 
@@ -150,9 +137,6 @@
 | **응답 정합** | 실제 Rust DLL로 요청 좌표와 기상 격자 거리 검사 |
 
 [43차 상세](history/43차/README.md) · [사용 방법](docs/43차_날씨와위치.md) · [다운로드](docs/DOWNLOADS.md)
-
-
-<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 41차 · 선택한 당시 알림 디자인
 
@@ -177,8 +161,6 @@
 
 <!-- project-levels:start -->
 
-<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## 주요 기능과 사용 조건
 
 | 기능 | 입력·조건 | 동작·한계 |
@@ -187,8 +169,6 @@
 | **날짜별 모형** | 날짜·국가와 확인된 행사 날짜 | 그날의 입체 대상을 보여 주며 글자는 또렷하게 유지합니다. |
 | **지역과 날씨** | 자동 추정 또는 직접 고른 검색 결과 | 기온·강수량과 집계 간격을 읽고 미확인 값을 구분합니다. |
 | **사용 한도** | 로그인된 Codex가 제공하는 계정 비율 | 남은 토큰 개수가 아니며 원값을 툴팁에서 확인합니다. |
-
-<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 읽는 수준 선택
 
@@ -203,8 +183,6 @@
 모든 안내는 같은 프로젝트와 전체 차수를 다룹니다. 기존 상세 본문은 아래에 계속 보존합니다.
 <!-- project-levels:end -->
 
-<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## 40차 · 이모지와 알림 가독성
 
 **3.10.0**은 종류별 이모지와 모델·추론 강도의 이모지를 다시 표시합니다. 이전·현재 값을 나란히 비교하고, 변경 이유를 별도 영역에서 읽습니다.
@@ -218,8 +196,6 @@
 
 [40차 상세](history/40차/README.md) · [사용 방법](docs/40차_이모지와알림.md) · [다운로드](docs/DOWNLOADS.md)
 
-<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## 39차 · 선명한 변경 알림
 
 **3.9.0**은 알림의 장식을 직접 그린 그림으로 표시합니다. 채팅 제목, 이전·현재 모델과 추론 강도, 짧은 이유 순서로 읽으며 **바뀐 현재 값만 강조**합니다.
@@ -232,8 +208,6 @@
 | **조작** | 고정·보관·닫기의 그림 아이콘 |
 
 [39차 상세](history/39차/README.md) · [사용 방법](docs/39차_알림아이콘.md) · [다운로드](docs/DOWNLOADS.md)
-
-<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 38차 · 알림 가독성과 연도 포함 날짜
 
@@ -249,8 +223,6 @@
 
 <details>
 <summary><strong>31~37차 기능·배포와 화면 기록</strong></summary>
-
-<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 37차 · 알림 센터와 감시 상태·업데이트 안내
 
@@ -270,8 +242,6 @@
 
 지역 표시는 국가·시도·도시명과 식별자 정합성을 강화했습니다. 자동 위치는 연결망의 추정값이며 실제 기기 위치의 정확도를 보장하지 않습니다. [지역 표시 정합성](docs/37차_지역정합.md)
 
-<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## 36차·설치 선택 항목 정리
 
 제품 버전은 **3.5.0**을 유지하며 설치 파일만 교체했습니다.
@@ -281,8 +251,6 @@
 앱 EXE·150% 설정은 같은 버전 그대로입니다. [현재 다운로드](docs/DOWNLOADS.md)에서 새 Setup과 교체 전 35차 해시를 구분합니다.
 
 [LEVEL 1](history/36차/README.md#user-content-reading-level-1) · [LEVEL 2](history/36차/README.md#user-content-reading-level-2) · [LEVEL 3](history/36차/README.md#user-content-reading-level-3) · [LEVEL 4](history/36차/README.md#user-content-reading-level-4) · [LEVEL 5](history/36차/README.md#user-content-reading-level-5)
-
-<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 35차·색상과 조명
 
@@ -311,9 +279,6 @@ EXE·Setup 생성과 기본 실행의 최소 확인, 합성 화면 세 조합 �
 사용자는 150% 배율의 실사용이 정상이라고 직접 확인했습니다.
 
 이는 자동 검사 전체 통과와 구분합니다.
-
-
-<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 34차·픽셀 입체 조형과 도시 행사
 
@@ -345,9 +310,6 @@ OS의 모든 정지를 기한 안에 해결한다는 보장은 아닙니다.
 
 [English](README.en.md) · [다운로드](docs/DOWNLOADS.md) · [사용법](docs/사용법.md) · [검증 범위](docs/공개검증_34차.md) · [변경 기록](변경기록_34차.md) · [권리·공개 범위](공개범위.md)
 
-
-<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## 32차·지역 검색과 당일 입체 조형
 
 **날짜 위젯은 고리와 좌우 장식 없이 당일 대상 하나를 표시합니다.**
@@ -360,8 +322,6 @@ OS의 모든 정지를 기한 안에 해결한다는 보장은 아닙니다.
 
 [32차 상세](history/32차/README.md) · [변경 기록](변경기록_32차.md) · [지역·행사 범위](docs/2026-11-10_32차_지역검색과국가별행사_추가명세.md)
 
-<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## 32차 실제 배포 본의 합성 화면
 
 실제 배포 EXE에서 개인 기록·네트워크 없이 검사한 화면입니다. 기온·습도·잔량과 모델 값은 합성 예시입니다. [검증 범위](docs/공개검증_32차.md)
@@ -369,8 +329,6 @@ OS의 모든 정지를 기한 안에 해결한다는 보장은 아닙니다.
 ![라이트 화면](docs/images/32-light-window-synthetic.png)
 
 ![다크 화면](docs/images/32-dark-window-synthetic.png)
-
-<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 이전 31차 실제 배포 본의 합성 화면
 
@@ -381,8 +339,6 @@ OS의 모든 정지를 기한 안에 해결한다는 보장은 아닙니다.
 ![라이트 합성 화면](docs/images/31-light-synthetic.png)
 
 ![다크 합성 화면](docs/images/31-dark-synthetic.png)
-
-<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 31차·화면 마감과 테마 선택
 
@@ -398,14 +354,11 @@ OS의 모든 정지를 기한 안에 해결한다는 보장은 아닙니다.
 
 [31차 상세](history/31차/README.md) · [변경 기록](변경기록_32차.md)
 
-
 </details>
 
 <a name="implementation-details"></a>
 
 <a name="-감시표시저장업데이트의-연결"></a>
-
-<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 감시·표시·저장·업데이트의 연결
 
@@ -435,7 +388,6 @@ OS의 모든 정지를 기한 안에 해결한다는 보장은 아닙니다.
 
 **실제 처리:** safe_update의 check →stage →apply 단계로 공식 릴리스·자산·SHA·로컬 경계를 검사하고 실행 확인 실패 시 이전 EXE를 복구합니다. MAX_DOWNLOAD는 512MiB입니다.
 
-
 사용자는 감시 경로·언어·표시 모드·모션/자원 품질을 고르고 새 알림의 이전/이후 값과 근거를 읽습니다.
 
 날씨·사용 한도·업데이트는 네트워크 또는 App Server 기능이며 로컬 감시기의 기능 범위와 나눠 봅니다. 방송 모드와 진단 ZIP의 공개 제외 조건을 유지합니다.
@@ -444,8 +396,6 @@ OS의 모든 정지를 기한 안에 해결한다는 보장은 아닙니다.
 
 [각 차수의 코드·조건·관측·전체 비교](docs/REVISION_INDEX.md)
 
-<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## 30차·원래 날짜별 테마 기본 복원
 
 **설정에 표시 모드가 없는 경우에도 원래 날짜별 달력 조형을 표시합니다.**
@@ -453,8 +403,6 @@ OS의 모든 정지를 기한 안에 해결한다는 보장은 아닙니다.
 모델 변경 이벤트를 받아도 날짜 제목과 조형은 유지합니다. 888개 월 테마·일별 디자인·색·재질·날짜 규칙은 바꾸지 않았습니다. 이전/현재 모델·추론 강도·알림 기능도 유지합니다.
 
 [30차 변경 기록](변경기록_30차.md) · [검증 범위](docs/공개검증_30차.md) · [29차와 전체 비교](docs/30%EC%B0%A8_%EC%A0%84%EC%B2%B4%EB%B3%80%EA%B2%BD-%EC%97%B4%EB%9E%8C.md)
-
-<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 선택 가능한 29차 관측소 기능
 
@@ -468,8 +416,6 @@ OS의 모든 정지를 기한 안에 해결한다는 보장은 아닙니다.
 
 미확인은 0%와 구분합니다. 선택 설정 관측과 실제 실행 기록 관측을 구분하며 로컬 기록이 서버 모델 신원을 보증하지 않습니다. 기록되지 않은 이유와 작업 상태를 만들어 내지 않습니다.
 
-<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## 달력 모드와 기존 기능
 
 2026~2099년의 [888개 월 테마](docs/연도별_월별_테마_전체.md)와 [CSV](docs/연도별_월별_테마_전체.csv), 날짜별 실제 메시 조형을 달력 모드로 보존합니다.
@@ -482,13 +428,10 @@ OS의 모든 정지를 기한 안에 해결한다는 보장은 아닙니다.
 
 실제 생성률과 모니터 표시율은 별개이고 고정 240fps 달성을 주장하지 않습니다.
 
-<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## 모든 차수와 실제 자료
 
 <details>
 <summary><strong>모든 차수와 실제 자료 자세히 보기</strong></summary>
-
 
 [전체 목차](docs/REVISION_INDEX.md) · [차수별 보조 자료·시안·제외 대응](docs/ARCHIVE_FILES.md)
 
@@ -549,11 +492,9 @@ OS의 모든 정지를 기한 안에 해결한다는 보장은 아닙니다.
 
 </details>
 
-<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## 실행·소스와 권리
 
-**Windows 10/11 x64와 OpenGL 3.3을 지원하는 그래픽 드라이버가 필요합니다.**
+Windows 10/11 x64와 OpenGL 3.3을 지원하는 그래픽 드라이버가 필요합니다.
 
 단일 EXE는 Python 설치 없이 실행하고 설치 본은 현재 사용자용 바로 가기·제 거를 제공합니다. GPU 준비/실패는 정적 표식 또는 오류 설명으로 구분합니다.
 
@@ -567,9 +508,6 @@ OS의 모든 정지를 기한 안에 해결한다는 보장은 아닙니다.
 
 원고가 없는 앱 작업으로 논문 PDF를 만들지 않았습니다.
 
-
-<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## 이전 29차 합성 예시 화면
 
 다음 이미지는 실제 Qt 앱에 합성 이벤트와 예시 값을 넣은 화면이며 개인 채팅·실계정 수치가 아닙니다.
@@ -580,10 +518,7 @@ OS의 모든 정지를 기한 안에 해결한다는 보장은 아닙니다.
 
 ![투명 위젯의 합성 시연이며 실제 ModernGL 프레임을 표시합니다.](docs/images/widget-29.png)
 
-
 **37차 픽셀 모션 수리:** 날짜별 대상 133종과 도시 행사 형상 8종의 회전을 확인했습니다. [실제 확인 범위와 장면 준비 수리](docs/37차_3D초기화.md)를 함께 읽어 주세요.
-
-<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 문장 속 체크·경고 기호 보완
 
