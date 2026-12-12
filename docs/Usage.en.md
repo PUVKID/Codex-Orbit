@@ -11,7 +11,7 @@
 <summary>읽기 수준 선택</summary>
 
 | 레벨 | 읽는 목적 |
-| --- | --- |
+| :--- | :--- |
 | [LEVEL 1 - Beginner](%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A81.md) | 목적과 입력·출력을 쉬운 말로 이해하기 |
 | [LEVEL 2 - Explorer](%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A82.md) | 주요 기능과 전체 처리 흐름 살펴보기 |
 | [LEVEL 3 - Practitioner](%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A83.md) | 설정·실행 순서와 결과 확인하기 |
@@ -54,7 +54,6 @@ EXE·Setup 생성과 기본 실행의 최소 확인, 합성 화면 세 조합 �
 사용자는 150% 배율의 실사용이 정상이라고 직접 확인했습니다.
 
 이는 자동 검사 전체 통과와 구분합니다.
-
 
 ## Revision 34 · Pixel 3D sculptures
 
@@ -135,7 +134,6 @@ Dates, source and license remain accessible.
 Refresh schedules explicitly downloads validated country data and refreshes the same city/date when data changes; a failed update keeps previous verified data.
 
 The catalog is not a complete list of every city event worldwide and unannounced future dates are not invented.
-
 
 **Appearance**, language and text size are grouped at the top.
 
