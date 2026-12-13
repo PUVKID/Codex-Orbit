@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "groups": [
+    {
+      "id": "botanical_b10_storage_plants",
+      "title": "물을 저장하는 식물의 굵은 몸체",
+      "description": "저장기관이 발달한 서로 다른 31개 속의 식물을 비교합니다. 굵어진 줄기·구근·덩이뿌리의 구조를 각각 드러내며, 같은 종의 동의어·품종·색 변형은 새 소재로 세지 않습니다.",
+      "subjects": [
+        "dioscorea_elephantipes",
+        "bowiea_volubilis",
+        "cyphostemma_juttae",
+        "pachypodium_lamerei",
+        "adenium_obesum",
+        "fockea_edulis",
+        "stephania_pierrei",
+        "tylecodon_paniculatus",
+        "brighamia_insignis",
+        "dorstenia_gigas",
+        "adenia_globosa",
+        "gerrardanthus_macrorhizus",
+        "sinningia_leucotricha",
+        "ibervillea_sonorae",
+        "pachycormus_discolor",
+        "raphionacme_flanaganii",
+        "pseudobombax_ellipticum",
+        "jatropha_cathartica",
+        "brachychiton_rupestris",
+        "uncarina_grandidieri",
+        "bursera_fagaroides",
+        "operculicarya_decaryi",
+        "sesamothamnus_lugardii",
+        "moringa_ovalifolia",
+        "didierea_madagascariensis",
+        "alluaudia_procera",
+        "fouquieria_columnaris",
+        "othonna_herrei",
+        "mestoklema_tuberosum",
+        "pyrenacantha_malvifolia",
+        "pterodiscus_speciosus"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "groups": [
+    {
+      "id": "botanical_b09_microstructures",
+      "title": "식물의 미세 조직과 세포 구조",
+      "description": "식물의 보호·지지·통도·분비·생장 조직과 세포 내 구조를 절개 모형으로 표현합니다. 색은 구조를 구분하기 위한 모형·염색 표현이며 실제 자연색이나 모든 식물에 공통인 정확한 크기 비율을 뜻하지 않습니다.",
+      "subjects": [
+        "plant_epidermal_pavement",
+        "plant_guard_cell_stoma",
+        "plant_trichome",
+        "plant_root_hair_cell",
+        "plant_palisade_mesophyll",
+        "plant_spongy_mesophyll",
+        "plant_collenchyma",
+        "plant_sclerenchyma_fibers",
+        "plant_sclereids",
+        "plant_xylem_vessel",
+        "plant_phloem_sieve_companion",
+        "plant_vascular_cambium",
+        "plant_cork_tissue",
+        "plant_aerenchyma",
+        "plant_endodermis_casparian",
+        "plant_resin_duct",
+        "plant_laticifer",
+        "plant_cystolith",
+        "plant_bulliform_cells",
+        "plant_lenticel",
+        "plant_chloroplast",
+        "plant_cell_wall",
+        "plant_plasmodesmata",
+        "plant_central_vacuole",
+        "plant_nucleus",
+        "plant_mitochondrion",
+        "plant_golgi",
+        "plant_rough_er",
+        "plant_cell_plate_phragmoplast",
+        "plant_shoot_apical_meristem"
+      ]
+    }
+  ]
+}

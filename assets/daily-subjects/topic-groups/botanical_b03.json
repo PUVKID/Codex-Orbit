@@ -1,0 +1,6 @@
+{
+  "schema_version": 1,
+  "groups": [],
+  "inventory_kind": "festival_only",
+  "description": "지역별 실제 명절과 의례 물건. 일반 월 주제에 넣지 않으며 날짜는 부모가 검증한 행사 종류로만 배정한다."
+}

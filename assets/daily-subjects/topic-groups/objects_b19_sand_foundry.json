@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "groups": [
+    {
+      "id": "objects_b19_sand_foundry",
+      "title": "모래로 금속 틀을 만드는 주조 공정",
+      "description": "모래 주형·중자·주입 유로·여과재·모래 처리 설비와 품질 검사 기구. 기존 용해로와 연속 주조기는 제외합니다.",
+      "subjects": [
+        "foundry_flask",
+        "foundry_matchplate",
+        "foundry_core_box",
+        "foundry_sand_core",
+        "foundry_gating_tree",
+        "foundry_feeder_sleeve",
+        "foundry_foam_filter",
+        "foundry_sprue_pin",
+        "foundry_chaplet",
+        "foundry_chill",
+        "foundry_strickle",
+        "foundry_draw_spike",
+        "foundry_vent_wire",
+        "foundry_slick",
+        "foundry_pneumatic_rammer",
+        "foundry_sand_slinger",
+        "foundry_sand_muller",
+        "foundry_core_shooter",
+        "foundry_jolt_squeeze",
+        "foundry_flask_turnover",
+        "foundry_mold_closer",
+        "foundry_bottom_pour_ladle",
+        "foundry_shakeout_grid",
+        "foundry_sand_lump_breaker",
+        "foundry_fluidized_cooler",
+        "foundry_sand_transporter",
+        "foundry_permeability_tester",
+        "foundry_compression_tester",
+        "foundry_hardness_gauge",
+        "foundry_wet_tensile_tester",
+        "foundry_compactability_tester"
+      ]
+    }
+  ]
+}

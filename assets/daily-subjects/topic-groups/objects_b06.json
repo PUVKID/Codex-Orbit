@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "groups": [
+    {
+      "id": "objects_b06_spacecraft",
+      "title": "태양계와 우주를 탐사한 비행체",
+      "description": "서로 다른 실제 임무의 탐사선·관측선·착륙선·탐사차. 같은 기체의 번호나 자세 변형은 별도 소재로 세지 않습니다.",
+      "subjects": [
+        "apollo_lunar_module",
+        "cassini_orbiter",
+        "chandra_observatory",
+        "dawn_probe",
+        "deep_impact_probe",
+        "deep_space_one",
+        "galileo_probe",
+        "hubble_telescope",
+        "insight_lander",
+        "webb_telescope",
+        "juno_probe",
+        "kepler_telescope",
+        "ladee_probe",
+        "lro_probe",
+        "messenger_probe",
+        "magellan_probe",
+        "perseverance_rover",
+        "near_shoemaker",
+        "osiris_rex_probe",
+        "parker_solar_probe",
+        "pioneer_ten",
+        "spitzer_telescope",
+        "stardust_probe",
+        "ulysses_probe",
+        "viking_lander",
+        "voyager_probe",
+        "ingenuity_helicopter",
+        "fermi_telescope",
+        "wmap_probe",
+        "swift_observatory",
+        "tess_telescope"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "groups": [
+    {
+      "id": "objects_b20_watch_service",
+      "title": "시계 수리와 조정 도구",
+      "description": "태엽·밸런스·바늘·유리·케이스를 다루는 전용 도구와 오차·기밀 검사 장치. 기존 시계·현미경·일반 공구는 제외합니다.",
+      "subjects": [
+        "watch_mainspring_winder",
+        "watch_balance_poiser",
+        "watch_staking_set",
+        "watch_jeweling_press",
+        "watch_hairspring_vibrator",
+        "watch_roller_remover",
+        "watch_cannon_pinion_puller",
+        "watch_wheel_truing_caliper",
+        "watch_jacot_tool",
+        "watch_hand_setting_press",
+        "watch_hand_remover",
+        "watch_crystal_lift",
+        "watch_bezel_remover",
+        "watch_caseback_wrench",
+        "watch_case_press",
+        "watch_movement_holder",
+        "watch_demagnetizer",
+        "watch_timegrapher",
+        "watch_water_resistance_tester",
+        "watch_escapement_test_frame",
+        "watch_pallet_warmer",
+        "watch_balance_staff_straightener",
+        "watch_pivot_burnisher",
+        "watch_oil_cup_stand",
+        "watch_endshake_gauge",
+        "watch_dial_foot_welder",
+        "watch_gasket_fitting_cone",
+        "watch_spring_bar_tool",
+        "watch_bracelet_pin_press",
+        "watch_screw_polishing_jig"
+      ]
+    }
+  ]
+}

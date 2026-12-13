@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "groups": [
+    {
+      "id": "objects_b15_railway",
+      "title": "철길의 선로와 운행 설비",
+      "description": "선로의 분기·교차·체결, 열차 위치 검지, 철도 신호와 전차선, 역·차량기지의 운행 보조 설비. 기존 전차·개찰구·주차 차단기·범용 손거울·주행 차량을 다시 쓰지 않습니다.",
+      "subjects": [
+        "railway_turnout",
+        "railway_crossing_frog",
+        "railway_diamond_crossing",
+        "railway_point_machine",
+        "rail_expansion_joint",
+        "insulated_rail_joint",
+        "elastic_rail_fastener",
+        "ribbed_rail_baseplate",
+        "railway_buffer_stop",
+        "rail_derail_device",
+        "track_circuit_bond",
+        "rail_axle_counter",
+        "rail_balise",
+        "rail_semaphore_signal",
+        "rail_signal_gantry",
+        "rail_check_rail",
+        "catenary_cantilever_mast",
+        "catenary_section_insulator",
+        "catenary_tension_weights",
+        "third_rail_assembly",
+        "rail_impedance_bond",
+        "rail_switch_heater",
+        "rail_lubricator",
+        "hot_axlebox_detector",
+        "wheel_impact_detector",
+        "mechanical_interlocking_frame",
+        "platform_screen_door",
+        "rail_trip_stop",
+        "railway_turntable",
+        "rail_transfer_table",
+        "steam_rail_water_crane"
+      ]
+    }
+  ]
+}

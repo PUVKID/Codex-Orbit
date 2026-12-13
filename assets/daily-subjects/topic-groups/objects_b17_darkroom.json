@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "groups": [
+    {
+      "id": "objects_b17_darkroom",
+      "title": "사진 암실의 현상·인화 도구",
+      "description": "사진의 확대·노광·현상·수세·건조·보관에 쓰는 도구를 각기 다른 부품 구조로 표현합니다. 색과 개방·절개는 구조 구별용이며 특정 제품이나 실제 약품 사용·노광 설정을 뜻하지 않습니다.",
+      "subjects": [
+        "darkroom_enlarger",
+        "darkroom_negative_carrier",
+        "darkroom_enlarging_lens",
+        "darkroom_grain_focuser",
+        "darkroom_masking_easel",
+        "darkroom_contact_frame",
+        "darkroom_safelight",
+        "darkroom_exposure_timer",
+        "darkroom_developing_tray",
+        "darkroom_print_tongs",
+        "darkroom_spiral_reel",
+        "darkroom_changing_bag",
+        "darkroom_weighted_film_clip",
+        "darkroom_film_drying_cabinet",
+        "darkroom_negative_sleeve",
+        "darkroom_paper_safe",
+        "darkroom_test_strip_printer",
+        "darkroom_dodging_wand",
+        "darkroom_burning_card",
+        "darkroom_contrast_filters",
+        "darkroom_archival_print_washer",
+        "darkroom_print_drying_rack",
+        "darkroom_glazing_dryer",
+        "darkroom_rotary_print_processor",
+        "darkroom_tempering_bath",
+        "darkroom_densitometer",
+        "darkroom_sensitometer",
+        "darkroom_retouching_desk",
+        "darkroom_emulsion_coating_rod",
+        "darkroom_film_leader_retriever",
+        "darkroom_revolving_light_trap"
+      ]
+    }
+  ]
+}

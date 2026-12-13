@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "groups": [
+    {
+      "id": "objects_b18_glass_hotshop",
+      "title": "유리 공방의 성형 도구와 작업 설비",
+      "description": "뜨거운 유리를 불고 받치고 성형하는 전용 도구와 공방 설비. 기존 유리 서냉로·플로트 성형조·도예 가마는 제외하며 동일 도구의 크기·색 변형을 별도 소재로 세지 않습니다.",
+      "subjects": [
+        "glass_blowpipe",
+        "glass_punty",
+        "glass_marver",
+        "glass_wood_block",
+        "glass_jacks",
+        "glass_diamond_shears",
+        "glass_soffietta",
+        "glass_optic_mold",
+        "glassblower_bench",
+        "glass_reheating_furnace",
+        "glass_pipe_warmer",
+        "glass_pipe_cooler",
+        "glass_pipe_yoke",
+        "glass_blow_hose",
+        "glass_lipper",
+        "glass_crimper",
+        "glass_prunt_stamp",
+        "glass_lampwork_torch",
+        "glass_bead_mandrel",
+        "glass_bead_roller",
+        "glass_graphite_reamer",
+        "glass_murrine_cutter",
+        "glass_cane_pickup_plate",
+        "glass_carry_fork",
+        "glass_knockoff_station",
+        "glass_foot_clapper",
+        "glass_hand_press",
+        "glass_grabber"
+      ]
+    }
+  ]
+}
