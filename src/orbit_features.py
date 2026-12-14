@@ -23,7 +23,8 @@ _LIFECYCLE_LIMIT = 1048576
 _EVENT_FIELDS = {'id', 'target', 'title', 'chat_title', 'chat_name', 'before', 'after', 'time',
                  'source_time', 'reason', 'kind', 'role', 'parent', 'parent_id', 'agent_path',
                  'task_summary', 'task_name', 'activity_action', 'activity_type', 'status',
-                 'turn_id', 'evidence', 'requested', 'source', 'short_reason', 'task_source'}
+                 'turn_id', 'evidence', 'requested', 'source', 'short_reason', 'task_source',
+                 'speed_before','speed_after'}
 
 
 def clean_chat_title(text):

@@ -14,9 +14,9 @@ from calendar_gpu_windows import require
 
 def _renderer_factory(size, check_cancelled=None):
     # 무거운 native import는 이 전용 프로세스의 렌더 실행 스레드 한 곳에서만 수행합니다.
-    from calendar_renderer import CalendarRenderer
+    from remote_renderer48 import RemoteRenderer
     if check_cancelled: check_cancelled()
-    return CalendarRenderer(size, check_cancelled=check_cancelled)
+    return RemoteRenderer(size, check_cancelled=check_cancelled)
 
 
 def _catalog(payload, previous):
@@ -81,8 +81,9 @@ def serve(channel, parent_pid, renderer_factory=_renderer_factory):
             if preparing:
                 kind = kind.removeprefix('prepare_')
             if kind not in ('calendar', 'observatory'): raise GpuProtocolError('GPU 요청 종류 오류')
-            expected = ({'kind', 'date', 'elapsed', 'country', 'city_ref', 'identity', 'output_size', 'catalog'}
+            expected = ({'kind', 'date', 'elapsed', 'country', 'city_ref', 'special_mode', 'identity', 'output_size', 'catalog'}
                         if kind == 'calendar' else {'kind', 'scene', 'elapsed', 'identity', 'output_size', 'catalog'})
+            if kind=='calendar' and 'model' in payload:expected.add('model')
             if set(payload) != expected: raise GpuProtocolError('GPU 요청 필드 오류')
             elapsed = payload['elapsed']
             if type(elapsed) not in (int, float): raise GpuProtocolError('GPU 모션 시각 형식 오류')
@@ -98,8 +99,19 @@ def serve(channel, parent_pid, renderer_factory=_renderer_factory):
                 from calendar_specials import normalize_country
                 value = date.fromisoformat(payload['date']); country = normalize_country(payload['country'])
                 city = normalize_calendar_city(payload['city_ref'])
-                identity = {'date': value.isoformat(), 'country': country, 'city': city}
+                from regional_calendar46 import set_mode,normalize_mode
+                special_mode=normalize_mode(payload['special_mode']);set_mode(special_mode)
+                identity = {'date': value.isoformat(), 'country': country, 'city': city,'special_mode':special_mode}
+                descriptor=payload.get('model')
+                if descriptor is not None:
+                    from remote_assets48 import validate_model_descriptor,load_gpu_model
+                    if not isinstance(descriptor,dict) or set(descriptor)!={'path','identity','model'}:raise GpuProtocolError('GPU 원격 모형 문맥 오류')
+                    model=validate_model_descriptor(descriptor['model'])
+                    identity['model']={'sha256':model['sha256'],'identity':descriptor['identity'],'category':model['category']}
                 if payload['identity'] != identity: raise GpuProtocolError('GPU 요청 날짜·지역 문맥 오류')
+                if descriptor is not None and preparing:
+                    check();renderer.set_model(*load_gpu_model(descriptor));check()
+                elif descriptor is None and hasattr(renderer,'clear_model'):renderer.clear_model()
                 image = renderer.render(value, elapsed, country=country, city_ref=city)
             else:
                 from observatory_scene import normalize_scene

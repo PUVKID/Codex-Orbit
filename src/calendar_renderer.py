@@ -138,14 +138,23 @@ SIZE = 384
 def _transformed(mesh, pos=(0,0,0), scale=(1,1,1), angle=0):
     vertices,indices=mesh; vertices=vertices.copy()
     matrix=rotation((0,0,1),angle)
-    vertices[:,:3]=(vertices[:,:3]*np.asarray(scale,dtype=float))@matrix.T+np.asarray(pos,dtype=float)
-    normals=(vertices[:,3:]/np.asarray(scale,dtype=float))@matrix.T
-    normals/=np.linalg.norm(normals,axis=1)[:,None]; vertices[:,3:]=normals
+    scale=np.asarray(scale,dtype=float)
+    if not np.isfinite(scale).all() or np.any(scale==0):raise ValueError('모형 크기 비율은 유한한 0 아닌 값이어야 합니다.')
+    vertices[:,:3]=(vertices[:,:3]*scale)@matrix.T+np.asarray(pos,dtype=float)
+    normals=(vertices[:,3:]/scale)@matrix.T
+    lengths=np.linalg.norm(normals,axis=1)
+    # 닫힌 곡면의 극점처럼 방향이 퇴화하는 곳에서 0으로 나누지 않습니다.
+    zero=lengths<1e-12
+    normals[zero]=(0,1,0);lengths[zero]=1
+    normals/=lengths[:,None]; vertices[:,3:]=normals
     return vertices,indices
 
 
 def _object_geometry(spec, color, material_specs=None):
     """대상 이름에 연결된 주요 구조를 실제 삼각형 부품으로 구성합니다."""
+    if spec.recipe.startswith('asset46_'):
+        from external_subjects46 import load_geometry
+        return load_geometry(spec.key)
     if spec.recipe.startswith('city_'):
         from city_festival_geometry import city_festival_geometry
         return city_festival_geometry(spec,color)
@@ -478,6 +487,11 @@ def build_geometry(design, material_specs=None):
     local_materials=[] if material_specs is not None else None
     parts=(_object_geometry(subject,accent,local_materials) if local_materials is not None and subject.category in ('꽃','잎','열매')
            else _object_geometry(subject,accent))
+    from art_direction46 import geometry as directed_geometry
+    parts=directed_geometry(subject,accent,parts)
+    # 새 조형 부품에는 기존 과일/잎의 전역 텍스처 매핑을 억지로 재사용하지 않습니다.
+    from art_direction46 import owner as visual_owner
+    if local_materials is not None and (visual_owner(subject.key) is not None or len(parts)!=len(local_materials)):local_materials=None
     points=np.concatenate([mesh[0][:,:3] for mesh,*_ in parts])
     low,high=points.min(axis=0),points.max(axis=0)
     center=(low+high)/2
@@ -805,11 +819,16 @@ class CalendarRenderer:
 
     def _draw(self,value,elapsed,country='KR',city_ref=None):
         self._assert_thread(); transforms=matrices(elapsed); self.set_date(value,country,city_ref)
-        self.program['view_projection'].write(self.pixel_projection)
         from calendar_specials import subject_for_id
         subject=subject_for_id(self.design.object_id)
+        self._draw_prepared(transforms,subject)
+
+    def _draw_prepared(self,transforms,subject):
+        """Draw already validated geometry; remote data can reuse the same shader path."""
+        self.program['view_projection'].write(self.pixel_projection)
         self.program['organic_kind'].value=2 if subject.key=='coconut' else (1 if subject.category in ('꽃','열매','잎','특집') else 3)
-        self.program['skin_kind'].value={'watermelon':1,'melon':2,'kiwi':3,'pineapple':4}.get(subject.key,0)
+        from art_direction46 import owner as visual_owner
+        self.program['skin_kind'].value=0 if visual_owner(subject.key) is not None else {'watermelon':1,'melon':2,'kiwi':3,'pineapple':4}.get(subject.key,0)
         plant=subject.category in ('꽃','잎')
         self.detail_textures[1 if plant else 0].use(location=2)
         self.program['detail_texture'].value=2

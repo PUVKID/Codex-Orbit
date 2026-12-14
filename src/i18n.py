@@ -5,6 +5,23 @@ _language = 'ko'
 
 # 이 사전의 키는 앱 표시 문구이며 사용자 기록을 검색·치환하지 않습니다.
 _EN = {
+'패스트 모드':'Fast mode',
+'다크':'Dark',
+'라이트':'Light',
+'패스트 모드 첫 확인':'Fast mode first observed',
+'패스트 모드 변경':'Fast mode changed',
+'기존 작업자에게 작업을 이어 달라고 요청했어요.':'The existing worker was asked to continue.',
+'새 작업자에게 작업을 맡겼어요.':'A task was assigned to a new worker.',
+'모델을 바꿨어요.':'The model was changed.',
+'생각하는 깊이를 바꿨어요.':'The reasoning effort was changed.',
+'현재 모델과 생각하는 깊이를 확인했어요.':'The current model and reasoning effort were observed.',
+'기존 작업을 이어 달라는 요청':'Request to continue the existing task',
+'새 작업자에게 작업을 맡기는 요청':'Request to assign a task to a new worker',
+'이 채팅의 모델과 생각하는 깊이 설정 확인':'Checking this chat’s model and reasoning effort',
+'변경 내용: ':'Observed change: ',
+'확인된 동작에 대한 설명입니다. 모델을 선택한 사람의 의도를 추측하지 않습니다.':'This describes the recorded action, without guessing the intent behind the model selection.',
+'특집 그림은 행사 날짜·국가와 맞고 실제 제작된 경우에만 표시합니다. 도시 전용 그림이 없으면 월별 주제를 표시합니다.':'A special illustration appears only when its event date, country and prepared artwork match. Without city-specific artwork, the monthly theme is shown.',
+'특집 표시':'Special editions','기념일 우선 · 자동':'Holidays first · automatic','일반 월별 주제 확인':'Inspect ordinary monthly artwork','기념일을 먼저 표시합니다. 새 특집 그림이 아직 없으면 기념일 이름과 제작 상태를 표시합니다.':'Holidays appear first. If a new holiday illustration is not ready, its name and preparation status are shown.','국가·도시 특집 자동':'Country and city editions automatically','국가 특집만':'Country editions only','도시 특집만':'City editions only','월별 주제만':'Monthly theme only',
 '작업 설명이 비공개로 저장되어 읽을 수 없습니다.':'The task description is stored privately and cannot be read.',
 '작업 설명이 기록되지 않았습니다.':'No task description was recorded.',
 '이전 진단 기록이 있습니다. 자세히 보기를 눌러 확인할 수 있습니다.':'Earlier diagnostics are available. Open details to review them.',
@@ -109,16 +126,47 @@ def get_language():
     return _language
 
 
+def available_languages():
+    from locale_catalog48 import statuses
+    return tuple((row['code'],row['name']) for row in statuses(_EN) if row['available'])
+
+
+def normalize_language(language):
+    if language in ('ko','en'):return language
+    from locale_catalog48 import LANGUAGES,read_catalog,catalog_ready
+    if language not in tuple(code for code,_ in LANGUAGES):return 'ko'
+    try:
+        catalog=read_catalog(language)
+        return language if catalog_ready(catalog,_EN) else 'ko'
+    except (OSError,ValueError,TypeError):return 'ko'
+
+
+def provider_language(language=None):
+    """Existing bilingual data providers are separate from the UI locale."""
+    return 'ko' if (get_language() if language is None else normalize_language(language))=='ko' else 'en'
+
+
 def set_language(language):
     global _language
-    _language = language if language in ('ko', 'en') else 'ko'
+    _language = normalize_language(language)
     return _language
 
 
 def translate(text, **values):
     """명시한 앱 문구만 번역하고 전달된 값은 번역하지 않습니다."""
-    result = _EN.get(text, text) if _language == 'en' else text
-    if _language == 'en' and result == text and isinstance(text, str):
+    return _translate(_language,text,values)
+
+
+def translate_for_language(language,text,**values):
+    return _translate(normalize_language(language),text,values)
+
+
+def _translate(language,text,values):
+    result = _EN.get(text, text) if language == 'en' else text
+    if language not in ('ko','en'):
+        from locale_catalog48 import read_catalog
+        result = read_catalog(language)['strings'].get(text,text)
+    if language == 'en' and result == text and isinstance(text, str):
         minutes = re.fullmatch(r'([0-9]+(?:\.[0-9]+)?)분', text)
         if minutes:
             result = minutes.group(1) + ' minutes'
@@ -127,10 +175,19 @@ def translate(text, **values):
     return result
 
 
+def translate_pair(ko,en):
+    if _language=='ko':return ko
+    if _language=='en':return en
+    return translate(ko)
+
+
 def remember_translations(root):
     """생성 당시 정적인 앱 문구만 기록하여 사용자 원문과 구분합니다."""
     from PySide6.QtWidgets import QWidget
     reverse = {value: key for key, value in _EN.items()}
+    if _language not in ('ko','en'):
+        from locale_catalog48 import read_catalog
+        reverse.update({value:key for key,value in read_catalog(_language)['strings'].items()})
     for widget in [root, *root.findChildren(QWidget)]:
         for getter in ('text', 'toolTip', 'accessibleName', 'windowTitle'):
             method = getattr(widget, getter, None)
@@ -179,3 +236,12 @@ _EN.update({'설명 더 보기':'Read full explanation','설명 접기':'Hide ex
 
 _EN.update({'시간 정보 충돌 · 날짜 조형 적용 제외':'Conflicting time information · excluded from the daily sculpture',
             '공식 페이지에서 날짜 확인 · 시간은 미확인':'Date checked on the official page · time remains unconfirmed'})
+
+# The same release catalog also covers explicit bilingual settings/update UI.
+from ui_catalog_sources48 import PAIRS as _UI_PAIRS
+for _source, _english in _UI_PAIRS.items():
+    _EN.setdefault(_source, _english)
+_EN.update({'감시 시작 실패':'Monitor startup failed',
+            '새 프로그램 버전이 있습니다.':'A new version of the program is available.',
+            '이전 패스트 모드':'Previous fast mode','현재 패스트 모드':'Current fast mode',
+            '켜짐 (빠른 응답)':'On (Fast)','꺼짐 (기본)':'Off (Standard)','확인된 값: ':'Observed value: '})

@@ -10,6 +10,7 @@ from i18n import translate as t
 from PySide6.QtCore import Qt, QRect, QObject, QTimer
 from PySide6.QtGui import QImage, QPixmap, QIcon, QPainter
 from PySide6.QtWidgets import QApplication, QLabel, QWidget, QHBoxLayout
+from emoji_widgets47 import EmojiLabel as QLabel
 from shiboken6 import isValid
 from atom_frames import get_atom_frames, asset_directory, AtomAssetError
 from elements import daily_element

@@ -2,14 +2,16 @@
 import os
 import sys
 import threading
-from PySide6.QtCore import QObject, Signal, Qt, QUrl
+from PySide6.QtCore import QObject, Signal, Qt, QUrl, QTimer
 from PySide6.QtGui import QDesktopServices, QGuiApplication
-from PySide6.QtWidgets import QDialog, QVBoxLayout, QLabel, QPushButton, QPlainTextEdit
+from PySide6.QtWidgets import QDialog, QVBoxLayout, QLabel, QPushButton, QPlainTextEdit, QScrollArea, QWidget, QSizePolicy
+from emoji_widgets47 import EmojiTextEdit as QPlainTextEdit
+from emoji_widgets47 import EmojiLabel as QLabel
 from shiboken6 import isValid
 from observatory_panel import tr
 from safe_update import SafeUpdater, REPOSITORY, read_update_result
 
-VERSION = '3.13.0'
+from app_version import VERSION
 RELEASES_URL = REPOSITORY + '/releases'
 
 
@@ -29,33 +31,51 @@ class UpdateDialog(QDialog):
         self.phase = 'check'
         self.updater = SafeUpdater(controller.settings.directory)
         self.recent_result = read_update_result(controller.settings.directory)
-        self.resize(580, 340)
+        self.resize(640, 520)
         layout = QVBoxLayout(self)
+        from window_chrome48 import install_dialog_chrome
+        install_dialog_chrome(self,layout)
+        self.content_scroll = QScrollArea(self)
+        self.content_scroll.setWidgetResizable(True)
+        self.content_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.content_scroll.setMinimumSize(160,100)
+        self.content = QWidget()
+        body = QVBoxLayout(self.content)
+        body.setContentsMargins(12,8,12,8)
+        body.setSpacing(10)
+        self.content_scroll.setWidget(self.content)
+        layout.addWidget(self.content_scroll,1)
         self.label = QLabel()
+        self.label.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Preferred)
         self.label.setWordWrap(True)
         self.label.setTextFormat(Qt.TextFormat.PlainText)
-        layout.addWidget(self.label)
+        body.addWidget(self.label)
         self.recent_label = QLabel()
+        self.recent_label.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Preferred)
         self.recent_label.setWordWrap(True)
         self.recent_label.setTextFormat(Qt.TextFormat.PlainText)
-        layout.addWidget(self.recent_label)
+        body.addWidget(self.recent_label)
         self.release_button = QPushButton()
         self.release_button.clicked.connect(self.open_release)
-        layout.addWidget(self.release_button)
+        body.addWidget(self.release_button)
         self.copy_button = QPushButton()
         self.copy_button.clicked.connect(self.copy_sha)
-        layout.addWidget(self.copy_button)
+        body.addWidget(self.copy_button)
         self.action = QPushButton()
         self.action.clicked.connect(self.next_step)
-        layout.addWidget(self.action)
+        body.addWidget(self.action)
+        self.check_button = QPushButton()
+        self.check_button.clicked.connect(self.check_again)
+        body.addWidget(self.check_button)
         self.details_button = QPushButton()
         self.details_button.setCheckable(True)
-        layout.addWidget(self.details_button)
+        body.addWidget(self.details_button)
         self.error_details = QPlainTextEdit()
         self.error_details.setReadOnly(True)
         self.error_details.setMaximumHeight(130)
         self.details_button.toggled.connect(self.error_details.setVisible)
-        layout.addWidget(self.error_details)
+        body.addWidget(self.error_details)
+        body.addStretch(1)
         self.close_button = QPushButton()
         self.close_button.clicked.connect(self.close)
         layout.addWidget(self.close_button)
@@ -63,6 +83,25 @@ class UpdateDialog(QDialog):
         self.bridge.result.connect(self.handle_result)
         self.bridge.phase.connect(self.set_phase)
         self.retranslate()
+
+    def _fit_screen(self):
+        if not isValid(self) or not self.isVisible():
+            return
+        screen = self.screen()
+        if screen is None:
+            return
+        available = screen.availableGeometry()
+        margins = self.layout().contentsMargins()
+        needed = (self.content.minimumSizeHint().width() + margins.left() + margins.right()
+                  + self.content_scroll.verticalScrollBar().sizeHint().width() + 8)
+        self.resize(min(available.width(),max(self.width(),needed)),
+                    min(available.height(),self.height()))
+        self.move(max(available.left(),min(self.x(),available.right()-self.width()+1)),
+                  max(available.top(),min(self.y(),available.bottom()-self.height()+1)))
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        self._fit_screen()
 
     def open_release(self):
         # 메타데이터나 오류 원문의 URL을 실행하지 않습니다.
@@ -86,6 +125,15 @@ class UpdateDialog(QDialog):
         if self.busy and phase in ('download', 'verify'):
             self.phase = phase
             self.retranslate()
+
+    def check_again(self):
+        if self.busy:
+            return
+        # A previous release or staged download must not prevent a fresh check.
+        # Keep downloaded bytes on disk; only reset the dialog's selection.
+        self.release = self.staged = None
+        self.latest = False
+        self.next_step()
 
     def next_step(self):
         if self.busy:
@@ -140,10 +188,13 @@ class UpdateDialog(QDialog):
 
     def retranslate(self):
         self.setWindowTitle(tr('공식 업데이트', 'Official update'))
+        self.chrome.retranslate()
+        self.chrome.close_button.setEnabled(not self.busy)
         self.close_button.setText(tr('닫기', 'Close'))
         self.close_button.setEnabled(not self.busy)
         self.release_button.setText(tr('공식 릴리스 페이지 열기', 'Open official releases'))
         self.copy_button.setText(tr('검증된 SHA-256 복사', 'Copy verified SHA-256'))
+        self.copy_button.setToolTip(self.staged['sha256'] if self.staged else '')
         self.copy_button.setVisible(self.staged is not None)
         self.copy_button.setEnabled(self.staged is not None and not self.busy)
         self.details_button.setText(tr('오류 원문 펼치기', 'Show original error'))
@@ -151,6 +202,9 @@ class UpdateDialog(QDialog):
         self.error_details.setPlainText(self.error_text or '')
         self.error_details.setVisible(bool(self.error_text) and self.details_button.isChecked())
         self.action.setEnabled(not self.busy)
+        self.check_button.setText(tr('GitHub에서 새로 확인', 'Check GitHub again'))
+        self.check_button.setEnabled(not self.busy)
+        self.check_button.setVisible(self.release is not None or self.staged is not None)
         recent = self.recent_result
         if recent:
             labels = {'updated': tr('업데이트 성공', 'Update successful'),
@@ -172,7 +226,6 @@ class UpdateDialog(QDialog):
             self.action.setText(tr('다시 시도', 'Retry'))
         elif self.staged:
             text = tr('설치 준비 완료 · 다운로드 검증을 마쳤습니다.', 'Ready to install · Download verification completed.')
-            text += '\nSHA-256: ' + self.staged['sha256']
             text += '\n' + tr('설치 직전에 기존 실행 파일 1개를 백업합니다. 개인 설정과 MD는 유지합니다. 새 실행 파일의 시작 검사나 재시작이 실패하면 이전 실행 파일을 복구하고 시작을 시도합니다.',
                                'One existing executable will be backed up immediately before installation. Settings and MD files are retained. If the new executable fails its startup check or restart, the previous executable is restored and a restart is attempted.')
             self.action.setText(tr('설치하고 재시작', 'Install and restart'))
@@ -188,12 +241,14 @@ class UpdateDialog(QDialog):
             text = tr('현재 버전이 최신 공개 버전입니다.', 'The current version is up to date.')
             self.action.setText(tr('다시 확인', 'Check again'))
         else:
-            text = tr('현재 버전 3.13.0 · 공식 저장소의 릴리스만 확인합니다.', 'Version 3.13.0 · Only releases from the official repository are checked.')
+            text = tr('현재 버전 {version} · 공식 저장소의 릴리스만 확인합니다.',
+                      'Version {version} · Only releases from the official repository are checked.').format(version=VERSION)
             self.action.setText(tr('새 버전 확인', 'Check for update'))
         if self.staged and not getattr(sys, 'frozen', False):
             self.action.setEnabled(False)
             text += '\n' + tr('소스 실행 중입니다. 배포 EXE에서 설치할 수 있습니다.', 'Running from source. Install from the distributed EXE.')
         self.label.setText(text)
+        QTimer.singleShot(0,self._fit_screen)
 
 
 def show_update(controller):
@@ -201,6 +256,7 @@ def show_update(controller):
     if dialog is None or not isValid(dialog):
         dialog = UpdateDialog(controller)
         controller.update_dialog29 = dialog
+    controller.orbit29.apply_text_size()
     dialog.show()
     dialog.raise_()
     dialog.activateWindow()

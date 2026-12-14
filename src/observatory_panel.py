@@ -3,24 +3,26 @@ from theme import set_ui_style, themed_stylesheet
 from copy import deepcopy
 from pathlib import Path
 import time
+from shiboken6 import isValid
 from PySide6.QtCore import Qt,QTimer,QSize,QRect
 from PySide6.QtGui import QPainter,QColor,QActionGroup
 from PySide6.QtWidgets import (QWidget,QFrame,QVBoxLayout,QHBoxLayout,QLabel,QPushButton,
-    QListWidget,QListWidgetItem,QSlider,QComboBox,QFileDialog,QMessageBox,QApplication,QStackedWidget,QScrollArea,QSizePolicy,QWidgetAction,QCheckBox,QRadioButton,QLayout)
-from i18n import translate as t,get_language
+    QListWidget,QListWidgetItem,QSlider,QComboBox,QFileDialog,QMessageBox,QApplication,QStackedWidget,QScrollArea,QSizePolicy,QWidgetAction,QCheckBox,QRadioButton,QLayout,QStyle,QStyleOptionButton,QDialog)
+from emoji_widgets47 import EmojiLabel as QLabel
+from i18n import translate as t,get_language,translate_pair,provider_language
 from typography import app_font
 from ui_layout import OrbitComboBox as QComboBox,ResponsiveRow,PageStack as QStackedWidget
 
 
 def tr(ko,en):
-    return en if get_language()=='en' else ko
+    return translate_pair(ko,en)
 
 
 def present_event(event,private=False):
     """저장 원문은 유지하고 표시 사본만 정리합니다."""
     from orbit_features import clean_chat_title
     if private:
-        keys=('id','target','time','before','after','kind','role','activity_type','activity_action')
+        keys=('id','target','time','before','after','kind','role','activity_type','activity_action','speed_before','speed_after')
         value={key:deepcopy(event[key]) for key in keys if key in event}
         value.update(chat_name=tr('비공개 채팅','Private chat'),task_summary='',reason=tr('프라이버시 모드에서 설명을 가렸습니다.','Details hidden in privacy mode.'))
         return value
@@ -177,7 +179,8 @@ class ObservatoryPanel(QFrame):
         target=last.get('target')
         selected=snapshot.get('selected',{}).get(target,{})
         executed=snapshot.get('executed',{}).get(target,{})
-        def setting(value):return str(value.get('model') or tr('미확인','Unknown'))+' / '+str(value.get('effort') or tr('미확인','Unknown'))
+        from notice_format import display_model,friendly_effort
+        def setting(value):return display_model(value.get('model'))+' / '+friendly_effort(value.get('effort'))
         self.observations.setText(tr('선택한 설정','Selected settings')+'\n'+(setting(selected) if selected else tr('선택 기록이 아직 없습니다.','No selection has been recorded yet.'))+'\n\n'+tr('최근 실행에서 확인','Observed in the latest run')+'\n'+(setting(executed) if executed else tr('실행 기록이 아직 없습니다.','No execution has been recorded yet.')))
         self.agents.fit_rows()
         summary=features.away_summary()
@@ -228,9 +231,9 @@ class OrbitExperience:
         self.install_navigation();self.install_controls();self.apply_text_size();self.feed_scene()
     def install_navigation(self):
         window=self.controller.window;layout=window.layout();tabs=window.tabs
-        layout.removeWidget(tabs);wrapper=QWidget();row=QHBoxLayout(wrapper);row.setContentsMargins(0,0,0,0)
+        page_index=layout.indexOf(tabs);layout.removeWidget(tabs);wrapper=QWidget();row=QHBoxLayout(wrapper);row.setContentsMargins(0,0,0,0)
         navigation=QFrame();navigation.setObjectName('navigationSurface')
-        nav=QVBoxLayout(navigation);nav.setContentsMargins(8,12,8,12);nav.setSpacing(4)
+        nav=QVBoxLayout(navigation);nav.setContentsMargins(8,12,8,12);nav.setSpacing(8)
         # 작은 창에서도 항목을 압축하지 않고 원래 탐색 프레임을 스크롤합니다.
         nav.setSizeConstraint(QLayout.SizeConstraint.SetMinimumSize)
         self.navigation_scroll=QScrollArea();self.navigation_scroll.setObjectName('navigationScroll')
@@ -240,14 +243,16 @@ class OrbitExperience:
         self.navigation_scroll.setMinimumWidth(172);self.navigation_scroll.setMaximumWidth(204)
         self.navigation_scroll.setWidget(navigation);row.addWidget(self.navigation_scroll)
         self.stack=QStackedWidget();self.stack.setSizePolicy(QSizePolicy.Policy.Expanding,QSizePolicy.Policy.Ignored);self.stack.addWidget(self.panel);self.stack.addWidget(tabs);self.stack.setCurrentIndex(1);row.addWidget(self.stack,1);tabs.tabBar().hide()
-        self.observatory_button=QPushButton(tr('작업 현황','Overview'));self.observatory_button.setCheckable(True);self.observatory_button.clicked.connect(lambda:(self.stack.setCurrentIndex(0),self.update_navigation()));nav.addWidget(self.observatory_button)
+        # Keep the private snapshot backend for bookmarks/replay; remove its old scene page from navigation.
+        self.observatory_button=QPushButton(tr('작업 현황','Overview'),navigation);self.observatory_button.setCheckable(True);self.observatory_button.setEnabled(False);self.observatory_button.hide()
         self.nav_buttons=[]
         for index,ko,en in ((0,'변경 기록','Activity'),(1,'사용 한도','Usage')):
             button=QPushButton(tr(ko,en));button.setMinimumWidth(130);button.setCheckable(True);button.clicked.connect(lambda checked=False,i=index:self.open_page(i));nav.addWidget(button);self.nav_buttons.append(button)
-        self.bookmarks=QPushButton(tr('★ 보관한 기록','★ Bookmarks'));self.bookmarks.clicked.connect(self.show_bookmarks);nav.addSpacing(12);nav.addWidget(self.bookmarks)
+        self.bookmarks=QPushButton(tr('★ 보관한 기록','★ Bookmarks'));self.bookmarks.clicked.connect(self.show_bookmarks);nav.addWidget(self.bookmarks)
         self.all_records=QPushButton(tr('전체 기록','All activity'));self.all_records.clicked.connect(self.show_all);nav.addWidget(self.all_records);nav.addStretch()
         tabs.currentChanged.connect(self.update_navigation);self.stack.currentChanged.connect(self.update_navigation)
-        self.update_navigation();layout.addWidget(wrapper,1)
+        tabs.currentChanged.connect(self.stack.reveal)
+        self.update_navigation();layout.insertWidget(page_index,wrapper,1)
     def update_navigation(self,*_):
         observatory=self.stack.currentIndex()==0
         self.observatory_button.setChecked(observatory)
@@ -258,27 +263,29 @@ class OrbitExperience:
     def install_controls(self):
         from PySide6.QtWidgets import QMenu
         c=self.controller;self.ui_labels=[]
-        self.controls=QFrame();self.controls.setObjectName('controlsBar');rows=QVBoxLayout(self.controls);rows.setContentsMargins(12,10,12,10);rows.setSpacing(8);c.window.layout().insertWidget(1,self.controls)
+        self.controls=QFrame();self.controls.setObjectName('controlsBar');rows=QVBoxLayout(self.controls);rows.setContentsMargins(12,10,12,10);rows.setSpacing(16);rows.setAlignment(Qt.AlignmentFlag.AlignTop);c.window.layout().insertWidget(1,self.controls)
         preference_groups=[]
-        c.window.layout().itemAt(0).layout().removeWidget(c.window.language_combo)
+        c.window.header_layout.removeWidget(c.window.language_combo)
         def group(ko,en,widget):
-            container=QWidget();layout=QHBoxLayout(container);layout.setContentsMargins(0,0,0,0);layout.setSpacing(8);label=QLabel(tr(ko,en));label.setObjectName('sectionCaption');self.ui_labels.append((label,ko,en));layout.addWidget(label);layout.addWidget(widget,1);preference_groups.append(container)
+            container=QWidget();layout=QHBoxLayout(container);layout.setContentsMargins(0,0,0,0);layout.setSpacing(8);label=QLabel(tr(ko,en));label.setObjectName('sectionCaption');label.setFixedWidth(110);label.setWordWrap(True);self.ui_labels.append((label,ko,en));layout.addWidget(label);layout.addWidget(widget,1);preference_groups.append(container)
         group('언어','Language',c.window.language_combo)
         self.theme_combo=QComboBox()
-        for ko,en,value in [('시스템','System','system'),('라이트','Light','light'),('다크','Dark','dark')]:self.theme_combo.addItem(tr(ko,en),value)
+        for ko,en,value in [('자동','Automatic','system'),('라이트','Light','light'),('다크','Dark','dark')]:self.theme_combo.addItem(tr(ko,en),value)
         self.theme_combo.setCurrentIndex(max(0,self.theme_combo.findData(c.settings.values.get('ui_theme','system'))));self.theme_combo.setAccessibleName(tr('화면 테마','Appearance'))
         self.theme_combo.currentIndexChanged.connect(lambda _:self.option('ui_theme',self.theme_combo.currentData()));group('화면 테마','Appearance',self.theme_combo)
         self.appearance_button=QPushButton(tr('색상 꾸미기','Customize colors'))
         self.appearance_button.setAccessibleName(tr('색상과 조명 설정','Colors and ambient light'))
         self.appearance_button.clicked.connect(self.show_appearance)
-        preference_groups[-1].layout().addWidget(self.appearance_button)
+        color_row=QWidget();color_layout=QHBoxLayout(color_row)
+        color_layout.setContentsMargins(0,0,0,0);color_layout.setSpacing(0)
+        color_layout.addSpacing(118);color_layout.addWidget(self.appearance_button,1)
+        preference_groups.append(color_row)
         self.text_size=QComboBox()
         for value in (90,100,115,130,150):self.text_size.addItem(str(value)+'%',value)
         self.text_size.setCurrentIndex(max(0,self.text_size.findData(c.settings.values.get('text_scale',100))));self.text_size.setAccessibleName(tr('글자 크기','Text size'))
-        self.text_size.currentIndexChanged.connect(lambda _:self.option('text_scale',self.text_size.currentData()));group('글자 크기','Text size',self.text_size);self.preferences=ResponsiveRow(preference_groups);rows.addWidget(self.preferences)
+        self.text_size.currentIndexChanged.connect(lambda _:self.option('text_scale',self.text_size.currentData()));group('글자 크기','Text size',self.text_size);self.preferences=ResponsiveRow(preference_groups,maximum_columns=1);rows.addWidget(self.preferences)
         row=QHBoxLayout();row.setSpacing(8);rows.addLayout(row)
-        self.view=QComboBox();self.view.addItem(tr('입체 관측소','3D observatory'),'observatory');self.view.addItem(tr('날짜별 조형','Daily sculpture'),'calendar')
-        self.view.setCurrentIndex(1 if c.settings.values.get('scene_mode','calendar')=='calendar' else 0);self.view.currentIndexChanged.connect(lambda _:self.option('scene_mode',self.view.currentData()));row.addWidget(self.view)
+        self.view=QComboBox(self.controls);self.view.addItem(tr('날짜별 조형','Daily sculpture'),'calendar');self.view.hide()
         self.play=QPushButton();self.play.setCheckable(True);self.play.setChecked(c.settings.values.get('motion_paused',False));self.play.toggled.connect(lambda v:self.option('motion_paused',v));row.addWidget(self.play)
         self.privacy=QPushButton();self.privacy.setCheckable(True);self.privacy.setChecked(c.settings.values.get('broadcast_mode',False));self.privacy.toggled.connect(lambda v:self.option('broadcast_mode',v));row.addWidget(self.privacy)
         self.more=QPushButton(tr('화면 설정','Display settings'));self.menu=QMenu(self.more);self.menu.setTitle(tr('화면 설정','Display settings'));self.more.setMenu(self.menu);row.addWidget(self.more);row.addStretch()
@@ -296,25 +303,25 @@ class OrbitExperience:
             action.setDefaultWidget(box);menu.addAction(action);self.menu_rows.append((button,label,ko,en,description_ko,description_en));return action,button
         for key,ko,en,dk,de in [('reduced_motion','움직임 줄이기','Reduce motion','입체 조형의 움직임을 최소화합니다.','Minimize animation of the sculpture.'),('edge_docking','화면 가장자리에 붙이기','Dock at screen edge','가장자리에서는 작게 접고 마우스를 올리면 펼칩니다.','Fold near the edge; hover to expand.'),('notification_sound','알림 소리','Notification sound','변경 알림이 올 때 짧은 소리를 냅니다.','Play a short sound for new notifications.')]:menu_row(self.menu,ko,en,dk,de,key)
         self.add_notice_position_menu(self.menu)
-        self.menu.addSeparator();quality=self.menu.addMenu(tr('성능·화질','Performance and quality'));self.quality_menu=quality;self.quality_group=QActionGroup(self.menu);self.quality_group.setExclusive(True)
-        for value,ko,en,dk,de in [('eco','절전','Eco','움직임을 초당 최대20회로 제한합니다.','Limit animation to 20 frames per second.'),('balanced','균형','Balanced','움직임을 초당 최대30회로 제한합니다.','Limit animation to 30 frames per second.'),('high','고화질','High quality','움직임을 초당 최대60회로 제한합니다.','Limit animation to 60 frames per second.')]:
+        self.menu.addSeparator();quality=self.menu.addMenu(tr('그래픽 옵션','Graphics options'));self.quality_menu=quality;self.quality_group=QActionGroup(self.menu);self.quality_group.setExclusive(True)
+        for value,ko,en,dk,de in [('eco','낮음 · 30 FPS','Low · 30 FPS','초당 30프레임을 목표로 자원 사용을 줄입니다.','Target 30 frames per second with lower resource use.'),('balanced','기본 · 60 FPS','Default · 60 FPS','초당 60프레임을 목표로 재생합니다.','Target 60 frames per second.'),('high','고성능 · 120 FPS','High performance · 120 FPS','초당 120프레임을 목표로 재생합니다. 실제 속도는 기기 성능과 원본 모션에 따라 달라집니다.','Target 120 frames per second. Actual motion depends on hardware and the source artwork.')]:
             action=quality.addAction(tr(ko,en));action.setCheckable(True);action.setData(value);action.setChecked(c.settings.values.get('render_quality','balanced')==value);self.quality_group.addAction(action);action.triggered.connect(lambda checked=False,v=value:self.option('render_quality',v));action.setToolTip(tr(dk,de))
         menu_heading('도움말과 업데이트','Help and updates')
         action,button=menu_row(self.menu,'문제 확인용 파일 저장','Save diagnostic file','개인 원문 없이 진단 ZIP을 저장합니다.','Save a diagnostic ZIP without private source records.');button.clicked.connect(lambda:(self.menu.hide(),self.diagnostics()))
         action,button=menu_row(self.menu,'새 버전 확인','Check for update','공식 저장소에서 새 버전을 확인합니다.','Check the official repository for a newer version.');button.clicked.connect(lambda:(self.menu.hide(),self.check_update()))
         for combo in (self.theme_combo,self.text_size,c.window.language_combo,self.view):combo.setMinimumHeight(38)
         motion=c.window.layout().takeAt(2).layout();c.window.motion_speed_slider.setMaximumWidth(340);motion.addStretch();rows.addLayout(motion)
-        location_row=QHBoxLayout()
         self.location_label=QLabel(tr('네트워크 추정 · 위치 정보 없음','Network estimate · Location unavailable'))
         self.location_label.setWordWrap(True)
         self.location_label.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Preferred)
         set_ui_style(self.location_label,'font-size:12px;color:#55736b;')
         self.location_button=QPushButton(tr('지역 변경','Change location'))
         self.location_button.clicked.connect(c.show_weather_location)
-        location_row.addWidget(self.location_label,1);location_row.addWidget(self.location_button);rows.addLayout(location_row)
+        self.location_actions=ResponsiveRow([self.location_label,self.location_button])
+        rows.addWidget(self.location_actions)
         for widget in (self.view,self.play,self.privacy,self.more):row.removeWidget(widget)
         rows.removeItem(row);row.deleteLater()
-        self.motion_actions=ResponsiveRow([self.view,self.play,self.privacy,self.more])
+        self.motion_actions=ResponsiveRow([self.play,self.privacy,self.more])
         rows.insertWidget(1,self.motion_actions)
         self.controls.setMinimumWidth(0)
         self.controls.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Preferred)
@@ -323,16 +330,32 @@ class OrbitExperience:
         self.controls_scroll=QScrollArea();self.controls_scroll.setObjectName('displayPreferences')
         self.controls_scroll.setWidgetResizable(True);self.controls_scroll.setFrameShape(QFrame.Shape.NoFrame)
         self.controls_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        self.controls_scroll.setMaximumHeight(260);self.controls_scroll.setWidget(self.controls)
-        c.window.layout().insertWidget(1,self.controls_scroll)
+        self.controls_scroll.setWidget(self.controls)
+        self.controls_dialog=QDialog(c.window)
+        self.controls_dialog.setObjectName('orbitPreferences')
+        self.controls_dialog.setWindowTitle(tr('화면·위젯 설정','Display and widget'))
+        self.controls_dialog.setMinimumSize(620,400);self.controls_dialog.resize(900,460)
+        self.controls_dialog.setWindowModality(Qt.WindowModality.WindowModal)
+        preferences_layout=QVBoxLayout(self.controls_dialog);preferences_layout.setContentsMargins(18,16,18,20)
+        from window_chrome48 import install_dialog_chrome
+        install_dialog_chrome(self.controls_dialog,preferences_layout)
+        preferences_layout.addWidget(self.controls_scroll,1)
         self.controls_toggle=QPushButton(tr('화면·위젯 설정','Display and widget'))
         self.controls_toggle.setCheckable(True)
         self.controls_toggle.setAccessibleName(tr('화면·위젯 설정','Display and widget'))
         self.controls_toggle.setToolTip(tr('테마·언어·글자 크기·움직임·지역을 설정합니다.','Set theme, language, text size, motion and location.'))
-        self.controls_toggle.toggled.connect(self.controls_scroll.setVisible)
-        c.window.layout().itemAt(0).layout().insertWidget(2,self.controls_toggle)
-        self.controls_scroll.hide()
+        self.controls_toggle.toggled.connect(self.show_controls)
+        self.controls_dialog.finished.connect(lambda _:self.controls_toggle.setChecked(False))
+        c.window.header_layout.insertWidget(2,self.controls_toggle)
         self.update_labels()
+    def show_controls(self,visible):
+        if visible:
+            self.apply_text_size()
+            available=self.controller.window.screen().availableGeometry()
+            height=self.controls.layout().sizeHint().height()+self.controls_dialog.chrome.sizeHint().height()+54
+            self.controls_dialog.resize(min(900,available.width()-40),min(available.height()-40,max(400,height)))
+            self.controls_dialog.show();self.controls_dialog.raise_()
+        else:self.controls_dialog.hide()
     def add_notice_position_menu(self,menu):
         """저장한 알림 위치를 네 모서리 중 하나로 선택합니다."""
         self.notice_position_menu=menu.addMenu(tr('알림 위치','Notification position'))
@@ -359,6 +382,11 @@ class OrbitExperience:
 
     def update_labels(self):
         c=self.controller
+        self.controls_dialog.setWindowTitle(tr('화면·위젯 설정','Display and widget'))
+        self.stack.set_reduced_motion(bool(c.settings.values.get('reduced_motion',False)))
+        c.window.brand_mark.set_reduced_motion(bool(c.settings.values.get('reduced_motion',False)))
+        self.stack.set_quality(c.settings.values.get('render_quality','balanced'))
+        c.window.brand_mark.set_quality(c.settings.values.get('render_quality','balanced'))
         self.play.setText(tr('▶ 재생','▶ Play') if c.settings.values.get('motion_paused') else tr('Ⅱ 일시정지','Ⅱ Pause'))
         self.privacy.setToolTip(tr('화면에서 채팅 제목과 작업 설명을 가립니다. 저장된 기록은 그대로 유지됩니다.','Hide chat titles and task descriptions on screen. Stored records stay unchanged.'))
         self.privacy.setText(tr('프라이버시 모드 켜짐','Privacy on') if c.settings.values.get('broadcast_mode') else tr('프라이버시 모드','Privacy mode'))
@@ -368,9 +396,12 @@ class OrbitExperience:
         self.controls_toggle.setToolTip(tr('테마·언어·글자 크기·움직임·지역을 설정합니다.','Set theme, language, text size, motion and location.'))
         pairs=[('작업 현황','Overview'),('변경 기록','Activity'),('사용 한도','Usage'),('★ 보관한 기록','★ Bookmarks'),('전체 기록','All activity'),('입체 관측소','3D observatory'),('날짜별 조형','Daily sculpture'),('화면 설정','Display settings'),('화면 설정','Display settings'),('모션 축소','Reduce motion'),('가장자리 도킹','Edge docking'),('알림음','Notification sound'),('자원 사용','Resource use'),('절전','Eco'),('균형','Balanced'),('고화질','High quality'),('진단 ZIP 저장','Save diagnostics ZIP'),('업데이트 확인','Check for updates')]
         translations={text:tr(ko,en) for ko,en in pairs for text in (ko,en)}
-        for button in self.nav_buttons+[self.bookmarks,self.all_records,self.more,self.observatory_button]:button.setText(translations.get(button.text(),button.text()))
+        for button,ko,en in [(self.nav_buttons[0],'변경 기록','Activity'),(self.nav_buttons[1],'사용 한도','Usage'),
+            (self.bookmarks,'★ 보관한 기록','★ Bookmarks'),(self.all_records,'전체 기록','All activity'),
+            (self.more,'화면 설정','Display settings'),(self.observatory_button,'작업 현황','Overview')]:
+            button.setText(tr(ko,en).lstrip('★ ') if button is self.bookmarks else tr(ko,en))
         self.view.blockSignals(True)
-        self.view.setItemText(0,tr('입체 관측소','3D observatory'));self.view.setItemText(1,tr('날짜별 조형','Daily sculpture'));self.view.blockSignals(False)
+        self.view.setItemText(0,tr('날짜별 조형','Daily sculpture'));self.view.blockSignals(False)
         def menu_labels(menu):
             menu.setTitle(translations.get(menu.title(),menu.title()))
             for action in menu.actions():
@@ -383,10 +414,10 @@ class OrbitExperience:
         for button,label,ko,en,dk,de in self.menu_rows:button.setText(tr(ko,en));label.setText(tr(dk,de))
         for action,ko,en in self.menu_sections:action.setText(tr(ko,en))
         self.refresh_notice_position_menu()
-        self.quality_menu.setTitle(tr('성능·화질','Performance and quality'))
-        for action,(ko,en) in zip(self.quality_group.actions(),[('절전','Eco'),('균형','Balanced'),('고화질','High quality')]):action.setText(tr(ko,en))
+        self.quality_menu.setTitle(tr('그래픽 옵션','Graphics options'))
+        for action,(ko,en) in zip(self.quality_group.actions(),[('낮음 · 30 FPS','Low · 30 FPS'),('기본 · 60 FPS','Default · 60 FPS'),('고성능 · 120 FPS','High performance · 120 FPS')]):action.setText(tr(ko,en))
         self.theme_combo.blockSignals(True)
-        for i,(ko,en) in enumerate([('시스템','System'),('라이트','Light'),('다크','Dark')]):self.theme_combo.setItemText(i,tr(ko,en))
+        for i,(ko,en) in enumerate([('자동','Automatic'),('라이트','Light'),('다크','Dark')]):self.theme_combo.setItemText(i,tr(ko,en))
         self.theme_combo.blockSignals(False)
         self.appearance_button.setText(tr('색상 꾸미기','Customize colors'))
         self.appearance_button.setAccessibleName(tr('색상과 조명 설정','Colors and ambient light'))
@@ -425,6 +456,7 @@ class OrbitExperience:
         for notice in c.notices.values():notice.update()
 
     def option(self,key,value):
+        if key=='scene_mode' and value!='calendar':raise ValueError('날짜별 그림만 지원합니다.')
         if key=='ui_theme':
             from theme import normalize_theme_mode
             value=normalize_theme_mode(value)
@@ -474,12 +506,34 @@ class OrbitExperience:
         for notice in c.notices.values():notice.apply_text_scale(scale)
         if c.notices:c.layout_notices()
         self.panel.agents.fit_rows();c.window.history_layout_timer.start(0)
+        self.fit_navigation()
         QTimer.singleShot(0,self.fit_navigation)
 
     def fit_navigation(self):
         """현재 언어와 글꼴의 실제 항목 폭을 확보해 숨은 가로 이동을 없앱니다."""
-        if not hasattr(self,'navigation_scroll'):return
+        if not hasattr(self,'navigation_scroll') or not isValid(self.navigation_scroll):return
         navigation=self.navigation_scroll.widget()
+        if navigation is None or not isValid(navigation) or navigation.layout() is None:return
+        # A layout hint can retain its old, shorter language width after a style
+        # or font change. Measure the actual styled text contents before layout.
+        for button in navigation.findChildren(QPushButton):
+            from motion_widgets48 import navigation_icon
+            from theme import colors
+            scale=self.controller.settings.values.get('text_scale',100)/100
+            kind=('bookmark' if button is self.bookmarks else 'all' if button is self.all_records
+                else 'usage' if button is self.nav_buttons[1] else 'center' if button is getattr(self.controller,'workspace_button37',None) else 'activity')
+            button.setText(button.text().lstrip('★ '))
+            set_ui_style(button,'font-size:18px;padding:12px 16px;min-height:30px;text-align:'+('right' if get_language()=='ar' else 'left')+';')
+            button.setProperty('orbit_navigation_kind48',kind)
+            button.setIcon(navigation_icon(kind,colors()['accent']));button.setIconSize(QSize(round(22*scale),round(22*scale)))
+            button.ensurePolished()
+            option=QStyleOptionButton();button.initStyleOption(option)
+            option.rect=QRect(0,0,1000,max(44,button.sizeHint().height()))
+            contents=button.style().subElementRect(QStyle.SubElement.SE_PushButtonContents,option,button)
+            insets=max(0,option.rect.width()-contents.width())
+            icon_width=button.iconSize().width()+8 if not button.icon().isNull() else 0
+            button.setMinimumWidth(max(130,button.fontMetrics().horizontalAdvance(button.text())+insets+icon_width+8))
+        navigation.layout().invalidate()
         navigation.layout().activate()
         needed=(navigation.minimumSizeHint().width()
                 +self.navigation_scroll.verticalScrollBar().sizeHint().width()

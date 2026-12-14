@@ -4,8 +4,10 @@ import json
 from datetime import date
 from urllib.parse import urlsplit
 from PySide6.QtWidgets import QDialog,QVBoxLayout,QHBoxLayout,QLabel,QComboBox,QListWidget,QListWidgetItem,QTextBrowser,QPushButton
+from emoji_widgets47 import EmojiLabel as QLabel
+from ui_layout import OrbitComboBox as QComboBox
 from PySide6.QtCore import Qt,Slot
-from i18n import translate as t,get_language,remember_translations,retranslate_widgets
+from i18n import translate as t,get_language,remember_translations,retranslate_widgets,provider_language
 
 
 def city_summary(city_ref,country,year):
@@ -25,6 +27,8 @@ class CityEventsDialog(QDialog):
         self.city_ref=dict(city_ref) if city_ref else None
         self.country=country;self.local_date=local_date;self.updater=updater
         layout=QVBoxLayout(self)
+        from window_chrome48 import install_dialog_chrome
+        install_dialog_chrome(self,layout)
         top=QHBoxLayout();top.addWidget(QLabel(t('일정 기준 연도')))
         self.year=QComboBox()
         for year in range(2026,2100):self.year.addItem(str(year),year)
@@ -47,6 +51,7 @@ class CityEventsDialog(QDialog):
 
     def retranslate(self):
         retranslate_widgets(self)
+        self.chrome.retranslate()
         self.setWindowTitle(t('도시 축제·행사'))
         self.refresh()
 
@@ -73,14 +78,14 @@ class CityEventsDialog(QDialog):
         from city_festivals import city_coverage,series_for_city,announced_events_for_year
         try:
             coverage=city_coverage(self.city_ref,self.country,year)
-            series=series_for_city(self.city_ref,self.country,get_language())
+            series=series_for_city(self.city_ref,self.country,provider_language())
             announced=announced_events_for_year(self.city_ref,self.country,year)
         except (ValueError,OSError) as error:
             self.summary.setText(t('도시 행사: 자료 미확인'));self.summary.setToolTip(str(error));return
         self.summary.setText(city_summary(self.city_ref,self.country,year)+' · '+t('발표된 날짜 {days}일').format(days=coverage['announced_dates_count']))
         self.summary.setToolTip(t('원본 수록 범위: ')+json.dumps(coverage,ensure_ascii=False,sort_keys=True))
         for row in announced:
-            title=row.get('title_en') if get_language()=='en' else row['title']
+            title=row.get('title_en') if provider_language()=='en' else row['title']
             item=QListWidgetItem(t('발표된 일정: ')+str(title or row['title']))
             item.setData(Qt.ItemDataRole.UserRole,row);self.rows.addItem(item)
         for row in series:

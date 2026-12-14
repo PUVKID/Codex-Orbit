@@ -77,7 +77,7 @@ def particle_count(effort):
 
 
 def scene_fps(scene):
-    return {'eco': 20, 'balanced': 30, 'high': 60}[scene.get('quality', 'balanced')]
+    return {'eco': 30, 'balanced': 60, 'high': 120}[scene.get('quality', 'balanced')]
 
 
 def scene_time(scene, elapsed):

@@ -80,6 +80,12 @@ def _run_ui_scenario(args, argv):
         with patch.object(product, 'CitySearchClient', SyntheticSearch), patch.object(product, 'PlaceSearchClient', SyntheticSearch), \
              patch('socket.socket.connect', blocked_network), patch('socket.create_connection', blocked_network):
             report['calendar_preparation']=prepare_calendar_motion(timeout_seconds=5.0)
+            # A cold driver can outlast the app's bounded startup splash. The
+            # UI continues preparing in that case; wait for its real result.
+            for _ in range(3):
+                if report['calendar_preparation']['ready'] or report['calendar_preparation']['error']:break
+                application.processEvents()
+                report['calendar_preparation']=prepare_calendar_motion(timeout_seconds=5.0)
             assert report['calendar_preparation']['ready'], report['calendar_preparation']['error']
             controller = product.Controller(settings, start_worker=False, start_usage=False, start_weather=False)
             with patch.object(controller.weather, 'refresh', return_value=True) as synthetic_refresh, patch.object(controller.weather, '_request_weather', blocked_network), patch.object(controller.weather, '_lookup_region', blocked_network):
@@ -87,14 +93,20 @@ def _run_ui_scenario(args, argv):
                 event = {'id': 'synthetic-ui32', 'target': 'synthetic-target', 'chat_name': '합성 화면 조작 검사',
                          'before': {'model': 'gpt-6.1-sol', 'effort': 'medium'},
                          'after': {'model': 'gpt-6.1-terra', 'effort': 'high'},
-                         'reason': '선택 이유: 화면의 글자가 겹쳐 배치를 고칩니다. 같은 화면을 다시 확인합니다.'}
+                         'kind':'speed','speed_before':'default','speed_after':'priority',
+                         'reason': '✅ 글자가 겹치는 부분을 고칩니다. 🔄 변경 뒤 다시 확인합니다. 👩🏽‍💻 🇰🇷'}
                 controller.receive(event)
                 controller.notice.timer.stop()
+                # A populated list must remain concise even with long task prose.
+                for index in range(8):
+                    controller.window.add_event({**event,'id':f'list-check-{index}',
+                        'chat_name':f'작업 채팅 {index+1}','kind':'activity','activity_type':'resumed',
+                        'task_summary':'이 설명은 선택한 상세 카드에만 표시합니다. '*12})
                 for number, (theme, language, scale) in enumerate((('light','ko',100), ('dark','en',100), ('light','ko',150), ('dark','en',150))):
                     controller.orbit29.option('ui_theme', theme)
                     controller.set_language(language)
                     controller.orbit29.option('text_scale', scale)
-                    controller.window.resize(800, 600)
+                    controller.window.resize(1120, 760)
                     from ui_appearance_smoke35 import check_appearance
                     appearance_checks=check_appearance(controller,directory,number)
                     rain, interval, stale = ((0.,900,False),(.4,900,False),(None,None,False),(2.,3600,True))[number]
@@ -126,11 +138,15 @@ def _run_ui_scenario(args, argv):
                     assert visible_layout['usage'].bottom()<=controller.orbit.height()
                     for field in ('clock_lines','primary_weather_lines','usage_lines'):
                         for line in visible_layout[field]:
-                            assert QFontMetricsF(visible_layout['date_font']).horizontalAdvance(line)<=controller.orbit.width()-32+.1
-                    assert visible_layout['art'].bottom()<visible_layout['dock'].top()
+                            font=visible_layout['usage_font'] if field=='usage_lines' else visible_layout['date_font']
+                            assert QFontMetricsF(font).horizontalAdvance(line)<=controller.orbit.width()-32+.1, (
+                                field,line,QFontMetricsF(font).horizontalAdvance(line),controller.orbit.width()-32)
+                    if visible_layout.get('orientation')=='side':
+                        assert visible_layout['art'].right()<visible_layout['information'].left()
+                    else:assert visible_layout['art'].bottom()<visible_layout['dock'].top()
                     assert visible_layout['dock'].bottom()<visible_layout['location'].top()
                     assert visible_layout['weather'].bottom()<visible_layout['usage'].top()
-                    assert visible_layout['date_font'].pixelSize()==round(14*scale/100)
+                    assert visible_layout['date_font'].pixelSize()==round(20*scale/100)
 
                     assert controller.orbit.grab().save(str(directory / f'{number}-widget-small.png'))
                     controller.orbit.resize(220,432)
@@ -171,7 +187,18 @@ def _run_ui_scenario(args, argv):
                     QTest.keyClick(combo, Qt.Key.Key_Home)
                     assert combo.currentData() == before
                     combo.setEnabled(True)
+                    controller.orbit29.controls_dialog.close()
+                    application.processEvents()
                     notice = controller.notice
+                    assert notice.speed_current.symbol_kind=='fast_on'
+                    from emoji_widgets47 import emoji_html
+                    from PySide6.QtGui import QImage
+                    import re
+                    emoji_markup,emoji_count=emoji_html('✅ 🔄 👩🏽‍💻 🇰🇷',24)
+                    assert emoji_count==4
+                    for url in re.findall(r'src="([^"]+)"',emoji_markup):
+                        from PySide6.QtCore import QUrl
+                        assert not QImage(QUrl(url).toLocalFile()).isNull(),url
                     QTest.mouseClick(notice.reason_disclosure, Qt.MouseButton.LeftButton)
                     assert notice.reason_original.isVisible()
                     assert event['reason'] in notice.reason_original.toPlainText()
@@ -200,10 +227,14 @@ def _run_ui_scenario(args, argv):
                     application.processEvents()
                     assert dialog.mode_selector.currentData() == 'manual'
                     dialog.search_kind.setCurrentIndex(dialog.search_kind.findData('place'))
+                    dialog.location_scroll48.ensureWidgetVisible(dialog.query)
+                    application.processEvents()
                     QTest.keyClicks(dialog.query, 'Synthetic Place')
                     QTest.mouseClick(dialog.search_button, Qt.MouseButton.LeftButton)
                     assert dialog.cities.count() == 1
                     assert not dialog.apply_button.isEnabled(), '검색 첫 결과를 자동 선택하면 안 됩니다.'
+                    dialog.location_scroll48.ensureWidgetVisible(dialog.cities)
+                    application.processEvents()
                     dialog.cities.setFocus()
                     QTest.keyClick(dialog.cities, Qt.Key.Key_Down)
                     assert dialog.apply_button.isEnabled()
@@ -227,6 +258,8 @@ def _run_ui_scenario(args, argv):
                         dialog.city_ref=synthetic_ref
                         QTest.mouseMove(dialog.city_button,dialog.city_button.rect().center())
                         dialog.city_button.setFocus()
+                        dialog.location_scroll48.ensureWidgetVisible(dialog.city_button)
+                        application.processEvents()
                         QTest.mouseClick(dialog.city_button,Qt.MouseButton.LeftButton)
                         application.processEvents()
                         city_dialog=dialog.city_dialog
@@ -258,6 +291,14 @@ def _run_ui_scenario(args, argv):
                     assert event['chat_name'] not in notice.title.text()
                     controller.orbit29.option('broadcast_mode', False)
                     assert controller.window.grab().save(str(directory / f'{number}-window.png'))
+                    controller.window.tabs.setCurrentIndex(1)
+                    QTest.qWait(200)
+                    assert controller.window.usage_hero.isVisible()
+                    assert not controller.window.usage_hero.pixmap().isNull()
+                    assert controller.window.grab().save(str(directory / f'{number}-usage.png'))
+                    controller.window.tabs.setCurrentIndex(0)
+                    application.processEvents()
+                    assert not controller.window.usage_hero.timer.isActive()
                     assert notice.grab().save(str(directory / f'{number}-notice.png'))
                     notice.model_current.ensurePolished()
                     pixels = QFontInfo(notice.model_current.font()).pixelSize()
@@ -278,6 +319,9 @@ def _run_ui_scenario(args, argv):
         report['ok'] = True
     except Exception as error:
         report['error'] = f'{type(error).__name__}: {error}'
+        import traceback
+        report['error_site']=[{'module':Path(frame.filename).name,'line':frame.lineno,'function':frame.name}
+                              for frame in traceback.extract_tb(error.__traceback__)]
     finally:
         try:
             if controller is not None:

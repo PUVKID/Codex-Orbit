@@ -8,7 +8,7 @@ from PySide6.QtWidgets import QApplication
 def check_workspace(controller, folder):
     from app import stamp
     from theme import apply_theme
-    from update_widgets import UpdateDialog
+    from update_widgets import UpdateDialog, VERSION
     c = controller
     folder = Path(folder)
     c.settings.values['popup'] = False
@@ -52,7 +52,7 @@ def check_workspace(controller, folder):
         assert c.window.grab().save(str(folder / ('알림설정37_' + mode + '.png')))
         panel.tabs.setCurrentIndex(0)
     dialog = UpdateDialog(c)
-    assert '3.7.0' in dialog.label.text()
+    assert VERSION in dialog.label.text(), '업데이트 창의 현재 버전이 다릅니다.'
     dialog.error_text = '<b>합성 오류 원문</b>'
     dialog.retranslate()
     dialog.details_button.setChecked(True)

@@ -30,6 +30,14 @@ class CalendarHero(MotionImageLabel):
         else:
             self.timer.stop()
 
+    def showEvent(self,event):
+        super().showEvent(event)
+        if hasattr(self,'timer'):self.set_active(True)
+
+    def hideEvent(self,event):
+        if hasattr(self,'timer'):self.set_active(False)
+        super().hideEvent(event)
+
     def _refresh_error(self):
         from calendar_motion import get_calendar_error
         if get_calendar_error():self.refresh_frame()

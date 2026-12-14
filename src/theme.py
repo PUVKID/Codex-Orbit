@@ -7,7 +7,7 @@ from PySide6.QtWidgets import QApplication, QFileDialog, QHeaderView, QProxyStyl
 
 
 STYLE = '''
-QWidget {background:#f3faf7;color:#193c36;font-family:"NanumGothic";font-weight:700;font-size:13px;}
+QWidget {background:#f3faf7;color:#193c36;font-family:"NanumGothic";font-weight:400;font-size:13px;}
 QDialog {background:#f3faf7;}
 QFrame#usagePanel {background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #e4f5ed,stop:0.55 #f6fffb,stop:1 #ffffff);border:1px solid #c2dbd0;border-radius:8px;}
 QLabel {background:transparent;border:none;}
@@ -15,9 +15,9 @@ QFrame#observatoryHero {background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #d
 QLabel#currentTask {font-size:23px;color:#143e30;}
 QPushButton:checked {background:#cbf0dd;border-color:#269b6c;color:#114a32;}
 QFrame#eventCard {background:#ffffff;border:1px solid #d0e5db;border-radius:8px;}
-QLineEdit,QPlainTextEdit,QTreeView,QComboBox {background:#ffffff;border:1px solid #c1d9cf;border-radius:8px;padding:10px;selection-background-color:#caeddc;selection-color:#ffffff;}
+QLineEdit,QPlainTextEdit,QTextEdit,QTreeView,QComboBox {background:#ffffff;border:1px solid #c1d9cf;border-radius:8px;padding:10px;selection-background-color:#caeddc;selection-color:#ffffff;}
 QLineEdit,QComboBox {min-height:22px;}
-QLineEdit:focus,QPlainTextEdit:focus,QComboBox:focus {border:1px solid #9bdbc9;}
+QLineEdit:focus,QPlainTextEdit:focus,QTextEdit:focus,QComboBox:focus {border:1px solid #9bdbc9;}
 QTreeView::item {min-height:24px;padding:3px;}
 QListWidget {background:#ffffff;border:1px solid #d0e5db;border-radius:14px;padding:10px;outline:0;}
 QListWidget::item {padding:17px 12px;border-bottom:1px solid #e3eee9;border-radius:10px;color:#45675b;}
@@ -240,6 +240,12 @@ def themed_stylesheet():
     QComboBox:focus {border:1px solid FOCUS;}
     QComboBox::drop-down {subcontrol-origin:padding;subcontrol-position:top right;width:28px;border:0;background:transparent;}
     QComboBox::down-arrow {image:none;width:0;height:0;}
+    QSpinBox#orbitSpinBox {background:SURFACE;color:TEXT;border:1px solid BORDER;border-radius:8px;padding:8px 36px 8px 12px;min-height:24px;}
+    QSpinBox#orbitSpinBox:focus {border:1px solid FOCUS;}
+    QSpinBox#orbitSpinBox QLineEdit {background:transparent;border:0;border-radius:0;padding:0;min-height:0;}
+    QSpinBox#orbitSpinBox::up-button {subcontrol-origin:border;subcontrol-position:top right;width:32px;border:0;background:transparent;}
+    QSpinBox#orbitSpinBox::down-button {subcontrol-origin:border;subcontrol-position:bottom right;width:32px;border:0;background:transparent;}
+    QSpinBox#orbitSpinBox::up-arrow,QSpinBox#orbitSpinBox::down-arrow {image:none;width:0;height:0;}
     QComboBox QAbstractItemView {background:SURFACE;color:TEXT;border:1px solid BORDER;outline:0;selection-background-color:SELECTED;selection-color:TEXT;padding:4px;}
     QComboBox QAbstractItemView::item {min-height:28px;padding:5px 10px;}
     QFrame#controlsBar,QFrame#observationCard,QFrame#replayBar {background:SURFACE;border:1px solid BORDER;border-radius:8px;}
@@ -272,7 +278,7 @@ def themed_stylesheet():
     QWidget:disabled {color:MUTED;}
     QPushButton:disabled,QToolButton:disabled {background:RAISED;color:MUTED;border:1px solid BORDER;}
     QMenu::item:disabled {color:MUTED;}
-    QLineEdit:disabled,QPlainTextEdit:disabled,QComboBox:disabled {background:RAISED;color:MUTED;}
+    QLineEdit:disabled,QPlainTextEdit:disabled,QTextEdit:disabled,QComboBox:disabled {background:RAISED;color:MUTED;}
     QPushButton:pressed,QToolButton:pressed {background:SELECTED;color:TEXT;}
     QPushButton:checked,QToolButton:checked {background:SELECTED;color:TEXT;border:1px solid FOCUS;}
     QToolTip {background:SURFACE;color:TEXT;border:1px solid BORDER;}
@@ -293,7 +299,20 @@ def themed_stylesheet():
               'QFrame#navigationSurface QPushButton {padding:0 12px;min-height:44px;border-radius:10px;}'
               'QTabBar::tab {padding:12px 16px;}'
               'QListWidget::item {padding:12px;border-radius:10px;}')
-    return style
+    style += '''
+    QFrame#windowHeader {background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #192D42,stop:1 #242D4C);border:1px solid #405064;border-radius:14px;}
+    QFrame#windowHeader QWidget {background:transparent;color:#E5EDF6;}
+    QFrame#windowHeader QPushButton#windowControl,QFrame#windowHeader QPushButton#windowClose {min-width:38px;max-width:38px;min-height:36px;max-height:36px;padding:0;border:1px solid transparent;background:transparent;border-radius:8px;}
+    QFrame#windowHeader QPushButton#windowControl:hover {background:rgba(255,255,255,24);border-color:#7993B1;}
+    QFrame#windowHeader QPushButton#windowClose:hover {background:#A52E42;border-color:#D56C7B;}
+    QFrame#windowHeader QPushButton#windowControl:focus,QFrame#windowHeader QPushButton#windowClose:focus {border:2px solid #8AD1E2;}
+    QSizeGrip#windowSizeGrip {background:transparent;}
+    '''
+    style += ('QDialog QListWidget#historyList {border:0;background:'+c['surface']+';padding:6px;}'
+              'QDialog QFrame#eventCard {border:0;background:'+c['surface']+';}'
+              'QDialog QFrame#usagePanel {border:1px solid '+c['border']+';}')
+    from internal_finish48 import main_window_style
+    return style + main_window_style(c)
 
 
 def _apply_colors(scheme=None):
@@ -312,6 +331,10 @@ def _apply_colors(scheme=None):
     for widget in app.allWidgets():
         original=widget.property('orbit_style_source')
         if original is not None:set_ui_style(widget,original)
+        navigation_kind=widget.property('orbit_navigation_kind48')
+        if navigation_kind:
+            from motion_widgets48 import navigation_icon
+            widget.setIcon(navigation_icon(navigation_kind,c['accent']))
         widget.update()
 
 

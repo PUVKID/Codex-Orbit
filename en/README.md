@@ -4,11 +4,21 @@
 <p><a href="docs/levels/level1.md">LEVEL 1 · Beginner</a> &nbsp;·&nbsp; <a href="docs/levels/level2.md">LEVEL 2 · Explorer</a> &nbsp;·&nbsp; <a href="docs/levels/level3.md">LEVEL 3 · Practitioner</a> &nbsp;·&nbsp; <a href="docs/levels/level4.md">LEVEL 4 · Advanced</a> &nbsp;·&nbsp; <a href="docs/levels/level5.md">LEVEL 5 · Expert</a></p>
 <!-- ky-reader:end -->
 
+<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
+
+## Revision 49 · Settings, history and weather
+
+Bounded recent-setting detection, compact history, shared date artwork, a smaller widget and separate weather/location intervals.
+
+[Revision and LEVEL 1–5](../history/49차/README.en.md) · [Complete source comparison](../history/49차/comparison/code/README.md)
+
 # Codex-Orbit
 
 [한국어](../README.md)
 
 **Revision 47 · 4.7.0 development source archive.** Executables, runtime/motion assets and 30 held geometry recipes are excluded. The installed application and historical source remain unchanged.
+
+<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Revision 47 source archive
 
@@ -16,7 +26,7 @@
 | :--- | :---: | :---: |
 | **[Revision 47](../history/47차/) · 4.7.0 source only** | [LEVEL 1–5](docs/orbit47.md) | [Diff](../history/47차/docs/차수비교.md) |
 
-Preserve current public revision44 and restore omitted revision42 as a separate historical branch.
+**Preserve current public revision44 and restore omitted revision42 as a separate historical branch.**
 The Astryx UI branch is based on41; this does not replace the installed or running app.
 
 | Reading level | Focus |
@@ -30,6 +40,7 @@ The Astryx UI branch is based on41; this does not replace the installed or runni
 | Revision | Detailed explanation |
 | :---: | :---: |
 | **42차** | [Read](docs/round42.md) |
+
 
 <details>
 <summary><strong>Earlier revision descriptions</strong></summary>
@@ -59,11 +70,16 @@ The Astryx UI branch is based on41; this does not replace the installed or runni
 </picture>
 <!-- readme-header32:end -->
 
+
+
 <a name="-codex-orbit-320"></a>
+
+
+<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Revision 44 · Consistent notifications and internal screens
 
-Version 3.13.0 uses the widget's previous/current comparison inside the app.
+**Version 3.13.0 uses the widget's previous/current comparison inside the app.**
 
 Date-specific fruit, flowers, holidays, pixel motion, weather correction, and existing settings are preserved.
 
@@ -78,9 +94,11 @@ Date-specific fruit, flowers, holidays, pixel motion, weather correction, and ex
 
 <a id="43차--1분-날씨와-위치-보정"></a>
 
+<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
+
 ## Revision 43 · One-minute weather and connection-scoped city correction
 
-Version 3.12.0 queries the weather every minute and applies a user-confirmed city correction only to the current connection.
+**Version 3.12.0 queries the weather every minute and applies a user-confirmed city correction only to the current connection.**
 
 It preserves the Revision 41 notification design and excludes the Revision 42 design work.
 
@@ -94,9 +112,11 @@ It preserves the Revision 41 notification design and excludes the Revision 42 de
 
 <a id="41차--선택한-당시-알림-디자인"></a>
 
+<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
+
 ## Revision 41 · Selected notification design
 
-Version 3.11.0 restores the notification design selected by the user.
+**Version 3.11.0 restores the notification design selected by the user.**
 
 It includes model illustrations, reasoning-effort bars, a short reason, explanation and detail links, and two buttons for pinning and archiving records.
 
@@ -114,10 +134,13 @@ It includes model illustrations, reasoning-effort bars, a short reason, explanat
 <a id="codex-orbit-380"></a>
 <a id="codex-orbit"></a>
 
+
 A Windows desktop app that shows 3D themes for the year, month, and day by default. The observatory is available through explicit selection.
 
 <!-- project-levels:start -->
 <a id="주요-기능과-사용-조건"></a>
+
+<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Main features and usage conditions
 
@@ -129,6 +152,8 @@ A Windows desktop app that shows 3D themes for the year, month, and day by defau
 | **Usage limits** | Account percentages supplied by the signed-in Codex | These are not remaining token counts; original values are available in tooltips. |
 
 <a id="읽는-수준-선택"></a>
+
+<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Choose a reading level
 
@@ -145,6 +170,8 @@ All guides cover the same project and all revisions. The existing detailed body 
 
 <a id="40차--이모지와-알림-가독성"></a>
 
+<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
+
 ## Revision 40 · emoji and notification readability
 
 **3.10.0** restores emoji for notification types, models, and reasoning effort. Previous/current values are compared side by side, with the reason for the change in a separate area.
@@ -160,6 +187,8 @@ All guides cover the same project and all revisions. The existing detailed body 
 
 <a id="39차--선명한-변경-알림"></a>
 
+<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
+
 ## Revision 39 · clear change notifications
 
 **3.9.0** displays notification decorations as custom-drawn graphics. Read the chat title, previous/current models and reasoning effort, then a short reason; **only the changed current value is emphasized**.
@@ -174,6 +203,8 @@ All guides cover the same project and all revisions. The existing detailed body 
 [Revision 39 details (Korean source)](../history/39차/README.md) · [Usage (Korean source)](../docs/39차_알림아이콘.md) · [Downloads (Korean source)](../docs/DOWNLOADS.md)
 
 <a id="38차--알림-가독성과-연도-포함-날짜"></a>
+
+<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Revision 38 · readable notifications and dates including the year
 
@@ -191,6 +222,8 @@ All guides cover the same project and all revisions. The existing detailed body 
 <summary><strong>Revision 31–37 features, distribution, and screen records</strong></summary>
 
 <a id="37차--알림-센터와-감시-상태업데이트-안내"></a>
+
+<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Revision 37 · notification center, monitoring status, and update information
 
@@ -212,6 +245,8 @@ Location display strengthens consistency between country, province/state, city n
 
 <a id="36차설치-선택-항목-정리"></a>
 
+<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
+
 ## Revision 36 · installer option cleanup
 
 The product version remains **3.5.0**; only the installer was replaced.
@@ -223,6 +258,8 @@ The app EXE and 150% settings are unchanged at the same version. [Current downlo
 [LEVEL 1 (Korean source)](../history/36차/README.md#user-content-reading-level-1) · [LEVEL 2 (Korean source)](../history/36차/README.md#user-content-reading-level-2) · [LEVEL 3 (Korean source)](../history/36차/README.md#user-content-reading-level-3) · [LEVEL 4 (Korean source)](../history/36차/README.md#user-content-reading-level-4) · [LEVEL 5 (Korean source)](../history/36차/README.md#user-content-reading-level-5)
 
 <a id="35차색상과-조명"></a>
+
+<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Revision 35 · colors and lighting
 
@@ -257,6 +294,8 @@ The user directly confirmed normal practical use at 150% scaling.
 That is distinct from all automated checks passing.
 
 <a id="34차픽셀-입체-조형과-도시-행사"></a>
+
+<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Revision 34 · pixel 3D sculptures and city events
 
@@ -294,9 +333,11 @@ Shows model/reasoning-effort changes and task status observed in local records, 
 
 <a id="32차지역-검색과-당일-입체-조형"></a>
 
+<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
+
 ## Revision 32 · location search and the day's 3D subject
 
-The date widget displays one subject for the day without rings or side ornaments.
+**The date widget displays one subject for the day without rings or side ornaments.**
 
 Retains the existing 888 monthly themes and ordinary daily subjects; public holidays/supported anniversaries across 250 countries/territories receive actual event names and special sculptures.
 
@@ -314,27 +355,53 @@ The screen offers white/slate-blue and dark themes.
 
 <a id="32차-실제-배포-본의-합성-화면"></a>
 
+<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
+
 ## Synthetic screens from the actual revision 32 distribution
 
 Screens checked in the actual distributed EXE without personal records or networking. Temperature, humidity, remaining usage, and model values are synthetic examples. [Verification scope (Korean source)](../docs/공개검증_32차.md)
 
+<div align="center">
+
 ![Light screen (Korean source)](../docs/images/32-light-window-synthetic.png)
+
+</div>
+
+
+<div align="center">
 
 ![Dark screen (Korean source)](../docs/images/32-dark-window-synthetic.png)
 
+</div>
+
+
 <a id="이전-31차-실제-배포-본의-합성-화면"></a>
+
+<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Synthetic screens from the previous revision 31 distribution
 
-Synthetic tasks made without personal records.
+**Synthetic tasks made without personal records.**
 
 Model/reasoning values are screen-testing examples, not actual runtime models or account state.
 
+<div align="center">
+
 ![Synthetic light screen (Korean source)](../docs/images/31-light-synthetic.png)
+
+</div>
+
+
+<div align="center">
 
 ![Synthetic dark screen (Korean source)](../docs/images/31-dark-synthetic.png)
 
+</div>
+
+
 <a id="31차화면-마감과-테마-선택"></a>
+
+<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Revision 31 · screen finishing and theme selection
 
@@ -355,6 +422,8 @@ Date-specific fruit, three metal rings, date rules, and model/reasoning change n
 <a name="implementation-details"></a>
 <a name="-감시표시저장업데이트의-연결"></a>
 <a id="감시표시저장업데이트의-연결"></a>
+
+<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Connecting monitoring, display, storage, and updates
 
@@ -394,9 +463,11 @@ Broadcast-mode and diagnostic-ZIP publication exclusions remain. Actual usage, r
 
 <a id="30차원래-날짜별-테마-기본-복원"></a>
 
+<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
+
 ## Revision 30 · restoring the original date-specific theme default
 
-Displays the original date-specific calendar sculpture even when settings contain no display mode.
+**Displays the original date-specific calendar sculpture even when settings contain no display mode.**
 
 Date titles/sculptures remain on model-change events. The 888 monthly themes, daily designs, colors, materials, and date rules are unchanged.
 
@@ -405,6 +476,8 @@ Previous/current models, reasoning effort, and notifications are also retained.
 [Revision 30 change log (Korean source)](../변경기록_30차.md) · [Verification scope (Korean source)](../docs/공개검증_30차.md) · [Full comparison with revision 29 (Korean source)](../docs/30%EC%B0%A8_%EC%A0%84%EC%B2%B4%EB%B3%80%EA%B2%BD-%EC%97%B4%EB%9E%8C.md)
 
 <a id="선택-가능한-29차-관측소-기능"></a>
+
+<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Optional revision 29 observatory features
 
@@ -422,6 +495,8 @@ Unrecorded reasons and task states are not invented.
 
 <a id="달력-모드와-기존-기능"></a>
 
+<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
+
 ## Calendar mode and existing features
 
 Preserves [888 monthly themes (Korean source)](../docs/연도별_월별_테마_전체.md), their [CSV (Korean source)](../docs/연도별_월별_테마_전체.csv), and actual date-specific mesh sculptures for 2026–2099 in calendar mode.
@@ -435,6 +510,8 @@ One GPU worker renders a 3840×2160 source image; observatory quality uses 20/30
 Actual generation rate and monitor display rate are separate; constant 240fps is not claimed.
 
 <a id="모든-차수와-실제-자료"></a>
+
+<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## All revisions and actual materials
 
@@ -502,9 +579,11 @@ Revision-specific links cover preservation, sanitization, exclusion reasons, and
 
 <a id="실행소스와-권리"></a>
 
+<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
+
 ## Execution, source, and rights
 
-Requires Windows 10/11 x64 and a graphics driver supporting OpenGL 3.3.
+**Requires Windows 10/11 x64 and a graphics driver supporting OpenGL 3.3.**
 
 The standalone EXE runs without Python installation; the installer provides current-user shortcuts and uninstalling.
 
@@ -522,19 +601,38 @@ No paper PDF was created for this app work because there is no manuscript.
 
 <a id="이전-29차-합성-예시-화면"></a>
 
+<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
+
 ## Earlier revision 29 synthetic example screens
 
 The following images show the actual Qt app with synthetic events and example values, not personal chats or real account figures.
 
+<div align="center">
+
 ![A synthetic demonstration displayed through actual Qt/GPU. The example title and 72% do not prove actual account allowance or actual model changes. (Korean source)](../docs/images/observatory-29.png)
+
+</div>
+
+
+<div align="center">
 
 ![An actual Qt screen checking previous/current models and reasoning effort with synthetic records. (Korean source)](../docs/images/history-29.png)
 
+</div>
+
+
+<div align="center">
+
 ![A synthetic transparent-widget demonstration displaying an actual ModernGL frame. (Korean source)](../docs/images/widget-29.png)
+
+</div>
+
 
 **Revision 37 pixel-motion repair:** Rotation was checked for 133 date-specific subjects and 8 city-event forms. Read [actual check scope and scene-preparation repairs (Korean source)](../docs/37차_3D초기화.md) as well.
 
 <a id="문장-속-체크경고-기호-보완"></a>
+
+<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Check and warning symbols within sentences
 
@@ -550,7 +648,7 @@ Symbols were checked on Windows screens; font lists/results from headless Qt che
 
 ### Notification placement and motion
 
-Notifications default to the lower-right corner of the widget monitor.
+**Notifications default to the lower-right corner of the widget monitor.**
 
 Choose any of four corners in Display settings → Notification position. They slide up on arrival and down on dismissal; Reduce motion skips movement.
 

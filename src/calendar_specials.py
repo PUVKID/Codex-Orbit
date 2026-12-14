@@ -3,6 +3,8 @@ from types import MappingProxyType
 from dataclasses import replace
 from calendar_catalog import ObjectSpec, OBJECTS
 from holiday_calendar import event_for_date, normalize_country
+from calendar_subjects45 import NEW_SUBJECTS
+from calendar_month46 import MONTH_SUBJECTS
 
 
 SPECIAL_DATES = MappingProxyType({
@@ -65,7 +67,21 @@ def special_for_date(value, country='KR', city_ref=None):
     return None
 
 
-def subject_for_id(key):
+def _source_subject_for_id(key):
+    if key in MONTH_SUBJECTS:return MONTH_SUBJECTS[key]
+    from decade_registry46 import subject_for_id as decade_subject
+    try:return decade_subject(key)
+    except KeyError:pass
+    if isinstance(key,str) and key.startswith('external46_'):
+        from external_subjects46 import subject_for_id as external_subject
+        return external_subject(key)
+    if key in NEW_SUBJECTS:return NEW_SUBJECTS[key]
     if key==PUBLIC_HOLIDAY.key:return PUBLIC_HOLIDAY
     if key in CITY_FESTIVAL_OBJECTS:return CITY_FESTIVAL_OBJECTS[key]
     return SPECIAL_OBJECTS[key] if key in SPECIAL_OBJECTS else OBJECTS[key]
+
+def subject_for_id(key):
+    from art_direction46 import apply_spec
+    from subject_names46 import display_name
+    spec=apply_spec(_source_subject_for_id(key))
+    return replace(spec,name=display_name(key,spec.name))

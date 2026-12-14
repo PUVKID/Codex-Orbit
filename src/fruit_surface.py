@@ -214,7 +214,7 @@ vec3 shell(vec3 p, vec3 n) {
             float wood=sin(surface_position.y*.85+grain(surface_position*.13)*5.);
             albedo*=.88+.12*wood;
         }
-        if (organic_kind == 2 && base_color.r > .05) {
+        if (organic_kind == 2 && base_color.r > base_color.g*1.15 && base_color.g > base_color.b*1.15) {
             albedo=shell(surface_position,normalize(surface_normal));
         }
         if(species_enabled==1) {
@@ -229,6 +229,10 @@ vec3 shell(vec3 p, vec3 n) {
         float det=dot(q0,r0);
         if (abs(det)>.000001) n=normalize(n-(r0*dFdx(height)+r1*dFdy(height))/det);
     }''')
+    # 얇은 꽃잎의 뒷면 법선에서 nv가 0으로 잘리면 흰 프레넬 반사가 색을 덮습니다.
+    # 양면 자연물은 관찰 방향으로 법선을 정렬하고 비금속의 흰 반사를 낮춥니다.
+    body=body.replace('vec3 v = normalize(camera-position);',
+        'vec3 v = normalize(camera-position);\n    if(metallic<.5 && dot(n,v)<0.) n=-n;')
     body=body.replace('vec3 radiance = reflected + diffuse + .25*specular*nl;',
-                      'vec3 radiance = reflected + diffuse + .25*specular*nl;\n    if(organic_kind>0 && metallic<.5) radiance=albedo*(.10+.66*nl+translucency*(.20*max(dot(-n,l),0.)+.08*pow(1.-nv,3.)))+reflected*.24+.18*specular*nl;')
+                      'vec3 radiance = reflected + diffuse + .25*specular*nl;\n    if(organic_kind>0 && metallic<.5) radiance=albedo*(.16+.72*nl+translucency*(.12*max(dot(-n,l),0.)+.04*pow(1.-nv,3.)))+reflected*.10+.035*specular*nl;')
     return vertex, head+body

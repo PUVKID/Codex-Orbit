@@ -157,7 +157,11 @@ class SharedChannel:
     def respond(self, request_id, meta, pixels=b'', width=0, height=0, deadline=None):
         raw = encode_control(meta, RESPONSE_LIMIT)
         if len(pixels) > PIXEL_LIMIT: raise GpuProtocolError('GPU 응답 픽셀 상한 초과')
-        with self.locked(deadline if deadline is not None else time.monotonic() + .25):
+        # The parent already enforces an absolute five-second frame deadline.
+        # A UI/GIL scheduling pause can hold its short copy section beyond 250 ms.
+        # Do not turn that recoverable backpressure into a terminal GPU error.
+        cancel=(lambda:self.event('stop')) if meta.get('status')=='frame' else None
+        with self.locked(deadline if deadline is not None else time.monotonic() + FRAME_TIMEOUT_SECONDS,cancel):
             req, _, qlen, *_ = self._header()
             if req != request_id: raise GpuProtocolError('GPU 응답 요청 ID 불일치')
             self._write(RESPONSE_OFFSET, raw)
@@ -355,9 +359,18 @@ class ProcessCalendarRenderer:
         from calendar_specials import normalize_country
         if type(value) is not date: raise ValueError('GPU 날짜 형식 오류')
         city = normalize_calendar_city(city_ref); country = normalize_country(country)
-        identity = {'date': value.isoformat(), 'country': country, 'city': city}
-        return self._render({'kind': 'calendar', 'date': value.isoformat(), 'elapsed': elapsed,
-                             'country': country, 'city_ref': city, 'identity': identity})
+        from regional_calendar46 import get_mode
+        special_mode=get_mode()
+        identity = {'date': value.isoformat(), 'country': country, 'city': city,'special_mode':special_mode}
+        payload={'kind': 'calendar', 'date': value.isoformat(), 'elapsed': elapsed,
+                 'country': country, 'city_ref': city,'special_mode':special_mode, 'identity': identity}
+        from design_sync47 import remote_design,remote_model_descriptor
+        design=remote_design(value,country,city)
+        descriptor=remote_model_descriptor(design) if design is not None else None
+        if descriptor is not None:
+            payload['model']=descriptor
+            identity['model']={'sha256':descriptor['model']['sha256'],'identity':descriptor['identity'],'category':descriptor['model']['category']}
+        return self._render(payload)
 
     def render_observatory(self, scene, elapsed=0):
         from observatory_scene import normalize_scene

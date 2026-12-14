@@ -13,7 +13,7 @@ from calendar_art import current_date, design_for_date
 from frame_pacing import FrameWaiter, MotionClock, validate_motion_speed
 from calendar_gpu_process import ProcessCalendarRenderer, GpuCancelled
 
-FPS = 240
+FPS = 120
 SIZE = 384
 RENDER_SIZE = (3840, 2160)
 _logger = logging.getLogger(__name__)
@@ -22,6 +22,24 @@ _UNCHANGED = object()
 
 class _RenderInitializationCancelled(Exception):
     """실제 작업자 종료 요청이 생성 경계에서 확인됐음을 구분합니다."""
+
+
+def pending_special_image(design,size=SIZE):
+    """Show the actual holiday state, without borrowing another day's artwork."""
+    from typography import app_font
+    from i18n import get_language
+    image=QImage(size,size,QImage.Format.Format_ARGB32_Premultiplied)
+    image.fill(Qt.GlobalColor.transparent)
+    painter=QPainter(image);painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+    painter.setPen(QColor('#91d8b4'));painter.setFont(app_font(max(12,round(size/24))))
+    title=design.theme.removeprefix('특집 · ')
+    rect=QRectF(size*.08,size*.28,size*.84,size*.3)
+    painter.drawText(rect,Qt.AlignmentFlag.AlignCenter|Qt.TextFlag.TextWordWrap,title)
+    painter.setPen(QColor('#b4c9bf'));painter.setFont(app_font(max(10,round(size/30))))
+    label='Holiday artwork in preparation' if get_language()=='en' else '이 기념일의 새 그림을 제작 중입니다'
+    painter.drawText(QRectF(size*.08,size*.60,size*.84,size*.2),Qt.AlignmentFlag.AlignCenter|Qt.TextFlag.TextWordWrap,label)
+    painter.end();image.setText('calendar_fallback_state','special_pending')
+    return image
 
 
 def next_frame_deadline(previous, now):
@@ -77,6 +95,7 @@ class _Worker(QThread):
         self.started_at=time.perf_counter()
         self.motion_clock=MotionClock(self.started_at)
         self.latest=None; self.latest_date=None; self.error=''; self.render_count=0; self.renderer_name=''
+        self.latest_design_key=None
         self.output_size=SIZE; self.notification_pending=False; self.notification_count=0
         self.first_render_at=None; self.last_render_at=None; self.render_seconds=0.
         self.pacing_backend='준비 중'; self.pacing_warning=''
@@ -194,6 +213,27 @@ class _Worker(QThread):
                         elif paused:elapsed=self.scene_elapsed
                         else:elapsed=self.scene_elapsed+(sample_at-self.scene_sample_at)*self.motion_clock.speed
                 start=time.perf_counter()
+                from regional_calendar46 import get_mode
+                from design_sync47 import enabled as external_designs_enabled
+                design=design_for_date(value,country,city_ref) if scene is None and (get_mode()!='monthly' or external_designs_enabled()) else None
+                if design is not None and design.artwork_state=='pending':
+                    # Keep the supervisor alive so a date/region change recovers.
+                    with self.condition:
+                        self.latest=None;self.latest_date=None
+                        self.condition.wait(1.0)
+                    continue
+                if design is not None and design.artwork_state=='cloud':
+                    from design_sync47 import remote_frame
+                    image=remote_frame(design,elapsed,country)
+                    with self.condition:
+                        self.render_count+=1;image.setText('calendar_frame_id',str(self.render_count))
+                        self.latest=image;self.latest_date=value;self.latest_country=country;self.latest_utc_offset=utc_offset;self.latest_city_ref=city_ref
+                        self.latest_design_key=design.key;self.rendered_scene_version=scene_version;self.scene_elapsed=elapsed;self.scene_sample_at=sample_at
+                        notify=not self.notification_pending and self.visible
+                        if notify:self.notification_pending=True
+                        next_frame_at=time.perf_counter()+1/min(fps,24)
+                    if notify:self.frame_ready.emit()
+                    continue
                 if renderer is None:
                     with self.condition:
                         if self.stopping:break
@@ -218,6 +258,7 @@ class _Worker(QThread):
                 with self.condition:
                     self.render_count+=1; image.setText('calendar_frame_id',str(self.render_count))
                     self.latest=image; self.latest_date=value; self.latest_country=country;self.latest_utc_offset=utc_offset;self.latest_city_ref=city_ref
+                    self.latest_design_key=design.key if design is not None else None
                     self.rendered_scene_version=scene_version; self.scene_elapsed=elapsed; self.scene_sample_at=sample_at
                     if self.first_render_at is None:self.first_render_at=finished
                     self.last_render_at=finished; self.render_seconds+=finished-start
@@ -300,8 +341,16 @@ class CalendarMotion(QObject):
             city_ref=dict(self.worker.city_ref) if self.worker.city_ref else None
             catalog_revision=self.worker.catalog_revision
         actual=(current_date() if utc_offset is None else current_date(utc_offset)) if value is None else value
-        design_for_date(actual,country,city_ref)
+        design=design_for_date(actual,country,city_ref)
         self.worker.configure(value=value,elapsed=elapsed)
+        if design.artwork_state=='pending':return pending_special_image(design)
+        if design.artwork_state in ('cloud','cloud3d'):
+            from design_sync47 import remote_frame
+            with self.worker.condition:
+                if self.worker.latest is not None and self.worker.latest_design_key==design.key:return QImage(self.worker.latest)
+                paused,reduced,_=self.worker._render_options()
+                cloud_elapsed=0. if reduced else self.worker.scene_elapsed if paused else self.worker.motion_clock.sample(time.perf_counter())
+            return remote_frame(design,cloud_elapsed,country)
         with self.worker.condition:
             image=self.worker.latest if self.worker.latest_date==actual and self.worker.latest_country==country and self.worker.latest_utc_offset==utc_offset and self.worker.latest_city_ref==city_ref else None
             failed=bool(self.worker.error)
@@ -421,7 +470,9 @@ def set_calendar_city_ref(city_ref=None,catalog_revision=_UNCHANGED):
 
 def refresh_calendar_city_catalog(revision):
     """검증된 새 자료가 적용되면 같은 도시·날짜도 한 번 다시 렌더합니다."""
-    _get_service().worker.configure(catalog_revision=revision)
+    worker=_get_service().worker
+    with worker.condition:worker.latest=None
+    worker.configure(catalog_revision=revision)
 
 
 def get_calendar_city_ref():

@@ -2,13 +2,68 @@
 import re
 from i18n import translate as t, get_language
 
+_REASON_MARKER = re.compile(
+    r'(?:핵심 이유|모델(?:·추론 강도)? 선택 이유|선택 이유|이유|'
+    r'\b(?:assignment reason|selection reason|reason|rationale))\s*[:：]\s*', re.I)
+_ENGLISH_PURPOSE = re.compile(r'\b(?:because|due to|in order to)\b', re.I)
+
+def display_model(value):
+    raw=str(value or t('확인 불가'))
+    match=re.fullmatch(r'gpt-(\d+(?:\.\d+)?)-(sol|astra|terra|luna)',raw,re.I)
+    if match:return 'GPT-'+match.group(1)+'-'+match.group(2).title()
+    return re.sub(r'^gpt-', 'GPT-', raw,flags=re.I)
+
+
+def observed_action(event):
+    """A verified action is a fallback description, never an invented motive."""
+    if event.get('kind')=='activity':
+        return t('기존 작업자에게 작업을 이어 달라고 요청했어요.') if event.get('activity_type')=='resumed' else t('새 작업자에게 작업을 맡겼어요.')
+    if event.get('kind')=='speed':
+        return t('패스트 모드')+': '+friendly_speed(event.get('speed_before'))+' → '+friendly_speed(event.get('speed_after'))
+    before=event.get('before') or {};after=event.get('after') or {}
+    changes=[]
+    if before.get('model')!=after.get('model') and after.get('model'):
+        changes.append(t('모델')+': '+display_model(before.get('model') or t('이전 기록 없음'))+' → '+display_model(after['model']))
+    if before.get('effort')!=after.get('effort') and after.get('effort'):
+        changes.append(t('추론 강도')+': '+friendly_effort(before.get('effort'))+' → '+friendly_effort(after['effort']))
+    return '\n'.join(changes) or t('현재 모델과 생각하는 깊이를 확인했어요.')
+
+def friendly_speed(value):
+    if value in ('fast','priority'):return t('켜짐 (빠른 응답)')
+    if value=='default':return t('꺼짐 (기본)')
+    if value is None:return 'Not observed' if get_language()=='en' else t('이전 기록 없음')
+    return t('확인된 값: ')+str(value)
+
+
+def _task_identifier(event):
+    name=public_text(event.get('task_name'),'',256) if event.get('kind')=='activity' else ''
+    return name if name not in ('확인 불가','확인되지 않음','현재 채팅') else ''
+
+
+def _same_public_text(left,right):
+    return bool(left and right and ' '.join(left.split()).casefold()==' '.join(right.split()).casefold())
+
+
+def task_display(event,limit=360):
+    text=public_text(event.get('task_summary'),'',1000000)
+    if text in ('','확인 불가','확인되지 않음'):
+        name=_task_identifier(event)
+        if name:text=t('작업 이름')+': '+name
+    if text in ('','확인 불가','확인되지 않음'):
+        # The public announcement can describe a task even when the tool's
+        # message is encrypted. Do not decrypt or infer the protected message.
+        text=public_text(event.get('reason'),'',1000000)
+    if text in ('','확인 불가','확인되지 않음'):
+        text=(t('기존 작업을 이어 달라는 요청') if event.get('activity_type')=='resumed' else t('새 작업자에게 작업을 맡기는 요청')) if event.get('kind')=='activity' else t('이 채팅의 모델과 생각하는 깊이 설정 확인')
+    return text if len(text)<=limit else text[:limit-1].rstrip()+'…'
+
 
 def notice_model_label(value):
     """확인된 모델 계열의 이모지만 붙이고 정확한 모델 ID를 보존합니다."""
     raw = str(value or t('확인 불가'))
-    family = re.fullmatch(r'gpt-\d+(?:\.\d+)?-(sol|astra|terra|luna)', raw)
-    emoji = {'sol': '☀️', 'astra': '✨', 'terra': '🌍', 'luna': '🌙'}.get(family.group(1) if family else '', '🤖')
-    return emoji + ' ' + raw
+    family = re.fullmatch(r'gpt-\d+(?:\.\d+)?-(sol|astra|terra|luna)', raw, re.I)
+    emoji = {'sol': '☀️', 'astra': '✨', 'terra': '🌍', 'luna': '🌙'}.get(family.group(1).lower() if family else '', '🤖')
+    return emoji + ' ' + display_model(raw)
 
 
 def notice_previous_model(value):
@@ -23,7 +78,7 @@ def notice_reason(event, limit=210, *, max_sentences=2):
     raw = public_text(event.get('reason'), '', 1000000)
     missing = raw in ('', '확인 불가', '확인되지 않음')
     text = '' if missing else raw
-    marked = re.search(r'(?:핵심 이유|모델(?:·추론 강도)? 선택 이유|선택 이유|이유)\s*[:：]\s*', text)
+    marked = _REASON_MARKER.search(text)
     if marked:
         text = text[marked.end():]
     # 실행 식별자와 운영 메타 행은 선택 이유로 해석하지 않습니다.
@@ -34,8 +89,12 @@ def notice_reason(event, limit=210, *, max_sentences=2):
     observed_problem = [sentence for sentence in sentences if re.search(r'실패했|실패하였|오류가|겹쳐|잘렸', sentence)]
     if observed_problem:
         sentences = [sentence for sentence in sentences if sentence in observed_problem or not re.search(r'(?:\d+개|\d+건).*(?:직접 실행|회귀|검증|확인)', sentence)]
-    important = [sentence for sentence in sentences if re.search(r'이유|때문|위해|겹쳐|실패했|실패하였|오류가', sentence)]
-    sentences = important + [sentence for sentence in sentences if sentence not in important]
+    important = [sentence for sentence in sentences if re.search(r'이유|때문|위해|겹쳐|실패했|실패하였|오류가', sentence)
+                 or _ENGLISH_PURPOSE.search(sentence)]
+    # The explicitly labelled purpose is stronger evidence than a later sentence
+    # which merely mentions the word "reason" (for example a formatting request).
+    labelled = sentences[:1] if marked else []
+    sentences = labelled + [sentence for sentence in important if sentence not in labelled] + [sentence for sentence in sentences if sentence not in important and sentence not in labelled]
     selected = []
     for sentence in sentences:
         sentence = sentence.strip()
@@ -49,19 +108,25 @@ def notice_reason(event, limit=210, *, max_sentences=2):
             sentence = re.sub(original, plain, sentence)
         if len(' '.join(selected + [sentence])) <= limit:
             selected.append(sentence)
+        elif not selected:
+            excerpt=sentence[:max(1,limit-1)]
+            if ' ' in excerpt:excerpt=excerpt.rsplit(' ',1)[0]
+            selected.append(excerpt.rstrip()+'…')
         if len(selected) == max_sentences:
             break
     result = ' '.join(selected)
     if not result:
-        result = (t('이유가 기록되지 않았습니다.') if missing else t('설명이 길어 원문에서 전체 내용을 확인해 주세요.') if any(len(x.strip()) > limit for x in sentences) else t('공개된 선택 이유를 확인할 수 없습니다.'))
+        result = (observed_action(event) if missing else t('설명이 길어 원문에서 전체 내용을 확인해 주세요.') if any(len(x.strip()) > limit for x in sentences) else observed_action(event))
     if event.get('kind') == 'activity':
-        task = public_text(event.get('task_summary'), '', 1000000)
-        if task in ('', '확인 불가', '확인되지 않음'):
-            task = t('작업 설명이 비공개로 저장되어 읽을 수 없습니다.') if event.get('task_source') == '비공개 저장' else t('작업 설명이 기록되지 않았습니다.')
-        if task:
+        explicit_task=public_text(event.get('task_summary'),'',1000000)
+        identifier=_task_identifier(event)
+        task = task_display(event,100)
+        if task and (explicit_task or identifier) and not _same_public_text(explicit_task,raw):
             short_task = next((x.strip() for x in re.split(r'(?<=[.!?。])\s+|\n+', task) if x.strip() and len(x.strip()) <= 100), '')
-            if short_task:
-                result += '\n\n' + t('맡긴 일: ') + short_task
+            if not short_task:short_task=task[:99].rstrip()+'…' if len(task)>100 else task
+            if short_task and not _same_public_text(short_task,result):
+                label = '' if short_task.startswith(t('작업 이름') + ': ') else t('맡긴 일: ')
+                result += '\n\n' + label + short_task
     return result
 
 
@@ -69,7 +134,7 @@ def notice_reason_original(event):
     """공개로 판정된 전체 문장만 툴팁에 보존하고 보호된 본문은 제외합니다."""
     parts = [public_reason_original(event)]
     task = public_text(event.get('task_summary'), '', 1000000)
-    if event.get('kind') == 'activity' and task:
+    if event.get('kind') == 'activity' and task and not _same_public_text(task,parts[0]):
         parts.append(t('맡긴 일: ') + task)
     return '\n\n'.join(parts)
 
@@ -80,8 +145,10 @@ def friendly_effort(value):
     # 기존 풀이와 정확한 원문 값 뒤에 강도별 이모지만 덧붙입니다.
     icons = {'none': '⚪', 'minimal': '💧', 'low': '🌱', 'medium': '⚖️',
              'high': '🔥', 'xhigh': '🚀', 'ultra': '⚡'}
-    return (t(labels.get(value, str(value or '미확인'))) + (f' ({value})' if value in labels else '')
-            + ' ' + icons.get(value, '❔'))
+    label=t(labels.get(value,str(value or '미확인')))
+    code=('XHigh' if value=='xhigh' else value.title()) if value in labels else ''
+    suffix=f' ({code})' if code and label.casefold()!=code.casefold() else ''
+    return label+suffix+' '+icons.get(value,'❔')
 
 
 def previous_field(value, key):
@@ -91,7 +158,7 @@ def previous_field(value, key):
     raw = value.get(key) if isinstance(value, dict) else None
     if not isinstance(raw, str) or not raw:
         return t('확인 불가') + (' ❔' if key == 'effort' else '')
-    return friendly_effort(raw) if key == 'effort' else raw
+    return friendly_effort(raw) if key == 'effort' else display_model(raw)
 
 
 def short_reason(event, limit=180):
@@ -124,6 +191,15 @@ def public_text(value, fallback='공개된 설명이 기록되지 않았습니�
     if not isinstance(value, str) or not value.strip():
         return t(fallback)
     text = value.strip()
+    if text in {'확인 불가','확인되지 않음','이유가 기록되지 않았습니다.',
+                '공개된 설명이 기록되지 않았습니다.','작업 설명이 기록되지 않았습니다.',
+                '공개된 작업 설명이 기록되지 않았습니다.','모델·추론 강도 선택 이유는 공개되지 않았습니다.',
+                '작업 설명이 비공개로 저장되어 읽을 수 없습니다.',
+                'No reason was recorded.','No public explanation recorded.',
+                'No task description was recorded.','No public task description recorded.',
+                'No public model / reasoning selection rationale.',
+                'The task description is stored privately and cannot be read.'}:
+        return t(fallback)
     if (re.search(r'gAAAA[A-Za-z0-9_=-]{40,}|[A-Za-z0-9_+/=-]{160,}', text)
             or re.search(r'encrypted_content\s*[:=]|BEGIN ENCRYPTED|<analysis>|<private>', text, re.I)):
         return t(fallback)
@@ -133,11 +209,14 @@ def public_text(value, fallback='공개된 설명이 기록되지 않았습니�
 
 def public_reason_original(event):
     value = event.get('reason')
-    return str(value) if public_text(value, '', 1) else t('공개된 설명이 기록되지 않았습니다.')
+    return str(value) if public_text(value, '', 1) else observed_action(event)+'\n'+t('확인된 동작에 대한 설명입니다. 모델을 선택한 사람의 의도를 추측하지 않습니다.')
 
 
 def notice_reason_caption(event):
     """공개 선택 이유와 단순 작업 설명을 같은 의미로 표시하지 않습니다."""
+    if event.get('kind')=='speed':return t('변경 내용: ')
     raw = public_text(event.get('reason'), '', 1000000)
-    explained = re.search(r'이유|때문|위해|겹쳐|확인해|발견해', raw)
-    return t('이유: ') if explained or raw in ('', '확인 불가', '확인되지 않음') else t('작업 설명: ')
+    explained = (re.search(r'이유|때문|위해|겹쳐|확인해|발견해', raw)
+                 or _REASON_MARKER.search(raw) or _ENGLISH_PURPOSE.search(raw))
+    if raw in ('','확인 불가','확인되지 않음'):return t('변경 내용: ')
+    return t('이유: ') if explained else t('작업 설명: ')

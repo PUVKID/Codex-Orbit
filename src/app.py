@@ -1,5 +1,6 @@
 """Codex Orbit: 독립 회전 위젯과 로컬 변경 기록·사용 한도."""
 import argparse
+from app_version import VERSION
 import hashlib
 import math
 import json
@@ -13,8 +14,9 @@ import re
 from collections import deque
 from shiboken6 import isValid
 
-from i18n import translate as t, get_language, set_language, remember_translations, retranslate_widgets
-from notice_format import (friendly_effort, previous_field, short_reason, public_text,
+from i18n import (translate as t, get_language, set_language, remember_translations, retranslate_widgets,
+                  available_languages, normalize_language, provider_language)
+from notice_format import (display_model, friendly_effort, previous_field, short_reason, public_text,
                            public_reason_original, notice_model_label, notice_previous_model,
                            notice_reason, notice_reason_original, notice_reason_caption)
 from PySide6.QtCore import QEvent, QObject, QLockFile, Qt, QSize, QPoint, QRectF, QThread, QTimer, Signal, Slot, QPropertyAnimation, QParallelAnimationGroup, QEasingCurve
@@ -23,7 +25,9 @@ from PySide6.QtWidgets import (QApplication, QDialog,
                              QFrame, QGridLayout, QHBoxLayout, QLabel, QComboBox,
                              QListWidget, QListWidgetItem, QMenu, QMessageBox,
                              QPlainTextEdit, QPushButton, QSplitter, QTabWidget,
-                             QProgressBar, QScrollArea, QSizePolicy, QSlider, QLayout, QVBoxLayout, QWidget, QLineEdit)
+                             QProgressBar, QScrollArea, QScrollBar, QSizePolicy, QSlider, QLayout, QVBoxLayout, QWidget, QLineEdit)
+from emoji_widgets47 import EmojiTextEdit as QPlainTextEdit
+from emoji_widgets47 import EmojiLabel as QLabel
 
 from core import clamp_position, read_jsonl_tail, read_text_strict, title_catalog, resolve_title
 from notifier import Watcher, append_log, atomic_json, stamp, POLL_INTERVAL_SECONDS, MAX_PENDING
@@ -35,10 +39,9 @@ from atom_frames import get_atom_frames
 from calendar_art import design_for_date, current_date
 from brand import brand_image, AnimatedBrand, brand_clock, symbol_icon, with_symbol, validate_symbols
 from theme import apply_theme, set_ui_style, themed_stylesheet
-from ui_layout import OrbitComboBox as QComboBox
+from ui_layout import OrbitComboBox as QComboBox, EvidenceButton48
 from typography import app_font
 from elements import daily_element
-from usage_widgets import CalendarHero
 
 
 EMPTY_HISTORY_GUIDANCE = '변경을 감지하면 이곳에서 전후 값과 공개 이유를 확인할 수 있습니다.\n첫 실행은 과거 기록을 기준선으로 읽으며 과거 알림을 만들지 않습니다.'
@@ -88,13 +91,13 @@ def operation_record(directory, stage, sessions=None, error=None, **details):
 def model_label(value):
     if value is None:
         return t('모델·추론 확인 불가')
-    return str(value.get('model') or t('확인 불가')) + " / " + str(value.get('effort') or t('확인 불가'))
+    return display_model(value.get('model')) + " / " + friendly_effort(value.get('effort'))
 
 
 def model_card_label(value):
     if value is None:
         return t('모델·추론 확인 불가')
-    return str(value.get('model') or t('확인 불가')) + " · " + t('추론') + " " + (friendly_effort(value['effort']) if value.get('effort') else t('확인 불가'))
+    return display_model(value.get('model')) + " · " + t('추론') + " " + (friendly_effort(value['effort']) if value.get('effort') else t('확인 불가'))
 
 
 def friendly_model(value):
@@ -131,6 +134,8 @@ def kst_label(value):
 
 
 def event_kind(event):
+    if event.get('kind') == 'speed':
+        return t('패스트 모드 첫 확인') if event.get('speed_before') is None else t('패스트 모드 변경')
     if event.get('kind') == 'activity':
         return {'assigned':t('새 작업 배정'), 'resumed':t('작업 재개')}.get(event.get('activity_type'), t('작업 활동 관측'))
     if event.get('kind') == 'settings':
@@ -160,14 +165,8 @@ def configuration_change_label(event):
 
 
 def task_explanation(event, limit=360):
-    fallback = '공개된 작업 설명이 기록되지 않았습니다.'
-    if event.get('task_summary') not in (None, '', '확인 불가', '확인되지 않음'):
-        return public_text(event['task_summary'], fallback, limit)
-    if event.get('task_source') == '비공개 저장':
-        return t('작업 설명이 비공개로 저장되어 읽을 수 없습니다.')
-    if event.get('reason'):
-        return public_text(short_reason(event, limit), fallback, limit)
-    return t(fallback)
+    from notice_format import task_display
+    return task_display(event,limit)
 
 
 def selection_explanation(event):
@@ -199,9 +198,8 @@ def activity_message(event):
 def history_label(event):
     from orbit_features import clean_chat_title
     title = clean_chat_title(str(event.get('chat_name') or t('채팅 제목 확인 불가')))
-    if event.get('kind') == 'activity':
-        return title+'\n'+event_kind(event)+'\n'+task_explanation(event, 70)
-    return title+'\n'+model_label(event.get('after'))
+    # Keep the list scannable; the selected card owns the full task and reason.
+    return title+'\n'+notice_plain(event_kind(event))
 
 
 def event_icon(event):
@@ -273,7 +271,8 @@ def percentage_tooltip(value):
 
 
 def remaining_text(value):
-    return t('{percent} 남음',percent=percentage_text(value)) if value is not None else t('잔량 미확인')
+    from percentage_display import usage_percentage
+    return t('{percent} 남음',percent=usage_percentage(value)) if value is not None else t('잔량 미확인')
 
 
 def weather_widget_text(value):
@@ -284,10 +283,14 @@ def weather_widget_text(value):
         description = t('날씨 미확인')
     else:
         from weather import weather_description
-        description = weather_description(code, get_language())
+        description = t(weather_description(code, 'ko'))
     primary = (weather_number_text(temperature)+'℃' if type(temperature) in (int,float) and math.isfinite(temperature) else t('기온 미확인')) + ' · ' + description
     stale = bool(value.get('stale')) and temperature is not None
-    if stale:primary = t('이전 정보: ') + primary
+    if stale:
+        checked=value.get('checked_at')
+        checked_label=(datetime.fromtimestamp(checked).astimezone().strftime('%m/%d %H:%M')
+                       if type(checked) in (int,float) and math.isfinite(checked) and checked>0 else t('미확인'))
+        primary += t('  ·  최종 조회: ')+checked_label
     humidity = value.get('humidity')
     humidity_text = percentage_text(humidity)
     offset = value.get('utc_offset_seconds')
@@ -300,11 +303,22 @@ def weather_widget_text(value):
     rain_text = weather_number_text(rain)+' mm' if valid_rain else '—'
     interval_text = (t('직전 {minutes:g}분').format(minutes=interval // 60) if interval % 60 == 0
                      else t('직전 {seconds}초').format(seconds=interval)) if valid_rain else ''
-    rain_label = t('이전 강수 ') if stale else t('강수 ')
-    extras = ((t('이전 습도 ') if stale else t('습도 '))+humidity_text+' · '+rain_label+rain_text+
+    rain_label = t('강수 ')
+    extras = (t('습도 ')+humidity_text+' · '+rain_label+rain_text+
               (' ('+interval_text+')' if interval_text else ''),
               t('일출 ')+local_time('sunrise')+' · '+t('일몰 ')+local_time('sunset'))
     return primary, extras
+
+
+def desktop_weather_metrics(value):
+    """Compact values use provider fields, never parse translated display text."""
+    from weather import weather_sun_time
+    rain=value.get('precipitation');interval=value.get('precipitation_interval_seconds')
+    valid=type(rain) in (int,float) and math.isfinite(rain) and rain>=0 and type(interval) is int and interval>0
+    return dict(humidity=percentage_text(value.get('humidity')),
+        precipitation=weather_number_text(rain)+' mm' if valid else '—',
+        sunrise=weather_sun_time(value.get('sunrise'),value.get('utc_offset_seconds')),
+        sunset=weather_sun_time(value.get('sunset'),value.get('utc_offset_seconds')))
 
 
 def regional_calendar_date():
@@ -327,14 +341,18 @@ class Settings:
         self.directory.mkdir(parents=True, exist_ok=True)
         self.path = self.directory / 'settings.json'
         home = Path(os.environ.get('CODEX_HOME') or (Path.home() / '.codex'))
-        self.values = {'sessions': str(home / 'sessions'), 'theme': '자동', 'popup': True, 'notice_timeout_ms': 30000, 'notice_position': 'bottom_right', 'language': 'ko', 'motion_speed': 1.0, 'weather_location': None, 'theme_country_mode': 'auto', 'theme_country': 'KR'}
+        self.values = {'sessions': str(home / 'sessions'), 'theme': '자동', 'popup': True, 'notice_timeout_ms': 30000, 'notice_position': 'bottom_right', 'language': 'ko', 'motion_speed': 1.0, 'weather_location': None, 'theme_country_mode': 'auto', 'theme_country': 'KR','special_mode':'auto'}
         if self.path.exists():
             value = json.loads(read_text_strict(self.path))
             if not isinstance(value, dict):
                 raise ValueError('앱 설정은 JSON 객체여야 합니다.')
             self.values.update(value)
-        if self.values.get('language') not in ('ko', 'en'):
-            self.values['language'] = 'ko'
+        if self.values.get('special_mode') not in ('auto','country','city','monthly'):self.values['special_mode']='auto'
+        # Revision 48 removes the model observatory; preserve every other preference.
+        if 'scene_mode' in self.values:self.values['scene_mode']='calendar'
+        if self.values.get('holiday_priority_version')!=2:
+            self.values.update(special_mode='auto',holiday_priority_version=2)
+        self.values['language'] = normalize_language(self.values.get('language'))
         if self.values.get('notice_position') not in ('top_left', 'bottom_left', 'top_right', 'bottom_right'):
             self.values['notice_position'] = 'bottom_right'
         try:
@@ -382,7 +400,7 @@ class NoticeTicket:
 
 
 class Monitor(QThread):
-    event = Signal((dict,), (object, dict))
+    notification = Signal((dict,), (object, dict))
     status = Signal(dict)
     enriched = Signal(list)
     lifecycle_event = Signal(dict)
@@ -402,11 +420,11 @@ class Monitor(QThread):
         value = resolve_title(event, self.titles)
         value['delivery'] = '앱 표시 요청; 사용자 수신 미확인'
         if self.delivery_gate is None:
-            self.event.emit(value)
+            self.notification.emit(value)
         else:
             ticket = self.delivery_gate.acquire()
             try:
-                self.event[object, dict].emit(ticket, value)
+                self.notification[object, dict].emit(ticket, value)
             except Exception:
                 ticket.release()
                 raise
@@ -415,6 +433,8 @@ class Monitor(QThread):
     def run(self):
         watcher = None
         try:
+            from monitor_reads48 import MonitorReadCache
+            read_cache=MonitorReadCache()
             watcher = Watcher(self.sessions, self.work, self.send)
             last_enriched = None
             while not self.isInterruptionRequested():
@@ -422,11 +442,11 @@ class Monitor(QThread):
                     watcher.diagnostic_failures.clear()
                     if not self.sessions.is_dir():
                         raise FileNotFoundError('세션 폴더가 없거나 접근할 수 없습니다: ' + str(self.sessions))
-                    self.titles = title_catalog(self.sessions.parent / 'session_index.jsonl', self.cache_path)
+                    self.titles = read_cache.titles(self.sessions.parent / 'session_index.jsonl', self.cache_path)
                     watcher.poll()
                     for lifecycle in watcher.drain_lifecycle():
                         self.lifecycle_event.emit(resolve_title(lifecycle, self.titles))
-                    history, _ = read_jsonl_tail(self.work / 'history.jsonl')
+                    history, _ = read_cache.tail(self.work / 'history.jsonl')
                     values = []
                     for event in history:
                         if event.get('reason') == '확인 불가':
@@ -437,7 +457,7 @@ class Monitor(QThread):
                         self.enriched.emit(values)
                         last_enriched = values
                     atomic_json(watcher.state_path, watcher.state)
-                    diagnostics, problems = read_jsonl_tail(self.work / 'diagnostics.jsonl', max_records=5)
+                    diagnostics, problems = read_cache.tail(self.work / 'diagnostics.jsonl', max_records=5)
                     remaining = sum(max(0, info.get('baseline_end', 0) - info['offset'])
                                     for info in watcher.state['files'].values())
                     remaining += max(0, watcher.state.get('activity_replay_remaining_bytes', 0))
@@ -519,6 +539,7 @@ class OrbitWidget(QWidget):
         self.city_ref = None
         self.language_changed = lambda language: None
         self.motion_speed_changed = lambda value: None
+        self.special_mode_changed = lambda value: None
         size = settings.values.get('size', [220, 432])
         if not isinstance(size, (list, tuple)) or len(size) != 2 or any(type(v) is not int for v in size):
             size = [220, 432]
@@ -533,9 +554,19 @@ class OrbitWidget(QWidget):
         self.usage_state = 'unknown'
         self.weather_text = t('기온 미확인')
         self.weather_extras = ()
+        self.weather_metrics = None
         self.location_text = t('위치 정보 없음')
         self.weather_tooltip = ''
         self.usage_tooltip = ''
+        self._desktop_content_height48=self.height()
+        self._desktop_canvas_width48=self.width()
+        self.desktop_scroll48=QScrollBar(Qt.Orientation.Vertical,self)
+        self.desktop_scroll48.setObjectName('desktopOverflow48')
+        self.desktop_scroll48.setAccessibleName(t('자세히 보기'))
+        self.desktop_scroll48.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        self.desktop_scroll48.valueChanged.connect(self.update)
+        set_ui_style(self.desktop_scroll48,'QScrollBar#desktopOverflow48 {background:transparent;}')
+        self.desktop_scroll48.hide()
         self.press_global = None
         self.dragged = False
         self.resize_edges = (False, False)
@@ -583,14 +614,55 @@ class OrbitWidget(QWidget):
         if self.isVisible():self.update()
 
     def _request_motion_size(self):
-        if not hasattr(self,'timer') or not self.isVisible():return
-        from calendar_motion import set_calendar_motion_size
-        design=design_for_date(regional_calendar_date(),country=self.theme_country,city_ref=self.city_ref)
-        layout=desktop_widget_layout(self.width(),self.height(),t(design.title),True,True,text_scale=self.settings.values.get('text_scale',100)/100,weather_extras=self.weather_extras,clock_text=self.clock_text(),weather_text=self.weather_text,fraction=self.usage_fraction,state=self.usage_state,calendar_date=design.date.strftime('%Y/%m/%d'))
-        if self.weather_extras and self.minimumHeight()!=layout['minimum_height']:
-            self.setMinimumHeight(layout['minimum_height'])
-        size=max(32,min(2160,round(layout['art'].width()*self.devicePixelRatioF())))
-        set_calendar_motion_size(self,size)
+        if not hasattr(self,'timer') or not self.isVisible() or getattr(self,'_fitting_desktop48',False):return
+        self._fitting_desktop48=True
+        try:
+            from calendar_motion import set_calendar_motion_size
+            from design_names48 import display_design_name
+            design=design_for_date(regional_calendar_date(),country=self.theme_country,city_ref=self.city_ref)
+            title=display_design_name(design)
+            options=dict(show_weather=True,show_location=True,text_scale=self.settings.values.get('text_scale',100)/100,
+                weather_extras=self.weather_extras,clock_text=self.clock_text(),weather_text=self.weather_text,
+                fraction=self.usage_fraction,state=self.usage_state,calendar_date=design.date.strftime('%Y/%m/%d'),
+                weather_metrics=self.weather_metrics,location_text=self.location_text)
+            area=self._desktop_available_geometry()
+            if area is not None:
+                from desktop_fit48 import fit_desktop_layout
+                fitted=fit_desktop_layout(self.width(),self.height(),title,area.width(),area.height(),**options)
+                reserve=0
+                if fitted['scroll_required']:
+                    reserve=min(12,max(0,area.width()-180))
+                    fitted=fit_desktop_layout(max(180,self.width()-reserve),self.height(),title,
+                        max(180,area.width()-reserve),area.height(),**options)
+                layout=fitted['layout'];self.desktop_fits_screen48=fitted['fits']
+                self._desktop_content_height48=fitted['content_height']
+                self._desktop_canvas_width48=fitted['width']
+                self.setMinimumHeight(min(layout['minimum_height'],area.height()));self.resize(fitted['width']+reserve,fitted['height'])
+                self.move(max(area.left(),min(self.x(),area.right()+1-self.width())),
+                          max(area.top(),min(self.y(),area.bottom()+1-self.height())))
+            else:
+                layout=desktop_widget_layout(self.width(),self.height(),title,**options)
+                self.setMinimumHeight(layout['minimum_height'])
+                self._desktop_content_height48=self.height()
+                self._desktop_canvas_width48=self.width()
+            overflow=max(0,self._desktop_content_height48-self.height())
+            self.desktop_scroll48.setRange(0,overflow);self.desktop_scroll48.setPageStep(self.height())
+            self.desktop_scroll48.setSingleStep(round(36*options['text_scale']))
+            self.desktop_scroll48.setGeometry(self.width()-12,8,8,max(1,self.height()-16))
+            self.desktop_scroll48.setVisible(bool(overflow));self.desktop_scroll48.raise_()
+            size=max(32,min(2160,round(layout['art'].width()*self.devicePixelRatioF())))
+            set_calendar_motion_size(self,size)
+        finally:self._fitting_desktop48=False
+
+    def _desktop_available_geometry(self):
+        screen=QApplication.screenAt(self.pos()) or self.screen() or QApplication.primaryScreen()
+        return screen.availableGeometry() if screen is not None else None
+
+    def wheelEvent(self,event):
+        if self.desktop_scroll48.isVisible():
+            delta=event.pixelDelta().y() or event.angleDelta().y()/120*self.desktop_scroll48.singleStep()
+            self.desktop_scroll48.setValue(self.desktop_scroll48.value()-round(delta));event.accept()
+        else:super().wheelEvent(event)
 
     def resizeEvent(self,event):
         super().resizeEvent(event)
@@ -601,6 +673,7 @@ class OrbitWidget(QWidget):
                         t('\n감시 상태: ') + status_label(self.healthy, self.unread))
         if hasattr(self, 'health37'):
             self.setToolTip(self.toolTip() + '\n' + self.health37['label'])
+        if getattr(self,'network_sync_text',''):self.setToolTip(self.toolTip()+'\n'+self.network_sync_text)
 
     def paintEvent(self, _):
         self.refresh_tooltip()
@@ -619,18 +692,14 @@ class OrbitWidget(QWidget):
             from visuals import DesktopOverlayCache
             if not hasattr(self, '_desktop_overlay_cache'):
                 self._desktop_overlay_cache = DesktopOverlayCache()
-            draw_desktop_orbit(painter, self.width(), self.height(), source, design,
-                               self.usage_fraction, self.usage_state, self.clock_text(), self.weather_text, self.location_text,
-                               cache=self._desktop_overlay_cache,text_scale=self.settings.values.get('text_scale',100)/100,weather_extras=self.weather_extras)
+            painter.save()
+            try:
+                painter.translate(0,-self.desktop_scroll48.value())
+                draw_desktop_orbit(painter, self._desktop_canvas_width48, max(self.height(),self._desktop_content_height48), source, design,
+                                   self.usage_fraction, self.usage_state, self.clock_text(), self.weather_text, self.location_text,
+                                   cache=self._desktop_overlay_cache,text_scale=self.settings.values.get('text_scale',100)/100,weather_extras=self.weather_extras,weather_metrics=self.weather_metrics)
+            finally:painter.restore()
             record_calendar_presentation(self,source)
-            health = getattr(self, 'health37', None)
-            if health:
-                painter.save()
-                painter.setPen(Qt.PenStyle.NoPen)
-                painter.setBrush(QColor({'ok': '#32b781', 'error': '#e26868', 'delayed': '#d7a34b',
-                                        'waiting': '#7699b8', 'off': '#7c8790'}.get(health['kind'], '#7c8790')))
-                painter.drawEllipse(8, 8, 9, 9)
-                painter.restore()
             from theme import colors
             painter.setPen(QColor(colors()['muted']))
             painter.drawLine(self.width()-4, self.height()//2-12, self.width()-4, self.height()//2+12)
@@ -723,7 +792,7 @@ class OrbitWidget(QWidget):
         menu = QMenu(self)
         menu.addAction(t('상세 이력 열기'), self.details)
         languages = menu.addMenu(t('언어'))
-        for language, label in (('ko', '한국어'), ('en', 'English')):
+        for language, label in available_languages():
             action = languages.addAction(label)
             action.setCheckable(True)
             action.setChecked(get_language() == language)
@@ -736,6 +805,10 @@ class OrbitWidget(QWidget):
             action.setCheckable(True)
             action.setChecked(self.settings.values['motion_speed'] == value)
             action.triggered.connect(lambda checked=False, speed=value: self.motion_speed_changed(speed))
+        specials=menu.addMenu(t('특집 표시'))
+        for mode,label in (('auto','기념일 우선 · 자동'),('country','국가 특집만'),('city','도시 특집만'),('monthly','일반 월별 주제 확인')):
+            action=specials.addAction(t(label));action.setCheckable(True);action.setChecked(self.settings.values.get('special_mode','auto')==mode)
+            action.triggered.connect(lambda checked=False,value=mode:self.special_mode_changed(value))
         menu.addSeparator()
         if hasattr(self,'experience'):
             menu.addMenu(self.experience.menu)
@@ -745,7 +818,7 @@ class OrbitWidget(QWidget):
 
 def notice_plain(value):
     """알림 장식 문자만 그림으로 분리하며 저장 원문은 그대로 둡니다."""
-    return re.sub(r'[\U0001f000-\U0001faff\u2600-\u27ff\ufe0f\u200d]', '', str(value)).strip()
+    return str(value).strip()
 
 
 def notice_symbol(kind, size=20):
@@ -753,7 +826,8 @@ def notice_symbol(kind, size=20):
     image=QPixmap(size*3,size*3);image.fill(Qt.GlobalColor.transparent)
     painter=QPainter(image);painter.setRenderHint(QPainter.RenderHint.Antialiasing)
     painter.scale(size*3/24,size*3/24)
-    color=QColor({'sol':'#d6a73e','astra':'#a18be5','terra':'#57b8af','luna':'#90a9d7'}.get(kind,'#759e91'))
+    color=QColor({'sol':'#d6a73e','astra':'#a18be5','terra':'#57b8af','luna':'#90a9d7',
+                 'fast_on':'#e9bb4b','fast_off':'#8ca2ae','fast_unknown':'#8ca2ae'}.get(kind,'#759e91'))
     painter.setPen(QPen(color,1.9,Qt.PenStyle.SolidLine,Qt.PenCapStyle.RoundCap,Qt.PenJoinStyle.RoundJoin))
     if kind.startswith('effort:'):
         count={'none':0,'minimal':1,'low':2,'medium':3,'high':4,'xhigh':5,'ultra':6}.get(kind[7:],-1)
@@ -762,6 +836,16 @@ def notice_symbol(kind, size=20):
             painter.setOpacity(1 if i<count else .24);painter.drawRoundedRect(2+i*3.5,18-i*2,2.4,4+i*2,1,1)
         if count<0:
             painter.setOpacity(1);painter.setPen(QPen(color,1.9));painter.drawLine(3,3,21,21)
+    elif kind=='fast_on':
+        path=QPainterPath();path.moveTo(14,2)
+        for x,y in ((5,13),(11,13),(10,22),(20,10),(14,10),(14,2)):path.lineTo(x,y)
+        painter.setBrush(QColor('#e9bb4b'));painter.drawPath(path)
+    elif kind=='fast_off':
+        path=QPainterPath();path.moveTo(4,18);path.cubicTo(-1,2,25,2,20,18)
+        painter.drawPath(path);painter.drawLine(12,13,8,9)
+        painter.drawEllipse(11,12,2,2)
+    elif kind=='fast_unknown':
+        painter.drawEllipse(3,3,18,18);painter.drawLine(8,12,16,12)
     elif kind=='sol':
         painter.drawEllipse(7,7,10,10)
         for i in range(8):
@@ -784,6 +868,8 @@ def notice_symbol(kind, size=20):
     else:
         painter.drawRoundedRect(4,4,16,16,4,4);painter.drawLine(8,9,16,9);painter.drawLine(8,14,14,14)
     painter.end();image.setDevicePixelRatio(3)
+    if kind=='arrow' and QApplication.layoutDirection()==Qt.LayoutDirection.RightToLeft:
+        image=QPixmap.fromImage(image.toImage().flipped(Qt.Orientation.Horizontal))
     return image
 
 
@@ -793,39 +879,93 @@ class NoticeValue(QLabel):
         super().__init__(text);self.symbol_kind='';self.setContentsMargins(26,0,0,0);self.setMinimumHeight(24)
 
     def set_symbol(self, kind):
-        self.symbol_kind=kind;self.update()
+        self.symbol_kind=kind
+        # Technical model identifiers retain their original Latin reading order.
+        if kind in ('sol','astra','terra','luna','model'):
+            self.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
+        else:self.unsetLayoutDirection()
+        self.sync_icon_margin();self.update()
+
+    def sync_icon_margin(self):
+        margin=round(26*float(self.property('orbit_text_scale31') or 1))
+        rtl=self.layoutDirection()==Qt.LayoutDirection.RightToLeft
+        self.setContentsMargins(0 if rtl else margin,0,margin if rtl else 0,0)
 
     def event(self, event):
         if event.type() == QEvent.Type.DynamicPropertyChange and event.propertyName() == b'orbit_text_scale31':
             # 내부 화면의 글자 확대에서도 그림과 글자 사이 여백을 함께 늘립니다.
             scale = float(self.property('orbit_text_scale31') or 1)
-            self.setContentsMargins(round(26 * scale), 0, 0, 0)
+            self.sync_icon_margin()
             self.setMinimumHeight(round(24 * scale) + (6 if scale > 1 else 0))
+        if event.type()==QEvent.Type.LayoutDirectionChange:
+            self.sync_icon_margin()
         return super().event(event)
 
     def paintEvent(self, event):
         super().paintEvent(event)
         if self.symbol_kind:
             side=round(20*float(self.property('orbit_text_scale31') or 1))
-            painter=QPainter(self);painter.drawPixmap(2,max(0,(self.height()-side)//2),notice_symbol(self.symbol_kind,side));painter.end()
+            x=self.width()-side-2 if self.layoutDirection()==Qt.LayoutDirection.RightToLeft else 2
+            painter=QPainter(self);painter.drawPixmap(x,max(0,(self.height()-side)//2),notice_symbol(self.symbol_kind,side));painter.end()
+
+
+def fit_comparison_captions(owner):
+    """Allow a translated word to wrap without clipping it to the Korean width."""
+    for label in getattr(owner,'comparison_labels',()):
+        label.ensurePolished()
+        scale=float(label.property('orbit_text_scale31') or 1)
+        longest=max((label.fontMetrics().horizontalAdvance(word) for word in label.text().split()),default=0)
+        minimum=max(round(60*scale),longest+round(10*scale))
+        label.setMinimumWidth(minimum)
+        label.setMaximumWidth(max(round(66*scale),minimum))
+    close=getattr(owner,'close_button',None)
+    if close is not None:
+        close.ensurePolished()
+        scale=float(close.property('orbit_text_scale31') or 1)
+        width=close.fontMetrics().horizontalAdvance(close.text())+close.iconSize().width()+round(24*scale)
+        close.setFixedWidth(max(round(64*scale),width))
 
 
 def display_notice_comparison(owner, event):
     """알림과 내부 기록에서 같은 값·그림·변경 강조를 표시합니다."""
+    arrow=owner.values_layout.itemAtPosition(0,2)
+    if arrow and isinstance(arrow.widget(),QLabel):
+        arrow.widget().setPixmap(notice_symbol('arrow',16))
     before, after_map = event.get('before'), event.get('after') or {}
-    owner.model_previous.setText(str(before.get('model')) if before and before.get('model') else notice_previous_model(before))
-    owner.model_current.setText(str(after_map.get('model')) if after_map.get('model') else notice_model_label(None))
+    speed_visible='speed_after' in event
+    if speed_visible and not hasattr(owner,'speed_previous'):
+        owner.speed_caption=QLabel(t('패스트 모드'))
+        owner.speed_previous=NoticeValue();owner.speed_current=NoticeValue()
+        for column,label in ((0,owner.speed_caption),(1,owner.speed_previous),(3,owner.speed_current)):
+            label.setWordWrap(True);label.setTextFormat(Qt.TextFormat.PlainText)
+            set_ui_style(label,'font-size:14px;font-weight:700;padding:5px;')
+            owner.values_layout.addWidget(label,3,column)
+    if hasattr(owner,'speed_previous'):
+        from notice_format import friendly_speed
+        owner.speed_caption.setText(t('패스트 모드'))
+        for label in (owner.speed_caption,owner.speed_previous,owner.speed_current):label.setVisible(speed_visible)
+        if speed_visible:
+            owner.speed_previous.setText(friendly_speed(event.get('speed_before')))
+            owner.speed_current.setText(friendly_speed(event.get('speed_after')))
+            for label,key in ((owner.speed_previous,'speed_before'),(owner.speed_current,'speed_after')):
+                tier=event.get(key)
+                label.set_symbol('fast_on' if tier in ('fast','priority') else 'fast_off' if tier=='default' else 'fast_unknown')
+            owner.speed_previous.setAccessibleName(t('이전 패스트 모드'))
+            owner.speed_current.setAccessibleName(t('현재 패스트 모드'))
+    owner.model_previous.setText(display_model(before.get('model')) if before and before.get('model') else notice_previous_model(before))
+    owner.model_current.setText(display_model(after_map.get('model')) if after_map.get('model') else notice_model_label(None))
     owner.effort_previous.setText(friendly_effort(before.get('effort')).rsplit(' ',1)[0] if before and before.get('effort') in ('none','minimal','low','medium','high','xhigh','ultra') else previous_field(before,'effort'))
     owner.effort_current.setText(friendly_effort(after_map.get('effort')).rsplit(' ',1)[0] if after_map.get('effort') in ('none','minimal','low','medium','high','xhigh','ultra') else friendly_effort(after_map.get('effort')))
     for value,model_label,effort_label in ((before or {},owner.model_previous,owner.effort_previous),(after_map,owner.model_current,owner.effort_current)):
-        family=re.fullmatch(r'gpt-\d+(?:\.\d+)?-(sol|astra|terra|luna)',str(value.get('model') or ''))
-        model_label.set_symbol(family.group(1) if family else 'model')
+        family=re.fullmatch(r'gpt-\d+(?:\.\d+)?-(sol|astra|terra|luna)',str(value.get('model') or ''),re.I)
+        model_label.set_symbol(family.group(1).lower() if family else 'model')
         effort_label.set_symbol('effort:'+str(value.get('effort') or 'unknown'))
     for key, labels in (('model', (owner.model_previous, owner.model_current)), ('effort', (owner.effort_previous, owner.effort_current))):
         changed = event.get('kind') != 'activity' and before is not None and before.get(key) and after_map.get(key) and before.get(key) != after_map.get(key)
         for index,label in enumerate(labels):
             size=16 if key=='model' else 14
             set_ui_style(label,f'font-size:{size}px;font-weight:700;color:#193c36;padding:5px;' + ('background:#d4f3e7;border-radius:6px;' if changed and index==1 else ''))
+    fit_comparison_captions(owner)
 
 
 def notice_positions(rect, sizes, corner='bottom_right'):
@@ -974,11 +1114,11 @@ class Notice(QFrame):
         hint = QPushButton(t('자세히 보기'))
         hint.clicked.connect(lambda: (self.open_details(self.event_id),self.dismiss()))
         self.detail_hint = hint
-        set_ui_style(hint,'QPushButton {font-size:12px;padding:4px 0;min-height:20px;text-align:right;background:transparent;border:0;color:#193c36;} QPushButton:focus {border:1px solid #9bdbc9;}')
+        set_ui_style(hint,'QPushButton {font-size:12px;padding:6px 0;min-height:24px;text-align:right;background:transparent;border:0;color:#193c36;} QPushButton:focus {border:1px solid #9bdbc9;}')
         self.reason_disclosure = QPushButton(t('설명 더 보기'))
         self.reason_disclosure.setCheckable(True)
         self.reason_disclosure.toggled.connect(self.show_reason_original)
-        set_ui_style(self.reason_disclosure,'QPushButton {font-size:12px;padding:4px 0;min-height:20px;text-align:left;background:transparent;border:0;} QPushButton:focus {border:1px solid #9bdbc9;}')
+        set_ui_style(self.reason_disclosure,'QPushButton {font-size:12px;padding:6px 0;min-height:24px;text-align:left;background:transparent;border:0;} QPushButton:focus {border:1px solid #9bdbc9;}')
         explanation_actions=QHBoxLayout()
         explanation_actions.addWidget(self.reason_disclosure)
         explanation_actions.addStretch()
@@ -1026,13 +1166,14 @@ class Notice(QFrame):
             widget.setFont(app_font(round(base*scale)))
             widget.setProperty('orbit_text_scale31',scale)
             if isinstance(widget,NoticeValue):
-                widget.setContentsMargins(round(26*scale),0,0,0);widget.setMinimumHeight(round(24*scale)+(6 if scale>1 else 0))
+                widget.sync_icon_margin();widget.setMinimumHeight(round(24*scale)+(6 if scale>1 else 0))
             source = widget.property('orbit_style_source')
             set_ui_style(widget,widget.styleSheet() if source is None else source)
         height=round(30*scale)
         # 폴리시가 전역 최소 높이로 낮추지 않도록 실제 테두리 안쪽 높이도 명시합니다.
         set_ui_style(self.close_button,f'padding:0;font-size:12px;min-height:{height-2}px;max-height:{height-2}px;border-width:1px;')
         self.close_button.setFixedSize(round(64*scale),height)
+        fit_comparison_captions(self)
         self._last_fit_signature = None
         if hasattr(self,'notice_event'):self.fit_content()
 
@@ -1269,7 +1410,7 @@ class Notice(QFrame):
         name = str(event.get('chat_name') or t('채팅 제목 확인 불가'))
         self.title.setText(name)
         before, after = event.get('before'), event.get('after')
-        if event.get('kind') == 'activity' or before is None:
+        if event.get('kind') in ('activity','speed') or before is None:
             category = event_kind(event)
         else:
             model_changed = bool(before.get('model') and (after or {}).get('model') and before['model'] != after['model'])
@@ -1286,6 +1427,7 @@ class Notice(QFrame):
         self.task_value.setText(task_explanation(event, 100))
         self.task_value.setToolTip(task_explanation(event, 2000))
         self.selection_reason.setText(selection_explanation(event))
+        self.selection_reason.setVisible(bool(re.search(r'(?:모델(?:·추론 강도)? 선택 이유|선택 이유)\s*[:：]',str(event.get('reason') or ''))))
         after_map = after or {}
         self.notice_after_heading.setText(t('현재'))
         for label, caption in ((self.model_previous, '이전 모델'), (self.model_current, '현재 모델'), (self.effort_previous, '이전 추론 강도'), (self.effort_current, '현재 추론 강도')):
@@ -1322,12 +1464,25 @@ class WeatherLocationDialog(QDialog):
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         self.controller = controller
         self.setWindowTitle(t('지역 선택'))
-        self.resize(500, 410)
+        self.resize(640, 560)
         layout = QVBoxLayout(self)
+        from window_chrome48 import install_dialog_chrome
+        install_dialog_chrome(self,layout)
+        outer = layout
+        self.location_scroll48 = QScrollArea(self)
+        self.location_scroll48.setWidgetResizable(True)
+        self.location_scroll48.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.location_scroll48.setMinimumSize(160,100)
+        self.location_content48 = QWidget()
+        layout = QVBoxLayout(self.location_content48)
+        layout.setContentsMargins(12,8,12,8)
+        self.location_scroll48.setWidget(self.location_content48)
+        outer.addWidget(self.location_scroll48,1)
         explanation = QLabel(t('도시·장소를 고르면 행사와 날씨를 함께 바꿉니다.'))
+        explanation.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Preferred)
         explanation.setWordWrap(True)
         layout.addWidget(explanation)
-        mode_row = QHBoxLayout()
+        mode_row = QVBoxLayout()
         mode_row.addWidget(QLabel(t('위치 모드')))
         self.mode_selector = QComboBox()
         self.mode_selector.addItem(t('자동'), 'automatic')
@@ -1337,6 +1492,7 @@ class WeatherLocationDialog(QDialog):
         mode_row.addWidget(self.mode_selector, 1)
         layout.addLayout(mode_row)
         self.mode_status = QLabel(t('현재 모드: 수동') if manual else t('현재 모드: 자동'))
+        self.mode_status.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Preferred)
         self.mode_status.setWordWrap(True)
         layout.addWidget(self.mode_status)
         event_row=QHBoxLayout()
@@ -1345,6 +1501,7 @@ class WeatherLocationDialog(QDialog):
         self.city_ref=snapshot.get('city_ref')
         self.city_country=controller.settings.values.get('theme_country','KR')
         self.city_summary=QLabel(city_summary(self.city_ref,self.city_country,regional_calendar_date().year))
+        self.city_summary.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Preferred)
         self.city_summary.setWordWrap(True);event_row.addWidget(self.city_summary,1)
         self.city_button=QPushButton(t('축제 목록·출처'))
         self.city_button.clicked.connect(self.show_city_events);event_row.addWidget(self.city_button)
@@ -1353,8 +1510,9 @@ class WeatherLocationDialog(QDialog):
         self.search_kind = QComboBox()
         for caption, kind in (('도시·지역','city'), ('주소·장소','place'), ('국가','country')):
             self.search_kind.addItem(t(caption), kind)
-        search_row.addWidget(self.search_kind)
+        layout.addWidget(self.search_kind)
         self.query = QLineEdit()
+        self.query.setMinimumWidth(160)
         self.query.setMaxLength(80)
         self.query.setPlaceholderText(t('도시 이름 · 예: 수원, Paris'))
         self.query.setAccessibleName(t('도시 이름'))
@@ -1363,24 +1521,28 @@ class WeatherLocationDialog(QDialog):
         search_row.addWidget(self.search_button)
         layout.addLayout(search_row)
         self.status_label = QLabel(t('검색어는 검색 버튼을 누를 때 Open-Meteo로 전송됩니다.'))
+        self.status_label.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Preferred)
         self.status_label.setWordWrap(True)
         layout.addWidget(self.status_label)
         self.attribution = QLabel('© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · Photon')
+        self.attribution.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Preferred)
+        self.attribution.setTextFormat(Qt.TextFormat.RichText)
         self.attribution.setWordWrap(True)
         self.attribution.setOpenExternalLinks(True)
         layout.addWidget(self.attribution)
         self.cities = QListWidget()
         self.cities.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.cities.setWordWrap(True)
+        self.cities.setTextElideMode(Qt.TextElideMode.ElideNone)
+        self.cities.setResizeMode(QListWidget.ResizeMode.Adjust)
         layout.addWidget(self.cities, 1)
-        buttons = QHBoxLayout()
         self.automatic_button = QPushButton(t('자동 모드 적용'))
         self.apply_button = QPushButton(t('선택한 지역 적용'))
         self.apply_button.setEnabled(False)
         self.cancel_button = QPushButton(t('취소'))
-        for button in (self.automatic_button, self.apply_button, self.cancel_button):
-            buttons.addWidget(button)
-        layout.addLayout(buttons)
+        from ui_layout import ResponsiveRow
+        self.location_actions48 = ResponsiveRow([self.automatic_button,self.apply_button,self.cancel_button])
+        outer.addWidget(self.location_actions48)
         self.client = None
         self.search_kind.currentIndexChanged.connect(self.change_search_kind)
         self.search_button.clicked.connect(self.search)
@@ -1408,6 +1570,7 @@ class WeatherLocationDialog(QDialog):
         self.city_dialog=CityEventsDialog(self,self.city_ref,self.city_country,regional_calendar_date(),
                                           getattr(self.controller,'city_updater',None))
         self.city_dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        self.controller.orbit29.apply_text_size()
         self.city_dialog.show()
 
     def update_search_enabled(self):
@@ -1426,6 +1589,7 @@ class WeatherLocationDialog(QDialog):
     def retranslate(self):
         retranslate_widgets(self)
         self.mode_selector.setItemText(0,t('자동'))
+        self.chrome.retranslate()
         self.mode_selector.setItemText(1,t('수동'))
         if hasattr(self,'city_dialog') and isValid(self.city_dialog):self.city_dialog.retranslate()
         for index,caption in enumerate(('도시·지역','주소·장소','국가')):
@@ -1445,7 +1609,7 @@ class WeatherLocationDialog(QDialog):
         if kind == 'country':
             self.status_label.setText(t('국가만 고르면 행사 기준만 바뀌고 날씨 지역은 유지됩니다.'))
         else:
-            self.client = (PlaceSearchClient if kind=='place' else CitySearchClient)(self,language=get_language())
+            self.client = (PlaceSearchClient if kind=='place' else CitySearchClient)(self,language=provider_language())
             client = self.client
             client.results.connect(lambda rows: self.show_results(rows) if self.client is client else None)
             client.failed.connect(lambda message: self.show_error(message) if self.client is client else None)
@@ -1459,7 +1623,7 @@ class WeatherLocationDialog(QDialog):
         self.cities.clear()
         self.apply_button.setEnabled(False)
         if self.search_kind.currentData() == 'country':
-            for row in find_countries(self.query.text(),get_language()):
+            for row in find_countries(self.query.text(),provider_language()):
                 item = QListWidgetItem(row['name']+' · '+row['code'])
                 item.setData(Qt.ItemDataRole.UserRole,dict(country_only=True,country_code=row['code']))
                 self.cities.addItem(item)
@@ -1561,32 +1725,37 @@ class Details(QDialog):
     def __init__(self, controller, parent=None):
         owner = parent if parent is not None else getattr(controller, 'gui_owner', None)
         super().__init__(owner if owner is not None else _application_gui_root())
+        self.setWindowFlag(Qt.WindowType.FramelessWindowHint,True)
         self.controller = controller
         self.setWindowTitle(t('Codex Orbit · 로컬 모델 변경 기록'))
+        self.setObjectName('orbitMainWindow')
         self.resize(1120, 780)
         self.setMinimumSize(740, 540)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(24, 16, 24, 20)
         layout.setSpacing(10)
-        header = QHBoxLayout()
-        self.brand_mark = AnimatedBrand(40)
+        from window_chrome48 import WindowHeader,ResizeBoundary
+        self.chrome=WindowHeader(self)
+        self.header_layout=header=self.chrome.content_layout
+        self.resize_boundary=ResizeBoundary(self)
+        from motion_widgets48 import MotionLogo
+        self.brand_mark = MotionLogo(40)
         header.addWidget(self.brand_mark)
         self.setWindowIcon(QIcon(QPixmap.fromImage(brand_image(32))))
         heading = QLabel('Codex Orbit')
-        set_ui_style(heading,'font-size:19px;color:#183c36;')
+        set_ui_style(heading,'font-size:19px;')
         header.addWidget(heading, 1)
         self.language_combo = QComboBox()
-        self.language_combo.addItem('한국어', 'ko')
-        self.language_combo.addItem('English', 'en')
-        self.language_combo.setCurrentIndex(0 if get_language() == 'ko' else 1)
+        for code,name in available_languages():self.language_combo.addItem(name,code)
+        self.language_combo.setCurrentIndex(self.language_combo.findData(get_language()))
         self.language_combo.setAccessibleName(t('언어'))
         self.language_combo.currentIndexChanged.connect(
             lambda index: self.controller.set_language(self.language_combo.itemData(index)))
         header.addWidget(self.language_combo)
         self.usage_compact = QLabel(t('사용 한도 미확인'))
-        set_ui_style(self.usage_compact,'font-size:12px;color:#55736b;')
+        set_ui_style(self.usage_compact,'font-size:12px;')
         header.addWidget(with_symbol(self.usage_compact, 'quota'))
-        layout.addLayout(header)
+        layout.addWidget(self.chrome)
         motion_controls = QHBoxLayout()
         self.motion_speed_label = QLabel(t('회전 속도'))
         motion_controls.addWidget(self.motion_speed_label)
@@ -1626,7 +1795,6 @@ class Details(QDialog):
         self.build_usage(usage_layout)
         usage_outer=QScrollArea();usage_outer.setWidgetResizable(True);usage_outer.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff);usage_outer.setWidget(usage_page)
         self.tabs.insertTab(1, usage_outer, symbol_icon('quota'), t('사용 한도'))
-        self.tabs.currentChanged.connect(self.update_usage_motion)
         self.setStyleSheet('')
         remember_translations(self)
 
@@ -1637,17 +1805,26 @@ class Details(QDialog):
     def update_history_layout(self):
         if not hasattr(self,'history_splitter'):return
         split=self.history_splitter;grid=self.history_comparison_grid
+        scale=self.controller.settings.values.get('text_scale',100)/100 if self.controller is not None else 1.0
+        for label in self.comparison_labels:
+            label.setMinimumWidth(round(60*scale));label.setMaximumWidth(round(66*scale))
+        fit_comparison_captions(self)
         # 현재 글꼴의 실제 헤더·값 권장 폭과 기존 여백으로 두 열에 필요한 폭을 구합니다.
         column=max([label.sizeHint().width()+27 for label in self.history_comparison_headers]+
                    [label.minimumSizeHint().width() for label in (self.model_previous,self.model_current,self.effort_previous,self.effort_current)])
         arrow=max(label.sizeHint().width() for label in self.history_comparison_arrows)
         card_margin=self.card.layout().contentsMargins();panel_margin=self.history_detail_scroll.widget().layout().contentsMargins()
-        detail_width=2*column+arrow+2*grid.horizontalSpacing()+card_margin.left()+card_margin.right()+panel_margin.left()+panel_margin.right()
+        caption=max(label.minimumWidth() for label in self.comparison_labels)
+        detail_width=caption+2*column+arrow+3*grid.horizontalSpacing()+card_margin.left()+card_margin.right()+panel_margin.left()+panel_margin.right()
         # 수리 전 영문100% 상세의 실측 최소461px를 공통 읽기 폭 하한으로 유지합니다.
-        scale=self.controller.settings.values.get('text_scale',100)/100 if self.controller is not None else 1.0
         detail_width=max(detail_width,round(461*scale))
         required=self.history.minimumWidth()+split.handleWidth()+self.history_detail_scroll.verticalScrollBar().sizeHint().width()+detail_width
         orientation=Qt.Orientation.Vertical if split.width()<required else Qt.Orientation.Horizontal
+        if orientation==Qt.Orientation.Vertical:
+            # A one-record list must not consume half the reading area at 150%.
+            row_height=max(round(48*scale),self.history.sizeHintForRow(0))
+            self.history.setMaximumHeight(min(round(160*scale),row_height*max(1,min(3,self.history.count()))+24))
+        else:self.history.setMaximumHeight(16777215)
         if split.orientation()==orientation:return
         if orientation==Qt.Orientation.Vertical:
             self.history_horizontal_sizes=split.sizes();split.setOrientation(orientation);split.setSizes([1,3])
@@ -1670,10 +1847,12 @@ class Details(QDialog):
 
     def retranslate(self):
         retranslate_widgets(self)
+        self.chrome.retranslate()
+        self.resize_boundary.grip.setAccessibleName(t('창 크기 조절'))
         self.update_motion_speed()
         self.show_motion_speed_error(self.motion_speed_error_text)
         self.language_combo.blockSignals(True)
-        self.language_combo.setCurrentIndex(0 if get_language() == 'ko' else 1)
+        self.language_combo.setCurrentIndex(self.language_combo.findData(get_language()))
         self.language_combo.blockSignals(False)
         self.tabs.setTabText(0, t('변경 기록'))
         self.tabs.setTabText(1, t('사용 한도'))
@@ -1686,17 +1865,6 @@ class Details(QDialog):
             self.detail.setPlainText(self.empty_history_text)
         self.select_event(self.history.currentItem(), None)
         self.toggle_evidence(self.evidence_toggle.isChecked())
-
-    def update_usage_motion(self, *args):
-        self.usage_hero.set_active(self.isVisible() and self.tabs.currentIndex() == 1)
-
-    def showEvent(self, event):
-        super().showEvent(event)
-        self.update_usage_motion()
-
-    def hideEvent(self, event):
-        self.usage_hero.set_active(False)
-        super().hideEvent(event)
 
     def build_usage(self, layout):
         panel = QFrame()
@@ -1724,8 +1892,10 @@ class Details(QDialog):
         self.usage_status.setTextFormat(Qt.TextFormat.PlainText)
         set_ui_style(self.usage_status,'color:#355c50;font-size:13px;')
         box.addWidget(self.usage_status)
-        content = QHBoxLayout()
-        content.setSpacing(14)
+        from usage_widgets import CalendarHero
+        self.usage_hero=CalendarHero(panel)
+        self.usage_hero.setFixedHeight(170)
+        box.addWidget(self.usage_hero,0,Qt.AlignmentFlag.AlignHCenter)
         self.usage_scroll = QScrollArea()
         self.usage_scroll.setWidgetResizable(True)
         self.usage_scroll.setMinimumHeight(120)
@@ -1734,21 +1904,18 @@ class Details(QDialog):
         set_ui_style(self.usage_rows,'QWidget#usageRows {background:transparent;}')
         set_ui_style(self.usage_scroll,'QScrollArea {background:transparent;border:0;} QScrollArea > QWidget {background:transparent;}')
         self.usage_rows_layout = QVBoxLayout(self.usage_rows)
-        self.usage_rows_layout.setContentsMargins(0, 0, 0, 0)
+        # Keep the large amount and fill away from either-side scrollbars (LTR/RTL).
+        self.usage_rows_layout.setContentsMargins(12, 0, 12, 0)
         self.usage_rows_layout.setSpacing(10)
         self.usage_values = QLabel(t('계정 한도 미확인'))
         self.usage_values.setWordWrap(True)
         self.usage_values.setTextFormat(Qt.TextFormat.PlainText)
         self.usage_rows_layout.addWidget(self.usage_values)
         self.usage_scroll.setWidget(self.usage_rows)
-        content.addWidget(self.usage_scroll, 65)
-        self.usage_hero = CalendarHero()
-        self.usage_hero.setFixedHeight(230)
-        content.addWidget(self.usage_hero, 35, Qt.AlignmentFlag.AlignTop)
-        box.addLayout(content, 1)
+        box.addWidget(self.usage_scroll, 1)
         layout.addWidget(panel, 0)
         layout.addStretch(1)
-        panel.setMaximumHeight(430)
+        panel.setMaximumHeight(600)
 
     def display_usage(self, value):
         stale, busy = value.get('stale', True), value.get('busy', False)
@@ -1758,7 +1925,6 @@ class Details(QDialog):
                                   t('  ·  최종 조회: ') + updated + t('  ·  30초 자동 갱신'))
         self.usage_refresh.setEnabled(not busy)
         rows = value.get('rows', [])
-        self.usage_hero.setFixedHeight(230 if rows else 140)
         self.usage_scroll.setMinimumHeight(180 if rows else 100)
         self.usage_panel.setMaximumHeight(430 if len(rows) <= 1 else 16777215)
         self.usage_page_layout.setStretch(1, 1 if len(rows) <= 1 else 0)
@@ -1776,33 +1942,9 @@ class Details(QDialog):
             if stale:
                 text += t('  ·  이전 조회 값')
             texts.append(text)
-            bar = QProgressBar()
-            bar.setRange(0, 1000000)
-            bar.setValue(round(remaining * 10000) if remaining is not None and not stale else 0)
-            bar.setFormat(t(row['period']) + (t(' · 이전 조회') if stale else '') + ' · ' + label)
-            bar.setTextVisible(False)
-            bar.setAccessibleName(text)
-            bar.setToolTip(percentage_tooltip(remaining))
-            bar.setEnabled(not stale and remaining is not None)
-            bar.setFixedHeight(12)
-            set_ui_style(bar,'QProgressBar {border:0;border-radius:6px;background:#dceee4;} QProgressBar::chunk {background:#159e6c;border-radius:6px;}')
-            self.usage_rows_layout.addWidget(bar)
-            info = QLabel(str(row['bucket']) + " · " + t(row['period']))
-            info.setTextFormat(Qt.TextFormat.PlainText)
-            info.setWordWrap(True)
-            set_ui_style(info,'color:#355c50;font-size:15px;')
-            self.usage_rows_layout.addWidget(info)
-            number = QLabel(label)
-            number.setToolTip(percentage_tooltip(remaining))
-            number.setTextFormat(Qt.TextFormat.PlainText)
-            number.setWordWrap(True)
-            set_ui_style(number,'color:#355c50;font-size:30px;font-weight:700;')
-            self.usage_rows_layout.addWidget(number)
-            reset = QLabel(t('초기화: ') + t(reset_label(row['resets_at'])) + (t(' · 이전 조회 값') if stale else ''))
-            reset.setTextFormat(Qt.TextFormat.PlainText)
-            reset.setWordWrap(True)
-            set_ui_style(reset,'color:#355c50;font-size:13px;padding-bottom:18px;')
-            self.usage_rows_layout.addWidget(reset)
+            from usage_limit48 import UsageLimitRow
+            self.usage_rows_layout.addWidget(UsageLimitRow(row['bucket'],t(row['period']),
+                remaining,t(reset_label(row['resets_at'])),stale=stale))
         self.usage_rows_layout.addStretch()
         self.usage_compact.setText((t('이전 조회 · ') if stale and checked else '') + (remaining_text(rows[0]['remaining']) if rows and rows[0].get('remaining') is not None else t('사용 한도 미확인')))
         self.usage_compact.setToolTip(percentage_tooltip(rows[0]['remaining']) if rows else t('미확인'))
@@ -1827,6 +1969,7 @@ class Details(QDialog):
         split = QSplitter();self.history_splitter=split
         self.history_layout_timer=QTimer(self);self.history_layout_timer.setSingleShot(True);self.history_layout_timer.timeout.connect(self.update_history_layout)
         self.history = QListWidget()
+        self.history.setObjectName('historyList')
         self.history.setWordWrap(True)
         self.history.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.history.currentItemChanged.connect(self.select_event)
@@ -1926,9 +2069,8 @@ class Details(QDialog):
         self.diagnostics = DiagnosticLabel()
         cards.addWidget(self.diagnostics)
         cards.addWidget(self.card)
-        self.evidence_toggle = QPushButton(t('▸ 원문 · ID · 근거 펼치기'))
+        self.evidence_toggle = EvidenceButton48(t('▸ 원문 · ID · 근거 펼치기'))
         self.evidence_toggle.setObjectName('disclosure')
-        self.evidence_toggle.setIcon(symbol_icon('reason'))
         self.evidence_toggle.setCheckable(True)
         cards.addWidget(self.evidence_toggle)
         self.detail = QPlainTextEdit()
@@ -1964,7 +2106,7 @@ class Details(QDialog):
             before, after = value.get('before') or {}, value.get('after') or {}
             model_changed = bool(before.get('model') and after.get('model') and before['model'] != after['model'])
             effort_changed = bool(before.get('effort') and after.get('effort') and before['effort'] != after['effort'])
-            if value.get('kind') == 'activity' or value.get('before') is None:
+            if value.get('kind') in ('activity','speed') or value.get('before') is None:
                 heading = event_kind(value)
             else:
                 heading = (t('모델·추론 변경') if model_changed and effort_changed
@@ -1981,6 +2123,7 @@ class Details(QDialog):
             self.activity_message.hide()
             self.task_value.setText(task_explanation(value))
             self.selection_reason.setText(selection_explanation(value))
+            self.selection_reason.setVisible(bool(re.search(r'(?:모델(?:·추론 강도)? 선택 이유|선택 이유)\s*[:：]',str(value.get('reason') or ''))))
             self.notice_after_heading.setText(t('현재'))
             for label, caption in ((self.model_previous, '이전 모델'), (self.model_current, '현재 모델'), (self.effort_previous, '이전 추론 강도'), (self.effort_current, '현재 추론 강도')):
                 label.setAccessibleName(t(caption))
@@ -2100,6 +2243,8 @@ class Controller(QObject):
         from orbit_features import FeatureStore
         self.features = FeatureStore(settings.directory)
         set_language(settings.values.get('language', 'ko'))
+        QApplication.instance().setLayoutDirection(
+            Qt.LayoutDirection.RightToLeft if get_language()=='ar' else Qt.LayoutDirection.LeftToRight)
         from calendar_motion import set_calendar_motion_speed
         set_calendar_motion_speed(settings.values['motion_speed'])
         self.last_monitor_status = None
@@ -2140,6 +2285,7 @@ class Controller(QObject):
         self.orbit = OrbitWidget(settings, self.show, self.request_quit, self.gui_owner)
         self.orbit.language_changed = self.set_language
         self.orbit.motion_speed_changed = self.change_motion_speed
+        self.orbit.special_mode_changed = self.change_special_mode
         from observatory_panel import OrbitExperience
         self.orbit29 = OrbitExperience(self)
         self.orbit.experience = self.orbit29
@@ -2151,7 +2297,7 @@ class Controller(QObject):
         self.usage = UsageClient(settings.values.get('codex_exe', ''), self.gui_owner)
         self.usage.changed.connect(self.update_usage)
         self.update_usage(self.usage.snapshot)
-        self.weather = WeatherClient(self.gui_owner, language=get_language(), location_override=settings.values.get('weather_location'),
+        self.weather = WeatherClient(self.gui_owner, language=provider_language(), location_override=settings.values.get('weather_location'),
                                      auto_correction=settings.values.get('weather_auto_correction'))
         self.weather.changed.connect(self.update_weather)
         self._apply_theme_country(settings.values.get('theme_country','KR'), estimated=False)
@@ -2173,6 +2319,34 @@ class Controller(QObject):
             self.weather.start()
         from operations37 import install_workspace
         install_workspace(self)
+        from design_sync47 import DesignSync,install
+        config_path=asset('design-channel47.json')
+        config=json.loads(Path(config_path).read_bytes()) if Path(config_path).exists() else {}
+        self.design_sync47=DesignSync(settings.directory,config,parent=self)
+        install(self.design_sync47)
+        self.design_sync47.changed.connect(self._design_changed47)
+        self.design_sync47.status.connect(self._network_status47)
+        if start_worker:self.design_sync47.start()
+
+    @Slot()
+    def _design_changed47(self):
+        if self.closing:return
+        from calendar_motion import refresh_calendar_city_catalog
+        design_for_date.cache_clear();refresh_calendar_city_catalog('drive:'+str(time.monotonic()))
+        self.orbit._request_motion_size();self.orbit.update()
+
+    @Slot(dict)
+    def _network_status47(self,value):
+        if self.closing:return
+        state=value.get('state')
+        labels={'current':'디자인 최신 상태','updated':'새 디자인 적용 완료','offline':'저장된 디자인 사용 중','not_published':'디자인 배포 연결 준비 중','not_prepared':'이 달의 디자인 제작 중'}
+        if state in labels:self.orbit.network_sync_text=t(labels[state])
+        self.network_update47=value
+        if state=='app_update':
+            self.available_update47=value.get('result')
+            if self.available_update47 and self.available_update47.get('available'):
+                self.orbit.network_sync_text=t('새 프로그램 버전이 있습니다.')+' '+self.available_update47['version']
+        self.orbit.refresh_tooltip()
 
     def retry_monitor37(self):
         """사용자 재연결은 기존 작업자의 정상 종료를 기다린 뒤 이어갑니다."""
@@ -2255,7 +2429,7 @@ class Controller(QObject):
         application = QApplication.instance()
         if QThread.currentThread() != application.thread():
             raise RuntimeError('언어는 GUI 메인 스레드에서만 변경할 수 있습니다.')
-        language = language if language in ('ko', 'en') else 'ko'
+        language = normalize_language(language)
         # 설정 저장 성공 뒤 표시 언어를 변경합니다.
         previous = self.settings.values.get('language', 'ko')
         self.settings.values['language'] = language
@@ -2265,6 +2439,8 @@ class Controller(QObject):
             self.settings.values['language'] = previous
             raise
         set_language(language)
+        application.setLayoutDirection(
+            Qt.LayoutDirection.RightToLeft if get_language()=='ar' else Qt.LayoutDirection.LeftToRight)
         self.window.retranslate()
         self.orbit29.panel.refresh()
         self.orbit29.retranslate()
@@ -2272,7 +2448,7 @@ class Controller(QObject):
         if hasattr(self,"update_dialog29"):self.update_dialog29.retranslate()
         if self.window.diagnostics.original_text:
             self.window.diagnostics.setPlainText(self.window.diagnostics.original_text)
-        self.weather.set_language(language)
+        self.weather.set_language(provider_language(language))
         if hasattr(self, 'location_dialog') and isValid(self.location_dialog):
             self.location_dialog.retranslate()
         self.update_weather(self.weather.snapshot)
@@ -2297,6 +2473,16 @@ class Controller(QObject):
         self.location_dialog = WeatherLocationDialog(self)
         self.orbit29.apply_text_size()
         self.location_dialog.show()
+
+    def change_special_mode(self,value):
+        from regional_calendar46 import normalize_mode,set_mode
+        from calendar_motion import refresh_calendar_city_catalog
+        value=normalize_mode(value);previous=self.settings.values.get('special_mode','auto')
+        self.settings.values['special_mode']=value
+        try:self.settings.save()
+        except Exception:self.settings.values['special_mode']=previous;raise
+        set_mode(value);refresh_calendar_city_catalog('special-mode:'+value)
+        self.orbit.update();self.refresh_region_summary()
 
     def set_theme_country(self, country):
         """국가만 고르면 행사 기준만 바꾸며 날씨 좌표는 유지합니다."""
@@ -2334,6 +2520,8 @@ class Controller(QObject):
         code = validated_theme_country(country)
         from calendar_motion import set_calendar_country
         set_calendar_country(code)
+        from regional_calendar46 import set_mode
+        set_mode(self.settings.values.get('special_mode','auto'))
         self.orbit.theme_country = code
         if (getattr(self.orbit,'city_ref',None) or {}).get('country_code',code)!=code:
             self.orbit.city_ref=None
@@ -2342,7 +2530,7 @@ class Controller(QObject):
         self.orbit._request_motion_size()
         self.orbit.update()
         self.refresh_region_summary()
-        self.window.usage_hero.setAccessibleName(t('선택 지역의 날짜별 조형'))
+        self.window.usage_panel.setAccessibleName(t('계정 사용 한도'))
 
     def city_catalog_changed(self,revision):
         if self.closing:return
@@ -2375,7 +2563,7 @@ class Controller(QObject):
 
     def refresh_region_summary(self):
         code = self.orbit.theme_country
-        name = next(row['name'] for row in available_countries(get_language()) if row['code']==code)
+        name = next(row['name'] for row in available_countries(provider_language()) if row['code']==code)
         mode = t('수동') if self.settings.values.get('theme_country_mode')=='selected' else t('자동')
         self.orbit29.location_label.setText(t('날씨: ')+self.orbit.location_text+'\n'+t('행사: ')+name+' · '+mode)
         status = country_status(code,regional_calendar_date().year)
@@ -2384,6 +2572,7 @@ class Controller(QObject):
             warning += '\n'+t('일부 행사 자료는 지원되지 않거나 확인이 필요합니다.')
         from calendar_motion import get_calendar_utc_offset
         warning += '\n'+(t('날짜·시각: 선택한 지역의 현지 기준') if get_calendar_utc_offset() is not None else t('날짜·시각: 기본 한국 시각 · 도시나 장소를 고르면 현지 기준을 적용합니다.'))
+        warning += '\n'+t('기념일을 먼저 표시합니다. 새 특집 그림이 아직 없으면 기념일 이름과 제작 상태를 표시합니다.')
         self.orbit29.location_label.setToolTip(warning)
 
     @Slot(dict)
@@ -2400,6 +2589,7 @@ class Controller(QObject):
         self._sync_calendar_city(value)
         self.refresh_region_summary()
         self.orbit.weather_text, self.orbit.weather_extras = weather_widget_text(value)
+        self.orbit.weather_metrics = desktop_weather_metrics(value)
         if value.get('busy') and temperature is None:self.orbit.weather_text = t('기온 조회 중')
         checked = value.get("checked_at")
         checked_label = datetime.fromtimestamp(checked).astimezone().strftime("%Y-%m-%d %H:%M:%S") if checked is not None else t("미확인")
@@ -2441,13 +2631,15 @@ class Controller(QObject):
         if value.get('stale'):
             self.orbit.usage_badge = '?' if value.get('checked_at') else '—'
         elif valid:
-            self.orbit.usage_badge = percentage_text(min(row['remaining'] for row in valid))
+            from percentage_display import usage_percentage
+            self.orbit.usage_badge = usage_percentage(min(row['remaining'] for row in valid))
         else:
             self.orbit.usage_badge = '—'
         self.orbit.usage_tooltip = (t('Codex Orbit · 계정 한도 ') + self.orbit.usage_badge +
                                     ' · ' + t(value.get('status', '미확인')) + t('\n클릭: 기간별 잔량과 변경 이력 · 드래그: 이동'))
         if valid:self.orbit.usage_tooltip+='\n'+percentage_tooltip(min(row['remaining'] for row in valid))
         self.orbit.refresh_tooltip()
+        self.orbit._request_motion_size()
         self.orbit.update()
         self.orbit29.feed_scene()
 
@@ -2486,8 +2678,8 @@ class Controller(QObject):
         try:
             self.monitor = Monitor(self.settings.values['sessions'], self.settings.directory)
             self.monitor.delivery_gate = self.notice_delivery
-            self.monitor.event.connect(self.queue_receive)
-            self.monitor.event[object, dict].connect(self.queue_delivery)
+            self.monitor.notification.connect(self.queue_receive)
+            self.monitor.notification[object, dict].connect(self.queue_delivery)
             self.monitor.status.connect(self.status)
             self.monitor.enriched.connect(self.refresh_history)
             self.monitor.lifecycle_event.connect(self.receive_lifecycle)
@@ -2610,7 +2802,7 @@ class Controller(QObject):
             text += t(' · 표시 상한으로 숨긴 {count}건은 변경 이력에서 확인하세요.', count=self.notice_overflow)
         self.window.notice_summary.setText(text)
         for notice in self.notices.values():
-            notice.queue_hint.setText(text)
+            notice.queue_hint.setText(text if len(self.notices)>1 or self.notice_overflow else '')
         self.layout_notices()
 
     @Slot()
@@ -2771,6 +2963,7 @@ class Controller(QObject):
         self.usage.close()
         self.weather.close()
         self.city_updater.close()
+        if hasattr(self,"design_sync47"):self.design_sync47.close()
         if hasattr(self, 'location_dialog') and isValid(self.location_dialog):
             self.location_dialog.reject()
         for notice in list(self.notices.values()):
@@ -2807,6 +3000,7 @@ class Controller(QObject):
         self.usage.close()
         self.weather.close()
         self.city_updater.close()
+        if hasattr(self,"design_sync47"):self.design_sync47.close()
         if hasattr(self, 'location_dialog') and isValid(self.location_dialog):
             self.location_dialog.reject()
         worker = self.monitor
@@ -2846,15 +3040,18 @@ def usage_smoke_state(controller):
     expected = min((row['remaining'] for row in valid), default=None)
     layout = controller.window.usage_rows_layout
     widgets = [layout.itemAt(i).widget() for i in range(layout.count())]
-    bars = [widget for widget in widgets if isinstance(widget, QProgressBar)]
-    labels = [widget.text() for widget in widgets if isinstance(widget, QLabel) and widget.isVisible()]
+    from usage_limit48 import UsageLimitRow
+    current_rows=[widget for widget in widgets if isinstance(widget,UsageLimitRow)]
+    bars = [row.bar for row in current_rows]
+    labels = [row.amount.text() for row in current_rows if row.amount.isVisible()]
     expected_values = [round(row['remaining'] * 10000) if row.get('remaining') is not None else 0 for row in rows]
     expected_labels = [remaining_text(row['remaining']) for row in rows]
     presented = {'badge': controller.orbit.usage_badge, 'fraction': controller.orbit.usage_fraction,
                  'state': controller.orbit.usage_state, 'bar_values': [bar.value() for bar in bars],
                  'remaining_labels': [label for label in labels if label in expected_labels]}
     fresh = not value.get('stale', True) and not value.get('busy', False) and value.get('checked_at') is not None
-    matches = (expected is not None and presented['badge'] == percentage_text(expected)
+    from percentage_display import usage_percentage
+    matches = (expected is not None and presented['badge'] == usage_percentage(expected)
                and presented['fraction'] == expected / 100 and presented['state'] == 'fresh'
                and presented['bar_values'] == expected_values
                and presented['remaining_labels'] == expected_labels
@@ -2877,6 +3074,12 @@ def motion_smoke_stage(status, baseline_count, expired):
 
 
 def main():
+    if '--design-sync-probe' in sys.argv[1:]:
+        from design_probe49 import run
+        return run(sys.argv[1:])
+    if '--startup-overlay48' in sys.argv[1:]:
+        from startup_overlay48 import run_overlay
+        return run_overlay(sys.argv[1:])
     from safe_update import handle_update_cli
     result = None if '--ui-smoke-test' in sys.argv[1:] else handle_update_cli(sys.argv[1:])
     if result is not None:return result
@@ -2906,6 +3109,7 @@ def main():
     app.setQuitOnLastWindowClosed(False)
     effective_sessions = args.sessions or (Path(os.environ.get('CODEX_HOME') or (Path.home() / '.codex')) / 'sessions')
     stage = 'settings-load'
+    startup = None
     log_error = operation_record(args.data_dir, stage, effective_sessions)
     try:
         stage = 'font-load'
@@ -2921,11 +3125,17 @@ def main():
         if not lock.tryLock(100):
             raise RuntimeError('같은 데이터 폴더의 Codex Orbit가 이미 실행 중이거나 잠금 파일에 접근할 수 없습니다.')
         if not (args.smoke_test or args.usage_smoke_test):
+            from startup_overlay48 import StartupSession
+            startup=StartupSession(args.data_dir,t('감시 준비 중'),
+                theme=settings.values.get('ui_theme','system'),reduced=bool(settings.values.get('reduced_motion',False)),
+                quality=settings.values.get('render_quality','balanced'))
+        if not (args.smoke_test or args.usage_smoke_test):
             # 필수 캐시 오류를 UI 구성보다 먼저 알리고 준비 중 변경은 start_monitor에서 다시 검사합니다.
             stage = 'monitor-preflight'
             log_error = operation_record(args.data_dir, stage, effective_sessions, lock_acquired=True) or log_error
             title_catalog(Path(effective_sessions).parent / 'session_index.jsonl', args.data_dir / 'title-cache.json')
         stage = 'visual-assets-preflight'
+        if startup:startup.stage(t('입체 이미지 준비 중'))
         log_error = operation_record(args.data_dir, stage, effective_sessions, lock_acquired=True) or log_error
         get_atom_frames()
         design_for_date(current_date())
@@ -2937,10 +3147,12 @@ def main():
                                      ready=preparation['ready'], error=preparation['error'] or None,
                                      renderer=preparation['renderer']) or log_error
         stage = 'controller-prepare'
+        if startup:startup.stage(t('감시 준비 중'))
         log_error = operation_record(args.data_dir, stage, effective_sessions, lock_acquired=True) or log_error
         controller = Controller(settings, start_worker=not (args.smoke_test or args.usage_smoke_test),
                                 start_weather=not (args.smoke_test or args.usage_smoke_test))
     except Exception as error:
+        if startup:startup.close()
         log_error = operation_record(args.data_dir, stage + '-failed', effective_sessions, error) or log_error
         message = str(error) + ('\n시작 운영 기록 실패: ' + log_error if log_error else '')
         if args.smoke_report:
@@ -2948,6 +3160,7 @@ def main():
         else:
             QMessageBox.critical(None, 'Codex Orbit 시작 실패', message)
         return 1
+    if startup:startup.finish()
     controller.operation_log_error = operation_record(args.data_dir, 'controller-ready', effective_sessions) or log_error or controller.operation_log_error
     app.aboutToQuit.connect(controller.close)
     from calendar_motion import close_calendar_motion
@@ -3019,6 +3232,7 @@ def main():
             if args.smoke_report:
                 second.save(str(args.smoke_report.with_suffix('.frame2.png')))
             report = {'ok': bool(stage == 'compare' and changed and alpha == 0 and second.pixelColor(0, 0).alpha() == 0 and families),
+                      'version': VERSION,
                       'frame_changed': changed, 'corner_alpha': alpha,
                       'gpu': status, 'baseline_render_count': baseline_count, 'error': error,
                       'translucent': controller.orbit.testAttribute(Qt.WidgetAttribute.WA_TranslucentBackground),

@@ -5,6 +5,7 @@ import hashlib
 import ipaddress
 import re
 import time
+import unicodedata
 from datetime import datetime, timedelta, timezone
 from collections import OrderedDict
 from urllib.parse import urlencode
@@ -81,6 +82,12 @@ def _region_identity(value, code):
                        ' metropolitan city', ' province', ' special city', '-do', '-si'):
             key = key.removesuffix(suffix)
         return _KOREAN_REGIONS.get(key, key)
+    if code == 'FR':
+        # GeoNames' English admin1 adds "Region" (e.g. Île-de-France Region),
+        # while location providers can omit that type word and Latin accents.
+        # Keep this country-scoped; never merge arbitrary nearby regions.
+        key = ''.join(character for character in unicodedata.normalize('NFD',key)
+                      if not unicodedata.combining(character)).removesuffix(' region')
     return key
 
 
@@ -464,8 +471,9 @@ class WeatherClient(QObject):
     changed = Signal(dict)
     LIMIT = 65536
     TIMEOUT_MS = 8000
-    INTERVAL_MS = 60000
-    LOCATION_INTERVAL_SECONDS = 300
+    INTERVAL_MS = 1000
+    WEATHER_REQUEST_SECONDS = 15
+    LOCATION_INTERVAL_SECONDS = 120
 
     def __init__(self, parent=None, language='ko', location_override=None, auto_correction=None):
         super().__init__(parent)
@@ -478,9 +486,9 @@ class WeatherClient(QObject):
         self.manager = QNetworkAccessManager(self)
         self.poll_timer = QTimer(self)
         self.poll_timer.setInterval(self.INTERVAL_MS)
-        self.poll_timer.timeout.connect(self.refresh)
+        self.poll_timer.timeout.connect(self._tick)
         self.age_timer = QTimer(self)
-        self.age_timer.setInterval(10000)
+        self.age_timer.setInterval(1000)
         self.age_timer.timeout.connect(self._check_age)
         self.deadline = QTimer(self)
         self.deadline.setSingleShot(True)
@@ -492,6 +500,8 @@ class WeatherClient(QObject):
         self.closed = False
         self.last_success = None
         self.source_age_at_success = None
+        self._next_refresh_at = 0.0
+        self._retry_until = 0.0
         self._region = ''
         self._region_original = ''
         self._region_source = 'ipwho.is · 원문'
@@ -603,8 +613,9 @@ class WeatherClient(QObject):
         self.refresh()
 
     def refresh(self):
-        if self.closed or self.reply is not None:
+        if self.closed or self.reply is not None or time.monotonic()<self._retry_until:
             return False
+        self._next_refresh_at=time.monotonic()+self.WEATHER_REQUEST_SECONDS
         self._publish(busy=True, status='기온 조회 중')
         self._generation += 1
         if self.location_override is not None:
@@ -619,7 +630,15 @@ class WeatherClient(QObject):
         self._get('https://ipwho.is/', self._guard(self._location_done))
         return True
 
+    def _tick(self):
+        """Check once per second without exceeding the public provider budgets."""
+        if not self.closed and time.monotonic()>=self._next_refresh_at:
+            self.refresh()
+
     def _get(self, url, callback):
+        if self.closed or time.monotonic()<self._retry_until:
+            self._request_failed('요청 한도로 대기 중 · 잠시 후 자동 재시도')
+            return False
         request = QNetworkRequest(QUrl(url))
         request.setAttribute(QNetworkRequest.Attribute.RedirectPolicyAttribute,
                              QNetworkRequest.RedirectPolicy.ManualRedirectPolicy)
@@ -641,6 +660,14 @@ class WeatherClient(QObject):
             return
         self.deadline.stop()
         self.reply = None
+        if reply.attribute(QNetworkRequest.Attribute.HttpStatusCodeAttribute)==429:
+            try:delay=max(15,min(86400,int(bytes(reply.rawHeader(b'Retry-After')).decode('ascii'))))
+            except (ValueError,UnicodeError):delay=300
+            self._retry_until=max(self._retry_until,time.monotonic()+delay)
+            self._next_refresh_at=max(self._next_refresh_at,self._retry_until)
+            reply.deleteLater()
+            self._request_failed('요청 한도로 대기 중 · 잠시 후 자동 재시도')
+            return
         if reply.error() != QNetworkReply.NetworkError.NoError:
             reply.deleteLater()
             self._request_failed('위치 또는 기온 네트워크 조회 실패')
@@ -666,7 +693,7 @@ class WeatherClient(QObject):
         if self.closed:
             return
         if data.get('success') is not True:
-            self._publish(busy=False, stale=True, status='네트워크 위치를 확인할 수 없습니다')
+            self._request_failed('네트워크 위치를 확인할 수 없습니다')
             return
         latitude, longitude = data.get('latitude'), data.get('longitude')
         if not self._valid_number(latitude, -90, 90) or not self._valid_number(longitude, -180, 180):
@@ -746,6 +773,17 @@ class WeatherClient(QObject):
         if self.closed or self._location is None:
             return
         selected = _selected_geocoded_region(self._location, data)
+        if (selected is None and self.language != 'en' and self._location.get('city', '').isascii()
+                and isinstance(data, dict) and isinstance(data.get('results'), list)
+                and len(data['results']) <= 10):
+            # A translated administration name cannot equal the English IP label.
+            # This is only a private candidate: _identity_done must corroborate
+            # its city AND administration IDs against the original English region.
+            candidates = [row for row in data['results'] if isinstance(row, dict)
+                          and type(row.get('id')) is int and row['id'] > 0
+                          and type(row.get('admin1_id')) is int and row['admin1_id'] > 0
+                          and isinstance(row.get('admin1'), str) and not row['admin1'].isascii()]
+            selected = _selected_geocoded_region(dict(self._location, region=''),dict(results=candidates))
         self._stage = ''
         if selected:
             ref = select_geocoded_city_ref(self._location, data)
@@ -795,7 +833,11 @@ class WeatherClient(QObject):
             self._publish(busy=False, region_source='ipwho.is · 지역 번역 실패 · 원문 보존')
         else:
             self._stage = ''
-            self._publish(busy=False, stale=True, status=message)
+            # One failed refresh does not invalidate a recent valid observation.
+            # Its original receipt/source clocks still expire in _check_age.
+            self._check_age()
+            recent=(self.last_success is not None and self.snapshot.get('stale') is False)
+            self._publish(busy=False, stale=not recent, status=message)
 
     def _weather_done(self, data):
         if self.closed:

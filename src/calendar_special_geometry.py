@@ -4,6 +4,15 @@ import numpy as np
 
 
 def special_geometry(spec, color):
+    if spec.recipe.startswith(('decade_objects_','decade_nature_','decade_botanical_')):
+        from decade_registry46 import geometry
+        return geometry(spec,color)
+    if spec.recipe.startswith('month46_'):
+        from calendar_month46 import geometry
+        return geometry(spec,color)
+    if spec.recipe.startswith('daily45_'):
+        from calendar_subjects45 import new_geometry
+        return new_geometry(spec,color)
     from calendar_renderer import sphere_mesh, box, lathe, tube, _transformed, rotation
     from fruit_surface import surface_tube
     parts = []

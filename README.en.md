@@ -4,23 +4,40 @@
 <p><a href="en/docs/levels/level1.md">LEVEL 1 · Beginner</a> &nbsp;·&nbsp; <a href="en/docs/levels/level2.md">LEVEL 2 · Explorer</a> &nbsp;·&nbsp; <a href="en/docs/levels/level3.md">LEVEL 3 · Practitioner</a> &nbsp;·&nbsp; <a href="en/docs/levels/level4.md">LEVEL 4 · Advanced</a> &nbsp;·&nbsp; <a href="en/docs/levels/level5.md">LEVEL 5 · Expert</a></p>
 <!-- ky-reader:end -->
 
+<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
+
+## Revision 49 · 4.9.0
+
+[English details and LEVEL 1–5](history/49차/README.en.md)
+
 <!-- language-choice:start -->
 🔵 **한국어** · [English overview](en/README.md)
 <!-- language-choice:end -->
 
 <a name="-codex-orbit-320"></a>
 
+
+<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
+
 ## Revision 44
 
 Version 3.13.0 unifies in-app activity details with the compact widget notification. Existing daily pixel subjects and weather correction remain intact. [Details](history/44차/README.md)
+
+
+
+<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Revision 43
 
 Version 3.12.0 polls weather every 60 seconds and scopes a user-confirmed city correction to its matching connection. IP location checks remain separate at five minutes. Existing notifications are preserved. [Details](history/43차/README.md)
 
+
+<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
+
 ## Revision 41
 
 3.11.0 restores the selected compact notification design: drawn model icons and reasoning bars, inline reason, two explanation/detail links, and two bottom actions. [Revision 41](history/41차/README.md)
+
 
 <a id="codex-orbit-340"></a>
 <a id="codex-orbit-350"></a>
@@ -32,6 +49,8 @@ Version 3.12.0 polls weather every 60 seconds and scopes a user-confirmed city c
 <!-- user-levels:start -->
 **수준별 전체 안내:** [LEVEL 1 - Beginner](docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A81.md) · [LEVEL 2 - Explorer](docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A82.md) · [LEVEL 3 - Practitioner](docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A83.md) · [LEVEL 4 - Advanced](docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A84.md) · [LEVEL 5 - Expert](docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A85.md)
 
+<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
+
 ## Features and conditions
 
 | Feature | Input or condition | Behavior and limit |
@@ -40,6 +59,8 @@ Version 3.12.0 polls weather every 60 seconds and scopes a user-confirmed city c
 | **Calendar sculpture** | Date, country and verified announced event dates | Preserves the daily subject while keeping text sharp. |
 | **Location and weather** | Automatic estimate or explicitly selected search result | Distinguishes precipitation intervals, zero and unavailable data. |
 | **Account usage** | Signed-in Codex account-limit percentages | Not an exact remaining-token count; original values remain available. |
+
+<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Revision 34 · Pixel 3D sculptures and city festivals
 
@@ -65,15 +86,22 @@ Cleanup first requests normal shutdown, then limits any required forced cleanup 
 
 Final observations are reported separately in the verification document. [Details](history/34차/README.md) · [Revision33 working files](history/33차/README.md) · [Changes](변경기록_34차.md)
 
+
 <!-- user-levels:end -->
+
+<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Revision 40
 
 **3.10.0** restores event-specific emoji and model/reasoning emoji, separates the reason panel and adds an explicit Open record button. [Revision 40](history/40차/README.md)
 
+<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
+
 ## Revision 39 · Clear notification icons
 
 **3.9.0** uses drawn model, reasoning and action icons instead of font-dependent emoji. Exact previous/current values and original public explanations remain available. [Revision 39](history/39차/README.md)
+
+<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Revision 38 · Readable change notifications
 
@@ -86,6 +114,8 @@ Final observations are reported separately in the verification document. [Detail
 | **Date** | YYYY/MM/DD; put the clock on a second line when space is narrow |
 
 [Revision details](history/38차/README.md) · [Downloads](docs/DOWNLOADS.md)
+
+<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 37차 · 알림 센터와 감시 상태·업데이트 안내
 
@@ -105,6 +135,8 @@ Final observations are reported separately in the verification document. [Detail
 
 지역 표시는 국가·시도·도시명과 식별자 정합성을 강화했습니다. 자동 위치는 연결망의 추정값이며 실제 기기 위치의 정확도를 보장하지 않습니다. [지역 표시 정합성](docs/37차_지역정합.md)
 
+<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
+
 ## 36차·설치 선택 항목 정리
 
 제품 버전은 **3.5.0**을 유지하며 설치 파일만 교체했습니다.
@@ -114,6 +146,8 @@ Final observations are reported separately in the verification document. [Detail
 앱 EXE·150% 설정은 같은 버전 그대로입니다. [현재 다운로드](docs/DOWNLOADS.md)에서 새 Setup과 교체 전 35차해 시를 구분합니다.
 
 [LEVEL 1](history/36차/README.md#user-content-reading-level-1) · [LEVEL 2](history/36차/README.md#user-content-reading-level-2) · [LEVEL 3](history/36차/README.md#user-content-reading-level-3) · [LEVEL 4](history/36차/README.md#user-content-reading-level-4) · [LEVEL 5](history/36차/README.md#user-content-reading-level-5)
+
+<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Revision 35 · Colors and ambient light
 
@@ -148,6 +182,9 @@ EXE·Setup 생성과 기본 실행의 최소 확인, 합성 화면 세 조합 �
 사용자는 150% 배율의 실사용이 정상이라고 직접 확인했습니다.
 
 이는 자동 검사 전체 통과와 구분합니다.
+
+
+<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Revision 32
 
@@ -203,15 +240,30 @@ One GPU worker keeps the 3840×2160 render source; observatory quality caps are 
 
 These are not claims of a fixed 240fps or monitor refresh rate.
 
+
+<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
+
 ## Revision 31: synthetic screens from the packaged app
 
-These screens use synthetic activity without personal records.
+**These screens use synthetic activity without personal records.**
 
 Model and reasoning values are test examples, not claims about actual execution or account state.
 
+<div align="center">
+
 ![Light synthetic screen](docs/images/31-light-synthetic.png)
 
+</div>
+
+
+<div align="center">
+
 ![Dark synthetic screen](docs/images/31-dark-synthetic.png)
+
+</div>
+
+
+<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Version 3.1.0
 
@@ -227,6 +279,8 @@ Privacy mode masks titles and task descriptions while preserving stored records.
 
 Date-based artwork and notification behavior are retained. [Revision 31](history/31차/README.md)
 
+<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
+
 ## Version 3.0.1
 
 Missing display-mode settings now select the calendar.
@@ -234,6 +288,8 @@ Missing display-mode settings now select the calendar.
 Model events preserve the date title and geometry.
 
 The existing yearly, monthly and daily theme code and assets remain unchanged. [Revision 30](history/30차/README.md) · [Validation](docs/공개검증_30차.md)
+
+<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Revision history
 
@@ -294,14 +350,33 @@ Existing legal notices are preserved; no new license is assigned.
 
 This software work has no manuscript requiring a paper PDF.
 
+
+<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
+
 ## Synthetic examples
 
 Actual Qt screens using synthetic events and example values; no private chats or real account readings.
 
+<div align="center">
+
 ![Synthetic Qt example](docs/images/observatory-29.png)
+
+</div>
+
+
+<div align="center">
 
 ![Synthetic Qt example](docs/images/history-29.png)
 
+</div>
+
+
+<div align="center">
+
 ![Synthetic Qt example](docs/images/widget-29.png)
+
+</div>
+
+
 
 **37차 픽셀 모션 수리:** 날짜별 대상 133종과 도시 행사 형상 8종의 회전을 확인했습니다. [실제 확인 범위와 장면 준비 수리](docs/37차_3D초기화.md)를 함께 읽어 주세요.

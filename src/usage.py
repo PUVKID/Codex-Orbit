@@ -8,6 +8,7 @@ import shutil
 import time
 
 from PySide6.QtCore import QObject, QProcess, QTimer, Signal
+from app_version import VERSION
 
 MAX_BYTES = 1024 * 1024
 KST = timezone(timedelta(hours=9))
@@ -177,7 +178,7 @@ class UsageClient(QObject):
         if self.closed:
             self.process.kill()
             return
-        self._send('initialize', {'clientInfo': {'name': 'codex_orbit', 'title': 'Codex Orbit', 'version': '1.2.0'}})
+        self._send('initialize', {'clientInfo': {'name': 'codex_orbit', 'title': 'Codex Orbit', 'version': VERSION}})
 
     def refresh(self):
         if self.closed or self.pending or self.snapshot['busy']:

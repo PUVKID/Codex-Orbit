@@ -3,11 +3,11 @@ from copy import deepcopy
 import math
 import time
 
-from i18n import get_language
+from i18n import get_language,translate_pair
 
 
 def tr(ko, en):
-    return en if get_language() == 'en' else ko
+    return translate_pair(ko,en)
 
 
 class NotificationPolicy:
@@ -88,10 +88,10 @@ class NotificationPolicy:
         now = self.clock()
         minutes = max(0, math.ceil((self.focus_until - now) / 60))
         muted = sum(value > now for value in self.mutes.values())
-        return (tr(f'집중 모드 {minutes}분 남음', f'Focus: {minutes} min left') if minutes else
+        return (tr('집중 모드 {minutes}분 남음', 'Focus: {minutes} min left').format(minutes=minutes) if minutes else
                 tr('알림 받는 중', 'Notifications on')) + tr(
-                    f' · 음소거 {muted}개 · 조용히 기록 {self.suppressed}건',
-                    f' · {muted} muted · {self.suppressed} recorded quietly')
+                    ' · 음소거 {muted}개 · 조용히 기록 {suppressed}건',
+                    ' · {muted} muted · {suppressed} recorded quietly').format(muted=muted,suppressed=self.suppressed)
 
 
 def health_snapshot(controller, now=None):
@@ -148,7 +148,7 @@ def install_workspace(controller):
     c.workspace_page37 = c.orbit29.stack.addWidget(c.workspace_panel)
     c.workspace_button37 = QPushButton(); c.workspace_button37.setCheckable(True)
     nav = c.orbit29.observatory_button.parentWidget().layout()
-    nav.insertWidget(3, c.workspace_button37)
+    nav.insertWidget(2, c.workspace_button37)
     def open_workspace():
         c.orbit29.stack.setCurrentIndex(c.workspace_page37)
         c.workspace_panel.refresh()
@@ -176,10 +176,11 @@ def refresh_workspace(c, translate=False):
     c.retry_button37.setEnabled(not c.monitor_restart_pending)
     privacy = c.settings.values.get('broadcast_mode', False)
     source = tr('프라이버시 모드에서 경로 숨김', 'Path hidden in privacy mode') if privacy else c.settings.values['sessions']
-    info = health['label'] + tr(f" · 최근 진행 {health['age']}초 전 · 복구 {health['retries']}회 · 관측 파일 {health['files']}개",
-                              f" · Last progress {health['age']}s ago · {health['retries']} retries · {health['files']} observed files")
-    c.health_label37.setText(info)
-    c.health_label37.setToolTip(str(source) + '\n' + c.workspace_policy.summary() + '\n' +
+    info = health['label'] + tr(' · 최근 진행 {age}초 전 · 복구 {retries}회 · 관측 파일 {files}개',
+                              ' · Last progress {age}s ago · {retries} retries · {files} observed files').format(
+                                  age=health['age'],retries=health['retries'],files=health['files'])
+    c.health_label37.setText(health['label'])
+    c.health_label37.setToolTip(info+'\n'+str(source) + '\n' + c.workspace_policy.summary() + '\n' +
         tr('관측된 채팅 ', 'Observed chats ') + health['chats'] + '\n' +
         tr('잔량 조회 ', 'Usage checked ') + freshness(c.usage.snapshot) + '\n' +
         tr('날씨 조회 ', 'Weather checked ') + freshness(c.weather.snapshot))

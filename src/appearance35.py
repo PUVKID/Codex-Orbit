@@ -4,14 +4,16 @@
 원자 저장·실제 화면 복원은 적용 콜백을 제공하는 호출자가 책임집니다.
 """
 import re
+from i18n import normalize_language,translate_for_language
 
 from PySide6.QtCore import Qt, QRectF
-from PySide6.QtGui import QColor, QFont, QPainter, QPainterPath, QPen
+from PySide6.QtGui import QColor, QFont, QFontInfo, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import (
     QDialog, QFormLayout, QFrame,
     QHBoxLayout, QLabel, QLineEdit, QPushButton, QScrollArea, QSlider,
-    QVBoxLayout, QWidget, QColorDialog,
+    QVBoxLayout, QWidget, QColorDialog, QApplication,
 )
+from emoji_widgets47 import EmojiLabel as QLabel
 from ui_layout import OrbitComboBox as QComboBox
 
 
@@ -181,19 +183,25 @@ class AppearanceDialog(QDialog):
         super().__init__(parent)
         if not callable(on_apply):
             raise ValueError('적용 콜백이 필요합니다.')
-        self.language = 'en' if language == 'en' else 'ko'
+        self.language = normalize_language(language)
         self.original_config = normalize_config(config)
         self.applied_config = None
         self.on_apply = on_apply
         self._loading = False
-        font = self.font()
+        font = QFont(parent.font() if parent is not None else QApplication.font())
         font.setWeight(QFont.Weight.Bold)
         self.setFont(font)
+        self.setObjectName('appearanceDialog48')
+        pixels = QFontInfo(font).pixelSize()
+        self.setStyleSheet('QDialog#appearanceDialog48, QDialog#appearanceDialog48 QWidget {'
+                          + f'font-size:{pixels}px;font-weight:700;' + '}')
         self.setWindowTitle(self.tr_text('색상 꾸미기', 'Customize colors'))
         self.resize(680, 580)
         self.setMinimumSize(380, 360)
         outer = QVBoxLayout(self)
         outer.setContentsMargins(16, 16, 16, 16)
+        from window_chrome48 import install_dialog_chrome
+        install_dialog_chrome(self,outer)
         self.scroll = QScrollArea()
         self.scroll.setWidgetResizable(True)
         self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
@@ -210,7 +218,7 @@ class AppearanceDialog(QDialog):
         body.addWidget(description)
         self.preset_combo = QComboBox()
         for row in PRESETS:
-            self.preset_combo.addItem(row['name_en' if self.language == 'en' else 'name_ko'])
+            self.preset_combo.addItem(self.tr_text(row['name_ko'],row['name_en']))
         self.preset_combo.setAccessibleName(self.tr_text('색 조합', 'Color palette'))
         body.addWidget(QLabel(self.tr_text('색 조합', 'Color palette')))
         body.addWidget(self.preset_combo)
@@ -319,7 +327,9 @@ class AppearanceDialog(QDialog):
         self.load_values(self.original_config)
 
     def tr_text(self, ko, en):
-        return en if self.language == 'en' else ko
+        if self.language=='ko':return ko
+        if self.language=='en':return en
+        return translate_for_language(self.language,ko)
 
     def load_values(self, value):
         value = normalize_config(value)
@@ -371,7 +381,9 @@ class AppearanceDialog(QDialog):
                 self.field_errors[key].setText(self.tr_text('6자리 HEX를 입력해 주세요.', 'Enter a six-digit HEX color.'))
                 field.setProperty('appearanceInvalid', True)
         self.apply_button.setEnabled(valid)
-        self.glow_value.setText(self.tr_text('조명 강도', 'Ambient light strength') + f' · {self.glow_slider.value()} / 100')
+        # Keep the entire current/maximum expression in one LTR run inside RTL labels.
+        ratio = f'\u2066{self.glow_slider.value()} / 100\u2069'
+        self.glow_value.setText(self.tr_text('조명 강도', 'Ambient light strength') + ' · ' + ratio)
         if not valid:
             return
         colors = palette_for(self.preview_mode.currentData(), self.candidate())

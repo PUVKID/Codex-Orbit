@@ -59,7 +59,10 @@ def _require(result, description):
 
 class WindowsJob:
     """이 객체가 만든 root와 자동 상속된 후손만 관리하며 재사용하지 않습니다."""
-    def __init__(self):
+    def __init__(self, tracking_seconds=45):
+        if type(tracking_seconds) not in (int,float) or not math.isfinite(tracking_seconds) or not 0 < tracking_seconds <= 600:
+            raise ValueError('Process tracking must be bounded to 600 seconds or less')
+        self.tracking_seconds=tracking_seconds
         if os.name != 'nt':
             raise OSError('소유 프로세스 Job 검사는 Windows에서만 지원합니다.')
         self.kernel = ctypes.WinDLL('kernel32', use_last_error=True)
@@ -220,7 +223,7 @@ class WindowsJob:
 
     def _track_members(self):
         # 전역 daemon이 아니라 단일 스모크 수명 안에서만 동작하는 유한 추적입니다.
-        deadline = time.monotonic() + 45
+        deadline = time.monotonic() + self.tracking_seconds
         try:
             while not self._tracking_stop.is_set() and time.monotonic() < deadline:
                 self._capture_members()

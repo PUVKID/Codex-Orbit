@@ -4,6 +4,10 @@ import sys
 
 def main(arguments=None):
     arguments = sys.argv[1:] if arguments is None else arguments
+    if any(str(value).startswith('--startup-overlay48') for value in arguments):
+        if not arguments or arguments[0]!='--startup-overlay48':return 64
+        from startup_overlay48 import run_overlay
+        return run_overlay(arguments)
     # 손상된 내부 요청도 일반 앱으로 떨어져 두 번째 GUI를 만들지 않습니다.
     if any(str(value).startswith('--orbit-gpu-child') for value in arguments):
         if not arguments or arguments[0] != '--orbit-gpu-child': return 64

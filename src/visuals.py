@@ -7,7 +7,7 @@ from PySide6.QtGui import QColor, QFont, QFontMetricsF, QImage, QPainter, QLinea
 from atom_frames import get_atom_frames
 from elements import daily_element
 from typography import app_font
-from percentage_display import percentage_text
+from percentage_display import usage_percentage as percentage_text
 from theme import colors
 
 
@@ -156,7 +156,8 @@ def draw_orbit(painter, elapsed, badge='—', fraction=None, state='unknown', he
     if calendar is not None:
         today = calendar.date
         label(QRectF(-64,25,128,13),today.strftime('%Y/%m/%d'),10,QColor(accent))
-        label(QRectF(-64,38,128,14),t(calendar.title),11)
+        from design_names48 import display_design_name
+        label(QRectF(-64,38,128,14),display_design_name(calendar),11)
     else:
         label(QRectF(-64,28,22,20),str(element.number),12,QColor(accent))
         label(QRectF(-39,24,50,28),element.symbol,SYMBOL_PIXELS)
@@ -192,54 +193,129 @@ def _wrapped_lines(value, font, width):
     return lines or ['']
 
 
-def desktop_widget_layout(width, height, title, show_weather=False, show_location=False, text_scale=1.0, weather_extras=(), *, clock_text=None, weather_text=None, fraction=None, state='unknown', calendar_date='2026/12/31'):
+def desktop_widget_layout(width, height, title, show_weather=False, show_location=False, text_scale=1.0, weather_extras=(), *, clock_text=None, weather_text=None, fraction=None, state='unknown', calendar_date='2026/12/31', weather_metrics=None, location_text=None, _allow_side=True):
     """실제 글자 폭과 조형 최소 영역으로 안정된 읽기 높이를 계산합니다."""
     if type(text_scale) not in (int,float) or not math.isfinite(text_scale) or not .9 <= text_scale <= 1.5:
         raise ValueError('위젯 글자 배율은 0.9~1.5 범위여야 합니다.')
-    name_font = app_font(round(16*text_scale), weight=QFont.Weight.Bold)
-    date_font = app_font(round(14*text_scale), weight=QFont.Weight.Bold)
-    weather_font = app_font(round(13*text_scale), weight=QFont.Weight.Bold)
+    name_font = app_font(round(22*text_scale), weight=QFont.Weight.Bold)
+    compact = weather_metrics is not None
+    date_font = app_font(round(20*text_scale), weight=QFont.Weight.Bold)
+    weather_font = app_font(round(18*text_scale), weight=QFont.Weight.Bold)
+    usage_font = app_font(round(22*text_scale), weight=QFont.Weight.Bold)
     text_width = max(1, width-32)
     lines = _wrapped_lines(title, name_font, text_width)
     line_height = math.ceil(QFontMetricsF(name_font).height())
     info_line_height = math.ceil(QFontMetricsF(date_font).height())+2*text_scale
     extra_height = math.ceil(QFontMetricsF(weather_font).height())+2*text_scale
     # 매초 바뀌는 숫자의 너비로 날짜·시간 행 수가 출렁이지 않게 고정 표본으로 결정합니다.
-    split_clock = clock_text is not None and QFontMetricsF(date_font).horizontalAdvance('8888/88/88  88:88:88') > text_width
-    clock_lines = ([calendar_date, clock_text] if split_clock else [calendar_date+('  '+clock_text if clock_text else '')])
-    dock_height = len(clock_lines)*info_line_height + line_height*len(lines)+8
+    split_clock = clock_text is not None and QFontMetricsF(date_font).horizontalAdvance('8888/88/88') > text_width/2
+    date_lines = _wrapped_lines(calendar_date,date_font,text_width)
+    if len(date_lines)>1 and len(calendar_date)==10 and calendar_date[4]==calendar_date[7]=='/':
+        date_lines=[calendar_date[:5],calendar_date[5:]]
+    clock_lines = (date_lines+[clock_text] if split_clock else [calendar_date+('  '+clock_text if clock_text else '')])
+    dock_height = len(clock_lines)*info_line_height + line_height*len(lines)+4
     primary_lines = _wrapped_lines(weather_text if weather_text is not None else '—', date_font, text_width) if show_weather else []
     weather_lines = [line for extra in weather_extras for line in _wrapped_lines(extra,weather_font,text_width)]
     weather_height = len(primary_lines)*info_line_height + len(weather_lines)*extra_height+4*text_scale
+    metric_values = []
+    metric_lines = []
+    metric_gap = 8*text_scale
+    metric_width = (text_width-metric_gap)/2
+    stack_icons = width < 260*text_scale
+    metric_height = 0
+    metric_columns = 2
+    icon_side = 24*text_scale
+    icon_step = icon_side+6*text_scale
+    if compact and show_weather:
+        metric_values=[(key,str(weather_metrics.get(key,'—'))) for key in ('humidity','precipitation','sunrise','sunset')]
+        if max(QFontMetricsF(weather_font).horizontalAdvance(value) for _,value in metric_values)>metric_width:
+            metric_columns=1
+            metric_width=text_width
+            stack_icons=False
+        value_width=metric_width if stack_icons else max(1,metric_width-icon_step)
+        metric_lines=[_wrapped_lines(value,weather_font,value_width) for _,value in metric_values]
+        text_height=max(map(len,metric_lines))*math.ceil(QFontMetricsF(weather_font).height())
+        metric_height=(icon_step+text_height if stack_icons else max(icon_side,text_height))+2*text_scale
+        weather_height=len(primary_lines)*info_line_height+math.ceil(4/metric_columns)*metric_height+4*text_scale
     _, usage_label = usage_bar('', fraction, state)
-    usage_lines = _wrapped_lines(usage_label, date_font, text_width)
-    usage_height = len(usage_lines)*info_line_height + 10*text_scale
-    location_height = info_line_height+4*text_scale if show_location else 0
+    usage_lines = _wrapped_lines(usage_label, usage_font, text_width)
+    if compact:
+        valid_usage=state=='fresh' and type(fraction) in (int,float) and math.isfinite(fraction) and 0<=fraction<=1
+        usage_lines=_wrapped_lines(percentage_text(fraction*100) if valid_usage else '— %',usage_font,text_width)
+    usage_line_height=math.ceil(QFontMetricsF(usage_font).height())+2*text_scale
+    bar_height=14*text_scale
+    usage_height = len(usage_lines)*usage_line_height + bar_height + 8*text_scale
+    location_lines = _wrapped_lines(location_text or '',date_font,text_width) if show_location else []
+    location_height = len(location_lines)*info_line_height+2*text_scale if show_location else 0
     minimum_art = min(max(0,width-20),96*text_scale)
-    content_height = dock_height+usage_height+6+(weather_height+6 if show_weather else 0)+(location_height+6 if show_location else 0)
+    section_gap=2 if compact else 6
+    content_height = dock_height+usage_height+section_gap+(weather_height+section_gap if show_weather else 0)+(location_height+section_gap if show_location else 0)
     minimum_height = math.ceil(max(250,6+minimum_art+5+content_height+8))
     usage = QRectF(8,height-8-usage_height,width-16,usage_height)
-    weather = QRectF(8,usage.top()-6-weather_height,width-16,weather_height) if show_weather else QRectF()
-    bottom = weather.top()-6 if show_weather else usage.top()-6
+    weather = QRectF(8,usage.top()-section_gap-weather_height,width-16,weather_height) if show_weather else QRectF()
+    bottom = weather.top()-section_gap if show_weather else usage.top()-section_gap
     location = QRectF(8,bottom-location_height,width-16,location_height) if show_location else QRectF()
-    dock_bottom = location.top()-6 if show_location else bottom
+    dock_bottom = location.top()-section_gap if show_location else bottom
     dock = QRectF(8,dock_bottom-dock_height,width-16,dock_height)
     side = max(0,min(width-20,dock.top()-11))
     art = QRectF((width-side)/2,max(0,(dock.top()-5-side)/2),side,side)
     extra_rects = [QRectF(16,weather.top()+len(primary_lines)*info_line_height+i*extra_height,text_width,extra_height) for i in range(len(weather_lines))]
-    return {'art':art,'dock':dock,'location':location,'weather':weather,'usage':usage,'lines':lines,
+    metric_cells=[(key,QRectF(16+(index%metric_columns)*(metric_width+metric_gap),
+        weather.top()+len(primary_lines)*info_line_height+4*text_scale+(index//metric_columns)*metric_height,
+        metric_width,metric_height),value) for index,(key,value) in enumerate(metric_values)]
+    timestamp_values = date_lines+[clock_text] if split_clock else [calendar_date,clock_text]
+    timestamp_cells = ([QRectF(16,dock.top()+3+i*info_line_height,text_width,info_line_height) for i in range(len(timestamp_values))]
+        if split_clock else [QRectF(16+i*text_width/2,dock.top()+3,text_width/2,info_line_height) for i in range(2)])
+    result={'art':art,'dock':dock,'location':location,'weather':weather,'usage':usage,
+            'information':dock.united(usage),'lines':lines,
             'name_font':name_font,'date_font':date_font,'line_height':line_height,'text_scale':text_scale,
             'weather_font':weather_font,'weather_lines':weather_lines,'weather_extra_rects':extra_rects,
             'minimum_height':minimum_height,'clock_lines':clock_lines,'info_line_height':info_line_height,
-            'primary_weather_lines':primary_lines,'usage_lines':usage_lines,'usage_label':usage_label}
+            'primary_weather_lines':primary_lines,'usage_lines':usage_lines,'usage_label':usage_label,
+            'compact_information':compact,'metric_cells':metric_cells,'metric_lines':metric_lines,
+            'stack_metric_icons':stack_icons,'timestamp_cells':timestamp_cells,
+            'metric_icon_side':icon_side,'metric_icon_step':icon_step,
+            'metric_columns':metric_columns,
+            'timestamp_values':timestamp_values,'usage_font':usage_font,'usage_line_height':usage_line_height,'bar_height':bar_height,
+            'location_lines':location_lines,
+            'calendar_date':calendar_date,'clock_text':clock_text,'orientation':'stacked'}
+    if _allow_side and width>=round(480*text_scale) and height<minimum_height:
+        art_side=round(96*text_scale);reserved=art_side+16
+        candidate=desktop_widget_layout(width-reserved,height,title,show_weather,show_location,
+            text_scale,weather_extras,clock_text=clock_text,weather_text=weather_text,fraction=fraction,
+            state=state,calendar_date=calendar_date,weather_metrics=weather_metrics,
+            location_text=location_text,_allow_side=False)
+        if compact and show_weather and candidate['metric_cells']:
+            trim=2*text_scale;columns=candidate['metric_columns'];cells=[]
+            for index,(key,rect,value) in enumerate(candidate['metric_cells']):
+                rect=QRectF(rect);rect.translate(0,-(index//columns)*trim);rect.setHeight(rect.height()-trim)
+                cells.append((key,rect,value))
+            candidate['metric_cells']=cells
+            candidate['weather'].setHeight(candidate['weather'].height()-math.ceil(len(cells)/columns)*trim-4*text_scale)
+        sections=[name for name in ('dock','location','weather','usage') if not candidate[name].isEmpty()]
+        side_height=max(250,math.ceil(sum(candidate[name].height() for name in sections)+3*(len(sections)-1)+12),art_side+16)
+        if side_height<minimum_height:
+            top=6;shifts={}
+            for name in sections:
+                shifts[name]=top-candidate[name].top();candidate[name].translate(reserved,shifts[name])
+                top=candidate[name].bottom()+3
+            candidate['information']=candidate['dock'].united(candidate['usage'])
+            candidate['weather_extra_rects']=[rect.translated(reserved,shifts.get('weather',0)) for rect in candidate['weather_extra_rects']]
+            candidate['timestamp_cells']=[rect.translated(reserved,shifts['dock']) for rect in candidate['timestamp_cells']]
+            candidate['metric_cells']=[(key,rect.translated(reserved,shifts.get('weather',0)),value) for key,rect,value in candidate['metric_cells']]
+            candidate['art']=QRectF(8,max(8,(height-art_side)/2),art_side,art_side)
+            candidate['minimum_height']=side_height;candidate['orientation']='side'
+            return candidate
+    return result
 
 
-def draw_desktop_orbit(painter, width, height, source, design, fraction, state, clock_text=None, weather_text=None, location_text=None, cache=None, text_scale=1.0, weather_extras=()):
+def draw_desktop_orbit(painter, width, height, source, design, fraction, state, clock_text=None, weather_text=None, location_text=None, cache=None, text_scale=1.0, weather_extras=(), weather_metrics=None):
     """위젯의 조형과 글자를 별개 영역에 그려 작은 글자 축소를 막습니다."""
     if cache is not None:
         return cache.draw(painter, width, height, source, design, fraction, state,
-                          clock_text, weather_text, location_text, text_scale=text_scale, weather_extras=weather_extras)
-    layout = desktop_widget_layout(width, height, t(design.title), weather_text is not None, location_text is not None,text_scale=text_scale,weather_extras=weather_extras,clock_text=clock_text,weather_text=weather_text,fraction=fraction,state=state,calendar_date=design.date.strftime('%Y/%m/%d'))
+                          clock_text, weather_text, location_text, text_scale=text_scale, weather_extras=weather_extras,weather_metrics=weather_metrics)
+    from design_names48 import display_design_name
+    layout = desktop_widget_layout(width, height, display_design_name(design), weather_text is not None, location_text is not None,text_scale=text_scale,weather_extras=weather_extras,clock_text=clock_text,weather_text=weather_text,fraction=fraction,state=state,calendar_date=design.date.strftime('%Y/%m/%d'),weather_metrics=weather_metrics,location_text=location_text)
     painter.save()
     painter.setRenderHint(QPainter.RenderHint.Antialiasing)
     painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
@@ -268,47 +344,67 @@ def _draw_desktop_information(painter, layout, design, fraction, state, clock_te
         painter.drawRoundedRect(rect, radius, radius)
     dock, usage = layout['dock'], layout['usage']
     scale=layout.get('text_scale',1.0)
-    surface(dock, 8)
+    # One continuous surface replaces the four detached capsules. Text rows
+    # retain their measured rectangles; the motion canvas stays transparent.
+    surface(layout['information'], 14)
     painter.setFont(layout['date_font'])
     painter.setPen(QColor(palette['accent']))
-    for index,line in enumerate(layout['clock_lines']):
-        painter.drawText(QRectF(dock.left()+8,dock.top()+3+index*layout['info_line_height'],dock.width()-16,layout['info_line_height']),Qt.AlignmentFlag.AlignCenter,line)
+    if layout.get('compact_information') and clock_text:
+        for rect,value in zip(layout['timestamp_cells'],layout['timestamp_values']):
+            painter.drawText(rect,Qt.AlignmentFlag.AlignCenter,value)
+    else:
+        for index,line in enumerate(layout['clock_lines']):
+            painter.drawText(QRectF(dock.left()+8,dock.top()+3+index*layout['info_line_height'],dock.width()-16,layout['info_line_height']),Qt.AlignmentFlag.AlignCenter,line)
     painter.setFont(layout['name_font'])
     painter.setPen(QColor(palette['text']))
     for index, line in enumerate(layout['lines']):
         painter.drawText(QRectF(dock.left()+8, dock.top()+3+len(layout['clock_lines'])*layout['info_line_height']+index*layout['line_height'],
                                dock.width()-16, layout['line_height']), Qt.AlignmentFlag.AlignCenter, line)
     if location_text is not None:
-        surface(layout['location'], 6)
         painter.setFont(layout['date_font'])
         painter.setPen(QColor(palette['text']))
-        # 전체 지역명은 위젯 툴팁에 보존하고 화면에는 한 줄만 배치합니다.
-        layout['location_text'] = QFontMetricsF(layout['date_font']).elidedText(
-            location_text, Qt.TextElideMode.ElideRight, max(0, layout['location'].width()-16))
-        painter.drawText(layout['location'].adjusted(8, 0, -8, 0), Qt.AlignmentFlag.AlignCenter, layout['location_text'])
+        layout['location_text'] = location_text
+        for index,line in enumerate(layout['location_lines']):
+            painter.drawText(QRectF(layout['location'].left()+8,layout['location'].top()+index*layout['info_line_height'],
+                layout['location'].width()-16,layout['info_line_height']),Qt.AlignmentFlag.AlignCenter,line)
     if weather_text is not None:
-        surface(layout['weather'], 6)
         painter.setFont(layout['date_font'])
         painter.setPen(QColor(palette['text']))
         for index,line in enumerate(layout['primary_weather_lines']):
-            painter.drawText(QRectF(16,layout['weather'].top()+index*layout['info_line_height'],layout['weather'].width()-16,layout['info_line_height']),Qt.AlignmentFlag.AlignCenter,line)
+            painter.drawText(QRectF(layout['weather'].left()+8,layout['weather'].top()+index*layout['info_line_height'],layout['weather'].width()-16,layout['info_line_height']),Qt.AlignmentFlag.AlignCenter,line)
         painter.setFont(layout['weather_font'])
-        for line,rect in zip(layout['weather_lines'],layout['weather_extra_rects']):
-            painter.drawText(rect,Qt.AlignmentFlag.AlignCenter,line)
-    surface(usage, 6)
+        if layout.get('compact_information'):
+            from hud_icons48 import draw_hud_icon
+            row_height=math.ceil(QFontMetricsF(layout['weather_font']).height())
+            value_width=max(QFontMetricsF(layout['weather_font']).horizontalAdvance(line)
+                            for lines in layout['metric_lines'] for line in lines)
+            for (kind,rect,value),lines in zip(layout['metric_cells'],layout['metric_lines']):
+                icon_side=layout['metric_icon_side'];icon_step=layout['metric_icon_step']
+                if layout['stack_metric_icons']:
+                    icon=QRectF(rect.center().x()-icon_side/2,rect.top(),icon_side,icon_side)
+                    text_rect=QRectF(rect.left(),rect.top()+icon_step,rect.width(),rect.height()-icon_step)
+                else:
+                    span=min(value_width,max(1,rect.width()-icon_step))
+                    left=rect.center().x()-(icon_step+span)/2
+                    icon=QRectF(left,rect.center().y()-icon_side/2,icon_side,icon_side)
+                    text_rect=QRectF(left+icon_step,rect.top(),span,rect.height())
+                draw_hud_icon(painter,icon,kind,palette['accent'])
+                painter.setPen(QColor(palette['text']))
+                top=text_rect.center().y()-len(lines)*row_height/2
+                for index,line in enumerate(lines):
+                    painter.drawText(QRectF(text_rect.left(),top+index*row_height,text_rect.width(),row_height),Qt.AlignmentFlag.AlignCenter,line)
+        else:
+            for line,rect in zip(layout['weather_lines'],layout['weather_extra_rects']):
+                painter.drawText(rect,Qt.AlignmentFlag.AlignCenter,line)
     fill, label = usage_bar('', fraction, state)
-    track = QRectF(usage.left()+8, usage.bottom()-7, max(0, usage.width()-16), 3)
-    painter.setPen(Qt.PenStyle.NoPen)
-    painter.setBrush(QColor(palette['track']))
-    painter.drawRect(track)
-    painter.setBrush(QColor(palette['accent']))
-    fill_rect = QRectF(track.left(), track.top(), track.width()*fill.width()/USAGE_TRACK_RECT.width(), track.height())
-    painter.drawRect(fill_rect)
+    track = QRectF(usage.left()+8, usage.bottom()-layout['bar_height']-5*layout['text_scale'], max(0, usage.width()-16), layout['bar_height'])
+    from usage_meter48 import paint_usage_meter
+    fill_rect=paint_usage_meter(painter,track,fill.width()/USAGE_TRACK_RECT.width(),palette,stroke_scale=layout['text_scale'])
     layout['track'], layout['fill'] = track, fill_rect
-    painter.setFont(layout['date_font'])
+    painter.setFont(layout['usage_font'])
     painter.setPen(QColor(palette['text']))
     for index,line in enumerate(layout['usage_lines']):
-        painter.drawText(QRectF(usage.left()+8,usage.top()+1+index*layout['info_line_height'],usage.width()-16,layout['info_line_height']),Qt.AlignmentFlag.AlignCenter,line)
+        painter.drawText(QRectF(usage.left()+8,usage.top()+1+index*layout['usage_line_height'],usage.width()-16,layout['usage_line_height']),Qt.AlignmentFlag.AlignCenter,line)
 
 
 
@@ -320,17 +416,18 @@ class DesktopOverlayCache:
         self.image = None
 
     def draw(self, painter, width, height, source, design, fraction, state,
-             clock_text, weather_text, location_text, text_scale=1.0, weather_extras=()):
+             clock_text, weather_text, location_text, text_scale=1.0, weather_extras=(), weather_metrics=None):
         dpr = painter.device().devicePixelRatioF()
-        title = t(design.title)
+        from design_names48 import display_design_name
+        title = display_design_name(design)
         font_key = app_font(weight=QFont.Weight.Bold).key()
         key = (width, height, dpr, design.date, title, design.accent,
                fraction, state, clock_text, weather_text, location_text,
                get_language(), font_key, text_scale, tuple(weather_extras),
-               tuple(sorted(colors().items())))
+               tuple(sorted(colors().items())),tuple(sorted(weather_metrics.items())) if weather_metrics is not None else None)
         if self.key != key:
             layout = desktop_widget_layout(width, height, title,
-                                           weather_text is not None, location_text is not None,text_scale=text_scale,weather_extras=weather_extras,clock_text=clock_text,weather_text=weather_text,fraction=fraction,state=state,calendar_date=design.date.strftime('%Y/%m/%d'))
+                                           weather_text is not None, location_text is not None,text_scale=text_scale,weather_extras=weather_extras,clock_text=clock_text,weather_text=weather_text,fraction=fraction,state=state,calendar_date=design.date.strftime('%Y/%m/%d'),weather_metrics=weather_metrics,location_text=location_text)
             image = QImage(math.ceil(width*dpr), math.ceil(height*dpr),
                            QImage.Format.Format_ARGB32_Premultiplied)
             image.setDevicePixelRatio(dpr)
