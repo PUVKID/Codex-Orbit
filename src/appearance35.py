@@ -18,8 +18,9 @@ from ui_layout import OrbitComboBox as QComboBox
 
 
 _DEFAULT_VALUES = (
-    ('accent', '#73F936'), ('dark_bg', '#0B0D0C'),
-    ('light_bg', '#F7F8F7'), ('glow', 25),
+    ('accent', '#53D7FF'), ('dark_bg', '#0C111D'),
+    ('light_bg', '#F4F7FD'), ('glow', 25),
+    ('gradient_mid', '#9380FF'), ('gradient_end', '#FF7EBD'),
 )
 DEFAULTS = dict(_DEFAULT_VALUES)
 
@@ -61,7 +62,7 @@ def normalize_config(value):
         raise ValueError('지원하지 않는 색상 설정 키가 있습니다.')
     result = dict(_DEFAULT_VALUES)
     result.update(value)
-    for key in ('accent', 'dark_bg', 'light_bg'):
+    for key in ('accent', 'dark_bg', 'light_bg', 'gradient_mid', 'gradient_end'):
         result[key] = _hex(result[key])
     if type(result['glow']) is not int or not 0 <= result['glow'] <= 100:
         raise ValueError('조명 강도는 0부터 100까지의 정수여야 합니다.')
@@ -133,6 +134,7 @@ def palette_for(mode, config):
         border=_mix(background, text, .32), accent=accent,
         selected=selected, focus=accent, track=raised,
         accent_raw=value['accent'], accent_text=_best_text(accent),
+        gradient_mid=value['gradient_mid'], gradient_end=value['gradient_end'],
         glow=value['glow'],
         error=_readable('#D93C4B', surfaces, text),
         warning=_readable('#B66A00', surfaces, text),
@@ -228,7 +230,9 @@ class AppearanceDialog(QDialog):
         self.fields = {}
         self.field_errors = {}
         self.color_buttons = {}
-        self._labels = dict(accent=self.tr_text('포인트색', 'Accent'),
+        self._labels = dict(accent=self.tr_text('그라데이션 시작', 'Gradient start'),
+                            gradient_mid=self.tr_text('그라데이션 중간', 'Gradient middle'),
+                            gradient_end=self.tr_text('그라데이션 끝', 'Gradient end'),
                             dark_bg=self.tr_text('다크 배경', 'Dark background'),
                             light_bg=self.tr_text('라이트 배경', 'Light background'))
         for key, title in self._labels.items():
@@ -300,6 +304,8 @@ class AppearanceDialog(QDialog):
         self.preview_error.setWordWrap(True)
         card.addWidget(self.preview_error)
         preview_layout.addWidget(self.preview_card)
+        from gradient491 import GradientPreview
+        self.gradient_preview=GradientPreview();preview_layout.addWidget(self.gradient_preview)
         body.addWidget(self.preview)
         note = QLabel(self.tr_text(
             '입력한 원색은 그대로 저장합니다. 읽기용 색은 대비에 맞춰 보정합니다. 날짜 조형의 색은 바꾸지 않습니다.',
@@ -327,9 +333,13 @@ class AppearanceDialog(QDialog):
         self.load_values(self.original_config)
 
     def tr_text(self, ko, en):
+        from gradient_labels491 import translated_label
+        label=translated_label(self.language,ko)
+        if label is not None:return label
         if self.language=='ko':return ko
         if self.language=='en':return en
-        return translate_for_language(self.language,ko)
+        translated=translate_for_language(self.language,ko)
+        return en if translated==ko else translated
 
     def load_values(self, value):
         value = normalize_config(value)
@@ -387,6 +397,7 @@ class AppearanceDialog(QDialog):
         if not valid:
             return
         colors = palette_for(self.preview_mode.currentData(), self.candidate())
+        self.gradient_preview.set_colors(colors)
         self.preview.setStyleSheet(
             '#appearancePreview {background:' + colors['bg'] + ';border:1px solid ' + colors['border'] + ';border-radius:12px;}'
             '#appearanceCard {background:' + colors['surface'] + ';border:1px solid ' + colors['focus'] + ';border-radius:9px;}'

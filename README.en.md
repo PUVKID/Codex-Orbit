@@ -6,6 +6,12 @@
 
 <img src="assets/ky/section.svg" width="46" height="5" alt=""/>
 
+## 4.9.1 · Revision 49 follow-up
+
+[English details](history/49차/4.9.1/README.en.md)
+
+<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
+
 ## Revision 49 · 4.9.0
 
 [English details and LEVEL 1–5](history/49차/README.en.md)

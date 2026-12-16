@@ -1,0 +1,290 @@
+[
+  {
+    "path": "CHANGELOG.md",
+    "bytes": 4640,
+    "sha256": "127db308c71335173b82ae6cafdcbdd983eef7f6e5adbf8dffd0df235cb88860",
+    "before_sha256": "00d6835242a4f03d40caf8cf970614052aca730a2d889545de926ae4f8b4c86e"
+  },
+  {
+    "path": "README.en.md",
+    "bytes": 22476,
+    "sha256": "aa2ee845669b8e05b75a9bbfd69ecfde339533e0b8264fe5c233f12b304eca75",
+    "before_sha256": "a50612ffb6796a997e4a010446c86856ddd8d68260427bed1b3306148a06926a"
+  },
+  {
+    "path": "README.md",
+    "bytes": 45780,
+    "sha256": "a462414157323b106595cec4f58c9bfdbcbdf67fcd3fa6614a7f8d8072dae8f1",
+    "before_sha256": "4631458a9ef529ddd70d4306aea0303d7e1d8b35e96bb9d770210e28765360ba"
+  },
+  {
+    "path": "VERSIONS.md",
+    "bytes": 2084,
+    "sha256": "c86ce73aae24f0fa0699152ebab36c3ed4cbebb3150daa4331579ab16594da67",
+    "before_sha256": "1fb7b74a40b9e1e7c5197a0588f760649122e69f6b013f3f17b9845c395c11fe"
+  },
+  {
+    "path": "assets/사용법.md",
+    "bytes": 12867,
+    "sha256": "02415f4b1699970e0b4fbc63632451be7664cb0700eafc08891eefc504461240",
+    "before_sha256": "67f2ba942ff6e152083c1f0f842189c01306cb43536c8d469fc0652ee2e948eb"
+  },
+  {
+    "path": "docs/4.9.1_수정계획.md",
+    "bytes": 2599,
+    "sha256": "38bcaeb37a226c817bbb544f8d5ffb07944835188d4b1a25a2f44388499938c8",
+    "before_sha256": null
+  },
+  {
+    "path": "docs/REVISION_INDEX.md",
+    "bytes": 6338,
+    "sha256": "87b16754060a989482b70d25e83ce958ae3732ab5481913744b41fdb7fd11466",
+    "before_sha256": "7af18a4fdce8c06ac4f69ec3dd80cd2a6e40fda0f519e170f9c9b9a28a357db0"
+  },
+  {
+    "path": "docs/Usage.en.md",
+    "bytes": 8526,
+    "sha256": "1fb9529974805ccc38d1272ad5082b6165fd0ad2f36b2f6293f01807d7321e35",
+    "before_sha256": "f3c2d3b3879039567a1949d54c645a5403732ed16f81b97f497fd93e8a315ed6"
+  },
+  {
+    "path": "docs/사용법.md",
+    "bytes": 12867,
+    "sha256": "02415f4b1699970e0b4fbc63632451be7664cb0700eafc08891eefc504461240",
+    "before_sha256": "67f2ba942ff6e152083c1f0f842189c01306cb43536c8d469fc0652ee2e948eb"
+  },
+  {
+    "path": "docs/읽기안내/레벨1.md",
+    "bytes": 124710,
+    "sha256": "a3e00d10d5d7613a2e27b1351665b77ed978e1e2be39e45ae1cb0227fde0eadc",
+    "before_sha256": "5df32c0f3230e861af235cacb4e35c38cb82c3bc2eacb0e265471c08fdaa813f"
+  },
+  {
+    "path": "docs/읽기안내/레벨2.md",
+    "bytes": 128216,
+    "sha256": "b1f84dee6a973584484120b01ad5625dbf892c3a208e4fecbac0d4f659d2a186",
+    "before_sha256": "7f30fcccabc5fbd9f805941d144bb2fbdf7e0bd406162bd444be0b10ea497595"
+  },
+  {
+    "path": "docs/읽기안내/레벨3.md",
+    "bytes": 140623,
+    "sha256": "740552e9f4778d593e8d2e553e1f33da3e8aa19c864725998fd01cf4605efde2",
+    "before_sha256": "aa7be8061797189042b606729c9faeee45a8d4bc118abcd7b20397a1c42def18"
+  },
+  {
+    "path": "docs/읽기안내/레벨4.md",
+    "bytes": 126065,
+    "sha256": "6d3d77f393f57954450e29e030c4b6da17218c1e79cc75a2e78cc07cb4f6b28d",
+    "before_sha256": "e213f8814007df15ff3d8d536e42da1f518f0808f8651955042a130b5d647b31"
+  },
+  {
+    "path": "docs/읽기안내/레벨5.md",
+    "bytes": 143672,
+    "sha256": "eed7e4964b100c3274d490ccec38f2de2e0d8ab422fd9ebd025f22680c7f4d87",
+    "before_sha256": "4a12c56725020683256b6ad7ec7bcef89a03187222cb6e8289c43eefce1f8eb7"
+  },
+  {
+    "path": "en/README.md",
+    "bytes": 46638,
+    "sha256": "d335bfc9810feff5a2d88ce69e8a2fa4dd43010f046c68c0399912174305b1ff",
+    "before_sha256": "b01ba7947b1d9df6e2d0294a29103993e2fb7b388b65338f76f13530097cf681"
+  },
+  {
+    "path": "en/docs/levels/level1.md",
+    "bytes": 885,
+    "sha256": "8fe44ba6d41cd1dca8b6fe565943f18aff033273e98d2ad1f216807b7be727e0",
+    "before_sha256": "7200ff627dbb9cd844e9a4ab8dc1a0855fa1578b03fa14449539fe2284c6798f"
+  },
+  {
+    "path": "en/docs/levels/level2.md",
+    "bytes": 885,
+    "sha256": "1b2aeb072b0b9c8ea04952b10c453c27d4958d9d2e5348c362dca139bcee4cbb",
+    "before_sha256": "7619e6c554b8e8c1502d8208cb43d2856485818540953f0da8d7dcaf01a65b3e"
+  },
+  {
+    "path": "en/docs/levels/level3.md",
+    "bytes": 889,
+    "sha256": "7115c720cab9435624236c264898d071bd2d777518c49d3a56a12c3b5c87c2ec",
+    "before_sha256": "84f620e9cc53b197571d6ec15d0cd71220f7aafa6e4f6f7be3f31af1a6a06685"
+  },
+  {
+    "path": "en/docs/levels/level4.md",
+    "bytes": 885,
+    "sha256": "1aafe23d9eeafb1c06680cd1a5e36a19a95c37b1daf6ef47bffcc3922e2eff84",
+    "before_sha256": "b134a1c2b5f69c485a8da9597c89eef9f34801a20fa61053af41f3d05e1b1ebe"
+  },
+  {
+    "path": "en/docs/levels/level5.md",
+    "bytes": 883,
+    "sha256": "cb7ed277a223d2f1a83a14b2c5662076b42c17e123ea0146763f88fe9e452013",
+    "before_sha256": "2fc171128d1e03679f6066f6e6f1d6958bbb87aca11c8706a81b1d8706c2a899"
+  },
+  {
+    "path": "history/49차/4.9.1/README.en.md",
+    "bytes": 3326,
+    "sha256": "d4c481e3a0350e0d8e471247b94273ee3678bc0947cf928e2aedd5a4ab551866",
+    "before_sha256": null
+  },
+  {
+    "path": "history/49차/4.9.1/README.md",
+    "bytes": 3651,
+    "sha256": "7123e3106460428aa6cb3768aac692efd6a4de51ab86e6041dce86fca2a828ad",
+    "before_sha256": null
+  },
+  {
+    "path": "history/49차/4.9.1/assets/City-Festivals-NOTICE.txt",
+    "bytes": 3702,
+    "sha256": "9cdcccb8d6d7af963be46c72eb37196208db82e07cbde892e83b6227800801ba",
+    "before_sha256": null
+  },
+  {
+    "path": "history/49차/4.9.1/assets/GeoNames-LICENSE.txt",
+    "bytes": 1084,
+    "sha256": "66b2a8ff34e035ab763a06115e59648fcee55e6e971236bdb1e01ca76b01932b",
+    "before_sha256": null
+  },
+  {
+    "path": "history/49차/4.9.1/assets/OpenStreetMap-NOTICE.txt",
+    "bytes": 563,
+    "sha256": "30f41add220de3391e637a74638a816f2fbd22c1f72c4ac0431b991bfb92e1ae",
+    "before_sha256": null
+  },
+  {
+    "path": "history/49차/4.9.1/assets/emoji17/LICENSE-GRAPHICS",
+    "bytes": 18524,
+    "sha256": "8ae9438818c26e4873b91d8c6ad620526c011e27e125677f13031eda903f007c",
+    "before_sha256": null
+  },
+  {
+    "path": "history/49차/4.9.1/assets/fonts/NOTICE.md",
+    "bytes": 769,
+    "sha256": "4fb849fa9ac0d3a1244f7a8be07473b39b290bbccc5bb2e7e66dec7a837e14a1",
+    "before_sha256": null
+  },
+  {
+    "path": "history/49차/4.9.1/author-README.en.md",
+    "bytes": 1759,
+    "sha256": "5cb0a9aeeb4223cb13197fd6a19915e7a03bbdf3b19747cdd978a03a9c791abc",
+    "before_sha256": null
+  },
+  {
+    "path": "history/49차/4.9.1/author-README.md",
+    "bytes": 2184,
+    "sha256": "c0beb7c25d6c13de7e2a2fde2474ded42d1908b00838e88ab2e190393b293e38",
+    "before_sha256": null
+  },
+  {
+    "path": "history/49차/4.9.1/docs/4.9.1_수정계획.md",
+    "bytes": 2599,
+    "sha256": "38bcaeb37a226c817bbb544f8d5ffb07944835188d4b1a25a2f44388499938c8",
+    "before_sha256": null
+  },
+  {
+    "path": "history/49차/4.9.1/docs/49차_기능과디자인_마감.md",
+    "bytes": 4345,
+    "sha256": "c30d1f5a5e999db4df657eb8d3069326e5b3e1670a6b23485890c255690f6924",
+    "before_sha256": null
+  },
+  {
+    "path": "history/49차/4.9.1/docs/Usage.en.md",
+    "bytes": 8526,
+    "sha256": "1fb9529974805ccc38d1272ad5082b6165fd0ad2f36b2f6293f01807d7321e35",
+    "before_sha256": null
+  },
+  {
+    "path": "history/49차/4.9.1/docs/사용법.md",
+    "bytes": 12867,
+    "sha256": "02415f4b1699970e0b4fbc63632451be7664cb0700eafc08891eefc504461240",
+    "before_sha256": null
+  },
+  {
+    "path": "src/app.py",
+    "bytes": 183564,
+    "sha256": "9bd3d1f6a78e0a9e42da2ee1fc4a9bd82c66be1dfde5c3876a8f43454846ac07",
+    "before_sha256": "f5c80f89f43a2d264010f3ec335c93c30ac5acc883247afefbda50882a05d2b8"
+  },
+  {
+    "path": "src/app_version.py",
+    "bytes": 75,
+    "sha256": "a94b2e5b9e1d5bfbe3ab8856eb7c85352e09c7141ea21a2583a689baaab11599",
+    "before_sha256": "4650ff76ce14edeb94d42485b7fb4736df637a6fd360bc39979dfa7ce0439dae"
+  },
+  {
+    "path": "src/appearance35.py",
+    "bytes": 20665,
+    "sha256": "09bee4dc0bf711f7887cb028b4ec027915f154da1029149ea346d8f933a0fa24",
+    "before_sha256": "9de52efa2bbbb35cc778227994644fe294ffd788b0af77c360729fa04c466094"
+  },
+  {
+    "path": "src/calendar_motion.py",
+    "bytes": 34283,
+    "sha256": "22d5698acd014577cc2c42f3233bb90486757bf0d4490207e48634e5ab05063d",
+    "before_sha256": "52a99e9c2beb93d800723d68e21b73bed4e976657fec81085cfdaef0833675b7"
+  },
+  {
+    "path": "src/emoji_widgets47.py",
+    "bytes": 6233,
+    "sha256": "d25dc1d7feb9bd829717708793e89b04f86fccbb819eb7662646c5966380d36e",
+    "before_sha256": "7819a337372231cea86f5f265cac005a763299d1caee4fefe84f0c0e484a969f"
+  },
+  {
+    "path": "src/gradient491.py",
+    "bytes": 1719,
+    "sha256": "5694036c6cbe6515fa01bc57e0f6572f7ec4d8202a3792133dcd4f710f3e416f",
+    "before_sha256": null
+  },
+  {
+    "path": "src/gradient_labels491.py",
+    "bytes": 2021,
+    "sha256": "d7d0e8c60c1f65193a9426f6d1acfabd06d35a5b55f9da927ac67da82697015c",
+    "before_sha256": null
+  },
+  {
+    "path": "src/motion_widgets48.py",
+    "bytes": 3428,
+    "sha256": "eaf6a35060df7d748f2e3e10af915e57ee0aba4cab3cbd717e6ed27696b29fe5",
+    "before_sha256": "5c6c188afcf13c802bcc6c2b0d704810fc3acbd899260039a6fb50c9ed1ff007"
+  },
+  {
+    "path": "src/startup_overlay48.py",
+    "bytes": 8447,
+    "sha256": "c390b9381214fa2970a4784eaf1eceb573891c702d0aa7dcae3612bb394421f5",
+    "before_sha256": "fad2bfffb3081d37fe1e0e1529cfde76d67819ebd898f3858e1b7c0c65dda9ae"
+  },
+  {
+    "path": "src/ui_smoke32.py",
+    "bytes": 25471,
+    "sha256": "ebe2f980d17fcac440f5ee4f85d5cfc09b41a5cd8d22c0c728e3d812690928f1",
+    "before_sha256": "85f03cc3be57c0b687dab96a49f01354e41aa97812d5865037367c753703a02a"
+  },
+  {
+    "path": "src/usage_limit48.py",
+    "bytes": 4192,
+    "sha256": "3d2d3c8441d6de7eb2c7bb4283c16c6695036c4e2c8662d288385cc781310b6d",
+    "before_sha256": "a8bf35a50a7f832ad71f2ebcf30a92d6911d52523d3dbcbdcf5a39d20c51f923"
+  },
+  {
+    "path": "src/usage_meter48.py",
+    "bytes": 1869,
+    "sha256": "d8e853b1e954f6f5e31380f7929d018ce9bd4edda8d466dea96ee1da8ca53f94",
+    "before_sha256": "63916bed6470ec5b992ecf8def2a6aefd7b7bf44d00ce4cf60e286f222490adf"
+  },
+  {
+    "path": "src/visuals.py",
+    "bytes": 28494,
+    "sha256": "43b97034e8b7c3926f941d184cdce318b1195e211e11e5785298ae4c5bcd5df8",
+    "before_sha256": "fb1d5708412a3092a9b89a3d0e9b504d31a905af2e9181da0258c1bd95d2f1dc"
+  },
+  {
+    "path": "tests/test_finish491.py",
+    "bytes": 5936,
+    "sha256": "812a5e149103f40196986854f8d5875d394e64554cc8922af0d51b86558f8b84",
+    "before_sha256": null
+  },
+  {
+    "path": "tools/installer49.iss",
+    "bytes": 3943,
+    "sha256": "8f8b72bc44371fcb402927993f17b8dd337d2dc1f89ca19efea1a58e1b536980",
+    "before_sha256": "1c5042a3ffe5fae6c8cccfd9712b9d5a01cfbcc96e472358d1b17cfe28b02a95"
+  }
+]

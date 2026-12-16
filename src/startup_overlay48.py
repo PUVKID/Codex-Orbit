@@ -6,7 +6,8 @@ from PySide6.QtGui import QPainter,QColor,QLinearGradient,QFont
 from PySide6.QtWidgets import QApplication,QWidget,QVBoxLayout,QHBoxLayout,QLabel
 from typography import app_font
 from motion_widgets48 import MotionLogo
-from theme import colors,apply_theme,set_ui_style
+from theme import colors,apply_theme,set_ui_style,configure_appearance
+from appearance35 import normalize_config
 from motion_timing48 import frame_interval
 
 class LoadingBar(QWidget):
@@ -25,8 +26,8 @@ class LoadingBar(QWidget):
                 phase=(time.monotonic()-self.started)%2.4/2.4
                 eased=.5-.5*math.cos(phase*2*math.pi)
                 segment=QRectF(eased*self.width()*.65,0,self.width()*.35,self.height())
-            gradient=QLinearGradient(segment.topLeft(),segment.topRight())
-            gradient.setColorAt(0,QColor(colors()['accent']).darker(130));gradient.setColorAt(1,QColor(colors()['accent']).lighter(135))
+            from gradient491 import make_gradient
+            gradient=make_gradient(rect,colors(),0 if self.reduced else (time.monotonic()-self.started)/8)
             p.setBrush(gradient);p.drawRoundedRect(segment,6,6)
         finally:p.end()
 
@@ -36,14 +37,14 @@ class StartupOverlay(QWidget):
         super().__init__(parent,Qt.WindowType.Tool|Qt.WindowType.FramelessWindowHint|Qt.WindowType.WindowStaysOnTopHint)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
-        self.setFixedWidth(380);self.path=Path(state_path) if state_path else None
+        self.setFixedWidth(320);self.path=Path(state_path) if state_path else None
         self.last_poll=0.;self.finishing=False
-        box=QVBoxLayout(self);box.setContentsMargins(24,20,24,22);box.setSpacing(12)
-        heading=QHBoxLayout();heading.setSpacing(14);self.logo=MotionLogo(56);heading.addWidget(self.logo)
+        box=QVBoxLayout(self);box.setContentsMargins(18,16,18,16);box.setSpacing(10)
+        heading=QHBoxLayout();heading.setSpacing(10);self.logo=MotionLogo(40);heading.addWidget(self.logo)
         text=QVBoxLayout();brand=QLabel('Codex Orbit');brand.setFont(app_font(21,QFont.Weight.Bold));text.addWidget(brand)
         self.status=QLabel();self.status.setWordWrap(True);self.status.setFont(app_font(15,QFont.Weight.Bold));text.addWidget(self.status)
-        set_ui_style(brand,'font-size:22px;font-weight:700;background:transparent;')
-        set_ui_style(self.status,'font-size:17px;font-weight:700;background:transparent;')
+        set_ui_style(brand,'font-size:17px;font-weight:700;background:transparent;')
+        set_ui_style(self.status,'font-size:12px;font-weight:700;background:transparent;')
         heading.addLayout(text,1);box.addLayout(heading);self.bar=LoadingBar();box.addWidget(self.bar)
         self.timer=QTimer(self);self.timer.setTimerType(Qt.TimerType.PreciseTimer);self.timer.setInterval(frame_interval('balanced'));self.timer.timeout.connect(self.tick)
         self.fade=QPropertyAnimation(self,b'windowOpacity',self);self.fade.setDuration(420)
@@ -81,10 +82,11 @@ class StartupOverlay(QWidget):
         self.timer.stop();self.logo.timer.stop();super().closeEvent(event);self.finished.emit()
 
 class StartupSession:
-    def __init__(self,directory,label,theme='system',reduced=False,probe_output=None,quality='balanced'):
+    def __init__(self,directory,label,theme='system',reduced=False,probe_output=None,quality='balanced',appearance=None):
         from windows_job import WindowsJob
         self.temp=tempfile.TemporaryDirectory(prefix='startup-',dir=directory)
         self.path=Path(self.temp.name)/'state.json';self.reduced=reduced;self.quality=quality;self.job=None;self.process=None
+        self.appearance=normalize_config(appearance)
         self.stage(label)
         command=([sys.executable] if getattr(sys,'frozen',False) else
             [sys.executable,'-B','-X','utf8',str(Path(__file__).resolve())])
@@ -97,7 +99,7 @@ class StartupSession:
         except Exception:self.close();raise
     def stage(self,label,done=False):
         candidate=self.path.with_suffix('.tmp')
-        candidate.write_text(json.dumps({'label':label,'done':done,'reduced_motion':self.reduced,'quality':self.quality},ensure_ascii=False),encoding='utf8')
+        candidate.write_text(json.dumps({'label':label,'done':done,'reduced_motion':self.reduced,'quality':self.quality,'appearance35':self.appearance},ensure_ascii=False),encoding='utf8')
         for attempt in range(4):
             try:candidate.replace(self.path);break
             except PermissionError:
@@ -119,9 +121,11 @@ def run_overlay(argv=None):
     parser=argparse.ArgumentParser();parser.add_argument('--startup-overlay48',type=Path,required=True)
     parser.add_argument('--theme',default='system');parser.add_argument('--probe-output',type=Path);args=parser.parse_args(argv)
     try:
-        if json.loads(args.startup_overlay48.read_bytes()).get('done'):return 0
-    except (OSError,ValueError):pass
+        state=json.loads(args.startup_overlay48.read_bytes())
+        if state.get('done'):return 0
+    except (OSError,ValueError):state={}
     app=QApplication.instance() or QApplication([]);app.setQuitOnLastWindowClosed(True)
+    configure_appearance(state.get('appearance35'),refresh=False)
     apply_theme(args.theme);app.setFont(app_font())
     overlay=StartupOverlay(args.startup_overlay48);overlay.tick()
     overlay.finished.connect(app.quit)
@@ -131,7 +135,9 @@ def run_overlay(argv=None):
         def report():
             candidate=args.probe_output.with_suffix('.tmp')
             candidate.write_text(json.dumps({'pid':os.getpid(),'paint_count':overlay.bar.paint_count,
-                'finishing':overlay.finishing,'monotonic':time.monotonic()}),encoding='utf8')
+                'finishing':overlay.finishing,'monotonic':time.monotonic(),
+                'accent':colors()['accent_raw'],'gradient_mid':colors()['gradient_mid'],
+                'gradient_end':colors()['gradient_end']}),encoding='utf8')
             try:candidate.replace(args.probe_output)
             except PermissionError:pass
         probe_timer.timeout.connect(report);probe_timer.start()

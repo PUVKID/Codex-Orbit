@@ -197,11 +197,11 @@ def desktop_widget_layout(width, height, title, show_weather=False, show_locatio
     """실제 글자 폭과 조형 최소 영역으로 안정된 읽기 높이를 계산합니다."""
     if type(text_scale) not in (int,float) or not math.isfinite(text_scale) or not .9 <= text_scale <= 1.5:
         raise ValueError('위젯 글자 배율은 0.9~1.5 범위여야 합니다.')
-    name_font = app_font(round(22*text_scale), weight=QFont.Weight.Bold)
+    name_font = app_font(round(17*text_scale), weight=QFont.Weight.Bold)
     compact = weather_metrics is not None
-    date_font = app_font(round(20*text_scale), weight=QFont.Weight.Bold)
-    weather_font = app_font(round(18*text_scale), weight=QFont.Weight.Bold)
-    usage_font = app_font(round(22*text_scale), weight=QFont.Weight.Bold)
+    date_font = app_font(round(15*text_scale), weight=QFont.Weight.Bold)
+    weather_font = app_font(round(14*text_scale), weight=QFont.Weight.Bold)
+    usage_font = app_font(round(18*text_scale), weight=QFont.Weight.Bold)
     text_width = max(1, width-32)
     lines = _wrapped_lines(title, name_font, text_width)
     line_height = math.ceil(QFontMetricsF(name_font).height())
@@ -221,10 +221,10 @@ def desktop_widget_layout(width, height, title, show_weather=False, show_locatio
     metric_lines = []
     metric_gap = 8*text_scale
     metric_width = (text_width-metric_gap)/2
-    stack_icons = width < 260*text_scale
+    stack_icons = width < 200*text_scale
     metric_height = 0
     metric_columns = 2
-    icon_side = 24*text_scale
+    icon_side = 18*text_scale
     icon_step = icon_side+6*text_scale
     if compact and show_weather:
         metric_values=[(key,str(weather_metrics.get(key,'—'))) for key in ('humidity','precipitation','sunrise','sunset')]
@@ -309,11 +309,11 @@ def desktop_widget_layout(width, height, title, show_weather=False, show_locatio
     return result
 
 
-def draw_desktop_orbit(painter, width, height, source, design, fraction, state, clock_text=None, weather_text=None, location_text=None, cache=None, text_scale=1.0, weather_extras=(), weather_metrics=None):
+def draw_desktop_orbit(painter, width, height, source, design, fraction, state, clock_text=None, weather_text=None, location_text=None, cache=None, text_scale=1.0, weather_extras=(), weather_metrics=None,reduced_motion=False):
     """위젯의 조형과 글자를 별개 영역에 그려 작은 글자 축소를 막습니다."""
     if cache is not None:
         return cache.draw(painter, width, height, source, design, fraction, state,
-                          clock_text, weather_text, location_text, text_scale=text_scale, weather_extras=weather_extras,weather_metrics=weather_metrics)
+                          clock_text, weather_text, location_text, text_scale=text_scale, weather_extras=weather_extras,weather_metrics=weather_metrics,reduced_motion=reduced_motion)
     from design_names48 import display_design_name
     layout = desktop_widget_layout(width, height, display_design_name(design), weather_text is not None, location_text is not None,text_scale=text_scale,weather_extras=weather_extras,clock_text=clock_text,weather_text=weather_text,fraction=fraction,state=state,calendar_date=design.date.strftime('%Y/%m/%d'),weather_metrics=weather_metrics,location_text=location_text)
     painter.save()
@@ -416,7 +416,7 @@ class DesktopOverlayCache:
         self.image = None
 
     def draw(self, painter, width, height, source, design, fraction, state,
-             clock_text, weather_text, location_text, text_scale=1.0, weather_extras=(), weather_metrics=None):
+             clock_text, weather_text, location_text, text_scale=1.0, weather_extras=(), weather_metrics=None,reduced_motion=False):
         dpr = painter.device().devicePixelRatioF()
         from design_names48 import display_design_name
         title = display_design_name(design)
@@ -447,5 +447,12 @@ class DesktopOverlayCache:
         # 모션 이미지는 매번 새로 그리고 정적 정보만 한 장으로 합성합니다.
         painter.drawImage(self.layout['art'], source)
         painter.drawImage(QPointF(0, 0), self.image)
+        # Animate only the small bar over the cached HUD; never rebuild text or
+        # the GPU scene for a shimmer frame. Reduced motion remains static.
+        from usage_meter48 import paint_usage_meter
+        from PySide6.QtWidgets import QApplication
+        frozen_motion=reduced_motion or bool(QApplication.instance().property('orbit_motion_static491'))
+        paint_usage_meter(painter,self.layout['track'],fraction if state=='fresh' else None,colors(),stale=state!='fresh',
+                          stroke_scale=text_scale,phase=0 if frozen_motion else None)
         painter.restore()
         return self.layout

@@ -509,6 +509,10 @@ def set_calendar_observatory_scene(scene):
 def set_calendar_motion_options(paused=False,reduced_motion=False,quality='balanced'):
     """달력과 관측소에 공통 자원 옵션을 적용하며 paused=None은 기존 기본값을 복원합니다."""
     _main_thread()
+    from PySide6.QtWidgets import QApplication
+    application=QApplication.instance()
+    if application:
+        application.setProperty('orbit_motion_static491',bool(paused or reduced_motion))
     if paused is None:
         options=None
     else:

@@ -146,7 +146,7 @@ def _run_ui_scenario(args, argv):
                     else:assert visible_layout['art'].bottom()<visible_layout['dock'].top()
                     assert visible_layout['dock'].bottom()<visible_layout['location'].top()
                     assert visible_layout['weather'].bottom()<visible_layout['usage'].top()
-                    assert visible_layout['date_font'].pixelSize()==round(20*scale/100)
+                    assert visible_layout['date_font'].pixelSize()==round(15*scale/100)
 
                     assert controller.orbit.grab().save(str(directory / f'{number}-widget-small.png'))
                     controller.orbit.resize(220,432)
@@ -302,7 +302,7 @@ def _run_ui_scenario(args, argv):
                     assert notice.grab().save(str(directory / f'{number}-notice.png'))
                     notice.model_current.ensurePolished()
                     pixels = QFontInfo(notice.model_current.font()).pixelSize()
-                    assert pixels == round(16 * scale / 100), (pixels, scale)
+                    assert pixels == round(14 * scale / 100), (pixels, scale)
                     report['cases'].append({'theme': theme, 'language': language, 'scale': scale, 'appearance':appearance_checks,
                                             'size': list(controller.window.size().toTuple()), 'notice_model_pixels': pixels,
                                             'hover': True, 'keyboard': True, 'popup': True, 'popup_ready_ms':popup_ready_ms, 'disabled': True,

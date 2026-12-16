@@ -36,10 +36,9 @@ class MotionLogo(QWidget):
                     ([(8,19),(22,27),(22,42),(8,34)],.65),
                     ([(26,27),(40,19),(40,34),(26,42)],1.0)]
             for points,strength in facets:
-                gradient=QLinearGradient(0,7,40,42)
-                gradient.setColorAt(0,accent.lighter(round(110+30*strength)))
-                gradient.setColorAt(1,accent.darker(round(100/strength)))
-                p.setBrush(gradient);p.drawPolygon(QPolygonF([QPointF(*v) for v in points]))
+                from gradient491 import make_gradient
+                gradient=make_gradient(QRectF(0,7,40,35),colors(),phase/12)
+                p.setOpacity(.6+.3*strength);p.setBrush(gradient);p.drawPolygon(QPolygonF([QPointF(*v) for v in points]))
         finally:p.end()
 
 def navigation_icon(kind,color):
