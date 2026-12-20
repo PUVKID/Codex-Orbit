@@ -125,6 +125,21 @@ def _run_ui_scenario(args, argv):
                     assert '<img ' in QtLabel.text(controller.window.chat_title)
                     assert '<img ' in QtLabel.text(controller.notice.title)
                     assert product.notice_symbol('effort:medium').toImage()!=product.notice_symbol('effort:high').toImage()
+                    effort_event = {**event, 'kind': 'settings', 'before': {'model': 'gpt-6.2-astra', 'effort': 'Max'},
+                                    'after': {'model': 'gpt-6.2-astra', 'effort': 'Ultra'}}
+                    product.display_notice_comparison(controller.notice, effort_event)
+                    product.display_notice_comparison(controller.window, effort_event)
+                    for surface in (controller.notice, controller.window):
+                        assert surface.effort_previous.text() == 'Max'
+                        assert surface.effort_current.text() == 'Ultra'
+                        assert surface.effort_previous.symbol_kind == 'effort:max'
+                        assert surface.effort_current.symbol_kind == 'effort:ultra'
+                    assert product.notice_symbol('effort:max').toImage() != product.notice_symbol('effort:ultra').toImage()
+                    application.processEvents()
+                    controller.window.grab().save(str(directory/f'{number}-max-ultra.png'))
+                    controller.window.select_event(current, None)
+                    product.display_notice_comparison(controller.notice, event)
+
                     rain, interval, stale = ((0.,900,False),(.4,900,False),(None,None,False),(2.,3600,True))[number]
                     humidity=(100.,99.99,55.55,None)[number]
                     remaining=(100.,99.99,0.,98.765)[number]

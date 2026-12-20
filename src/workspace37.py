@@ -89,7 +89,7 @@ def record_display(event, private=False):
     observed=event_time(event)
     when=observed.strftime('%Y/%m/%d %H:%M:%S') if observed else tr('시각 미확인','Time unavailable')
     def effort(value):
-        return friendly_effort(value).rsplit(' ',1)[0] if value else tr('미확인','Unknown')
+        return friendly_effort(value, with_icon=False) if value else tr('미확인','Unknown')
     if event.get('kind')=='speed' or 'speed_after' in event:
         return (f'{when} · {row["title"]}\n'+tr('패스트 모드','Fast mode')+': '+
             friendly_speed(event.get('speed_before'))+' → '+friendly_speed(event.get('speed_after')))
