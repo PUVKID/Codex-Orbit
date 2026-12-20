@@ -3,8 +3,8 @@ from pathlib import Path
 from functools import lru_cache
 import json,sys,html,re
 from PySide6.QtCore import Qt,QEvent,QUrl
-from PySide6.QtWidgets import QLabel,QTextEdit,QApplication
-from PySide6.QtGui import QTextCursor,QTextImageFormat,QTextFormat,QPixmap
+from PySide6.QtWidgets import QLabel,QTextEdit,QApplication,QStyledItemDelegate,QStyleOptionViewItem,QStyle
+from PySide6.QtGui import QTextCursor,QTextImageFormat,QTextFormat,QPixmap,QTextDocument,QPalette
 
 @lru_cache(maxsize=256)
 def emoji_pixmap(sequence,size=20):
@@ -92,6 +92,39 @@ class EmojiLabel(QLabel):
 
     def clear(self):
         self._source='';self._has_picture=False;super().clear()
+
+
+class EmojiListDelegate(QStyledItemDelegate):
+    """Draw actual title and status emoji over the list's native selection style."""
+    def paint(self, painter, option, index):
+        item = QStyleOptionViewItem(option)
+        self.initStyleOption(item,index)
+        height = item.fontMetrics.height()
+        # Qt changes display newlines into Unicode line separators in this option.
+        text = item.text.replace('\u2028', '\n')
+        html_text, count = emoji_html(text, max(12,height-2))
+        if not count:
+            super().paint(painter,option,index)
+            return
+        style = item.widget.style() if item.widget else QApplication.style()
+        rect = style.subElementRect(QStyle.SubElement.SE_ItemViewItemText,item,item.widget)
+        content = QTextDocument()
+        content.setDocumentMargin(0)
+        content.setDefaultFont(item.font)
+        role = QPalette.ColorRole.HighlightedText if item.state & QStyle.StateFlag.State_Selected else QPalette.ColorRole.Text
+        ink = item.palette.color(role).name()
+        content.setDefaultStyleSheet(f'body {{ color: {ink}; }}')
+        content.setHtml(f'<body>{html_text}</body>')
+        content.setTextWidth(max(1,rect.width()))
+        item.text = ''
+        style.drawControl(QStyle.ControlElement.CE_ItemViewItem,item,painter,item.widget)
+        painter.save()
+        try:
+            painter.setClipRect(rect)
+            painter.translate(rect.left(),rect.top()+max(0,(rect.height()-content.size().height())/2))
+            content.drawContents(painter)
+        finally:
+            painter.restore()
 
 
 class EmojiTextEdit(QTextEdit):

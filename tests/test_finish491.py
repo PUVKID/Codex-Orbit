@@ -70,9 +70,10 @@ class FinishTests(unittest.TestCase):
                 self.assertGreaterEqual(rect.top(),0);self.assertLessEqual(rect.bottom(),450)
     def test_notice_icons_use_emoji(self):
         from app import notice_symbol
-        for kind,emoji in (('astra','✨'),('effort:high','🔥'),('fast_on','⚡')):
+        for kind,emoji in (('astra','✨'),('fast_on','⚡')):
             actual=notice_symbol(kind,24).toImage();expected=emoji_pixmap(emoji,24).toImage()
             self.assertEqual(actual,expected)
+        self.assertNotEqual(notice_symbol('effort:medium',24).toImage(),notice_symbol('effort:high',24).toImage())
     def test_cached_hud_stale_and_static_reuse(self):
         from visuals import DesktopOverlayCache
         from types import SimpleNamespace

@@ -90,7 +90,7 @@ def _run_ui_scenario(args, argv):
             controller = product.Controller(settings, start_worker=False, start_usage=False, start_weather=False)
             with patch.object(controller.weather, 'refresh', return_value=True) as synthetic_refresh, patch.object(controller.weather, '_request_weather', blocked_network), patch.object(controller.weather, '_lookup_region', blocked_network):
                 controller.window.show()
-                event = {'id': 'synthetic-ui32', 'target': 'synthetic-target', 'chat_name': '합성 화면 조작 검사',
+                event = {'id': 'synthetic-ui32', 'target': 'synthetic-target', 'chat_name': '✅ 합성 화면 조작 검사',
                          'before': {'model': 'gpt-6.1-sol', 'effort': 'medium'},
                          'after': {'model': 'gpt-6.1-terra', 'effort': 'high'},
                          'kind':'speed','speed_before':'default','speed_after':'priority',
@@ -100,7 +100,7 @@ def _run_ui_scenario(args, argv):
                 # A populated list must remain concise even with long task prose.
                 for index in range(8):
                     controller.window.add_event({**event,'id':f'list-check-{index}',
-                        'chat_name':f'작업 채팅 {index+1}','kind':'activity','activity_type':'resumed',
+                        'chat_name':f'🔄 작업 채팅 {index+1}','kind':'activity','activity_type':'resumed',
                         'task_summary':'이 설명은 선택한 상세 카드에만 표시합니다. '*12})
                 for number, (theme, language, scale) in enumerate((('light','ko',100), ('dark','en',100), ('light','ko',150), ('dark','en',150))):
                     controller.orbit29.option('ui_theme', theme)
@@ -109,6 +109,22 @@ def _run_ui_scenario(args, argv):
                     controller.window.resize(1120, 760)
                     from ui_appearance_smoke35 import check_appearance
                     appearance_checks=check_appearance(controller,directory,number)
+                    from PySide6.QtWidgets import QLabel as QtLabel
+                    from emoji_widgets47 import EmojiListDelegate, emoji_html
+                    from theme import colors, configure_appearance, themed_stylesheet
+                    restored = application.property('orbit_appearance35')
+                    old_header = themed_stylesheet()
+                    configure_appearance({**restored,'accent':'#ED7652','gradient_mid':'#B17DD8','gradient_end':'#36C9A1'})
+                    assert themed_stylesheet().split('QFrame#windowHeader {',1)[1].split('}',1)[0] != old_header.split('QFrame#windowHeader {',1)[1].split('}',1)[0]
+                    configure_appearance(restored)
+                    settings_button = controller.orbit29.controls_toggle
+                    assert settings_button.sizeHint().width()-settings_button.fontMetrics().horizontalAdvance(settings_button.text())>=22
+                    assert isinstance(controller.window.history.itemDelegate(), EmojiListDelegate)
+                    current = controller.window.history.currentItem()
+                    assert emoji_html(current.text())[1]>=2, current.text()
+                    assert '<img ' in QtLabel.text(controller.window.chat_title)
+                    assert '<img ' in QtLabel.text(controller.notice.title)
+                    assert product.notice_symbol('effort:medium').toImage()!=product.notice_symbol('effort:high').toImage()
                     rain, interval, stale = ((0.,900,False),(.4,900,False),(None,None,False),(2.,3600,True))[number]
                     humidity=(100.,99.99,55.55,None)[number]
                     remaining=(100.,99.99,0.,98.765)[number]

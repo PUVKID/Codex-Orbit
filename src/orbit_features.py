@@ -232,7 +232,7 @@ class FeatureStore:
             agent = agents.setdefault(target, {'target': target, 'status': 'unknown', 'pinned': target in self.pins})
             raw_title = event.get('chat_name') or event.get('chat_title') or event.get('title')
             if isinstance(raw_title, str) and raw_title:
-                agent['title'] = agent['chat_name'] = clean_chat_title(raw_title)
+                agent['title'] = agent['chat_name'] = raw_title
             agent.setdefault('title', target)
             agent.setdefault('chat_name', agent['title'])
             for key in ('role', 'parent', 'parent_id', 'agent_path', 'time'):
