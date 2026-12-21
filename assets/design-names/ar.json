@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "language": "ar",
+  "names": {
+    "zongzi": {
+      "source_name": "쭝쯔",
+      "text": "زونغزي (أرز دبق ملفوف بأوراق)",
+      "review_state": "ready"
+    }
+  }
+}

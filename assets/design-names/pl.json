@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "language": "pl",
+  "names": {
+    "zongzi": {
+      "source_name": "쭝쯔",
+      "text": "Zongzi (kleisty ryż w liściach)",
+      "review_state": "ready"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "language": "de",
+  "names": {
+    "zongzi": {
+      "source_name": "쭝쯔",
+      "text": "Zongzi (Klebreispäckchen)",
+      "review_state": "ready",
+      "basis": "https://german.shanghai.gov.cn/ge-Videos/20260615/28a73163093c46eb9a3a7d3fb0e819f7.html"
+    }
+  }
+}

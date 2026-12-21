@@ -148,6 +148,8 @@ def friendly_effort(value, *, with_icon=True):
     icons = {'none': '⚪', 'minimal': '💧', 'low': '🌱', 'medium': '⚖️',
              'high': '🔥', 'xhigh': '🚀', 'max': '💎', 'ultra': '⚡'}
     label = t(labels.get(key, key or '미확인'))
+    if get_language() == 'ko':
+        label = {'max': '최대', 'ultra': '울트라'}.get(key, label)
     code = ('XHigh' if key == 'xhigh' else key.title()) if key in labels else ''
     if code and label.casefold() != code.casefold():
         label += f' ({code})'

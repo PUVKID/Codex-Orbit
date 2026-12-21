@@ -69,7 +69,10 @@ def display_subject_name(key,source_name,localizations=None):
             if language!='ko' or provided[language]!=source_name:return provided[language]
     if language=='ko':return _reviewed_name('ko',key,source_name) or source_name
     translated=_reviewed_name(language,key,source_name)
-    return translated if translated is not None else t(source_name)
+    if translated is not None:
+        return translated
+    fallback = (provided.get('en') if localizations is not None else None) or _reviewed_name('en',key,source_name)
+    return fallback or t(source_name)
 
 def display_design_name(design):
     return display_subject_name(getattr(design,'object_id',''),design.title)

@@ -130,11 +130,14 @@ def _run_ui_scenario(args, argv):
                     product.display_notice_comparison(controller.notice, effort_event)
                     product.display_notice_comparison(controller.window, effort_event)
                     for surface in (controller.notice, controller.window):
-                        assert surface.effort_previous.text() == 'Max'
-                        assert surface.effort_current.text() == 'Ultra'
+                        assert surface.effort_previous.text() == ('최대 (Max)' if language == 'ko' else 'Max')
+                        assert surface.effort_current.text() == ('울트라 (Ultra)' if language == 'ko' else 'Ultra')
                         assert surface.effort_previous.symbol_kind == 'effort:max'
                         assert surface.effort_current.symbol_kind == 'effort:ultra'
-                    assert product.notice_symbol('effort:max').toImage() != product.notice_symbol('effort:ultra').toImage()
+                    for level, color in (('max', '#e04758'), ('ultra', '#397ee4')):
+                        image = product.notice_symbol('effort:' + level, 24).toImage()
+                        assert all(image.pixelColor((3+3*bar)*3, 20*3).name() == color for bar in range(7))
+                    assert product.notice_symbol('effort:high', 24).toImage().pixelColor(63,42).alpha() < 255
                     application.processEvents()
                     controller.window.grab().save(str(directory/f'{number}-max-ultra.png'))
                     controller.window.select_event(current, None)
@@ -155,9 +158,10 @@ def _run_ui_scenario(args, argv):
                     controller.update_weather(controller.weather.snapshot)
                     forbidden_location_labels=('네트워크 추정','IP 추정','추정 지역','network estimate','IP estimate','estimated city')
                     assert controller.orbit.location_text==region
-                    assert not any(label in controller.orbit.weather_tooltip for label in forbidden_location_labels)
+                    assert not any(label in controller.orbit.location_text for label in forbidden_location_labels)
                     QTest.qWait(150)
                     assert controller.orbit.grab().save(str(directory / f'{number}-widget.png'))
+                    assert controller.orbit.toolTip() == ''
                     controller.orbit.resize(180,250)
                     QTest.qWait(100)
                     small_widget_size=list(controller.orbit.size().toTuple())
@@ -347,6 +351,7 @@ def _run_ui_scenario(args, argv):
                                             'city_hover_focus_keyboard':True,'city_update_synthetic':True,
                                             'city_time_warning':True,'city_missing_dates_accessible':True,
                                             'plain_location_labels':True})
+            report['languages_widget'] = _check_widget_languages(controller, directory, application, product)
         report['ok'] = True
     except Exception as error:
         report['error'] = f'{type(error).__name__}: {error}'
@@ -371,6 +376,96 @@ def _run_ui_scenario(args, argv):
             report['cleanup_error'] = str(error)
         (directory / '화면검사.json').write_text(json.dumps(report, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
     return 0 if report['ok'] else 1
+
+
+def _check_widget_languages(controller, directory, application, product):
+    from dataclasses import replace
+    from urllib.parse import parse_qs, urlsplit
+    from unittest.mock import patch
+    from PySide6.QtGui import QFontMetricsF
+    from country_display494 import territory_name, _SUWON
+    from design_names48 import display_subject_name
+    from locale_catalog48 import LANGUAGES
+    from i18n import translate_pair
+
+    widget = controller.orbit
+    sample = replace(widget._painted_design, title='쭝쯔', object_id='zongzi')
+    proof = []
+    widget.resize(220, 350)
+    for code, _ in LANGUAGES:
+        controller.set_language(code)
+        controller.update_weather({**controller.weather.snapshot,
+            'region': '경기도 · 수원시 · 대한민국', 'country_code': 'KR',
+            'temperature': 3.2, 'weather_code': 51})
+        application.processEvents()
+        with patch.object(product, 'design_for_date', return_value=sample):
+            widget.grab().save(str(directory / (code+'-localized-widget.png')))
+        assert widget.toolTip() == ''
+        expected = territory_name('KR', code)
+        province, city = _SUWON[code]
+        fields = (province, city, expected) if code == 'ko' else (city, province, expected)
+        assert widget.location_text == ' · '.join(fields), (code, widget.location_text, fields)
+        assert widget._painted_design is sample
+        assert expected in controller.orbit29.location_label.text(), code
+        layout = widget._desktop_overlay_cache.layout
+        for line in layout['location_lines']:
+            assert QFontMetricsF(layout['date_font']).horizontalAdvance(line) <= layout['location'].width()-16+.2
+        name = display_subject_name('zongzi', '쭝쯔')
+        if code not in ('ko','en'):
+            assert name not in ('쭝쯔','Zongzi'), (code, name)
+        if code == 'zh-Hant':
+            assert name == '粽子' and widget.location_text == '水原市 · 京畿道 · 南韓'
+        if code == 'pl':
+            assert name == 'Zongzi (kleisty ryż w liściach)' and widget.location_text == 'Suwon · Gyeonggi · Korea Południowa'
+        if code == 'de':
+            assert name == 'Zongzi (Klebreispäckchen)'
+            assert 'Südkorea' in widget.location_text and '대한민국' not in widget.location_text
+        art_point = widget._painted_art_rect.center().toPoint()
+        art_point.setY(art_point.y()-widget.desktop_scroll48.value())
+        assert widget.artwork_at(art_point) is widget._painted_design
+        menu = widget.create_menu(sample)
+        assert menu.windowFlags() & product.Qt.WindowType.WindowStaysOnTopHint
+        assert all(child.windowFlags() & product.Qt.WindowType.WindowStaysOnTopHint
+                   for child in menu.findChildren(product.QMenu))
+        action = next(node for node in menu.actions() if node.objectName() == 'searchArtwork')
+        assert action.text() == 'Google ' + product.t('검색')
+        assert controller.orbit29.menu.title() == product.t('화면 설정'), code
+        for quality_action,ko,en,description_ko,description_en in controller.orbit29.quality_action_labels:
+            assert quality_action.text() == translate_pair(ko,en), (code, quality_action.text(),ko)
+            assert quality_action.toolTip() == translate_pair(description_ko,description_en), (code, description_ko)
+        assert any(node.text() == name and not node.isEnabled() for node in menu.actions())
+        plain = widget.create_menu(widget.artwork_at(product.QPoint(0, 0)))
+        assert not any(node.objectName() == 'searchArtwork' for node in plain.actions())
+        plain.deleteLater()
+        position = widget.menu_position(menu, widget.mapToGlobal(art_point))
+        available = widget.screen().availableGeometry()
+        assert available.contains(position)
+        menu_rect = product.QRectF(float(position.x()), float(position.y()),
+                                   float(menu.sizeHint().width()), float(menu.sizeHint().height()))
+        if available.width() >= widget.width() + 2*menu_rect.width() + 16:
+            assert not product.QRectF(widget.frameGeometry()).intersects(menu_rect)
+        with patch.object(product.QDesktopServices, 'openUrl') as open_url:
+            open_url.assert_not_called()
+            if code in ('ko','de','zh-Hant','pl'):
+                menu.popup(position)
+                application.processEvents()
+                try:
+                    assert menu.isVisible()
+                    assert menu.grab().save(str(directory / (code+'-artwork-search.png')))
+                finally:
+                    menu.close()
+            action.trigger()
+            url=urlsplit(open_url.call_args.args[0].toString())
+            assert url.hostname == 'www.google.com' and parse_qs(url.query) == {'q':[name]}, code
+        notice_layout = controller.notice
+        demo = {'kind':'settings','before':{'model':'gpt-6.2-astra','effort':'max'},
+                'after':{'model':'gpt-6.2-astra','effort':'ultra'}}
+        product.display_notice_comparison(notice_layout,demo)
+        assert 'Max' in notice_layout.effort_previous.text()
+        assert 'Ultra' in notice_layout.effort_current.text()
+        menu.deleteLater()
+        proof.append({'language':code,'country':expected,'address':widget.location_text,'artwork':name,'search':True,'notice':True})
+    return proof
 
 
 def run_ui_smoke(args, argv):
