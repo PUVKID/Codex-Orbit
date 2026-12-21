@@ -1,11 +1,14 @@
-"""Public Drive artwork packages. Network failures retain the last verified pack."""
+"""Public Drive artwork is verified and retained only in the running session."""
 from pathlib import Path,PurePosixPath
 from datetime import date
+from collections import OrderedDict
+from dataclasses import dataclass, field
 from functools import lru_cache
 from bisect import bisect_right
-import hashlib,io,json,re,sys,threading,time,urllib.request,urllib.parse,zipfile,os
+import hashlib,io,json,re,threading,time,urllib.request,urllib.parse,zipfile
 from PySide6.QtCore import QObject,Signal
 from PySide6.QtGui import QImage
+from calendar_art import Design, _seed_for_date
 
 MAX_PACK=64*1024*1024
 _active=None
@@ -51,7 +54,6 @@ def verify_package(raw,month):
             if p.is_absolute() or len(p.parts)!=1 or '\\' in name or '..' in p.parts or not (name=='calendar.json' or re.fullmatch(r'[A-Za-z0-9_-]+\.(gif|npz)',name)):raise ValueError('디자인 파일 경로 오류')
         metadata=json.loads(archive.read('calendar.json'))
         if metadata.get('schema_version')!=1 or metadata.get('month')!=month:raise ValueError('디자인 달력 형식 오류')
-        rows=list(metadata['dates'].values())+list(metadata.get('specials',{}).values())
         files=set()
         for key,row in [*metadata['dates'].items(),*metadata.get('specials',{}).items()]:
             day=date.fromisoformat(key)
@@ -100,179 +102,301 @@ def region_city(city):
     city=normalize_calendar_city(city)
     return 'g'+str(city['geonames_id']) if city.get('geonames_id') else city.get('wikidata_qid')
 
+@dataclass(eq=False, frozen=True)
+class ArtworkPack:
+    metadata: dict
+    raw: bytes
+    digest: str
+
+
+@dataclass(frozen=True)
+class CloudDesign(Design):
+    pack: ArtworkPack = field(kw_only=True, repr=False, compare=False)
+    row: dict = field(kw_only=True, repr=False, compare=False)
+
+
 class DesignSync(QObject):
-    changed=Signal()
-    status=Signal(dict)
-    def __init__(self,directory,config,download=fetch,parent=None):
+    changed = Signal()
+    status = Signal(dict)
+
+    def __init__(self, directory, config, download=fetch, parent=None):
         super().__init__(parent)
-        self.root=Path(directory)/'design-sync47';self.root.mkdir(parents=True,exist_ok=True)
-        self.config=config;self.download=download;self.stop_event=threading.Event();self.wake_event=threading.Event();self.lock=threading.RLock();self.packages={};self.thread=None
-        self.wanted_month=None;self.wanted_country='KR';self.wanted_city=None;self.last_app_check=0
-        for marker in self.root.glob('*.active.json'):
-            try:
-                record=json.loads(marker.read_bytes());self._load(record)
-            except (OSError,ValueError,KeyError,zipfile.BadZipFile):continue
+        self.directory = Path(directory)
+        self.config = config
+        self.download = download
+        self.lock = threading.RLock()
+        self.wake = threading.Condition(self.lock)
+        self.refresh_lock = threading.Lock()
+        self.packages = OrderedDict()
+        self.manifests = OrderedDict()
+        self.thread = None
+        self.stopping = False
+        self.wanted = (None, "KR", None, True)
+        self.last_app_check = 0
+        self.poll_seconds = max(5, min(300, int(config.get("poll_seconds", 15))))
 
-    def _load(self,row):
-        month=row['month'];digest=row['sha256']
-        if not re.fullmatch('[a-f0-9]{64}',digest):raise ValueError('캐시 해시 오류')
-        path=self.root/(digest+'.zip');raw=path.read_bytes()
-        if hashlib.sha256(raw).hexdigest()!=digest:raise ValueError('캐시 손상')
-        meta=verify_package(raw,month)
-        scope=row.get('scope','');key=month+scope
-        if scope and not re.fullmatch(r'@[A-Z]{2}(?:@(?:g[1-9][0-9]*|Q[1-9][0-9]*))?',scope):raise ValueError('지역 캐시 형식 오류')
-        with self.lock:self.packages[key]=(meta,path,digest)
+    def _manifest(self, identity, size_limit, staged):
+        manifest = validate_manifest(json.loads(self.download(identity, size_limit)))
+        fingerprint = hashlib.sha256(json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode()).digest()
+        revision = manifest["revision"]
+        previous = self.manifests.get(identity)
+        if previous and (revision < previous[0] or (revision == previous[0] and fingerprint != previous[1])):
+            raise ValueError("이전 디자인 배포 목록이 다시 도착했습니다.")
+        staged[identity] = (revision, fingerprint)
+        return manifest
 
-    def refresh(self,month):
-        with self.lock:country=self.wanted_country;city=self.wanted_city
-        identity=self.config.get('manifest_file_id')
-        if not identity:return {'state':'not_published','message':'디자인 배포 연결 준비 중'}
-        manifest=validate_manifest(json.loads(self.download(identity,2*1024*1024)))
-        results=[self._refresh_pack(manifest,month,'')]
-        country_id=manifest.get('countries',{}).get(country)
-        if country_id:
-            local=validate_manifest(json.loads(self.download(country_id,8*1024*1024)))
-            if local.get('country_code')!=country:raise ValueError('다른 국가의 배포 목록')
-            results.append(self._refresh_pack(local,month,'@'+country))
-            city_id=local.get('cities',{}).get(city)
-            if city_id:
-                urban=validate_manifest(json.loads(self.download(city_id,2*1024*1024)))
-                if urban.get('country_code')!=country or urban.get('city_id')!=city:raise ValueError('다른 도시의 배포 목록')
-                results.append(self._refresh_pack(urban,month,'@'+country+'@'+city))
-        return next((r for r in results if r['state']=='updated'),next((r for r in reversed(results) if r['state']=='current'),results[0]))
+    def _selected_manifests(self, country, city, regional, staged):
+        root = self._manifest(self.config["manifest_file_id"], 2 * 1024 * 1024, staged)
+        selected = {"": root}
+        if not regional:
+            return selected
+        country_scope = "@" + country
+        selected[country_scope] = None
+        if city:
+            selected[country_scope + "@" + city] = None
+        country_id = root.get("countries", {}).get(country)
+        if not country_id:
+            return selected
+        country_manifest = self._manifest(country_id, 8 * 1024 * 1024, staged)
+        if country_manifest.get("country_code") != country:
+            raise ValueError("다른 국가의 배포 목록")
+        selected[country_scope] = country_manifest
+        city_id = country_manifest.get("cities", {}).get(city)
+        if city_id:
+            city_manifest = self._manifest(city_id, 2 * 1024 * 1024, staged)
+            if city_manifest.get("country_code") != country or city_manifest.get("city_id") != city:
+                raise ValueError("다른 도시의 배포 목록")
+            selected[country_scope + "@" + city] = city_manifest
+        return selected
 
-    def _refresh_pack(self,manifest,month,scope):
-        row=manifest['months'].get(month)
-        if row is None:return {'state':'not_prepared','month':month}
-        with self.lock:current=self.packages.get(month+scope)
-        if current and current[2]==row['sha256']:return {'state':'current','month':month}
-        raw=self.download(row['file_id'],MAX_PACK)
-        if len(raw)!=row['bytes'] or hashlib.sha256(raw).hexdigest()!=row['sha256']:raise ValueError('디자인 크기·해시 불일치')
-        verify_package(raw,month)
-        target=self.root/(row['sha256']+'.zip');temporary=target.with_suffix('.tmp')
-        temporary.write_bytes(raw);os.replace(temporary,target)
-        record={'month':month,'scope':scope,'sha256':row['sha256'],'revision':manifest['revision']}
-        marker=self.root/(month+scope+'.active.json');temp=marker.with_suffix('.tmp');temp.write_text(json.dumps(record),encoding='utf-8');os.replace(temp,marker)
-        self._load(record)
-        decoded_frames.cache_clear();self.changed.emit()
-        return {'state':'updated','month':month,'revision':manifest['revision']}
+    def refresh(self, month):
+        """Synchronously refresh one month, also used by the finite diagnostic."""
+        with self.lock:
+            _, country, city, regional = self.wanted
+        return self._refresh(month, country, city, regional)
+
+    def _request_is_current(self, expected):
+        with self.lock:
+            return not self.stopping and (expected is None or expected == self.wanted)
+
+    def _refresh(self, month, country, city, regional, expected=None):
+        if not valid_month(month):
+            raise ValueError("디자인 연월 오류")
+        if not self.config.get("manifest_file_id"):
+            return {"state": "not_published", "message": "디자인 배포 연결 준비 중"}
+        superseded = {"state": "superseded", "month": month}
+        with self.refresh_lock:
+            if not self._request_is_current(expected):
+                return superseded
+            manifests = {}
+            scopes = self._selected_manifests(country, city, regional, manifests)
+            staged = {}
+            for scope, manifest in scopes.items():
+                if not self._request_is_current(expected):
+                    return superseded
+                row = manifest["months"].get(month) if manifest else None
+                key = (month, scope)
+                staged[key] = self._validated_pack(key, row)
+            with self.lock:
+                if not self._request_is_current(expected):
+                    return superseded
+                changed = self._apply(staged)
+                for identity, record in manifests.items():
+                    self.manifests[identity] = record
+                    self.manifests.move_to_end(identity)
+                while len(self.manifests) > 16:
+                    self.manifests.popitem(last=False)
+            if changed:
+                decoded_frames.cache_clear()
+                _model_bytes.cache_clear()
+                self.changed.emit()
+        return {"state": ("updated" if changed else "current") if any(staged.values()) else "not_prepared",
+                "month": month, "revision": scopes[""]["revision"]}
+
+    def _validated_pack(self, key, row):
+        if row is None:
+            return None
+        current = self.packages.get(key)
+        if current and current.digest == row["sha256"] and len(current.raw) == row["bytes"]:
+            return current
+        raw = self.download(row["file_id"], row["bytes"])
+        if len(raw) != row["bytes"] or hashlib.sha256(raw).hexdigest() != row["sha256"]:
+            raise ValueError("디자인 크기·해시 불일치")
+        return ArtworkPack(verify_package(raw, key[0]), raw, row["sha256"])
+
+    def _apply(self, staged):
+        changed = False
+        for key, pack in staged.items():
+            changed |= self.packages.get(key) is not pack
+            if pack is None:
+                self.packages.pop(key, None)
+            else:
+                self.packages[key] = pack
+                self.packages.move_to_end(key)
+        while len(self.packages) > 6 or sum(len(pack.raw) for pack in self.packages.values()) > MAX_PACK * 3:
+            self.packages.popitem(last=False)
+            changed = True
+        return changed
 
     def start(self):
-        if self.thread and self.thread.is_alive():return
-        self.thread=threading.Thread(target=self._run,name='orbit-design-sync47',daemon=True);self.thread.start()
+        with self.lock:
+            if self.stopping or self.thread is not None:
+                return
+            self.thread = threading.Thread(target=self._run, name="orbit-design-sync47", daemon=True)
+            self.thread.start()
 
     def _run(self):
-        while not self.stop_event.is_set():
-            self.wake_event.clear()
+        last = None
+        retry_seconds = self.poll_seconds
+        while True:
+            with self.wake:
+                if last is not None:
+                    self.wake.wait_for(lambda: self.stopping or self.wanted != last, retry_seconds)
+                wanted = self.wanted
+                while not self.stopping and wanted != last:
+                    # A brief pause coalesces rapid month or region navigation.
+                    if not self.wake.wait_for(lambda: self.stopping or self.wanted != wanted, .15):
+                        break
+                    wanted = self.wanted
+                if self.stopping:
+                    return
+            last = wanted
+            month, country, city, regional = wanted
             try:
-                month=self.wanted_month or date.today().isoformat()[:7]
-                result=self.refresh(month);self.status.emit(result)
+                result = self._refresh(month or date.today().isoformat()[:7], country, city, regional, expected=wanted)
+                if result["state"] != "superseded" and self._request_is_current(wanted):
+                    self.status.emit(result)
+                retry_seconds = self.poll_seconds
             except Exception as error:
-                if not self.stop_event.is_set():self.status.emit({'state':'offline','message':'마지막 정상 디자인을 사용합니다.','detail':type(error).__name__})
-            if not self.stop_event.is_set() and time.monotonic()-self.last_app_check>=21600:
-                self.last_app_check=time.monotonic()
-                try:
-                    from safe_update import SafeUpdater
-                    from update_widgets import VERSION
-                    result=SafeUpdater(self.root.parent).check(VERSION)
-                    if not self.stop_event.is_set():self.status.emit({'state':'app_update','result':result})
-                except Exception as error:
-                    if not self.stop_event.is_set():self.status.emit({'state':'app_update_offline','detail':type(error).__name__})
-            self.wake_event.wait(max(15,min(300,int(self.config.get('poll_seconds',15)))))
+                if self._request_is_current(wanted):
+                    self.status.emit({"state": "offline", "message": "마지막 정상 디자인을 사용합니다.",
+                                      "detail": type(error).__name__})
+                retry_seconds = min(max(self.poll_seconds, 120), retry_seconds * 2)
+            if self._request_is_current(wanted):
+                self._check_app_update()
 
-    def request_region(self,month,country,city):
-        with self.lock:
-            changed=(month,country,city)!=(self.wanted_month,self.wanted_country,self.wanted_city)
-            self.wanted_month,self.wanted_country,self.wanted_city=month,country,city
-        if changed:self.wake_event.set()
+    def _check_app_update(self):
+        if time.monotonic() - self.last_app_check < 21600:
+            return
+        self.last_app_check = time.monotonic()
+        try:
+            from safe_update import SafeUpdater
+            from update_widgets import VERSION
+            result = SafeUpdater(self.directory).check(VERSION)
+            if not self.stopping:
+                self.status.emit({"state": "app_update", "result": result})
+        except Exception as error:
+            if not self.stopping:
+                self.status.emit({"state": "app_update_offline", "detail": type(error).__name__})
 
-    def close(self):self.stop_event.set();self.wake_event.set()
+    def request_region(self, month, country, city, regional=True):
+        wanted = (month, country, city, regional)
+        with self.wake:
+            if wanted != self.wanted:
+                self.wanted = wanted
+                self.wake.notify()
+
+    def close(self):
+        with self.wake:
+            self.stopping = True
+            self.packages.clear()
+            self.manifests.clear()
+            self.wake.notify()
+        decoded_frames.cache_clear()
+        _model_bytes.cache_clear()
+
 
 def install(service):
     global _active
-    _active=service
+    _active = service
 
-def enabled():return _active is not None
 
-def remote_record(day,country,city_ref=None):
-    if _active is None:return None
-    from regional_calendar46 import get_mode,selection,same_city
-    month=day.isoformat()[:7];city=region_city(city_ref) if get_mode() in ('city','auto') else None
-    _active.request_region(month,country,city)
-    with _active.lock:
-        packages=[_active.packages[k] for k in [month+'@'+country+'@'+str(city),month+'@'+country,month] if k in _active.packages]
-    if not packages:return None
-    if get_mode()!='monthly':
-        decision=selection(day,country,city_ref)
-        for meta,path,digest in packages:
-            special=meta.get('specials',{}).get(day.isoformat())
-            city_matches=bool(special) and (not special.get('city_ref') or same_city(special['city_ref'],city_ref))
-            if get_mode()=='country' and special and special.get('city_ref'):city_matches=False
-            if get_mode()=='city':city_matches=bool(special and same_city(special.get('city_ref'),city_ref))
-            if special and city_matches and country in special.get('eligible_countries',[]) and decision.get('kind')==special.get('event_kind'):return special,path,digest
-        if decision['status']!='monthly':return None
-    for meta,path,digest in packages:
-        row=meta['dates'].get(day.isoformat())
-        if row:return row,path,digest
+def enabled():
+    return _active is not None
+
+
+def remote_record(day, country, city_ref=None):
+    service = _active
+    if service is None:
+        return None
+    from regional_calendar46 import get_mode, selection, same_city
+    mode = get_mode()
+    iso_day = day.isoformat()
+    month = iso_day[:7]
+    city = region_city(city_ref) if mode in ("city", "auto") else None
+    service.request_region(month, country, city, regional=mode != "monthly")
+    scopes = ["@" + country + "@" + city] if city else []
+    if mode != "monthly":
+        scopes.append("@" + country)
+    with service.lock:
+        packs = [service.packages[key] for scope in (*scopes, "") if (key := (month, scope)) in service.packages]
+    if mode != "monthly":
+        decision = selection(day, country, city_ref)
+        for pack in packs:
+            special = pack.metadata.get("specials", {}).get(iso_day)
+            if not special or country not in special.get("eligible_countries", []) or decision.get("kind") != special.get("event_kind"):
+                continue
+            special_city = special.get("city_ref")
+            if (special_city and (mode == "country" or not same_city(special_city, city_ref))) or (mode == "city" and not special_city):
+                continue
+            return special, pack
+        if decision["status"] != "monthly":
+            return None
+    for pack in packs:
+        row = pack.metadata["dates"].get(iso_day)
+        if row:
+            return row, pack
     return None
 
-def remote_design(day,country,city_ref=None):
-    found=remote_record(day,country,city_ref)
-    if not found:return None
-    row,path,digest=found
-    from calendar_art import Design,_seed_for_date
+
+def remote_design(day, country, city_ref=None):
+    found = remote_record(day, country, city_ref)
+    if found is None:
+        return None
+    row, pack = found
     from design_names48 import display_subject_name
-    title=display_subject_name(row['render_key'],row['name'],row.get('name_localizations'))
-    return Design(day,title,row['theme'],'drive:'+digest+':'+day.isoformat()+':'+_row_digest(row),'#91d8b4',_seed_for_date(day),day.day-1,0.,row['render_key'],'','','','배포된 날짜별 회전 모션','cloud3d' if row.get('model') else 'cloud')
+    title = display_subject_name(row["render_key"], row["name"], row.get("name_localizations"))
+    selection_digest = hashlib.sha256(json.dumps(row, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    key = f"drive:{pack.digest}:{day.isoformat()}:{selection_digest}"
+    return CloudDesign(day, title, row["theme"], key, "#91d8b4", _seed_for_date(day),
+                       day.day - 1, 0., row["render_key"], "", "", "", "배포된 날짜별 회전 모션",
+                       "cloud3d" if row.get("model") else "cloud", pack=pack, row=row)
 
-def _row_digest(row):
-    return hashlib.sha256(json.dumps(row,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode()).hexdigest()
 
-def _selected_row(meta,day,selection_digest):
-    return next(row for row in (meta['dates'].get(day),meta.get('specials',{}).get(day)) if row and _row_digest(row)==selection_digest)
+@lru_cache(maxsize=1)
+def _model_bytes(pack, member):
+    with zipfile.ZipFile(io.BytesIO(pack.raw)) as archive:
+        return archive.read(member)
 
-@lru_cache(maxsize=8)
-def _materialize_model(path,digest,day,identity,selection_digest):
-    from remote_assets48 import validate_model_bytes
-    with zipfile.ZipFile(path) as archive:
-        meta=json.loads(archive.read('calendar.json'))
-        row=_selected_row(meta,day,selection_digest)
-        model=row['model'];raw=archive.read(model['file'])
-    validate_model_bytes(raw,model,identity)
-    target=Path(path).parent/(model['sha256']+'.npz')
-    temporary=target.with_suffix('.tmp');temporary.write_bytes(raw);os.replace(temporary,target)
-    return {'path':str(target.resolve()),'identity':identity,'model':model}
 
 def remote_model_descriptor(design):
-    if _active is None or design.artwork_state!='cloud3d':return None
-    digest=design.key.split(':')[1];path=_active.root/(digest+'.zip')
-    # Content-addressed model is materialized once, never read or hashed per frame.
-    return _materialize_model(str(path),digest,design.date.isoformat(),design.object_id,design.key.split(':')[3])
+    if not isinstance(design, CloudDesign) or design.artwork_state != "cloud3d":
+        return None
+    model = design.row["model"]
+    return {"raw": _model_bytes(design.pack, model["file"]), "identity": design.object_id, "model": model}
+
 
 @lru_cache(maxsize=2)
-def decoded_frames(path,gif,digest):
+def decoded_frames(pack, gif):
     from PIL import Image
-    result=[];ends=[];total=0
-    with zipfile.ZipFile(path) as archive,Image.open(io.BytesIO(archive.read(gif))) as image:
-        for n in range(24):
-            image.seek(n);rgba=image.convert('RGBA');raw=rgba.tobytes()
-            result.append(QImage(raw,rgba.width,rgba.height,rgba.width*4,QImage.Format.Format_RGBA8888).copy())
-            # GIF timing belongs to the artwork, including unequal frame delays.
-            total+=max(10,int(image.info.get('duration',100)))
+    frames = []
+    ends = []
+    total = 0
+    with zipfile.ZipFile(io.BytesIO(pack.raw)) as archive, Image.open(io.BytesIO(archive.read(gif))) as image:
+        for index in range(24):
+            image.seek(index)
+            rgba = image.convert("RGBA")
+            frames.append(QImage(rgba.tobytes(), rgba.width, rgba.height,
+                                 rgba.width * 4, QImage.Format.Format_RGBA8888).copy())
+            total += max(10, int(image.info.get("duration", 100)))
             ends.append(total)
-    return tuple(result),tuple(ends),total
+    return tuple(frames), tuple(ends), total
 
-def timed_frame(animation,elapsed):
-    frames,ends,total=animation
-    return QImage(frames[bisect_right(ends,(elapsed*1000)%total)])
 
-@lru_cache(maxsize=4)
-def package_metadata(path,digest):
-    with zipfile.ZipFile(path) as archive:return json.loads(archive.read('calendar.json'))
+def timed_frame(animation, elapsed):
+    frames, ends, total = animation
+    return QImage(frames[bisect_right(ends, (elapsed * 1000) % total)])
 
-def remote_frame(design,elapsed,country):
-    digest=design.key.split(':')[1];path=_active.root/(digest+'.zip')
-    # A painter that began just before a refresh finishes with the same pack.
-    meta=package_metadata(str(path),digest)
-    row=_selected_row(meta,design.date.isoformat(),design.key.split(':')[3])
-    return timed_frame(decoded_frames(str(path),row['gif'],digest),elapsed)
+
+def remote_frame(design, elapsed, country):
+    return timed_frame(decoded_frames(design.pack, design.row["gif"]), elapsed)

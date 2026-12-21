@@ -4,18 +4,16 @@ from copy import deepcopy
 from pathlib import Path
 import time
 from shiboken6 import isValid
-from PySide6.QtCore import Qt,QTimer,QSize,QRect
-from PySide6.QtGui import QPainter,QColor,QActionGroup
+from PySide6.QtCore import Qt,QTimer,QSize,QRect,QSignalBlocker
+from PySide6.QtGui import QPainter,QColor
 from PySide6.QtWidgets import (QWidget,QFrame,QVBoxLayout,QHBoxLayout,QLabel,QPushButton,
-    QListWidget,QListWidgetItem,QSlider,QComboBox,QFileDialog,QMessageBox,QApplication,QStackedWidget,QScrollArea,QSizePolicy,QWidgetAction,QCheckBox,QRadioButton,QLayout,QStyle,QStyleOptionButton,QDialog)
+    QListWidget,QListWidgetItem,QSlider,QComboBox,QFileDialog,QMessageBox,QApplication,QStackedWidget,QScrollArea,QSizePolicy,QCheckBox,QLayout,QStyle,QStyleOptionButton,QDialog,
+    QFormLayout,QTabWidget)
 from emoji_widgets47 import EmojiLabel as QLabel
-from i18n import translate as t,get_language,translate_pair,provider_language
+from i18n import translate as t,get_language,provider_language
+from panel_locales50 import panel_text as tr
 from typography import app_font
 from ui_layout import OrbitComboBox as QComboBox,ResponsiveRow,PageStack as QStackedWidget
-
-
-def tr(ko,en):
-    return translate_pair(ko,en)
 
 
 def present_event(event,private=False):
@@ -241,147 +239,360 @@ class OrbitExperience:
         self.stack=QStackedWidget();self.stack.setSizePolicy(QSizePolicy.Policy.Expanding,QSizePolicy.Policy.Ignored);self.stack.addWidget(self.panel);self.stack.addWidget(tabs);self.stack.setCurrentIndex(1);row.addWidget(self.stack,1);tabs.tabBar().hide()
         # Keep the private snapshot backend for bookmarks/replay; remove its old scene page from navigation.
         self.observatory_button=QPushButton(tr('작업 현황','Overview'),navigation);self.observatory_button.setCheckable(True);self.observatory_button.setEnabled(False);self.observatory_button.hide()
+        self.home_button = QPushButton(t('대시보드'))
+        self.home_button.setCheckable(True)
+        self.home_button.clicked.connect(lambda: self.open_page(window.home_index50))
+        nav.insertWidget(0, self.home_button)
         self.nav_buttons=[]
         for index,ko,en in ((0,'변경 기록','Activity'),(1,'사용 한도','Usage')):
             button=QPushButton(tr(ko,en));button.setMinimumWidth(130);button.setCheckable(True);button.clicked.connect(lambda checked=False,i=index:self.open_page(i));nav.addWidget(button);self.nav_buttons.append(button)
-        self.bookmarks=QPushButton(tr('★ 보관한 기록','★ Bookmarks'));self.bookmarks.clicked.connect(self.show_bookmarks);nav.addWidget(self.bookmarks)
-        self.all_records=QPushButton(tr('전체 기록','All activity'));self.all_records.clicked.connect(self.show_all);nav.addWidget(self.all_records);nav.addStretch()
-        tabs.currentChanged.connect(self.update_navigation);self.stack.currentChanged.connect(self.update_navigation)
+        self.history_scope = 'activity'
+        self.bookmarks = QPushButton(tr('★ 보관한 기록', '★ Bookmarks'))
+        self.bookmarks.setCheckable(True)
+        self.bookmarks.clicked.connect(self.show_bookmarks)
+        nav.addWidget(self.bookmarks)
+        self.all_records = QPushButton(tr('전체 기록', 'All activity'))
+        self.all_records.setCheckable(True)
+        self.all_records.clicked.connect(self.show_all)
+        nav.addWidget(self.all_records)
+        nav.addStretch()
+        window.history.model().rowsInserted.connect(self._history_inserted)
+        tabs.currentChanged.connect(self.update_navigation)
+        self.stack.currentChanged.connect(self.update_navigation)
         tabs.currentChanged.connect(self.stack.reveal)
-        self.update_navigation();layout.insertWidget(page_index,wrapper,1)
-    def update_navigation(self,*_):
-        observatory=self.stack.currentIndex()==0
-        self.observatory_button.setChecked(observatory)
-        for index,button in enumerate(self.nav_buttons):button.setChecked(not observatory and self.controller.window.tabs.currentIndex()==index)
-    def open_page(self,index):
-        self.stack.setCurrentIndex(1);self.controller.window.tabs.setCurrentIndex(index);self.update_navigation()
+        self.update_navigation()
+        layout.insertWidget(page_index, wrapper, 1)
+
+    def update_navigation(self, *_):
+        tabs = self.controller.window.tabs
+        in_main = self.stack.currentWidget() is tabs
+        index = tabs.currentIndex()
+        in_history = in_main and index == 0
+        self.home_button.setChecked(in_main and index == self.controller.window.home_index50)
+        self.nav_buttons[0].setChecked(in_history and self.history_scope == 'activity')
+        self.nav_buttons[1].setChecked(in_main and index == 1)
+        self.bookmarks.setChecked(in_history and self.history_scope == 'bookmarks')
+        self.all_records.setChecked(in_history and self.history_scope == 'all')
+
+    def open_page(self, index):
+        if index == 0:
+            self._set_history_scope('activity')
+        self._select_page(index)
+
+    def _select_page(self, index):
+        self.stack.setCurrentIndex(1)
+        self.controller.window.tabs.setCurrentIndex(index)
+        self.update_navigation()
+
+    def _set_history_scope(self, scope):
+        if scope == self.history_scope and scope != 'bookmarks':
+            return
+        self.history_scope = scope
+        self._filter_history_records()
+
+    def _filter_history_records(self):
+        c = self.controller
+        history = c.window.history
+        first_visible = None
+        only_bookmarks = self.history_scope == 'bookmarks'
+        for index in range(history.count()):
+            item = history.item(index)
+            bookmarked = item.data(Qt.ItemDataRole.UserRole).get('id') in c.features.bookmarks
+            visible = not only_bookmarks or bookmarked
+            item.setHidden(not visible)
+            if visible and first_visible is None:
+                first_visible = item
+        current = history.currentItem()
+        if current is None or current.isHidden():
+            history.setCurrentItem(first_visible)
+
+    def _history_inserted(self, *_):
+        if self.history_scope == 'bookmarks':
+            QTimer.singleShot(0, self.controller.window, self._filter_history_records)
 
     def install_controls(self):
-        from PySide6.QtWidgets import QMenu
-        c=self.controller;self.ui_labels=[]
-        self.controls=QFrame();self.controls.setObjectName('controlsBar');rows=QVBoxLayout(self.controls);rows.setContentsMargins(12,10,12,10);rows.setSpacing(16);rows.setAlignment(Qt.AlignmentFlag.AlignTop);c.window.layout().insertWidget(1,self.controls)
-        preference_groups=[]
-        c.window.header_layout.removeWidget(c.window.language_combo)
-        def group(ko,en,widget):
-            container=QWidget();layout=QHBoxLayout(container);layout.setContentsMargins(0,0,0,0);layout.setSpacing(8);label=QLabel(tr(ko,en));label.setObjectName('sectionCaption');label.setFixedWidth(110);label.setWordWrap(True);self.ui_labels.append((label,ko,en));layout.addWidget(label);layout.addWidget(widget,1);preference_groups.append(container)
-        group('언어','Language',c.window.language_combo)
-        self.theme_combo=QComboBox()
-        for ko,en,value in [('자동','Automatic','system'),('라이트','Light','light'),('다크','Dark','dark')]:self.theme_combo.addItem(tr(ko,en),value)
-        self.theme_combo.setCurrentIndex(max(0,self.theme_combo.findData(c.settings.values.get('ui_theme','system'))));self.theme_combo.setAccessibleName(tr('화면 테마','Appearance'))
-        self.theme_combo.currentIndexChanged.connect(lambda _:self.option('ui_theme',self.theme_combo.currentData()));group('화면 테마','Appearance',self.theme_combo)
-        self.appearance_button=QPushButton(tr('색상 꾸미기','Customize colors'))
-        self.appearance_button.setAccessibleName(tr('색상과 조명 설정','Colors and ambient light'))
-        self.appearance_button.clicked.connect(self.show_appearance)
-        color_row=QWidget();color_layout=QHBoxLayout(color_row)
-        color_layout.setContentsMargins(0,0,0,0);color_layout.setSpacing(0)
-        color_layout.addSpacing(118);color_layout.addWidget(self.appearance_button,1)
-        preference_groups.append(color_row)
-        self.text_size=QComboBox()
-        for value in (90,100,115,130,150):self.text_size.addItem(str(value)+'%',value)
-        self.text_size.setCurrentIndex(max(0,self.text_size.findData(c.settings.values.get('text_scale',100))));self.text_size.setAccessibleName(tr('글자 크기','Text size'))
-        self.text_size.currentIndexChanged.connect(lambda _:self.option('text_scale',self.text_size.currentData()));group('글자 크기','Text size',self.text_size);self.preferences=ResponsiveRow(preference_groups,maximum_columns=1);rows.addWidget(self.preferences)
-        row=QHBoxLayout();row.setSpacing(8);rows.addLayout(row)
-        self.view=QComboBox(self.controls);self.view.addItem(tr('날짜별 조형','Daily sculpture'),'calendar');self.view.hide()
-        self.play=QPushButton();self.play.setCheckable(True);self.play.setChecked(c.settings.values.get('motion_paused',False));self.play.toggled.connect(lambda v:self.option('motion_paused',v));row.addWidget(self.play)
-        self.privacy=QPushButton();self.privacy.setCheckable(True);self.privacy.setChecked(c.settings.values.get('broadcast_mode',False));self.privacy.toggled.connect(lambda v:self.option('broadcast_mode',v));row.addWidget(self.privacy)
-        self.more=QPushButton(tr('화면 설정','Display settings'));self.menu=QMenu(self.more);self.menu.setTitle(tr('화면 설정','Display settings'));self.more.setMenu(self.menu);row.addWidget(self.more);row.addStretch()
-        self.menu_rows=[];self.menu_sections=[]
-        def menu_heading(ko,en):
-            label=QLabel(tr(ko,en));label.setObjectName('sectionCaption');set_ui_style(label,'font-size:12px;padding:8px 12px;')
-            action=QWidgetAction(self.menu);action.setDefaultWidget(label);self.menu.addAction(action);self.menu_sections.append((label,ko,en))
-        menu_heading('움직임과 알림','Motion and alerts')
-        def menu_row(menu,ko,en,description_ko,description_en,check=None):
-            action=QWidgetAction(menu);box=QWidget();layout=QVBoxLayout(box);layout.setContentsMargins(12,8,12,8);layout.setSpacing(4)
-            button=QCheckBox() if check is not None else QPushButton();button.setText(tr(ko,en));layout.addWidget(button)
-            label=QLabel(tr(description_ko,description_en));label.setObjectName('sectionCaption');label.setWordWrap(True);layout.addWidget(label);box.setMinimumWidth(300)
-            if check is not None:
-                key=check;button.setChecked(c.settings.values.get(key,False));button.toggled.connect(lambda value:self.option(key,value))
-            action.setDefaultWidget(box);menu.addAction(action);self.menu_rows.append((button,label,ko,en,description_ko,description_en));return action,button
-        for key,ko,en,dk,de in [('reduced_motion','움직임 줄이기','Reduce motion','입체 조형의 움직임을 최소화합니다.','Minimize animation of the sculpture.'),('edge_docking','화면 가장자리에 붙이기','Dock at screen edge','가장자리에서는 작게 접고 마우스를 올리면 펼칩니다.','Fold near the edge; hover to expand.'),('notification_sound','알림 소리','Notification sound','변경 알림이 올 때 짧은 소리를 냅니다.','Play a short sound for new notifications.')]:menu_row(self.menu,ko,en,dk,de,key)
-        self.add_notice_position_menu(self.menu)
-        self.menu.addSeparator();quality=self.menu.addMenu(tr('그래픽 옵션','Graphics options'));self.quality_menu=quality;self.quality_group=QActionGroup(self.menu);self.quality_group.setExclusive(True)
-        self.quality_action_labels=[]
-        for value,ko,en,dk,de in [('eco','낮음 · 30 FPS','Low · 30 FPS','초당 30프레임을 목표로 자원 사용을 줄입니다.','Target 30 frames per second with lower resource use.'),('balanced','기본 · 60 FPS','Default · 60 FPS','초당 60프레임을 목표로 재생합니다.','Target 60 frames per second.'),('high','고성능 · 120 FPS','High performance · 120 FPS','초당 120프레임을 목표로 재생합니다. 실제 속도는 기기 성능과 원본 모션에 따라 달라집니다.','Target 120 frames per second. Actual motion depends on hardware and the source artwork.')]:
-            action=quality.addAction(tr(ko,en));action.setCheckable(True);action.setData(value);action.setChecked(c.settings.values.get('render_quality','balanced')==value);self.quality_group.addAction(action);action.triggered.connect(lambda checked=False,v=value:self.option('render_quality',v));action.setToolTip(tr(dk,de))
-            self.quality_action_labels.append((action,ko,en,dk,de))
-        menu_heading('도움말과 업데이트','Help and updates')
-        action,button=menu_row(self.menu,'문제 확인용 파일 저장','Save diagnostic file','개인 원문 없이 진단 ZIP을 저장합니다.','Save a diagnostic ZIP without private source records.');button.clicked.connect(lambda:(self.menu.hide(),self.diagnostics()))
-        action,button=menu_row(self.menu,'새 버전 확인','Check for update','공식 저장소에서 새 버전을 확인합니다.','Check the official repository for a newer version.');button.clicked.connect(lambda:(self.menu.hide(),self.check_update()))
-        for combo in (self.theme_combo,self.text_size,c.window.language_combo,self.view):combo.setMinimumHeight(38)
-        motion=c.window.layout().takeAt(2).layout();c.window.motion_speed_slider.setMaximumWidth(340);motion.addStretch();rows.addLayout(motion)
-        self.location_label=QLabel(tr('네트워크 추정 · 위치 정보 없음','Network estimate · Location unavailable'))
-        self.location_label.setWordWrap(True)
-        self.location_label.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Preferred)
-        set_ui_style(self.location_label,'font-size:12px;color:#55736b;')
-        self.location_button=QPushButton(tr('지역 변경','Change location'))
-        self.location_button.clicked.connect(c.show_weather_location)
-        self.location_actions=ResponsiveRow([self.location_label,self.location_button])
-        rows.addWidget(self.location_actions)
-        for widget in (self.view,self.play,self.privacy,self.more):row.removeWidget(widget)
-        rows.removeItem(row);row.deleteLater()
-        self.motion_actions=ResponsiveRow([self.play,self.privacy,self.more])
-        rows.insertWidget(1,self.motion_actions)
-        self.controls.setMinimumWidth(0)
-        self.controls.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Preferred)
-        # 조작부를 한곳에 모아 기록 읽기 공간을 확보하고 작은 창에서는 설정만 스크롤합니다.
-        c.window.layout().removeWidget(self.controls)
-        self.controls_scroll=QScrollArea();self.controls_scroll.setObjectName('displayPreferences')
-        self.controls_scroll.setWidgetResizable(True);self.controls_scroll.setFrameShape(QFrame.Shape.NoFrame)
-        self.controls_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        self.controls_scroll.setWidget(self.controls)
-        self.controls_dialog=QDialog(c.window)
+        c = self.controller
+        window = c.window
+        self.ui_labels = []
+        self.preference_combos = {}
+        self.preference_checks = {}
+        self.preference_pages = []
+
+        self.controls_dialog = QDialog(window)
         self.controls_dialog.setObjectName('orbitPreferences')
-        self.controls_dialog.setWindowTitle(tr('화면·위젯 설정','Display and widget'))
-        self.controls_dialog.setMinimumSize(620,400);self.controls_dialog.resize(900,460)
+        self.controls_dialog.setMinimumSize(420, 350)
         self.controls_dialog.setWindowModality(Qt.WindowModality.WindowModal)
-        preferences_layout=QVBoxLayout(self.controls_dialog);preferences_layout.setContentsMargins(18,16,18,20)
+        layout = QVBoxLayout(self.controls_dialog)
+        layout.setContentsMargins(20, 10, 20, 20)
+        layout.setSpacing(12)
         from window_chrome48 import install_dialog_chrome
-        install_dialog_chrome(self.controls_dialog,preferences_layout)
-        preferences_layout.addWidget(self.controls_scroll,1)
-        self.controls_toggle=QPushButton(tr('화면·위젯 설정','Display and widget'))
+        install_dialog_chrome(self.controls_dialog, layout)
+        self.controls = QTabWidget()
+        self.controls.setObjectName('settingsTabs')
+        self.controls.setDocumentMode(True)
+        self.controls.tabBar().setExpanding(False)
+        self.controls.tabBar().setDrawBase(False)
+        self.controls.tabBar().setUsesScrollButtons(True)
+        self.controls.tabBar().setElideMode(Qt.TextElideMode.ElideNone)
+        layout.addWidget(self.controls, 1)
+
+        display = self._preference_page('화면 설정', 'Display settings')
+        form = self._preference_form(display)
+        window.header_layout.removeWidget(window.language_combo)
+        self._preference_row(form, '언어', 'Language', window.language_combo)
+        self.theme_combo = self._preference_combo(form, 'ui_theme', '화면 테마', 'Appearance', (
+            ('system', '자동', 'Automatic'), ('light', '라이트', 'Light'), ('dark', '다크', 'Dark')))
+        self.text_size = QComboBox()
+        for value in (90, 100, 115, 130, 150):
+            self.text_size.addItem(f'{value}%', value)
+        self.text_size.setCurrentIndex(max(0, self.text_size.findData(c.settings.values.get('text_scale', 100))))
+        self.text_size.currentIndexChanged.connect(lambda _: self.option('text_scale', self.text_size.currentData()))
+        self._preference_row(form, '글자 크기', 'Text size', self.text_size)
+        self.appearance_button = self._preference_button('색상 꾸미기', 'Customize colors', self.show_appearance)
+        self._preference_row(form, '색상과 조명 설정', 'Colors and ambient light', self.appearance_button)
+        self._preference_divider(display)
+        self.location_label = QLabel(tr('네트워크 추정 · 위치 정보 없음', 'Network estimate · Location unavailable'))
+        self.location_label.setObjectName('settingsHint')
+        self.location_label.setWordWrap(True)
+        self.location_label.setTextFormat(Qt.TextFormat.PlainText)
+        self.location_button = self._preference_button(
+            '지역 변경', 'Change location', lambda: self._open_separate_dialog(c.show_weather_location))
+        location_form = self._preference_form(display)
+        location_form.addRow(self.location_label, self.location_button)
+        display.addStretch(1)
+
+        motion = self._preference_page('움직임과 알림', 'Motion and alerts')
+        self.view = QComboBox(self.controls)
+        self.view.addItem(tr('날짜별 조형', 'Daily sculpture'), 'calendar')
+        self.view.hide()
+        self.play = QPushButton()
+        self.play.setCheckable(True)
+        self.play.setMinimumHeight(44)
+        self.play.setChecked(c.settings.values.get('motion_paused', False))
+        self.play.toggled.connect(lambda value: self.option('motion_paused', value))
+        self.privacy = QPushButton()
+        self.privacy.setCheckable(True)
+        self.privacy.setMinimumHeight(44)
+        self.privacy.setChecked(c.settings.values.get('broadcast_mode', False))
+        self.privacy.toggled.connect(lambda value: self.option('broadcast_mode', value))
+        motion.addWidget(ResponsiveRow([self.play, self.privacy], maximum_columns=2))
+
+        motion_row = QHBoxLayout()
+        motion_row.setContentsMargins(0, 0, 0, 0)
+        motion_row.setSpacing(12)
+        motion_row.addWidget(window.motion_speed_slider, 1)
+        motion_row.addWidget(window.motion_speed_value)
+        window.motion_speed_slider.setMinimumHeight(44)
+        window.motion_speed_reset.setMinimumHeight(44)
+        motion_row.addWidget(window.motion_speed_reset)
+        old_motion = next(
+            (item.layout() for index in range(window.layout().count())
+             if (item := window.layout().itemAt(index)).layout() is not None
+             and item.layout().indexOf(window.motion_speed_label) >= 0),
+            None)
+        if old_motion is not None:
+            old_motion.removeWidget(window.motion_speed_label)
+            window.layout().removeItem(old_motion)
+            old_motion.deleteLater()
+        window.motion_speed_label.hide()
+        motion_widget = QWidget()
+        motion_widget.setLayout(motion_row)
+        motion_form = self._preference_form(motion)
+        self._preference_row(motion_form, '회전 속도', 'Rotation speed', motion_widget,
+                             buddy=window.motion_speed_slider)
+        window.layout().removeWidget(window.motion_speed_error)
+        self.quality_combo = self._preference_combo(
+            motion_form, 'render_quality', '그래픽 옵션', 'Graphics options', (
+                ('eco', '낮음 · 30 FPS', 'Low · 30 FPS'),
+                ('balanced', '기본 · 60 FPS', 'Default · 60 FPS'),
+                ('high', '고성능 · 120 FPS', 'High performance · 120 FPS')), default='balanced')
+        self.quality_descriptions = (
+            ('초당 30프레임을 목표로 자원 사용을 줄입니다.', 'Target 30 frames per second with lower resource use.'),
+            ('초당 60프레임을 목표로 재생합니다.', 'Target 60 frames per second.'),
+            ('초당 120프레임을 목표로 재생합니다. 실제 속도는 기기 성능과 원본 모션에 따라 달라집니다.',
+             'Target 120 frames per second. Actual motion depends on hardware and the source artwork.'))
+        self.quality_hint = QLabel()
+        self.quality_hint.setObjectName('settingsHint')
+        self.quality_hint.setWordWrap(True)
+        motion_form.addRow(self.quality_hint)
+        motion.addWidget(window.motion_speed_error)
+        self._preference_divider(motion)
+        for key, ko, en, description_ko, description_en in (
+            ('reduced_motion', '움직임 줄이기', 'Reduce motion',
+             '입체 조형의 움직임을 최소화합니다.', 'Minimize animation of the sculpture.'),
+            ('edge_docking', '화면 가장자리에 붙이기', 'Dock at screen edge',
+             '가장자리에서는 작게 접고 마우스를 올리면 펼칩니다.', 'Fold near the edge; hover to expand.'),
+            ('notification_sound', '알림 소리', 'Notification sound',
+             '변경 알림이 올 때 짧은 소리를 냅니다.', 'Play a short sound for new notifications.')):
+            self._preference_check(motion, key, ko, en, description_ko, description_en)
+        self.notice_position_combo = self._preference_combo(
+            self._preference_form(motion), 'notice_position', '알림 위치', 'Notification position', (
+                ('bottom_right', '오른쪽 아래', 'Bottom right'), ('top_left', '왼쪽 위', 'Top left'),
+                ('bottom_left', '왼쪽 아래', 'Bottom left'), ('top_right', '오른쪽 위', 'Top right')))
+        motion.addStretch(1)
+
+        help_page = self._preference_page('도움말과 업데이트', 'Help and updates')
+        for ko, en, dk, de, callback in (
+            ('문제 확인용 파일 저장', 'Save diagnostic file', '개인 원문 없이 진단 ZIP을 저장합니다.',
+             'Save a diagnostic ZIP without private source records.', self.diagnostics),
+            ('새 버전 확인', 'Check for update', '공식 저장소에서 새 버전을 확인합니다.',
+             'Check the official repository for a newer version.',
+             lambda: self._open_separate_dialog(self.check_update))):
+            button = self._preference_button(ko, en, callback)
+            hint = QLabel()
+            hint.setObjectName('settingsHint')
+            hint.setWordWrap(True)
+            self.ui_labels.append((hint, dk, de))
+            self._preference_form(help_page).addRow(hint, button)
+        help_page.addStretch(1)
+
+        self.controls_toggle = QPushButton()
         self.controls_toggle.setObjectName('windowSettings')
         self.controls_toggle.setCheckable(True)
-        self.controls_toggle.setAccessibleName(tr('화면·위젯 설정','Display and widget'))
-        self.controls_toggle.setToolTip(tr('테마·언어·글자 크기·움직임·지역을 설정합니다.','Set theme, language, text size, motion and location.'))
         self.controls_toggle.toggled.connect(self.show_controls)
-        self.controls_dialog.finished.connect(lambda _:self.controls_toggle.setChecked(False))
-        c.window.header_layout.insertWidget(2,self.controls_toggle)
-        self.update_labels()
-    def show_controls(self,visible):
+        self.controls_dialog.finished.connect(lambda _: self.controls_toggle.setChecked(False))
+        window.header_layout.insertWidget(2, self.controls_toggle)
+        self.retranslate_preferences()
+
+    def _preference_page(self, ko, en):
+        canvas = QWidget()
+        canvas.setObjectName('settingsCanvas')
+        rows = QVBoxLayout(canvas)
+        rows.setContentsMargins(4, 14, 10, 12)
+        rows.setSpacing(12)
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        scroll.setWidget(canvas)
+        self.controls.addTab(scroll, tr(ko, en))
+        self.preference_pages.append((ko, en))
+        return rows
+
+    @staticmethod
+    def _preference_form(parent):
+        form = QFormLayout()
+        form.setLabelAlignment(Qt.AlignmentFlag.AlignLeading | Qt.AlignmentFlag.AlignVCenter)
+        form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
+        form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
+        form.setHorizontalSpacing(24)
+        form.setVerticalSpacing(8)
+        parent.addLayout(form)
+        return form
+
+    def _preference_row(self, form, ko, en, widget, buddy=None):
+        label = QLabel()
+        label.setObjectName('settingsSection')
+        label.setWordWrap(True)
+        label.setBuddy(buddy or widget)
+        self.ui_labels.append((label, ko, en))
+        widget.setMinimumHeight(44)
+        form.addRow(label, widget)
+
+    def _preference_combo(self, form, key, ko, en, choices, default=None):
+        combo = QComboBox()
+        for value, source, english in choices:
+            combo.addItem(tr(source, english), value)
+        self.preference_combos[key] = (combo, choices, default or choices[0][0])
+        self._sync_preference_value(key)
+        combo.currentIndexChanged.connect(lambda _: self.option(key, combo.currentData()))
+        self._preference_row(form, ko, en, combo)
+        return combo
+
+    def _preference_check(self, rows, key, ko, en, description_ko, description_en):
+        check = QCheckBox()
+        check.setMinimumHeight(44)
+        check.setChecked(self.controller.settings.values.get(key, False))
+        check.toggled.connect(lambda value: self.option(key, value))
+        self.preference_checks[key] = (check, description_ko, description_en)
+        self.ui_labels.append((check, ko, en))
+        rows.addWidget(check)
+
+    def _preference_button(self, ko, en, callback):
+        button = QPushButton()
+        button.setMinimumHeight(44)
+        button.clicked.connect(callback)
+        self.ui_labels.append((button, ko, en))
+        return button
+
+    @staticmethod
+    def _preference_divider(rows):
+        divider = QFrame()
+        divider.setObjectName('settingsDivider')
+        divider.setFixedHeight(1)
+        rows.addWidget(divider)
+
+    def _sync_preference_value(self, key):
+        settings = self.controller.settings.values
+        if key in self.preference_combos:
+            combo, _, default = self.preference_combos[key]
+            with QSignalBlocker(combo):
+                combo.setCurrentIndex(max(0, combo.findData(settings.get(key, default))))
+        if key in self.preference_checks:
+            check, _, _ = self.preference_checks[key]
+            with QSignalBlocker(check):
+                check.setChecked(bool(settings.get(key, False)))
+        elif key == 'text_scale':
+            with QSignalBlocker(self.text_size):
+                self.text_size.setCurrentIndex(max(0, self.text_size.findData(settings.get(key, 100))))
+        elif key == 'scene_mode':
+            with QSignalBlocker(self.view):
+                self.view.setCurrentIndex(max(0, self.view.findData(settings.get(key, 'calendar'))))
+        elif key in ('broadcast_mode', 'motion_paused'):
+            button = self.privacy if key == 'broadcast_mode' else self.play
+            with QSignalBlocker(button):
+                button.setChecked(bool(settings.get(key, False)))
+
+    def _preference_parent(self):
+        return self.controls_dialog if self.controls_dialog.isVisible() else self.controller.window
+
+    def _open_separate_dialog(self, callback):
+        self.controls_dialog.accept()
+        callback()
+
+    def show_controls(self, visible):
         if visible:
             self.apply_text_size()
-            available=self.controller.window.screen().availableGeometry()
-            height=self.controls.layout().sizeHint().height()+self.controls_dialog.chrome.sizeHint().height()+54
-            self.controls_dialog.resize(min(900,available.width()-40),min(available.height()-40,max(400,height)))
-            self.controls_dialog.show();self.controls_dialog.raise_()
-        else:self.controls_dialog.hide()
-    def add_notice_position_menu(self,menu):
-        """저장한 알림 위치를 네 모서리 중 하나로 선택합니다."""
-        self.notice_position_menu=menu.addMenu(tr('알림 위치','Notification position'))
-        self.notice_position_menu.setToolTipsVisible(True)
-        self.notice_position_group=QActionGroup(self.notice_position_menu)
-        self.notice_position_group.setExclusive(True)
-        self.notice_position_labels=[('bottom_right','오른쪽 아래','Bottom right'),
-            ('top_left','왼쪽 위','Top left'),('bottom_left','왼쪽 아래','Bottom left'),
-            ('top_right','오른쪽 위','Top right')]
-        for value,ko,en in self.notice_position_labels:
-            action=self.notice_position_menu.addAction(tr(ko,en));action.setCheckable(True)
-            action.setData(value);self.notice_position_group.addAction(action)
-            action.triggered.connect(lambda checked=False,v=value:self.option('notice_position',v))
-        self.refresh_notice_position_menu()
+            available = self.controller.window.screen().availableGeometry()
+            self.controls_dialog.resize(min(760, available.width()-40), min(660, available.height()-40))
+            self.controls_dialog.show()
+            self.controls_dialog.raise_()
+            if self.controls.currentIndex() == 0:
+                self.controller.window.language_combo.setFocus()
+            else:
+                self.controls.tabBar().setFocus()
+        else:
+            self.controls_dialog.hide()
 
-    def refresh_notice_position_menu(self):
-        """언어와 저장값이 바뀌면 메뉴 제목·설명·선택을 함께 갱신합니다."""
-        self.notice_position_menu.setTitle(tr('알림 위치','Notification position'))
-        current=self.controller.settings.values.get('notice_position','bottom_right')
-        for action,(_,ko,en) in zip(self.notice_position_group.actions(),self.notice_position_labels):
-            action.setText(tr(ko,en));action.setChecked(action.data()==current)
-            action.setToolTip(tr('알림을 이 화면 모서리에 배치합니다. 위치를 선택하면 바로 적용됩니다.',
-                'Place notifications in this screen corner. Select a position to apply it immediately.'))
+    def retranslate_preferences(self):
+        title = tr('화면·위젯 설정', 'Display and widget')
+        self.controls_dialog.setWindowTitle(title)
+        self.controls_toggle.setText(title)
+        self.controls_toggle.setAccessibleName(title)
+        self.controls_toggle.setToolTip(tr('테마·언어·글자 크기·움직임·지역을 설정합니다.',
+                                           'Set theme, language, text size, motion and location.'))
+        for index, (ko, en) in enumerate(self.preference_pages):
+            self.controls.setTabText(index, tr(ko, en))
+        for widget, ko, en in self.ui_labels:
+            widget.setText(tr(ko, en))
+            if isinstance(widget, QLabel) and widget.buddy() is not None:
+                widget.buddy().setAccessibleName(tr(ko, en))
+        for combo, choices, _ in self.preference_combos.values():
+            with QSignalBlocker(combo):
+                for index, (_, ko, en) in enumerate(choices):
+                    combo.setItemText(index, tr(ko, en))
+        for check, ko, en in self.preference_checks.values():
+            description = tr(ko, en)
+            check.setToolTip(description)
+            check.setAccessibleDescription(description)
+        for index, (ko, en) in enumerate(self.quality_descriptions):
+            self.quality_combo.setItemData(index, tr(ko, en), Qt.ItemDataRole.ToolTipRole)
+        self.update_labels()
 
     def update_labels(self):
         c=self.controller
-        self.controls_dialog.setWindowTitle(tr('화면·위젯 설정','Display and widget'))
+        self.quality_hint.setText(self.quality_combo.itemData(
+            self.quality_combo.currentIndex(), Qt.ItemDataRole.ToolTipRole) or '')
         self.stack.set_reduced_motion(bool(c.settings.values.get('reduced_motion',False)))
         c.window.brand_mark.set_reduced_motion(bool(c.settings.values.get('reduced_motion',False)))
         self.stack.set_quality(c.settings.values.get('render_quality','balanced'))
@@ -390,38 +601,25 @@ class OrbitExperience:
         self.privacy.setToolTip(tr('화면에서 채팅 제목과 작업 설명을 가립니다. 저장된 기록은 그대로 유지됩니다.','Hide chat titles and task descriptions on screen. Stored records stay unchanged.'))
         self.privacy.setText(tr('프라이버시 모드 켜짐','Privacy on') if c.settings.values.get('broadcast_mode') else tr('프라이버시 모드','Privacy mode'))
     def retranslate(self):
-        self.controls_toggle.setText(tr('화면·위젯 설정','Display and widget'))
-        self.controls_toggle.setAccessibleName(tr('화면·위젯 설정','Display and widget'))
-        self.controls_toggle.setToolTip(tr('테마·언어·글자 크기·움직임·지역을 설정합니다.','Set theme, language, text size, motion and location.'))
-        for button,ko,en in [(self.nav_buttons[0],'변경 기록','Activity'),(self.nav_buttons[1],'사용 한도','Usage'),
-            (self.bookmarks,'★ 보관한 기록','★ Bookmarks'),(self.all_records,'전체 기록','All activity'),
-            (self.more,'화면 설정','Display settings'),(self.observatory_button,'작업 현황','Overview')]:
-            button.setText(tr(ko,en).lstrip('★ ') if button is self.bookmarks else tr(ko,en))
-        self.view.blockSignals(True)
-        self.view.setItemText(0,tr('날짜별 조형','Daily sculpture'));self.view.blockSignals(False)
-        self.menu.setTitle(tr('화면 설정','Display settings'))
-        self.location_button.setText(tr('지역 변경','Change location'))
-        self.text_size.setAccessibleName(tr('글자 크기','Text size'));self.panel.live.setText(tr('실시간 복귀','Return to live'))
-        for label,ko,en in self.ui_labels:label.setText(tr(ko,en))
-        for button,label,ko,en,dk,de in self.menu_rows:button.setText(tr(ko,en));label.setText(tr(dk,de))
-        for action,ko,en in self.menu_sections:action.setText(tr(ko,en))
-        self.refresh_notice_position_menu()
-        self.quality_menu.setTitle(tr('그래픽 옵션','Graphics options'))
-        for action,ko,en,description_ko,description_en in self.quality_action_labels:
-            action.setText(tr(ko,en))
-            action.setToolTip(tr(description_ko,description_en))
-        self.theme_combo.blockSignals(True)
-        for i,(ko,en) in enumerate([('자동','Automatic'),('라이트','Light'),('다크','Dark')]):self.theme_combo.setItemText(i,tr(ko,en))
-        self.theme_combo.blockSignals(False)
-        self.appearance_button.setText(tr('색상 꾸미기','Customize colors'))
-        self.appearance_button.setAccessibleName(tr('색상과 조명 설정','Colors and ambient light'))
-        self.update_labels();self.panel.refresh()
-        QTimer.singleShot(0,self.fit_navigation)
+        self.retranslate_preferences()
+        self.home_button.setText(t('대시보드'))
+        for button, ko, en in (
+            (self.nav_buttons[0], '변경 기록', 'Activity'), (self.nav_buttons[1], '사용 한도', 'Usage'),
+            (self.bookmarks, '★ 보관한 기록', '★ Bookmarks'), (self.all_records, '전체 기록', 'All activity'),
+            (self.observatory_button, '작업 현황', 'Overview')):
+            button.setText(tr(ko, en).lstrip('★ ') if button is self.bookmarks else tr(ko, en))
+        self.view.setItemText(0, tr('날짜별 조형', 'Daily sculpture'))
+        self.panel.live.setText(tr('실시간 복귀', 'Return to live'))
+        self.panel.refresh()
+        QTimer.singleShot(0, self.fit_navigation)
 
     def show_appearance(self):
         from appearance35 import AppearanceDialog
-        from i18n import get_language
-        dialog=AppearanceDialog(self.controller.settings.values.get('appearance35'),self.apply_appearance,self.controller.window,language=get_language())
+        c = self.controller
+        dialog = AppearanceDialog(
+            c.settings.values.get('appearance35'), self.apply_appearance, self._preference_parent(),
+            language=get_language(), palette_library=c.settings.values.get('palettes50', []),
+            on_save_palettes=c.save_palettes50)
         self.apply_text_size()
         try:dialog.exec()
         finally:dialog.deleteLater()
@@ -458,23 +656,18 @@ class OrbitExperience:
         c.settings.values[key]=value
         try:c.settings.save()
         except Exception as error:
-            c.settings.values[key]=previous
-            if key=='notice_position':
-                if not had_value:c.settings.values.pop(key,None)
-                self.refresh_notice_position_menu()
-            QMessageBox.warning(c.window,tr('저장 실패','Save failed'),str(error));return
+            if had_value:
+                c.settings.values[key]=previous
+            else:
+                c.settings.values.pop(key,None)
+            self._sync_preference_value(key)
+            QMessageBox.warning(self._preference_parent(),tr('저장 실패','Save failed'),str(error));return
         if key=='broadcast_mode':
             for notice in c.notices.values():notice.broadcast_mode=bool(value);notice.update_event(notice.notice_event)
             mask_details(c.window);self.panel.refresh()
-        for setting,combo in [('ui_theme',self.theme_combo),('text_scale',self.text_size),('scene_mode',self.view)]:
-            if key==setting:
-                combo.blockSignals(True);combo.setCurrentIndex(max(0,combo.findData(value)));combo.blockSignals(False)
-        for setting,button in [('broadcast_mode',self.privacy),('motion_paused',self.play)]:
-            if key==setting:button.blockSignals(True);button.setChecked(bool(value));button.blockSignals(False)
+        self._sync_preference_value(key)
         if key=='notice_position':
-            self.refresh_notice_position_menu();c.layout_notices()
-        if key=='render_quality':
-            for action in self.quality_group.actions():action.setChecked(action.data()==value)
+            c.layout_notices()
         if key=='ui_theme':
             from theme import apply_theme
             apply_theme(value);self.apply_text_size()
@@ -515,9 +708,9 @@ class OrbitExperience:
             from theme import colors
             scale=self.controller.settings.values.get('text_scale',100)/100
             kind=('bookmark' if button is self.bookmarks else 'all' if button is self.all_records
-                else 'usage' if button is self.nav_buttons[1] else 'center' if button is getattr(self.controller,'workspace_button37',None) else 'activity')
+                else 'usage' if button is self.nav_buttons[1] else 'home' if button is self.home_button else 'center' if button is getattr(self.controller,'workspace_button37',None) else 'activity')
             button.setText(button.text().lstrip('★ '))
-            set_ui_style(button,'font-size:18px;padding:12px 16px;min-height:30px;text-align:'+('right' if get_language()=='ar' else 'left')+';')
+            set_ui_style(button,'font-size:15px;text-align:'+('right' if get_language()=='ar' else 'left')+';')
             button.setProperty('orbit_navigation_kind48',kind)
             button.setIcon(navigation_icon(kind,colors()['accent']));button.setIconSize(QSize(round(22*scale),round(22*scale)))
             button.ensurePolished()
@@ -569,19 +762,19 @@ class OrbitExperience:
         if nearest and (nearest['x']-x)**2+(nearest['y']-y)**2<.035**2:self.open_target(nearest['target'])
         else:self.click_started=time.monotonic();self.timer.start();self.feed_scene();self.controller.show()
     def show_bookmarks(self):
-        self.open_page(0)
-        c=self.controller
-        for i in range(c.window.history.count()):
-            item=c.window.history.item(i);item.setHidden(item.data(Qt.ItemDataRole.UserRole).get('id') not in c.features.bookmarks)
+        self._set_history_scope('bookmarks')
+        self._select_page(0)
+
     def show_all(self):
-        self.open_page(0)
-        for i in range(self.controller.window.history.count()):self.controller.window.history.item(i).setHidden(False)
+        self._set_history_scope('all')
+        self._select_page(0)
+
     def diagnostics(self):
         from calendar_motion import calendar_motion_status
-        path,_=QFileDialog.getSaveFileName(self.controller.window,tr('진단 ZIP 저장','Save diagnostics ZIP'),'CodexOrbit-diagnostics.zip','ZIP (*.zip)')
+        path,_=QFileDialog.getSaveFileName(self._preference_parent(),tr('진단 ZIP 저장','Save diagnostics ZIP'),'CodexOrbit-diagnostics.zip','ZIP (*.zip)')
         if path:
             try:self.controller.features.write_diagnostics(path,self.controller.last_monitor_status or {},calendar_motion_status())
-            except Exception as error:QMessageBox.warning(self.controller.window,tr('저장 실패','Save failed'),str(error))
+            except Exception as error:QMessageBox.warning(self._preference_parent(),tr('저장 실패','Save failed'),str(error))
     def check_update(self):
         from update_widgets import show_update
         show_update(self.controller)

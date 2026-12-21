@@ -47,7 +47,11 @@ def navigation_icon(kind,color):
         p.setRenderHint(QPainter.RenderHint.Antialiasing);p.scale(2,2)
         p.setPen(QPen(QColor(color),1.7,Qt.PenStyle.SolidLine,Qt.PenCapStyle.RoundCap,Qt.PenJoinStyle.RoundJoin))
         p.setBrush(Qt.BrushStyle.NoBrush)
-        if kind=='usage':
+        if kind=='home':
+            p.drawRoundedRect(QRectF(3,4,18,16),2.3,2.3)
+            p.drawLine(QPointF(3,10),QPointF(21,10))
+            p.drawLine(QPointF(10,10),QPointF(10,20))
+        elif kind=='usage':
             p.drawArc(QRectF(3,3,18,18),0,180*16);p.drawLine(QPointF(12,12),QPointF(17,6))
             p.drawLine(QPointF(4,18),QPointF(20,18))
         elif kind=='bookmark':

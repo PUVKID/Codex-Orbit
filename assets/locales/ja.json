@@ -739,12 +739,15 @@
     "최소화": "最小化",
     "최대화": "最大化",
     "이전 크기로 복원": "元のサイズに戻す",
-    "창 크기 조절": "ウィンドウのサイズ変更"
+    "창 크기 조절": "ウィンドウのサイズ変更",
+    "대시보드": "ダッシュボード",
+    "최근 활동": "最近のアクティビティ",
+    "달력 모션 준비 중": "カレンダーのアニメーションを準備中"
   },
   "review": {
-    "source_sha256": "6daaa3ab7d271850232aac020aa3f21dba85b1ee0efad70019a6a84d281d138d",
-    "strings_sha256": "9f20bf06910217ed0ef2a70ea39b5425625d5e07700c556e82f59f8927f4dd9b",
-    "reviewed_entries": 737,
+    "source_sha256": "4a0391a851fbdc793a3f5575c5a32c2d7adde544b66c3992bab243f6377faeee",
+    "strings_sha256": "c2145fb494254ede31510afa2479174e94e2c4c21187ac6390b39932fcb65e4d",
+    "reviewed_entries": 740,
     "text_review_receipt": "evidence/18개언어_문구검토_현재지문48_8fbc42ceafe41837.json",
     "text_review_receipt_sha256": "8fbc42ceafe41837e42d93f45fe775321c7ff7a874b9bd97b1b913c2aa1a8004",
     "render_review_receipt": "evidence/locale-render-final48-east-followup.json",

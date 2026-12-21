@@ -105,7 +105,7 @@ def serve(channel, parent_pid, renderer_factory=_renderer_factory):
                 descriptor=payload.get('model')
                 if descriptor is not None:
                     from remote_assets48 import validate_model_descriptor,load_gpu_model
-                    if not isinstance(descriptor,dict) or set(descriptor)!={'path','identity','model'}:raise GpuProtocolError('GPU 원격 모형 문맥 오류')
+                    if not isinstance(descriptor,dict) or set(descriptor)!={'mapping','identity','model'}:raise GpuProtocolError('GPU 원격 모형 문맥 오류')
                     model=validate_model_descriptor(descriptor['model'])
                     identity['model']={'sha256':model['sha256'],'identity':descriptor['identity'],'category':model['category']}
                 if payload['identity'] != identity: raise GpuProtocolError('GPU 요청 날짜·지역 문맥 오류')

@@ -2,14 +2,14 @@
 #define OrbitSourceDir SourcePath
 #endif
 #ifndef OrbitBinaryFile
-#define OrbitBinaryFile "..\배포\4.9.4\CodexOrbit.exe"
+#define OrbitBinaryFile "..\배포\5.0.0\CodexOrbit.exe"
 #endif
 
 [Setup]
 SourceDir={#OrbitSourceDir}
 AppId=CodexOrbit.Desktop
 AppName=Codex Orbit
-AppVersion=4.9.4
+AppVersion=5.0.0
 AppPublisher=Codex Orbit
 DefaultDirName={localappdata}\Programs\CodexOrbit
 DefaultGroupName=Codex Orbit

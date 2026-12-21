@@ -739,12 +739,15 @@
     "최소화": "Thu nhỏ",
     "최대화": "Phóng to",
     "이전 크기로 복원": "Khôi phục cửa sổ",
-    "창 크기 조절": "Thay đổi kích thước cửa sổ"
+    "창 크기 조절": "Thay đổi kích thước cửa sổ",
+    "대시보드": "Tổng quan",
+    "최근 활동": "Hoạt động gần đây",
+    "달력 모션 준비 중": "Đang chuẩn bị hiệu ứng lịch"
   },
   "review": {
-    "source_sha256": "6daaa3ab7d271850232aac020aa3f21dba85b1ee0efad70019a6a84d281d138d",
-    "strings_sha256": "4ce358b7a277248aa1d1c05d70f16a7ce7594e461aff5d5706f172c7003ec6ca",
-    "reviewed_entries": 737,
+    "source_sha256": "4a0391a851fbdc793a3f5575c5a32c2d7adde544b66c3992bab243f6377faeee",
+    "strings_sha256": "fb7117851dac6ea9c4ca64e14393fc2cf6a173008f73c8aea7f5bdcacb785576",
+    "reviewed_entries": 740,
     "text_review_receipt": "evidence/18개언어_문구검토_현재지문48_8fbc42ceafe41837.json",
     "text_review_receipt_sha256": "8fbc42ceafe41837e42d93f45fe775321c7ff7a874b9bd97b1b913c2aa1a8004",
     "render_review_receipt": "evidence/locale-render-final48-east-followup.json",

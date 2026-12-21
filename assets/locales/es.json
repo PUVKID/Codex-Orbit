@@ -739,12 +739,15 @@
     "최소화": "Minimizar",
     "최대화": "Maximizar",
     "이전 크기로 복원": "Restaurar ventana",
-    "창 크기 조절": "Cambiar tamaño de ventana"
+    "창 크기 조절": "Cambiar tamaño de ventana",
+    "대시보드": "Panel",
+    "최근 활동": "Actividad reciente",
+    "달력 모션 준비 중": "Preparando la animación del calendario"
   },
   "review": {
-    "source_sha256": "6daaa3ab7d271850232aac020aa3f21dba85b1ee0efad70019a6a84d281d138d",
-    "strings_sha256": "ce8aef465b2cbb0db7a1962538d78e25a1acda28958617134cdf328b710e9dd2",
-    "reviewed_entries": 737,
+    "source_sha256": "4a0391a851fbdc793a3f5575c5a32c2d7adde544b66c3992bab243f6377faeee",
+    "strings_sha256": "812b5213c1773e3d93cd6964e28729815f6c78f749325f157613abe3c77fa038",
+    "reviewed_entries": 740,
     "text_review_receipt": "evidence/18개언어_문구검토_현재지문48_8fbc42ceafe41837.json",
     "text_review_receipt_sha256": "8fbc42ceafe41837e42d93f45fe775321c7ff7a874b9bd97b1b913c2aa1a8004",
     "render_review_receipt": "evidence/locale-render-final48-west-followup.json",

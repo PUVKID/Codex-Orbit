@@ -739,12 +739,15 @@
     "최소화": "Simge durumuna küçült",
     "최대화": "Ekranı kapla",
     "이전 크기로 복원": "Pencereyi geri yükle",
-    "창 크기 조절": "Pencereyi yeniden boyutlandır"
+    "창 크기 조절": "Pencereyi yeniden boyutlandır",
+    "대시보드": "Özet",
+    "최근 활동": "Son etkinlikler",
+    "달력 모션 준비 중": "Takvim animasyonu hazırlanıyor"
   },
   "review": {
-    "source_sha256": "6daaa3ab7d271850232aac020aa3f21dba85b1ee0efad70019a6a84d281d138d",
-    "strings_sha256": "2e0c0e25e814c0cb59d5ed3045785ec426a6fb74379dac04eb1902607eb95a5e",
-    "reviewed_entries": 737,
+    "source_sha256": "4a0391a851fbdc793a3f5575c5a32c2d7adde544b66c3992bab243f6377faeee",
+    "strings_sha256": "b28de740449ad83904e51ea348d58420c35da3052aa0b41b1412cdc4a1dc2a48",
+    "reviewed_entries": 740,
     "text_review_receipt": "evidence/18개언어_문구검토_현재지문48_8fbc42ceafe41837.json",
     "text_review_receipt_sha256": "8fbc42ceafe41837e42d93f45fe775321c7ff7a874b9bd97b1b913c2aa1a8004",
     "render_review_receipt": "evidence/locale-render-final48-central-followup.json",

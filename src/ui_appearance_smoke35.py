@@ -20,7 +20,12 @@ def check_appearance(controller, directory, number):
     if not c.orbit29.controls_dialog.isVisible():
         QTest.mouseClick(c.orbit29.controls_toggle,Qt.MouseButton.LeftButton)
     assert c.orbit29.controls_dialog.isVisible(), '화면·위젯 설정창이 열리지 않았습니다.'
-    c.orbit29.controls_scroll.ensureWidgetVisible(button)
+    from PySide6.QtWidgets import QScrollArea
+    scroll=button.parentWidget()
+    while scroll is not None and not isinstance(scroll,QScrollArea):
+        scroll=scroll.parentWidget()
+    if scroll is not None:
+        scroll.ensureWidgetVisible(button)
     QTest.qWait(30)
     assert button.isVisible() and button.isEnabled()
     owner=button.window()

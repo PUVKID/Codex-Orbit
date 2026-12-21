@@ -22,12 +22,9 @@ def brand_image(size):
     size = int(size)
     if not 1 <= size <= 512:
         raise ValueError('브랜드 이미지 크기는1~512px여야 합니다.')
-    source = get_atom_frames().frame(0)
-    # 작은 세 해상도만 투명 여백을 줄이며 금속 픽셀이나 핵을 새로 그리지 않습니다.
-    if size <= 32:
-        source = source.copy(QRect(16, 16, 264, 264))
-    return source.scaled(size, size, Qt.AspectRatioMode.KeepAspectRatio,
-                                            Qt.TransformationMode.SmoothTransformation)
+    from orbit_logo50 import orbit_icon
+    return orbit_icon(size)
+
 
 
 def motion_brand_source(source, size):
