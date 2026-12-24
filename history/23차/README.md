@@ -5,6 +5,10 @@
 
 # Codex Orbit·23차
 
+[차수 목록](../../README.md) · [포트폴리오에서 보기 ↗](https://puvkid.github.io/PUVKID/?lang=ko#project=Codex-Orbit&view=doc&file=history%2F23%EC%B0%A8%2FREADME.md)
+
+**읽기 수준** · [1 입문](#user-content-reading-level-1) · [2 초급](#user-content-reading-level-2) · [3 중급](#user-content-reading-level-3) · [4 고급](#user-content-reading-level-4) · [5 전문가](#user-content-reading-level-5)
+
 전체 내용을 아래 페이지 순서로 읽을 수 있습니다.
 
 | 순서 | 본문 |

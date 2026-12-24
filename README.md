@@ -1,7 +1,15 @@
 <!-- ky-reader:start -->
-<p><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/ky/mark-static.svg"><img src="assets/ky/mark.svg" width="34" alt="" /></picture></p>
-<p><a href="README.md">한국어</a> &nbsp;·&nbsp; <a href="en/README.md">English</a> &nbsp;·&nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=ko#project=Codex-Orbit">웹에서 보기 ↗</a></p>
-<p><a href="docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A81.md">LEVEL 1 · Beginner</a> &nbsp;·&nbsp; <a href="docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A82.md">LEVEL 2 · Explorer</a> &nbsp;·&nbsp; <a href="docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A83.md">LEVEL 3 · Practitioner</a> &nbsp;·&nbsp; <a href="docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A84.md">LEVEL 4 · Advanced</a> &nbsp;·&nbsp; <a href="docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A85.md">LEVEL 5 · Expert</a></p>
+
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/ky/mark-static.svg"><img src="assets/ky/mark.svg" width="36" alt="" /></picture>
+
+<h1 id="project-title">Codex Orbit</h1>
+
+Windows에서 채팅별 모델 설정과 사용량 변화를 한눈에 확인합니다.
+
+[한국어](README.md) · [English](en/README.md) · [포트폴리오에서 보기 ↗](https://puvkid.github.io/PUVKID/?lang=ko#project=Codex-Orbit&view=rounds)
+
+**읽기 수준** · [1 입문](docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A81.md) · [2 초급](docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A82.md) · [3 중급](docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A83.md) · [4 고급](docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A84.md) · [5 전문가](docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A85.md)
+
 <!-- ky-reader:end -->
 
 <img src="assets/ky/section.svg" width="46" height="5" alt=""/>
@@ -28,7 +36,7 @@
 | :---: | :---: | :---: | :---: |
 | **49차 · 4.9.0** | [자료](history/49차/) | [LEVEL 1~5](history/49차/README.md) | [소스 비교](history/49차/comparison/code/README.md) |
 
-# Codex-Orbit
+<a name="codex-orbit-1"></a>
 
 [English](en/README.md)
 
@@ -114,7 +122,7 @@
 <!-- readme-header32:start -->
 <a name="codex-orbit"></a>
 <p align="center"><img src="assets/readme/icon.svg" alt="" width="72" height="72" /></p>
-<h1 align="center" id="project-title">Codex Orbit</h1>
+<a name="codex-orbit-2"></a>
 <p align="center">날짜와 관측 기록을 담는 Windows 데스크톱</p>
 <p align="center">
   <a href="README.md"><img src="assets/readme/language-ko-active.svg" alt="한국어 · 현재 언어" width="126" height="32" /></a>

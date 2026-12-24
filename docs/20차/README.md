@@ -9,6 +9,10 @@
 
 # Codex Orbit·20차
 
+[차수 목록](../../README.md) · [포트폴리오에서 보기 ↗](https://puvkid.github.io/PUVKID/?lang=ko#project=Codex-Orbit&view=doc&file=docs%2F20%EC%B0%A8%2FREADME.md)
+
+**읽기 수준** · [1 입문](#user-content-reading-level-1) · [2 초급](#user-content-reading-level-2) · [3 중급](#user-content-reading-level-3) · [4 고급](#user-content-reading-level-4) · [5 전문가](#user-content-reading-level-5)
+
 20차에는 디자인 시안과 생성 작업 파일이 확인되었으나 이 공개 보존 이력의 Python `src/` 스냅샷은 확인되지 않았습니다.
 
 따라서 공개 소스 폴더와 직전 소스 diff를 만들지 않았습니다.
@@ -32,7 +36,9 @@
 
 <a id="reading-level-1"></a>
 
-## LEVEL 1 - Beginner
+<a id="level-1---beginner"></a>
+
+## 레벨 1 · 입문
 
 ### LEVEL 1 · 이 자료가 하는 일과 달라진 점
 
@@ -185,7 +191,9 @@ SHA-256은 파일 내용의 지문이고, 큰 그림·실행 파일은 크기와
 
 <a id="reading-level-2"></a>
 
-## LEVEL 2 - Explorer
+<a id="level-2---explorer"></a>
+
+## 레벨 2 · 초급
 
 ### LEVEL 2 · 목적과 구성의 연결
 
@@ -340,7 +348,9 @@ SHA-256은 파일 내용의 지문이고, 큰 그림·실행 파일은 크기와
 
 <a id="reading-level-3"></a>
 
-## LEVEL 3 - Practitioner
+<a id="level-3---practitioner"></a>
+
+## 레벨 3 · 중급
 
 ### LEVEL 3 · 이 차수를 준비하는 범위
 
@@ -491,7 +501,9 @@ SHA-256은 파일 내용의 지문이고, 큰 그림·실행 파일은 크기와
 
 <a id="reading-level-4"></a>
 
-## LEVEL 4 - Advanced
+<a id="level-4---advanced"></a>
+
+## 레벨 4 · 고급
 
 ### LEVEL 4 · 설계 의도와 검토 경계
 
@@ -658,7 +670,9 @@ SHA-256은 파일 내용의 지문이고, 큰 그림·실행 파일은 크기와
 
 <a id="reading-level-5"></a>
 
-## LEVEL 5 - Expert
+<a id="level-5---expert"></a>
+
+## 레벨 5 · 전문가
 
 ### LEVEL 5·20차의 구체적인 기능과 확인
 

@@ -5,6 +5,10 @@
 
 # 34차·픽셀 입체 조형과 도시 행사
 
+[차수 목록](../../README.md) · [포트폴리오에서 보기 ↗](https://puvkid.github.io/PUVKID/?lang=ko#project=Codex-Orbit&view=doc&file=history%2F34%EC%B0%A8%2FREADME.md)
+
+**읽기 수준** · [1 입문](#user-content-reading-level-1) · [2 초급](#user-content-reading-level-2) · [3 중급](#user-content-reading-level-3) · [4 고급](#user-content-reading-level-4) · [5 전문가](#user-content-reading-level-5)
+
 <details open>
 <summary><strong>LEVEL 1 · Beginner — 목적과 동작부터</strong></summary>
 

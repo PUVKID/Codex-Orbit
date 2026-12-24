@@ -1,5 +1,7 @@
 # Codex Orbit 4.9.2
 
+[차수 목록](../../../README.md) · [English](README.en.md) · [포트폴리오에서 보기 ↗](https://puvkid.github.io/PUVKID/?lang=ko#project=Codex-Orbit&view=doc&file=history%2F49%EC%B0%A8%2F4.9.2%2FREADME.md)
+
 [English](README.en.md)
 
 ## 제목과 HUD 읽기 개선

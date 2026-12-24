@@ -5,6 +5,10 @@
 
 # 36차·설치 선택 항목 정리
 
+[차수 목록](../../README.md) · [포트폴리오에서 보기 ↗](https://puvkid.github.io/PUVKID/?lang=ko#project=Codex-Orbit&view=doc&file=history%2F36%EC%B0%A8%2FREADME.md)
+
+**읽기 수준** · [1 입문](#user-content-reading-level-1) · [2 초급](#user-content-reading-level-2) · [3 중급](#user-content-reading-level-3) · [4 고급](#user-content-reading-level-4) · [5 전문가](#user-content-reading-level-5)
+
 제품 버전은 **3.5.0**이며 36차는 설치 파일 수정 이력입니다. [현재 다운로드](../../docs/DOWNLOADS.md) · [직전 전체 비교](직전차수.diff)
 
 <details open>

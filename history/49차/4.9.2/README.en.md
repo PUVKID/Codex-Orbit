@@ -1,5 +1,7 @@
 # Codex Orbit 4.9.2
 
+[Revision index](../../../en/README.md) · [한국어](README.md) · [View portfolio ↗](https://puvkid.github.io/PUVKID/?lang=en#project=Codex-Orbit&view=doc&file=history%2F49%EC%B0%A8%2F4.9.2%2FREADME.en.md)
+
 [한국어](README.md)
 
 ## Notification and HUD readability

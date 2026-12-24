@@ -5,6 +5,10 @@
 
 # 40차 · 이모지와 알림 가독성
 
+[차수 목록](../../README.md) · [포트폴리오에서 보기 ↗](https://puvkid.github.io/PUVKID/?lang=ko#project=Codex-Orbit&view=doc&file=history%2F40%EC%B0%A8%2FREADME.md)
+
+**읽기 수준** · [1 입문](#user-content-reading-level-1) · [2 초급](#user-content-reading-level-2) · [3 중급](#user-content-reading-level-3) · [4 고급](#user-content-reading-level-4) · [5 전문가](#user-content-reading-level-5)
+
 **3.10.0**은 종류별 이모지와 모델·추론 강도의 이모지를 다시 표시합니다. 이전·현재 값을 나란히 비교하고, 변경 이유를 별도 영역에서 읽습니다.
 
 [전체 비교](직전차수.diff) · [웹 비교](비교.md) · [사용 방법](../../docs/40차_이모지와알림.md)
@@ -22,7 +26,9 @@
 
 <a id="reading-level-1"></a>
 
-## LEVEL 1 - Beginner
+<a id="level-1---beginner"></a>
+
+## 레벨 1 · 입문
 
 ### 기능과 표시
 
@@ -61,7 +67,9 @@
 
 <a id="reading-level-2"></a>
 
-## LEVEL 2 - Explorer
+<a id="level-2---explorer"></a>
+
+## 레벨 2 · 초급
 
 ### 기능과 표시
 
@@ -100,7 +108,9 @@
 
 <a id="reading-level-3"></a>
 
-## LEVEL 3 - Practitioner
+<a id="level-3---practitioner"></a>
+
+## 레벨 3 · 중급
 
 ### 기능과 표시
 
@@ -139,7 +149,9 @@
 
 <a id="reading-level-4"></a>
 
-## LEVEL 4 - Advanced
+<a id="level-4---advanced"></a>
+
+## 레벨 4 · 고급
 
 ### 기능과 표시
 
@@ -178,7 +190,9 @@
 
 <a id="reading-level-5"></a>
 
-## LEVEL 5 - Expert
+<a id="level-5---expert"></a>
+
+## 레벨 5 · 전문가
 
 ### 기능과 표시
 

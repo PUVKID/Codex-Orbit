@@ -5,6 +5,10 @@
 
 # 37차 · 알림 센터와 감시 상태·업데이트 안내
 
+[차수 목록](../../README.md) · [포트폴리오에서 보기 ↗](https://puvkid.github.io/PUVKID/?lang=ko#project=Codex-Orbit&view=doc&file=history%2F37%EC%B0%A8%2FREADME.md)
+
+**읽기 수준** · [1 입문](#user-content-reading-level-1) · [2 초급](#user-content-reading-level-2) · [3 중급](#user-content-reading-level-3) · [4 고급](#user-content-reading-level-4) · [5 전문가](#user-content-reading-level-5)
+
 **3.7.0**은 관측 기록을 찾아보는 알림 센터, 감시 상태와 알림 표시 조절, 공식 업데이트 안내를 연결한 차수입니다. 시스템·라이트·다크와 날짜별 과일·꽃 픽셀 입체 조형은 유지합니다. 실제 기록과 미리보기, 구현된 기능과 아직 확인하지 않은 실행 범위를 구분합니다.
 
 [전체 비교 목차](비교/README.md) · [전체 diff 원문](직전차수.diff) · [현재 다운로드](../../docs/DOWNLOADS.md) · [실제 검사 범위](../../docs/37차_최소검사.md)

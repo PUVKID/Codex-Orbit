@@ -5,6 +5,8 @@
 
 # 37차 · 직전 전체 비교 목차
 
+[차수 목록](../../../README.md) · [포트폴리오에서 보기 ↗](https://puvkid.github.io/PUVKID/?lang=ko#project=Codex-Orbit&view=doc&file=history%2F37%EC%B0%A8%2F%EB%B9%84%EA%B5%90%2FREADME.md)
+
 기준 커밋은 `6befe99871fde95bbde411c0c488c6945228b51d`입니다. 먼저 게시된 문서 정비를 보존하고 37차의 실제 기능·문서 차이를 연결합니다. 전체 원문은 [612849바이트 diff](../직전차수.diff)이며 SHA-256은 `9c39b4f8f096dee9fb7cb36c202fa10224fa19bbc842756330fe6ed041801d79`입니다. 분할 원문의 재결합 일치를 확인했습니다.
 
 | 순서 | 웹 보기·원문 | 바이트 |

@@ -1,7 +1,15 @@
 <!-- ky-reader:start -->
-<p><picture><source media="(prefers-reduced-motion: reduce)" srcset="../assets/ky/mark-static.svg"><img src="../assets/ky/mark.svg" width="34" alt="" /></picture></p>
-<p><a href="../README.md">한국어</a> &nbsp;·&nbsp; <a href="README.md">English</a> &nbsp;·&nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=en#project=Codex-Orbit">Open explorer ↗</a></p>
-<p><a href="docs/levels/level1.md">LEVEL 1 · Beginner</a> &nbsp;·&nbsp; <a href="docs/levels/level2.md">LEVEL 2 · Explorer</a> &nbsp;·&nbsp; <a href="docs/levels/level3.md">LEVEL 3 · Practitioner</a> &nbsp;·&nbsp; <a href="docs/levels/level4.md">LEVEL 4 · Advanced</a> &nbsp;·&nbsp; <a href="docs/levels/level5.md">LEVEL 5 · Expert</a></p>
+
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="../assets/ky/mark-static.svg"><img src="../assets/ky/mark.svg" width="36" alt="" /></picture>
+
+<h1 id="project-title">Codex Orbit</h1>
+
+Track model choices and usage in a Windows desktop companion.
+
+[한국어](../README.md) · [English](README.md) · [View portfolio ↗](https://puvkid.github.io/PUVKID/?lang=en#project=Codex-Orbit&view=rounds)
+
+**Reading levels** · [1 Beginner](docs/levels/level1.md) · [2 Explorer](docs/levels/level2.md) · [3 Practitioner](docs/levels/level3.md) · [4 Advanced](docs/levels/level4.md) · [5 Expert](docs/levels/level5.md)
+
 <!-- ky-reader:end -->
 
 <img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
@@ -20,7 +28,7 @@ Bounded recent-setting detection, compact history, shared date artwork, a smalle
 
 [Revision and LEVEL 1–5](../history/49차/README.en.md) · [Complete source comparison](../history/49차/comparison/code/README.md)
 
-# Codex-Orbit
+<a name="codex-orbit-1"></a>
 
 [한국어](../README.md)
 
@@ -55,7 +63,7 @@ The Astryx UI branch is based on41; this does not replace the installed or runni
 
 <!-- readme-header32:start -->
 <p align="center"><img src="../assets/readme/icon.svg" alt="" width="72" height="72" /></p>
-<h1 align="center" id="project-title">Codex Orbit</h1>
+<a name="codex-orbit-2"></a>
 <p align="center">A Windows desktop for dates and observation records</p>
 <p align="center">
   <a href="../README.md"><img src="../assets/readme/language-ko-link.svg" alt="한국어" width="126" height="32" /></a>

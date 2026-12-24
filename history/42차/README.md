@@ -5,6 +5,8 @@
 
 # 42차 · Astryx 네이티브 UI 소스
 
+[차수 목록](../../README.md) · [포트폴리오에서 보기 ↗](https://puvkid.github.io/PUVKID/?lang=ko#project=Codex-Orbit&view=doc&file=history%2F42%EC%B0%A8%2FREADME.md)
+
 [English](../../en/docs/round42.md)
 
 | 읽기 수준 | 설명 |

@@ -9,6 +9,10 @@
 
 # Codex Orbit·8차
 
+[차수 목록](../../README.md) · [포트폴리오에서 보기 ↗](https://puvkid.github.io/PUVKID/?lang=ko#project=Codex-Orbit&view=doc&file=history%2F08%EC%B0%A8%2FREADME.md)
+
+**읽기 수준** · [1 입문](#user-content-reading-level-1) · [2 초급](#user-content-reading-level-2) · [3 중급](#user-content-reading-level-3) · [4 고급](#user-content-reading-level-4) · [5 전문가](#user-content-reading-level-5)
+
 감시 폴 링 간격을 0.2초 상수로 두고 중복 기록 감지와 이벤트 보강·읽기 경로를 바꿉니다.
 
 빠른 폴 링 설정이 모든 부하에서 즉시 알림을 보장하지는 않습니다.
@@ -28,7 +32,9 @@
 
 <a id="reading-level-1"></a>
 
-## LEVEL 1 - Beginner
+<a id="level-1---beginner"></a>
+
+## 레벨 1 · 입문
 
 ### LEVEL 1 · 이 자료가 하는 일과 달라진 점
 
@@ -869,7 +875,9 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 
 <a id="reading-level-2"></a>
 
-## LEVEL 2 - Explorer
+<a id="level-2---explorer"></a>
+
+## 레벨 2 · 초급
 
 ### LEVEL 2 · 목적과 구성의 연결
 
@@ -1622,7 +1630,9 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 
 <a id="reading-level-3"></a>
 
-## LEVEL 3 - Practitioner
+<a id="level-3---practitioner"></a>
+
+## 레벨 3 · 중급
 
 ### LEVEL 3 · 이 차수를 준비하는 범위
 
@@ -2491,7 +2501,9 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 
 <a id="reading-level-4"></a>
 
-## LEVEL 4 - Advanced
+<a id="level-4---advanced"></a>
+
+## 레벨 4 · 고급
 
 ### LEVEL 4 · 설계 의도와 검토 경계
 
@@ -3243,7 +3255,9 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 
 <a id="reading-level-5"></a>
 
-## LEVEL 5 - Expert
+<a id="level-5---expert"></a>
+
+## 레벨 5 · 전문가
 
 ### LEVEL 5·8차의 구체적인 기능과 확인
 

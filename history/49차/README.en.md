@@ -1,5 +1,9 @@
 # Revision 49 · Codex Orbit 4.9.0
 
+[Revision index](../../en/README.md) · [한국어](README.md) · [View portfolio ↗](https://puvkid.github.io/PUVKID/?lang=en#project=Codex-Orbit&view=doc&file=history%2F49%EC%B0%A8%2FREADME.en.md)
+
+**Reading levels** · [1 Beginner](#user-content-reading-level-1) · [2 Explorer](#user-content-reading-level-2) · [3 Practitioner](#user-content-reading-level-3) · [4 Advanced](#user-content-reading-level-4) · [5 Expert](#user-content-reading-level-5)
+
 This revision addresses issues observed after the 48th candidate: delayed fast-setting detection, crowded history, missing date artwork in the limits view, an oversized widget and confusing weather freshness. The previous candidate remains preserved; it is not relabeled as a successful release.
 
 | Area | Behavior in 4.9.0 |

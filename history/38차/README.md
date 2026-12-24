@@ -5,6 +5,10 @@
 
 # 38차 · 알림 가독성과 연도 포함 날짜
 
+[차수 목록](../../README.md) · [포트폴리오에서 보기 ↗](https://puvkid.github.io/PUVKID/?lang=ko#project=Codex-Orbit&view=doc&file=history%2F38%EC%B0%A8%2FREADME.md)
+
+**읽기 수준** · [1 입문](#user-content-reading-level-1) · [2 초급](#user-content-reading-level-2) · [3 중급](#user-content-reading-level-3) · [4 고급](#user-content-reading-level-4) · [5 전문가](#user-content-reading-level-5)
+
 **3.8.0**은 채팅 제목과 전후 값을 더 쉽게 비교하도록 알림 배치를 정리합니다. 이유는 한 문장으로 먼저 보여 주고 긴 공개 원문은 스크롤 창에서 읽습니다. 날짜는 **2026/11/25** 형식입니다.
 
 [전체 비교](직전차수.diff) · [비교 웹 보기](비교.md) · [사용 방법](../../docs/38차_알림가독성.md)
@@ -22,7 +26,9 @@
 
 <a id="reading-level-1"></a>
 
-## LEVEL 1 - Beginner
+<a id="level-1---beginner"></a>
+
+## 레벨 1 · 입문
 
 ### 기능과 정보의 순서
 
@@ -62,7 +68,9 @@
 
 <a id="reading-level-2"></a>
 
-## LEVEL 2 - Explorer
+<a id="level-2---explorer"></a>
+
+## 레벨 2 · 초급
 
 ### 기능과 정보의 순서
 
@@ -102,7 +110,9 @@
 
 <a id="reading-level-3"></a>
 
-## LEVEL 3 - Practitioner
+<a id="level-3---practitioner"></a>
+
+## 레벨 3 · 중급
 
 ### 기능과 정보의 순서
 
@@ -142,7 +152,9 @@
 
 <a id="reading-level-4"></a>
 
-## LEVEL 4 - Advanced
+<a id="level-4---advanced"></a>
+
+## 레벨 4 · 고급
 
 ### 기능과 정보의 순서
 
@@ -182,7 +194,9 @@
 
 <a id="reading-level-5"></a>
 
-## LEVEL 5 - Expert
+<a id="level-5---expert"></a>
+
+## 레벨 5 · 전문가
 
 ### 기능과 정보의 순서
 

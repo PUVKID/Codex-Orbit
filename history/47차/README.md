@@ -5,6 +5,8 @@
 
 # 47차 · 알림·그래픽·업데이트
 
+[차수 목록](../../README.md) · [포트폴리오에서 보기 ↗](https://puvkid.github.io/PUVKID/?lang=ko#project=Codex-Orbit&view=doc&file=history%2F47%EC%B0%A8%2FREADME.md)
+
 [English](../../en/docs/orbit47.md)
 
 | 수준 | 내용 |

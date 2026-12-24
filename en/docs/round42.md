@@ -5,6 +5,10 @@
 
 # Round 42 · Astryx native UI source
 
+[Revision index](../README.md) · [View portfolio ↗](https://puvkid.github.io/PUVKID/?lang=en#project=Codex-Orbit&view=doc&file=en%2Fdocs%2Fround42.md)
+
+**Reading levels** · [1 Beginner](#user-content-reading-level-1) · [2 Explorer](#user-content-reading-level-2) · [3 Practitioner](#user-content-reading-level-3) · [4 Advanced](#user-content-reading-level-4) · [5 Expert](#user-content-reading-level-5)
+
 [한국어](../../history/42차/docs/차수설명.md)
 
 <a id="reading-level-1"></a>

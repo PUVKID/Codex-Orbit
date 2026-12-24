@@ -1,7 +1,15 @@
 <!-- ky-reader:start -->
-<p><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/ky/mark-static.svg"><img src="assets/ky/mark.svg" width="34" alt="" /></picture></p>
-<p><a href="README.md">한국어</a> &nbsp;·&nbsp; <a href="en/README.md">English</a> &nbsp;·&nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=en#project=Codex-Orbit">Open explorer ↗</a></p>
-<p><a href="en/docs/levels/level1.md">LEVEL 1 · Beginner</a> &nbsp;·&nbsp; <a href="en/docs/levels/level2.md">LEVEL 2 · Explorer</a> &nbsp;·&nbsp; <a href="en/docs/levels/level3.md">LEVEL 3 · Practitioner</a> &nbsp;·&nbsp; <a href="en/docs/levels/level4.md">LEVEL 4 · Advanced</a> &nbsp;·&nbsp; <a href="en/docs/levels/level5.md">LEVEL 5 · Expert</a></p>
+
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/ky/mark-static.svg"><img src="assets/ky/mark.svg" width="36" alt="" /></picture>
+
+<h1 id="project-title">Codex Orbit</h1>
+
+Track model choices and usage in a Windows desktop companion.
+
+[한국어](README.md) · [English](en/README.md) · [View portfolio ↗](https://puvkid.github.io/PUVKID/?lang=en#project=Codex-Orbit&view=rounds)
+
+**Reading levels** · [1 Beginner](en/docs/levels/level1.md) · [2 Explorer](en/docs/levels/level2.md) · [3 Practitioner](en/docs/levels/level3.md) · [4 Advanced](en/docs/levels/level4.md) · [5 Expert](en/docs/levels/level5.md)
+
 <!-- ky-reader:end -->
 
 <img src="assets/ky/section.svg" width="46" height="5" alt=""/>
@@ -50,7 +58,7 @@ Version 3.12.0 polls weather every 60 seconds and scopes a user-confirmed city c
 <a id="codex-orbit-370"></a>
 <a id="codex-orbit-380"></a>
 
-# Codex Orbit
+<a name="codex-orbit-1"></a>
 
 <!-- user-levels:start -->
 **수준별 전체 안내:** [LEVEL 1 - Beginner](docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A81.md) · [LEVEL 2 - Explorer](docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A82.md) · [LEVEL 3 - Practitioner](docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A83.md) · [LEVEL 4 - Advanced](docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A84.md) · [LEVEL 5 - Expert](docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A85.md)
