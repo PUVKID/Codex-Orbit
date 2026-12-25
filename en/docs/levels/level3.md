@@ -12,7 +12,7 @@ Use this checklist to verify the Windows build you actually installed and to doc
 
 ## Run an installation check
 
-1. Record the release tag and the exact installer or executable tested. Open the [download guide](../../../docs/DOWNLOADS.md) for available package formats and older release notes.
+1. Record the release tag, package type, and the SHA-256 of the exact installer or executable you tested. Open the [download guide](../../../docs/DOWNLOADS.md) for available package formats and older release notes.
 2. After updating an existing installation, open it normally and check stored settings and history. If testing a new installation, record that separately.
 3. In a build with the 4.9.1 palette change, save three HEX colors, reopen the app, and compare the startup view, HUD, logo, and allowance bar.
 4. Change a Codex setting and review the resulting history entry. Record whether the test included a new message. The 4.9.3 release notes describe consecutive effort changes tested without a new turn.

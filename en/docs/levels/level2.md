@@ -8,7 +8,7 @@
 
 # LEVEL 2 - Explorer
 
-Follow a setting from the local Codex record to the dashboard and widget. An observation can describe a selected setting, an execution, or work being resumed. These are distinct events.
+Follow a setting from the local Codex record to the dashboard and widget. The history distinguishes a setting selection, a recorded execution, and work being resumed. A selected setting can appear before a message is sent.
 
 ## Follow the data
 

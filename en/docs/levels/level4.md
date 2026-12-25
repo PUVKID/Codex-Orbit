@@ -21,7 +21,7 @@ Read the implementation by tracing record ingestion, presentation, and startup s
 
 ## Choose the right regression check
 
-Exercise duplicate or delayed records before changing the reader. Test a saved custom palette and its startup handoff before changing the HUD. For remote date artwork, distinguish the bytes delivered, images loaded into memory, and the on-screen result. The revision 47 source notes describe validating a design bundle before applying it and retaining the last known-good bundle on failure.
+Exercise duplicate or delayed records before changing the reader. Test a saved custom palette and its startup handoff before changing the HUD. For remote date artwork, record delivery, decoding into memory, and on-screen rendering as separate checks. The revision 47 source notes describe validating a design bundle before applying it and retaining the last known-good bundle on failure.
 
 ## How the project evolved
 

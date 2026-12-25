@@ -22,7 +22,7 @@ Use the public release record and the revision's verification notes to decide wh
 ## Read the release boundaries
 
 - **4.9.1** reports packaged-module equivalence, UI combinations, frame comparisons, download, and startup-child checks. It does not establish complete future artwork, measured 120 FPS, or a completed online upgrade through public GitHub.
-- **4.9.4** lists separate hashes for the final localization build and the Drive test build. Keep their results tied to those builds.
+- **4.9.4** lists separate hashes for the final localization build and the Drive test build. Cite the matching build and hash when reporting either result.
 - **5.0.0** records that the final executable loaded the December 2026 and December 2037 artwork into memory during its Drive check. Calendar artwork and installers have their own distribution review.
 
 Check the [full revision index](../../../docs/REVISION_INDEX.md) and [version index](../../../VERSIONS.md) before using an earlier verification result in a report.

@@ -21,7 +21,7 @@ Install Codex Orbit on Windows x64 to see the usage, monitoring status, and rece
 
 | On screen | What it tells you |
 | --- | --- |
-| Allowance number and bar | The recorded remaining usage. Color is a visual setting. |
+| Allowance number and bar | The recorded percentage of remaining usage. The color is a visual setting. |
 | Recent activity | A change in the available record, which can include a setting selected before a message is sent. |
 | Weather timestamp | When the observation was made. An old observation can remain visible when an update fails. |
 
