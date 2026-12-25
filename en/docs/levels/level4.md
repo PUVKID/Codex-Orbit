@@ -6,48 +6,34 @@
 
 <!-- ky-reader:end -->
 
-| Revision | Same level |
-| :---: | :---: |
-| **49 · 4.9.1** | [LEVEL 4](../../../history/49차/4.9.1/README.en.md#reading-level-4) |
-
-| Revision | Same reading level |
-| :---: | :---: |
-| **49** | [LEVEL 4](../../../history/49차/README.en.md#reading-level-4) |
-
 # LEVEL 4 - Advanced
 
-<img src="../../../assets/ky/section.svg" width="46" height="5" alt=""/>
+Read the implementation by tracing record ingestion, presentation, and startup separately. Revision 49 documents the record reader and patch 4.9.1 documents the display changes. Revision 50 adds a dashboard on first run.
 
+## Trace the main flows
 
+| Boundary | What to inspect | What to verify |
+| --- | --- | --- |
+| Recent chat records | Revision 49 recent reader alongside the baseline scan | Process only complete records for the correct chat. Handle replacement and truncation. Keep a delayed old record from overriding a newer selection. |
+| Allowance and HUD | Revision 49 and 4.9.1 HUD and gradient notes | Keep the recorded bar endpoint independent of the animation. Cache the static HUD separately. |
+| Saved appearance | `gradient491.py`, `gradient_labels491.py`, and `startup_overlay48.py` in the 4.9.1 notes | Check palette parsing, translated labels, state transfer to the startup process, paint, and exit as separate behaviors. |
+| First-run dashboard | `orbit_dashboard50.py`, `orbit_logo50.py`, and `panel_locales50.py` in the revision 50 file list | Identify which files own the initial dashboard, logo, and localized panel text. |
 
+## Choose the right regression check
 
-| Round | Same-level details |
+Exercise duplicate or delayed records before changing the reader. Test a saved custom palette and its startup handoff before changing the HUD. For remote date artwork, distinguish the bytes delivered, images loaded into memory, and the on-screen result. The revision 47 source notes describe validating a design bundle before applying it and retaining the last known-good bundle on failure.
 
-|---|---|
+## How the project evolved
 
-| 47차 | [LEVEL 4](../orbit47.md#reading-level-4) |
+| Revision | What changed | Where to read more |
+| --- | --- | --- |
+| 1–25 | The revision index lists the early preserved project records. | [Revision index and source records](../../../docs/REVISION_INDEX.md) |
+| 26–28 | Phase and speed refinements, a documentation handoff in revision 27, and simpler alerts in revision 28. | [Versions and revision notes](../../../VERSIONS.md) |
+| 29–37 | The desktop observatory, date graphics, and notification center took shape. | [Full revision index](../../../docs/REVISION_INDEX.md) |
+| 41–44 | Revision 42 kept the native UI source separately. Revisions 43 and 44 refined weather and the activity display. | [Revision 42, same level](../round42.md#user-content-reading-level-4) · [Revision 43 release](https://github.com/PUVKID/Codex-Orbit/releases/tag/v3.12.0) |
+| 47 | Notification graphics and update handling were preserved in a development source archive. | [Revision 47, same level](../orbit47.md#user-content-reading-level-4) |
+| 49 · 4.9.0 and 4.9.1 | Faster detection of recent local settings records, more compact history and HUD, and a shared three-color palette. | [4.9.0, same level](../../../history/49차/README.en.md#user-content-reading-level-4) · [4.9.1, same level](../../../history/49차/4.9.1/README.en.md#user-content-reading-level-4) |
+| 4.9.2–4.9.4 | Notifications and HUD readability, finer reasoning-effort labels, and localized territory names. | [4.9.2](../../../history/49차/4.9.2/README.en.md) · [4.9.3](../../../history/49차/4.9.3/README.en.md) · [4.9.4](../../../history/49차/4.9.4/README.en.md) |
+| 50 · 5.0.0 | The first-run dashboard, orbit logo, and ten color presets. | [Revision 50](../../../history/50차/README.en.md) |
 
-
-
-[Project home](../../README.md) · [한국어](../../../docs/읽기안내/레벨4.md)
-
-
-
-[LEVEL 1](level1.md) · [LEVEL 2](level2.md) · [LEVEL 3](level3.md) · [LEVEL 5](level5.md)
-
-
-
-**Read the new revisions at the selected level.**
-
-
-
-| Revision | Same-level explanation |
-
-|---|---|
-
-| 42차 | [Read](../round42.md#reading-level-4) |
-
-
-
-Earlier revisions remain available in the [Korean historical guide](../../../docs/읽기안내/레벨4.md). New source validation is distinct from completed research performance.
-
+[English project overview](../../README.md) · [한국어](../../../docs/읽기안내/레벨4.md)

@@ -38,7 +38,7 @@ Color logic and localized labels live in gradient491.py and gradient_labels491.p
 <a id="reading-level-5"></a>
 ## LEVEL 5 - Expert
 
-Keep the verified 19-module production-EXE equivalence, four UI combinations, four original kimbap/sushi frames, anonymous Drive download and custom startup-child checks separate. Same-hash installation, shortcut, normal run, saved-color transfer, transparent motion and actual account allowance are not interchangeable with source unit tests. No complete future-artwork coverage, measured 120 FPS or completed public GitHub online upgrade is claimed. The source already excludes held recipes: zero newly excluded items does not erase the historical 30-day hold record.
+Keep the verified 19-module production-EXE equivalence, four UI combinations, four original kimbap/sushi frames, anonymous Drive download and custom startup-child checks separate. Same-hash installation, shortcut, normal run, saved-color transfer, transparent motion and actual account allowance are not interchangeable with source unit tests. The checks do not establish complete future artwork, a measured 120 FPS rate, or a completed online upgrade through public GitHub. The source already excludes held recipes: zero newly excluded items does not erase the historical 30-day hold record.
 
 ## Publication
 
