@@ -1,10 +1,22 @@
-# 4.9.1 · 49차 후속
+# Codex Orbit 버전과 차수 · Versions and revisions
 
 <!-- portfolio-doc-nav:start -->
 
 [프로젝트 개요](README.md) · [포트폴리오에서 보기 ↗](https://puvkid.github.io/PUVKID/?lang=ko#project=Codex-Orbit&view=doc&file=VERSIONS.md)
 
 <!-- portfolio-doc-nav:end -->
+
+## 공개 릴리스 · Public releases
+
+| 버전 / Version | 차수 / Revision | 한국어 | English | GitHub release |
+| --- | --- | --- | --- | --- |
+| 5.0.0 | 50 | [설명](history/50차/README.md) | [Details](history/50차/README.en.md) | [v5.0.0](https://github.com/PUVKID/Codex-Orbit/releases/tag/v5.0.0) |
+| 4.9.4 | 49 follow-up | [설명](history/49차/4.9.4/README.md) | [Details](history/49차/4.9.4/README.en.md) | [v4.9.4](https://github.com/PUVKID/Codex-Orbit/releases/tag/v4.9.4) |
+| 4.9.3 | 49 follow-up | [설명](history/49차/4.9.3/README.md) | [Details](history/49차/4.9.3/README.en.md) | [v4.9.3](https://github.com/PUVKID/Codex-Orbit/releases/tag/v4.9.3) |
+| 4.9.2 | 49 follow-up | [설명](history/49차/4.9.2/README.md) | [Details](history/49차/4.9.2/README.en.md) | [v4.9.2](https://github.com/PUVKID/Codex-Orbit/releases/tag/v4.9.2) |
+| 4.9.1 | 49 follow-up | [설명](history/49차/4.9.1/README.md) | [Details](history/49차/4.9.1/README.en.md) | [v4.9.1](https://github.com/PUVKID/Codex-Orbit/releases/tag/v4.9.1) |
+
+# 4.9.1 · 49차 후속
 
 [변경 내용](history/49차/4.9.1/README.md)
 
