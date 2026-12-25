@@ -74,14 +74,18 @@ Download the Windows x64 installer or standalone executable from the release for
 <details>
 <summary><strong>이전 배포 기록</strong></summary>
 
-# 3.8.0 정식 다운로드
+# 3.8.0 배포 기록 · Release record
+
+현재 GitHub에 3.8.0 공개 릴리스가 없어 아래 파일은 다운로드할 수 없습니다. 파일 크기와 SHA-256은 당시 기록입니다.
+
+GitHub does not currently host a public 3.8.0 release. The sizes and hashes below are historical records.
 
 [38차 상세](../history/38차/README.md) · [사용 방법](38차_알림가독성.md)
 
 | 파일 | 바이트 | SHA-256 |
 | :--- | ---: | :--- |
-| **[CodexOrbit.exe](https://github.com/PUVKID/Codex-Orbit/releases/download/v3.8.0/CodexOrbit.exe)** | 105731918 | `ba868b33335c2e154c70a0741faacb8b233bc152aa51c3f66571111137f9f997` |
-| **[CodexOrbit-Setup.exe](https://github.com/PUVKID/Codex-Orbit/releases/download/v3.8.0/CodexOrbit-Setup.exe)** | 107813543 | `641097008eaf3c873601dd94df87c5757fcbdde53335d3066bf84f131853eeed` |
+| **CodexOrbit.exe** | 105731918 | `ba868b33335c2e154c70a0741faacb8b233bc152aa51c3f66571111137f9f997` |
+| **CodexOrbit-Setup.exe** | 107813543 | `641097008eaf3c873601dd94df87c5757fcbdde53335d3066bf84f131853eeed` |
 
 <details>
 <summary><strong>이전 배포 기록</strong></summary>
