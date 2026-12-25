@@ -19,7 +19,7 @@ Historical source and the running app are distinct.
 
 | Item | Change and behavior | Evidence scope |
 | :---: | :--- | :--- |
-| **Publication** | Previously omitted revision42 Astryx UI source | Does not replace public revision44 or the installed app |
+| **Publication** | Revision 42 Astryx UI development source | Source material archived separately from the revision 44 release record |
 | **UI** | Preserve navigation, tasks, settings and history routes | No new functional experiment or performance-improvement claim |
 | **Theme** | Retain palette and persistent light/dark/system selection | Nanum Gothic Bold700 font |
 
