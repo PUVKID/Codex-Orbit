@@ -2,8 +2,6 @@
 
 [Revision index](../../en/README.md) · [한국어](README.md) · [View portfolio ↗](https://puvkid.github.io/PUVKID/?lang=en#project=Codex-Orbit&view=doc&file=history%2F50%EC%B0%A8%2FREADME.en.md)
 
-[한국어](README.md)
-
 ## First-run dashboard and appearance
 
 Show usage, monitoring status, and recent activity on first run. Adds an orbit logo and ten color presets. The final executable read the December 2026 and December 2037 artwork into memory during the Drive check.

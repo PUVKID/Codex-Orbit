@@ -12,6 +12,8 @@ Track model choices and usage in a Windows desktop companion.
 
 <!-- ky-reader:end -->
 
+**5.0.0 · Revision 50 release** · [English release details](../history/50차/README.en.md) · [Windows downloads](https://github.com/PUVKID/Codex-Orbit/releases/tag/v5.0.0) · [Version index](../VERSIONS.md)
+
 <img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Revision 49 follow-up · 4.9.1

@@ -2,8 +2,6 @@
 
 [Revision index](../../../en/README.md) · [한국어](README.md) · [View portfolio ↗](https://puvkid.github.io/PUVKID/?lang=en#project=Codex-Orbit&view=doc&file=history%2F49%EC%B0%A8%2F4.9.3%2FREADME.en.md)
 
-[한국어](README.md)
-
 ## Higher reasoning-effort levels
 
 Give higher reasoning-effort levels distinct names and markers, and exercise consecutive changes without creating a new user turn.

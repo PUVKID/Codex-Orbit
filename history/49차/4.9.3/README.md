@@ -2,8 +2,6 @@
 
 [차수 목록](../../../README.md) · [English](README.en.md) · [포트폴리오에서 보기 ↗](https://puvkid.github.io/PUVKID/?lang=ko#project=Codex-Orbit&view=doc&file=history%2F49%EC%B0%A8%2F4.9.3%2FREADME.md)
 
-[English](README.en.md)
-
 ## 상위 추론 단계 구분
 
 상위 추론 단계별 이름과 표시를 구분하고, 새 사용자 턴 없이 연속 설정 변경을 확인하는 테스트를 추가했습니다.
