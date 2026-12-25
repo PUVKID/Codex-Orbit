@@ -1,3 +1,19 @@
+# Codex Orbit 공개 다운로드 · Public downloads
+
+Windows x64 설치 파일과 단일 실행 파일은 버전별 GitHub 릴리스에서 받을 수 있습니다. 아래 표는 공개된 버전을 버전 번호 순으로 정리합니다.
+
+Download the Windows x64 installer or standalone executable from the release for your chosen version.
+
+| 버전 / Version | 설치 파일 / Installer | 단일 실행 파일 / Standalone | SHA-256 |
+| --- | --- | --- | --- |
+| [5.0.0](https://github.com/PUVKID/Codex-Orbit/releases/tag/v5.0.0) | [Setup](https://github.com/PUVKID/Codex-Orbit/releases/download/v5.0.0/CodexOrbit-Setup.exe) | [EXE](https://github.com/PUVKID/Codex-Orbit/releases/download/v5.0.0/CodexOrbit.exe) | [릴리스 / Release](https://github.com/PUVKID/Codex-Orbit/releases/tag/v5.0.0) |
+| [4.9.4](https://github.com/PUVKID/Codex-Orbit/releases/tag/v4.9.4) | [Setup](https://github.com/PUVKID/Codex-Orbit/releases/download/v4.9.4/CodexOrbit-Setup.exe) | [EXE](https://github.com/PUVKID/Codex-Orbit/releases/download/v4.9.4/CodexOrbit.exe) | [릴리스 / Release](https://github.com/PUVKID/Codex-Orbit/releases/tag/v4.9.4) |
+| [4.9.3](https://github.com/PUVKID/Codex-Orbit/releases/tag/v4.9.3) | [Setup](https://github.com/PUVKID/Codex-Orbit/releases/download/v4.9.3/CodexOrbit-Setup.exe) | [EXE](https://github.com/PUVKID/Codex-Orbit/releases/download/v4.9.3/CodexOrbit.exe) | [릴리스 / Release](https://github.com/PUVKID/Codex-Orbit/releases/tag/v4.9.3) |
+| [4.9.2](https://github.com/PUVKID/Codex-Orbit/releases/tag/v4.9.2) | [Setup](https://github.com/PUVKID/Codex-Orbit/releases/download/v4.9.2/CodexOrbit-Setup.exe) | [EXE](https://github.com/PUVKID/Codex-Orbit/releases/download/v4.9.2/CodexOrbit.exe) | [릴리스 / Release](https://github.com/PUVKID/Codex-Orbit/releases/tag/v4.9.2) |
+| [4.9.1](https://github.com/PUVKID/Codex-Orbit/releases/tag/v4.9.1) | [Setup](https://github.com/PUVKID/Codex-Orbit/releases/download/v4.9.1/CodexOrbit-Setup.exe) | [EXE](https://github.com/PUVKID/Codex-Orbit/releases/download/v4.9.1/CodexOrbit.exe) | [릴리스 / Release](https://github.com/PUVKID/Codex-Orbit/releases/tag/v4.9.1) |
+
+## 이전 배포 기록 · Earlier releases
+
 # 3.13.0 정식 다운로드
 
 [44차 상세](../history/44차/README.md) · [사용 방법](44차_내부화면과날짜별위젯.md)

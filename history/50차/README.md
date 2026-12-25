@@ -2,8 +2,6 @@
 
 [차수 목록](../../README.md) · [English](README.en.md) · [포트폴리오에서 보기 ↗](https://puvkid.github.io/PUVKID/?lang=ko#project=Codex-Orbit&view=doc&file=history%2F50%EC%B0%A8%2FREADME.md)
 
-[English](README.en.md)
-
 ## 첫 실행 대시보드와 색상 설정
 
 첫 화면에 잔량·감시 상태·최근 활동을 배치하고, 궤도 로고와 기본 색 조합 10개를 추가했습니다. 최종 EXE의 Drive 연동 시험에서 2026년 12월과 2037년 12월 그림을 메모리에서 읽었습니다.
