@@ -18,27 +18,32 @@ This revision addresses issues observed after the 48th candidate: delayed fast-s
 | Timing | State checks run every second; weather requests use 15 seconds and location requests 120 seconds, with HTTP 429 backoff. |
 | Packaged HTTPS | Required certificate-policy data is bundled, retaining TLS verification; the producer recorded an actual EXE Drive download. |
 
-<a id="reading-level-1"></a>
+<div id="reading-level-1"></div>
+
 ## LEVEL 1 - Beginner
 
 Click the widget to open the change history. Choose a chat to compare its previous and current settings. Lightning means fast responses are selected; it is not a measurement of actual response latency. Read the remaining allowance as a whole-number percent and bar. A weather failure does not turn an old observation into a new one.
 
-<a id="reading-level-2"></a>
+<div id="reading-level-2"></div>
+
 ## LEVEL 2 - Explorer
 
 The application observes records written by local Codex. Selected settings, observed execution and resumed work are different events. Missing previous settings are not guessed. Only explanations present in readable records are displayed; private reasoning is not reconstructed. Check the observation time separately from the application's request time, and distinguish retained recent weather from expired weather.
 
-<a id="reading-level-3"></a>
+<div id="reading-level-3"></div>
+
 ## LEVEL 3 - Practitioner
 
 Use the installer for the current Windows user and a desktop shortcut. Updating preserves existing settings/history. A new local setting record can be detected without sending a chat message, while the baseline scan continues independently. Reconnect to the network and read the last-check time before treating weather as current. Rendering targets are 30, 60 and 120 FPS by selected mode; they are targets rather than measured guarantees.
 
-<a id="reading-level-4"></a>
+<div id="reading-level-4"></div>
+
 ## LEVEL 4 - Advanced
 
 The recent-record reader processes a bounded amount separately from the baseline. It accepts complete LF records belonging to the file's chat, handles file replacement/truncation and suppresses duplicates. Timestamp comparison prevents a late old record from rolling back a newer selection. Vector setting symbols and bundled Unicode artwork serve different rendering paths. Date views share render workers; hidden views stop requests. State timers are separate from rate-limited weather/location requests.
 
-<a id="reading-level-5"></a>
+<div id="reading-level-5"></div>
+
 ## LEVEL 5 - Expert
 
 Interpret synthetic record tests, packaged-module equality, runtime asset/frame checks, anonymous network download and installation observations as separate evidence. Packaging includes the runtime certificate-policy resource without disabling TLS validation. The producer reported the same executable hashes after installation; this is not proof of every UI combination, an actual 120 FPS rate or an already completed public GitHub upgrade. The date range runs from 2026-12-01 through 2099-12-31, but artwork for all dates/countries is not complete. An unavailable explanation or exact physical location cannot be inferred from a network result.

@@ -15,27 +15,32 @@ This patch refines the small HUD, shared colors, model labels and startup screen
 | Startup | A separate process paints the saved palette and exits | Custom-color paint, state transfer and termination are separate checks. |
 | Locale | New color labels in 20 languages | Language labels do not imply all future artwork is complete. |
 
-<a id="reading-level-1"></a>
+<div id="reading-level-1"></div>
+
 ## LEVEL 1 - Beginner
 
 Read a smaller widget without losing its text and remaining-usage display. Choose three colors in settings; the preview, allowance bar and logo share them. The next launch uses the last saved colors in the loading screen.
 
-<a id="reading-level-2"></a>
+<div id="reading-level-2"></div>
+
 ## LEVEL 2 - Explorer
 
 The model version is the original value from the record, not a substitute from a fixed list. The allowance is a measurement; the colors are presentation. The bar endpoint stays at the observed allowance while its animation is separate. Preview the three HEX colors before saving them.
 
-<a id="reading-level-3"></a>
+<div id="reading-level-3"></div>
+
 ## LEVEL 3 - Practitioner
 
 Update using the installer while preserving settings/history. Check that the saved palette reaches the HUD, logo and startup view. The loading overlay is a separate process and ends when the main view is ready. Actual installation, normal launch and account allowance observations are separate from source regressions.
 
-<a id="reading-level-4"></a>
+<div id="reading-level-4"></div>
+
 ## LEVEL 4 - Advanced
 
 Color logic and localized labels live in gradient491.py and gradient_labels491.py. Cache static HUD painting and animate the allowance bar separately. Pass through the original model version rather than a legacy fixed lookup. The startup_overlay48.py child receives the saved palette; state transfer, paint and termination have separate checks.
 
-<a id="reading-level-5"></a>
+<div id="reading-level-5"></div>
+
 ## LEVEL 5 - Expert
 
 Keep the verified 19-module production-EXE equivalence, four UI combinations, four original kimbap/sushi frames, anonymous Drive download and custom startup-child checks separate. Same-hash installation, shortcut, normal run, saved-color transfer, transparent motion and actual account allowance are not interchangeable with source unit tests. The checks do not establish complete future artwork, a measured 120 FPS rate, or a completed online upgrade through public GitHub. The source already excludes held recipes: zero newly excluded items does not erase the historical 30-day hold record.
