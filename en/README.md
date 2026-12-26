@@ -381,14 +381,14 @@ Screens checked in the actual distributed EXE without personal records or networ
 
 <div align="center">
 
-![Light screen (Korean source)](../docs/images/32-light-window-synthetic.png)
+![Orbit round 32 in light mode with synthetic records and weather values](../docs/images/32-light-window-synthetic.png)
 
 </div>
 
 
 <div align="center">
 
-![Dark screen (Korean source)](../docs/images/32-dark-window-synthetic.png)
+![Orbit round 32 in dark mode with synthetic records and weather values](../docs/images/32-dark-window-synthetic.png)
 
 </div>
 
