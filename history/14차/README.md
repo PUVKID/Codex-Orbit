@@ -3615,7 +3615,7 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 
 오류·지연 등이 있는 진단만 별도 영역에 표시합니다.
 
-<a name="features"></a>
+<div id="features"></div>
 
 <a name="-핵심-기능과-보존-범위"></a>
 
@@ -3659,7 +3659,7 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 | **처리** | 변경 감시 → 공개 이유·전후 모델 정리 → 알림·상세창 표시 |
 | **출력** | 알림·변경 이력·로컬 진단 기록 |
 
-<a name="usage"></a>
+<div id="usage"></div>
 
 <a name="️-화면과-사용-흐름"></a>
 
@@ -3672,7 +3672,7 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 3. 새 변경이 기록되면 이전·이후 값과 이유를 비교하고, 기록 종류와 근거 수준을 함께 읽습니다.
 4. 설정·이력은 개인 운영자료로 관리하고 다른 사용자에게 공유하기 전에 내용을 확인합니다.
 
-<a name="structure"></a>
+<div id="structure"></div>
 
 <a name="-실제-자료-구성"></a>
 
@@ -3702,7 +3702,7 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 | **[src/usage.py](src/usage.py)** | Codex App Server의 계정 사용 한도를 읽기 전용으로 조회합니다. |
 | **[src/visuals.py](src/visuals.py)** | 최초 참고의 세 교차 타원과 검은 중심을 가볍게 그리는 선형 모션입니다. |
 
-<a name="setup"></a>
+<div id="setup"></div>
 
 <a name="-설치-환경과-실행사용법"></a>
 
@@ -3973,7 +3973,7 @@ PyInstaller==6.22.3
 
 </details>
 
-<a name="results"></a>
+<div id="results"></div>
 
 <a name="-처리-결과와-출력-읽기"></a>
 
@@ -3999,7 +3999,7 @@ PyInstaller==6.22.3
 
 **확인할 내용:** 원문 기록에 해당 필드가 있는지 확인합니다. 누락된 동기를 추정해서 채우지 않습니다.
 
-<a name="changes"></a>
+<div id="changes"></div>
 
 <a name="-직전-자료와-전체-비교"></a>
 

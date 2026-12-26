@@ -1339,7 +1339,7 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 
 중복 실행 잠금과 파일·레코드 읽기 상한을 둡니다.
 
-<a name="features"></a>
+<div id="features"></div>
 
 <a name="-핵심-기능과-보존-범위"></a>
 
@@ -1363,7 +1363,7 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 | **처리** | 변경 감시 → 공개 이유·전후 모델 정리 → 알림 |
 | **출력** | 알림·변경 이력·로컬 진단 기록 |
 
-<a name="usage"></a>
+<div id="usage"></div>
 
 <a name="️-화면과-사용-흐름"></a>
 
@@ -1373,7 +1373,7 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 2. 본인 로컬 기록을 대상으로 시작하며 상태 파일과 진단 파일의 저장 위치를 구분합니다.
 3. 첫 기준선 읽기 이후 새 변경을 관측하고 알림 기록을 확인합니다.
 
-<a name="structure"></a>
+<div id="structure"></div>
 
 <a name="-실제-자료-구성"></a>
 
@@ -1396,7 +1396,7 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 | :--- | :--- |
 | **[src/notifier.py](src/notifier.py)** | 현재 사용자 로컬 JSONL을 읽는 모델 변경 감시기.<br>외부 통신은 하지 않습니다. |
 
-<a name="setup"></a>
+<div id="setup"></div>
 
 <a name="-설치-환경과-실행사용법"></a>
 
@@ -1464,7 +1464,7 @@ Windows에서 Python과 PowerShell을 준비합니다. 1차의 `src/notifier.py`
 
 </details>
 
-<a name="results"></a>
+<div id="results"></div>
 
 <a name="-처리-결과와-출력-읽기"></a>
 
@@ -1490,7 +1490,7 @@ Windows에서 Python과 PowerShell을 준비합니다. 1차의 `src/notifier.py`
 
 **확인할 내용:** 원문 기록에 해당 필드가 있는지 확인합니다. 누락된 동기를 추정해서 채우지 않습니다.
 
-<a name="changes"></a>
+<div id="changes"></div>
 
 <a name="-직전-자료와-전체-비교"></a>
 
