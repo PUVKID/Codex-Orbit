@@ -49,7 +49,7 @@
 | **지원 한계** | 운영체제에 없는 미래 이모지나 모든 환경의 무결함을 보장하지 않습니다. |
 | **모델 정보** | 로컬 관측이며 서버 모델 신원·비공개 추론의 증명이 아닙니다. |
 
-[같은 수준 프로젝트](../../docs/읽기안내/레벨1.md) · [직전40차 같은 수준](../40차/README.md#user-content-reading-level-1)
+[같은 수준 프로젝트](../../docs/읽기안내/레벨1.md) · [같은 수준 영어로 읽기](../../en/docs/round41.md#user-content-reading-level-1) · [직전40차 같은 수준](../40차/README.md#user-content-reading-level-1)
 
 <div id="reading-level-2"></div>
 
@@ -85,7 +85,7 @@
 | **지원 한계** | 운영체제에 없는 미래 이모지나 모든 환경의 무결함을 보장하지 않습니다. |
 | **모델 정보** | 로컬 관측이며 서버 모델 신원·비공개 추론의 증명이 아닙니다. |
 
-[같은 수준 프로젝트](../../docs/읽기안내/레벨2.md) · [직전40차 같은 수준](../40차/README.md#user-content-reading-level-2)
+[같은 수준 프로젝트](../../docs/읽기안내/레벨2.md) · [같은 수준 영어로 읽기](../../en/docs/round41.md#user-content-reading-level-2) · [직전40차 같은 수준](../40차/README.md#user-content-reading-level-2)
 
 <div id="reading-level-3"></div>
 
@@ -121,7 +121,7 @@
 | **지원 한계** | 운영체제에 없는 미래 이모지나 모든 환경의 무결함을 보장하지 않습니다. |
 | **모델 정보** | 로컬 관측이며 서버 모델 신원·비공개 추론의 증명이 아닙니다. |
 
-[같은 수준 프로젝트](../../docs/읽기안내/레벨3.md) · [직전40차 같은 수준](../40차/README.md#user-content-reading-level-3)
+[같은 수준 프로젝트](../../docs/읽기안내/레벨3.md) · [같은 수준 영어로 읽기](../../en/docs/round41.md#user-content-reading-level-3) · [직전40차 같은 수준](../40차/README.md#user-content-reading-level-3)
 
 <div id="reading-level-4"></div>
 
@@ -157,7 +157,7 @@
 | **지원 한계** | 운영체제에 없는 미래 이모지나 모든 환경의 무결함을 보장하지 않습니다. |
 | **모델 정보** | 로컬 관측이며 서버 모델 신원·비공개 추론의 증명이 아닙니다. |
 
-[같은 수준 프로젝트](../../docs/읽기안내/레벨4.md) · [직전40차 같은 수준](../40차/README.md#user-content-reading-level-4)
+[같은 수준 프로젝트](../../docs/읽기안내/레벨4.md) · [같은 수준 영어로 읽기](../../en/docs/round41.md#user-content-reading-level-4) · [직전40차 같은 수준](../40차/README.md#user-content-reading-level-4)
 
 <div id="reading-level-5"></div>
 
@@ -193,4 +193,4 @@
 | **지원 한계** | 운영체제에 없는 미래 이모지나 모든 환경의 무결함을 보장하지 않습니다. |
 | **모델 정보** | 로컬 관측이며 서버 모델 신원·비공개 추론의 증명이 아닙니다. |
 
-[같은 수준 프로젝트](../../docs/읽기안내/레벨5.md) · [직전40차 같은 수준](../40차/README.md#user-content-reading-level-5)
+[같은 수준 프로젝트](../../docs/읽기안내/레벨5.md) · [같은 수준 영어로 읽기](../../en/docs/round41.md#user-content-reading-level-5) · [직전40차 같은 수준](../40차/README.md#user-content-reading-level-5)

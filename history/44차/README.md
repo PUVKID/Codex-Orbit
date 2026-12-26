@@ -65,7 +65,7 @@
 
 알림 여러 개가 나타나도 하나씩 지울 필요가 없습니다. 채팅 제목과 이전·현재 값을 비교한 뒤 이유를 읽습니다. 이전에 읽지 못한 기록이 있다는 안내는 현재 감시가 중단됐다는 뜻과 구분합니다.
 
-[같은 수준 프로젝트](../../docs/읽기안내/레벨1.md) · [직전43차 같은 수준](../43차/README.md#user-content-reading-level-1)
+[같은 수준 프로젝트](../../docs/읽기안내/레벨1.md) · [같은 수준 영어로 읽기](../../en/docs/round44.md#user-content-reading-level-1) · [직전43차 같은 수준](../43차/README.md#user-content-reading-level-1)
 
 <div id="reading-level-2"></div>
 
@@ -117,7 +117,7 @@
 
 알림을 쌓는 위치와 위젯 그림은 별개입니다. 선택한 모서리는 다시 실행해도 유지됩니다. 정보가 화면보다 많을 때는 새 알림을 가로 위치를 맞춘 채 세로로만 겹쳐 표시하고 기록에서도 확인합니다.
 
-[같은 수준 프로젝트](../../docs/읽기안내/레벨2.md) · [직전43차 같은 수준](../43차/README.md#user-content-reading-level-2)
+[같은 수준 프로젝트](../../docs/읽기안내/레벨2.md) · [같은 수준 영어로 읽기](../../en/docs/round44.md#user-content-reading-level-2) · [직전43차 같은 수준](../43차/README.md#user-content-reading-level-2)
 
 <div id="reading-level-3"></div>
 
@@ -169,7 +169,7 @@
 
 위치 메뉴는 현재 선택을 표시하고 저장 실패 시 선택을 되돌립니다. 움직임 줄이기는 알림의 내용·기록·표시 순서를 바꾸지 않고 이동 효과만 생략합니다. 실제 사용자 프로필에서 자동 위치 보정과60초 날씨 재조회를 확인했습니다.
 
-[같은 수준 프로젝트](../../docs/읽기안내/레벨3.md) · [직전43차 같은 수준](../43차/README.md#user-content-reading-level-3)
+[같은 수준 프로젝트](../../docs/읽기안내/레벨3.md) · [같은 수준 영어로 읽기](../../en/docs/round44.md#user-content-reading-level-3) · [직전43차 같은 수준](../43차/README.md#user-content-reading-level-3)
 
 <div id="reading-level-4"></div>
 
@@ -221,7 +221,7 @@
 
 Notice의 position/opacity 병렬 애니메이션과 notice_positions의 가용 화면 계산을 사용합니다. Controller의 재배치는 진행 중 위치에서 이어지며 같은 도착점을 다시 받으면 애니메이션을 재시작하지 않습니다.
 
-[같은 수준 프로젝트](../../docs/읽기안내/레벨4.md) · [직전43차 같은 수준](../43차/README.md#user-content-reading-level-4)
+[같은 수준 프로젝트](../../docs/읽기안내/레벨4.md) · [같은 수준 영어로 읽기](../../en/docs/round44.md#user-content-reading-level-4) · [직전43차 같은 수준](../43차/README.md#user-content-reading-level-4)
 
 <div id="reading-level-5"></div>
 
@@ -275,7 +275,7 @@ Notice의 position/opacity 병렬 애니메이션과 notice_positions의 가용 
 
 JSONL 손상은 절대 바이트 위치·내용 해시로 구분하며 진단 저장 실패는 다음 조회에서 재시도합니다. 원본 채팅은 수정하지 않습니다.
 
-[같은 수준 프로젝트](../../docs/읽기안내/레벨5.md) · [직전43차 같은 수준](../43차/README.md#user-content-reading-level-5)
+[같은 수준 프로젝트](../../docs/읽기안내/레벨5.md) · [같은 수준 영어로 읽기](../../en/docs/round44.md#user-content-reading-level-5) · [직전43차 같은 수준](../43차/README.md#user-content-reading-level-5)
 
 [마감 추가 변경 전체 비교](추가수정.diff) · [웹 보기](추가수정.md)
 

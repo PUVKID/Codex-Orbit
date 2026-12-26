@@ -53,7 +53,7 @@
 | **재사용** | 수정 없는 기능의 기존 41차·37차 유효 근거를 재사용하고 변경 범위만 검사합니다. |
 | **성능** | 전후 성능 미측정이며 속도 향상을 주장하지 않습니다. 모든 환경의 무결함을 보장하지 않습니다. |
 
-[같은 수준 프로젝트](../../docs/읽기안내/레벨1.md) · [직전 정식 41차 같은 수준](../41차/README.md#user-content-reading-level-1)
+[같은 수준 프로젝트](../../docs/읽기안내/레벨1.md) · [같은 수준 영어로 읽기](../../en/docs/round43.md#user-content-reading-level-1) · [직전 정식 41차 같은 수준](../41차/README.md#user-content-reading-level-1)
 
 <div id="reading-level-2"></div>
 
@@ -93,7 +93,7 @@
 | **재사용** | 수정 없는 기능의 기존 41차·37차 유효 근거를 재사용하고 변경 범위만 검사합니다. |
 | **성능** | 전후 성능 미측정이며 속도 향상을 주장하지 않습니다. 모든 환경의 무결함을 보장하지 않습니다. |
 
-[같은 수준 프로젝트](../../docs/읽기안내/레벨2.md) · [직전 정식 41차 같은 수준](../41차/README.md#user-content-reading-level-2)
+[같은 수준 프로젝트](../../docs/읽기안내/레벨2.md) · [같은 수준 영어로 읽기](../../en/docs/round43.md#user-content-reading-level-2) · [직전 정식 41차 같은 수준](../41차/README.md#user-content-reading-level-2)
 
 <div id="reading-level-3"></div>
 
@@ -133,7 +133,7 @@
 | **재사용** | 수정 없는 기능의 기존 41차·37차 유효 근거를 재사용하고 변경 범위만 검사합니다. |
 | **성능** | 전후 성능 미측정이며 속도 향상을 주장하지 않습니다. 모든 환경의 무결함을 보장하지 않습니다. |
 
-[같은 수준 프로젝트](../../docs/읽기안내/레벨3.md) · [직전 정식 41차 같은 수준](../41차/README.md#user-content-reading-level-3)
+[같은 수준 프로젝트](../../docs/읽기안내/레벨3.md) · [같은 수준 영어로 읽기](../../en/docs/round43.md#user-content-reading-level-3) · [직전 정식 41차 같은 수준](../41차/README.md#user-content-reading-level-3)
 
 <div id="reading-level-4"></div>
 
@@ -173,7 +173,7 @@
 | **재사용** | 수정 없는 기능의 기존 41차·37차 유효 근거를 재사용하고 변경 범위만 검사합니다. |
 | **성능** | 전후 성능 미측정이며 속도 향상을 주장하지 않습니다. 모든 환경의 무결함을 보장하지 않습니다. |
 
-[같은 수준 프로젝트](../../docs/읽기안내/레벨4.md) · [직전 정식 41차 같은 수준](../41차/README.md#user-content-reading-level-4)
+[같은 수준 프로젝트](../../docs/읽기안내/레벨4.md) · [같은 수준 영어로 읽기](../../en/docs/round43.md#user-content-reading-level-4) · [직전 정식 41차 같은 수준](../41차/README.md#user-content-reading-level-4)
 
 <div id="reading-level-5"></div>
 
@@ -213,4 +213,4 @@
 | **재사용** | 수정 없는 기능의 기존 41차·37차 유효 근거를 재사용하고 변경 범위만 검사합니다. |
 | **성능** | 전후 성능 미측정이며 속도 향상을 주장하지 않습니다. 모든 환경의 무결함을 보장하지 않습니다. |
 
-[같은 수준 프로젝트](../../docs/읽기안내/레벨5.md) · [직전 정식 41차 같은 수준](../41차/README.md#user-content-reading-level-5)
+[같은 수준 프로젝트](../../docs/읽기안내/레벨5.md) · [같은 수준 영어로 읽기](../../en/docs/round43.md#user-content-reading-level-5) · [직전 정식 41차 같은 수준](../41차/README.md#user-content-reading-level-5)
