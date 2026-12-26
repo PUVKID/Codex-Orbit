@@ -10,7 +10,7 @@
 **읽기 수준** · [1 입문](#user-content-reading-level-1) · [2 초급](#user-content-reading-level-2) · [3 중급](#user-content-reading-level-3) · [4 고급](#user-content-reading-level-4) · [5 전문가](#user-content-reading-level-5)
 
 <details open>
-<summary><strong>LEVEL 1 · Beginner — 목적과 동작부터</strong></summary>
+<summary><strong>레벨 1 · 입문 — 목적과 동작부터</strong></summary>
 
 <div id="reading-level-1"></div>
 
@@ -87,7 +87,7 @@ OS의 모든 정지를 기한 안에 해결한다는 보장은 아닙니다.
 </details>
 
 <details>
-<summary><strong>LEVEL 2 · Explorer — 구성과 연결 원리</strong></summary>
+<summary><strong>레벨 2 · 초급 — 구성과 연결 원리</strong></summary>
 
 <div id="reading-level-2"></div>
 
@@ -154,7 +154,7 @@ OS의 모든 정지를 기한 안에 해결한다는 보장은 아닙니다.
 </details>
 
 <details>
-<summary><strong>LEVEL 3 · Practitioner — 준비·실행·결과 확인</strong></summary>
+<summary><strong>레벨 3 · 중급 — 준비·실행·결과 확인</strong></summary>
 
 <div id="reading-level-3"></div>
 
@@ -221,7 +221,7 @@ OS의 모든 정지를 기한 안에 해결한다는 보장은 아닙니다.
 </details>
 
 <details>
-<summary><strong>LEVEL 4 · Advanced — 구현·설계·실패 처리</strong></summary>
+<summary><strong>레벨 4 · 고급 — 구현·설계·실패 처리</strong></summary>
 
 <div id="reading-level-4"></div>
 
@@ -288,7 +288,7 @@ OS의 모든 정지를 기한 안에 해결한다는 보장은 아닙니다.
 </details>
 
 <details>
-<summary><strong>LEVEL 5 · Expert — 근거·프로토콜·한계 검토</strong></summary>
+<summary><strong>레벨 5 · 전문가 — 근거·프로토콜·한계 검토</strong></summary>
 
 <div id="reading-level-5"></div>
 
