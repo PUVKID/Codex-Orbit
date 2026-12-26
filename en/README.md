@@ -42,7 +42,7 @@ Bounded recent-setting detection, compact history, shared date artwork, a smalle
 
 | Scope | Details | Comparison |
 | :--- | :---: | :---: |
-| **[Revision 47](../history/47차/) · 4.7.0 source only** | [LEVEL 1–5](docs/orbit47.md) | [Diff](../history/47차/docs/차수비교.md) |
+| **[Revision 47](../history/47차/) · 4.7.0 source only** | [LEVEL 1–5](docs/orbit47.md) | [Diff (Korean)](../history/47차/docs/차수비교.md) |
 
 **The [revision 42 UI source](docs/round42.md) and revision 44 release record are preserved separately.**
 Revision 42 is an Astryx UI development branch based on revision 41. The archive contains source material.
@@ -57,7 +57,7 @@ Revision 42 is an Astryx UI development branch based on revision 41. The archive
 
 | Revision | Detailed explanation |
 | :---: | :---: |
-| **42차** | [Read](docs/round42.md) |
+| **42** | [Read](docs/round42.md) |
 
 
 <details>
