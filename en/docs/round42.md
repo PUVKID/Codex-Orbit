@@ -68,6 +68,6 @@ Historical source and the running app are distinct.
 | Item | Change and behavior | Evidence scope |
 | :--- | :--- | :--- |
 | **Original delta** | Modify app, observatory_panel and theme; add astryx_theme relative to41 | Zero Python deletions; separately disclose one public compiler-path adjustment |
-| **Inherited Qt evidence** | Two-mode isolated Settings persistence; QTest/offscreen at1120/740 widths and both themes | Not physical OS input, tray, notification delivery, full-GPU or installer validation |
+| **Inherited Qt evidence** | Isolated Settings persistence in two modes. Offscreen QTest at Qt window widths of 1,120 and 740, in both themes. | Not physical OS input, tray, notification delivery, full-GPU or installer validation |
 | **Freeze** | 55 source hashes, actual source diff and independent UI review | The shared Rust root was not frozen then; not a full-distribution approval |
-| **Revision relation** | 42 is a separate UI branch from41; preserve43’s historical comparison against41 | Do not claim42 was incorporated into all of43/44 |
+| **Revision relation** | Revision 42 is a separate UI branch from 41. Revision 43 retains its historical comparison with 41. | The comparison does not establish that Revisions 43 and 44 incorporate all of Revision 42. |
