@@ -35,6 +35,8 @@ Track model choices and usage in a Windows desktop companion.
 
 ## Revision 44
 
+[English reading guide for Revision 44](en/docs/round44.md)
+
 Version 3.13.0 unifies in-app activity details with the compact widget notification. Existing daily pixel subjects and weather correction remain intact. [Details](history/44차/README.md)
 
 
@@ -43,12 +45,16 @@ Version 3.13.0 unifies in-app activity details with the compact widget notificat
 
 ## Revision 43
 
+[English reading guide for Revision 43](en/docs/round43.md)
+
 Version 3.12.0 polls weather every 60 seconds and scopes a user-confirmed city correction to its matching connection. IP location checks remain separate at five minutes. Existing notifications are preserved. [Details](history/43차/README.md)
 
 
 <img src="assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Revision 41
+
+[English reading guide for Revision 41](en/docs/round41.md)
 
 3.11.0 restores the selected compact notification design: drawn model icons and reasoning bars, inline reason, two explanation/detail links, and two bottom actions. [Revision 41](history/41차/README.md)
 

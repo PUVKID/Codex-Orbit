@@ -108,7 +108,7 @@ Date-specific fruit, flowers, holidays, pixel motion, weather correction, and ex
 | **Controls** | Shared Rust-generated light/dark styles and one expandable settings area |
 | **Calendar** | Checked 27,028 dates through 2099 and 141 models across 282 GPU frames |
 
-[Revision 44 details (Korean source)](../history/44차/README.md) · [Usage (Korean source)](../docs/44차_내부화면과날짜별위젯.md) · [Downloads](../docs/DOWNLOADS.md)
+[Revision 44 · English reading guide](docs/round44.md) · [Revision 44 details (Korean source)](../history/44차/README.md) · [Usage (Korean source)](../docs/44차_내부화면과날짜별위젯.md) · [Downloads](../docs/DOWNLOADS.md)
 
 <a id="43차--1분-날씨와-위치-보정"></a>
 
@@ -126,7 +126,7 @@ It preserves the Revision 41 notification design and excludes the Revision 42 de
 | **City correction** | Applies the confirmed city only when the current connection and country match |
 | **Response consistency** | A native Rust DLL checks the distance between the requested coordinates and the weather grid |
 
-[Revision 43 details (Korean source)](../history/43차/README.md) · [Usage (Korean source)](../docs/43차_날씨와위치.md) · [Downloads (Korean source)](../docs/DOWNLOADS.md)
+[Revision 43 · English reading guide](docs/round43.md) · [Revision 43 details (Korean source)](../history/43차/README.md) · [Usage (Korean source)](../docs/43차_날씨와위치.md) · [Downloads (Korean source)](../docs/DOWNLOADS.md)
 
 <a id="41차--선택한-당시-알림-디자인"></a>
 
@@ -145,7 +145,7 @@ It includes model illustrations, reasoning-effort bars, a short reason, explanat
 | **Explanation and details** | Show more explanation / View details |
 | **Bottom controls** | Pin / Archive record |
 
-[Revision 41 details (Korean source)](../history/41차/README.md) · [Usage (Korean source)](../docs/41차_선택한알림형식.md) · [Downloads (Korean source)](../docs/DOWNLOADS.md)
+[Revision 41 · English reading guide](docs/round41.md) · [Revision 41 details (Korean source)](../history/41차/README.md) · [Usage (Korean source)](../docs/41차_선택한알림형식.md) · [Downloads (Korean source)](../docs/DOWNLOADS.md)
 <a id="codex-orbit-340"></a>
 <a id="codex-orbit-350"></a>
 <a id="codex-orbit-370"></a>
@@ -581,9 +581,9 @@ Actual generation rate and monitor display rate are separate; constant 240fps is
 | **Revision 38** | Readable notifications and dates including the year | **Material folder:** [Material folder (Korean source)](../history/38차) · **Detailed description:** [Detailed description (Korean source)](../history/38차/README.md) · **Preceding comparison/scope:** [Full comparison/scope (Korean source)](../history/38차/비교.md) |
 | **Revision 39** | Graphic icons and clear change notifications | Material folder: [Material folder (Korean source)](../history/39차) · Detailed description: [Detailed description (Korean source)](../history/39차/README.md) · Preceding comparison/scope: [Full comparison/scope (Korean source)](../history/39차/비교.md) |
 | **Revision 40** | Restored emoji and readable change reasons | Material folder: [Material folder (Korean source)](../history/40차) · Detailed description: [Detailed description (Korean source)](../history/40차/README.md) · Preceding comparison/scope: [Full comparison/scope (Korean source)](../history/40차/비교.md) |
-| **Revision 41** | Selected notification design | Material folder: [Material folder (Korean source)](../history/41차) · Details: [Details (Korean source)](../history/41차/README.md) · Previous comparison and scope: [Full comparison and scope (Korean source)](../history/41차/비교.md) |
-| **Revision 43** | One-minute weather · connection-scoped city correction | Material folder: [Material folder (Korean source)](../history/43차) · Details: [Details (Korean source)](../history/43차/README.md) · Previous comparison and scope: [Full comparison and scope (Korean source)](../history/43차/비교.md) |
-| **Revision 44** | Consistent internal comparisons and date-specific widget checks | [Files](../history/44차) · [Details](../history/44차/README.md) · [Full comparison](../history/44차/비교.md) |
+| **Revision 41** | Selected notification design | Material folder: [Material folder (Korean source)](../history/41차) · Details: [Details (Korean source)](../history/41차/README.md) · Previous comparison and scope: [Full comparison and scope (Korean source)](../history/41차/비교.md) · [English guide](docs/round41.md) |
+| **Revision 43** | One-minute weather · connection-scoped city correction | Material folder: [Material folder (Korean source)](../history/43차) · Details: [Details (Korean source)](../history/43차/README.md) · Previous comparison and scope: [Full comparison and scope (Korean source)](../history/43차/비교.md) · [English guide](docs/round43.md) |
+| **Revision 44** | Consistent internal comparisons and date-specific widget checks | [Files](../history/44차) · [Details](../history/44차/README.md) · [Full comparison](../history/44차/비교.md) · [English guide](docs/round44.md) |
 
 Original source comparisons include comments, whitespace, line endings, and added/deleted states.
 
