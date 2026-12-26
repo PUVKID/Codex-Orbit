@@ -88,9 +88,9 @@ Catalog items, verified series, editions, unclassified items and announced dates
 
 Worldwide completeness and unannounced future dates are not promised.
 
-Revision33 had no separate release.
+Revision 33 had no separate release.
 
-Its working originals are preserved as history in this publication and its work is integrated into Revision34.
+The original working files are available in the Revision 33 archive. The work was incorporated into Revision 34.
 
 GPU work runs in an owned child process with a separate internal entry branch.
 
@@ -98,7 +98,7 @@ Preparation within five seconds and the existing two-second displayed-frame chec
 
 Cleanup first requests normal shutdown, then limits any required forced cleanup to the owned Job; this is not an absolute guarantee against OS stalls.
 
-Final observations are reported separately in the verification document. [Details](history/34차/README.md) · [Revision33 working files](history/33차/README.md) · [Changes](변경기록_34차.md)
+Final observations are reported separately in the verification document. [Details](history/34차/README.md) · [Revision 33 working files](history/33차/README.md) · [Changes](변경기록_34차.md)
 
 
 <!-- user-levels:end -->
