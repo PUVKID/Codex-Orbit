@@ -1,6 +1,6 @@
 <!-- ky-reader:start -->
 <p><a href="../../README.md">프로젝트</a> &nbsp;·&nbsp; <a href="README.md">한국어</a> &nbsp;·&nbsp; <a href="../../en/README.md">English overview</a> &nbsp;·&nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=ko#project=Codex-Orbit&amp;view=doc&amp;file=history%2F32%EC%B0%A8%2FREADME.md">웹에서 보기 ↗</a></p>
-<p><a href="#user-content-reading-level-1">LEVEL 1</a> &nbsp;·&nbsp; <a href="#user-content-reading-level-2">LEVEL 2</a> &nbsp;·&nbsp; <a href="#user-content-reading-level-3">LEVEL 3</a> &nbsp;·&nbsp; <a href="#user-content-reading-level-4">LEVEL 4</a> &nbsp;·&nbsp; <a href="#user-content-reading-level-5">LEVEL 5</a></p>
+<p><a href="#user-content-reading-level-1">레벨 1 · 입문</a> &nbsp;·&nbsp; <a href="#user-content-reading-level-2">레벨 2 · 초급</a> &nbsp;·&nbsp; <a href="#user-content-reading-level-3">레벨 3 · 중급</a> &nbsp;·&nbsp; <a href="#user-content-reading-level-4">레벨 4 · 고급</a> &nbsp;·&nbsp; <a href="#user-content-reading-level-5">레벨 5 · 전문가</a></p>
 <!-- ky-reader:end -->
 
 # 32차·지역 검색과 날짜별 입체 조형
@@ -10,7 +10,7 @@
 **읽기 수준** · [1 입문](#user-content-reading-level-1) · [2 초급](#user-content-reading-level-2) · [3 중급](#user-content-reading-level-3) · [4 고급](#user-content-reading-level-4) · [5 전문가](#user-content-reading-level-5)
 
 <!-- reading-levels:start -->
-[LEVEL 1 - Beginner](#user-content-reading-level-1) · [LEVEL 2 - Explorer](#user-content-reading-level-2) · [LEVEL 3 - Practitioner](#user-content-reading-level-3) · [LEVEL 4 - Advanced](#user-content-reading-level-4) · [LEVEL 5 - Expert](#user-content-reading-level-5)
+[레벨 1 · 입문](#user-content-reading-level-1) · [레벨 2 · 초급](#user-content-reading-level-2) · [레벨 3 · 중급](#user-content-reading-level-3) · [레벨 4 · 고급](#user-content-reading-level-4) · [레벨 5 · 전문가](#user-content-reading-level-5)
 
 프로젝트 전체의 설명은 [LEVEL 1 - Beginner](../../docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A81.md)부터 [LEVEL 5 - Expert](../../docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A85.md)까지 같은 범위로 연결됩니다.
 
