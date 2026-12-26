@@ -1,6 +1,6 @@
 <!-- ky-reader:start -->
 <p><a href="../../README.md">프로젝트</a> &nbsp;·&nbsp; <a href="README.md">한국어</a> &nbsp;·&nbsp; <a href="../../en/README.md">English overview</a> &nbsp;·&nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=ko#project=Codex-Orbit&amp;view=doc&amp;file=history%2F32%EC%B0%A8%2FREADME.md">웹에서 보기 ↗</a></p>
-<p><a href="#reading-level-1">LEVEL 1</a> &nbsp;·&nbsp; <a href="#reading-level-2">LEVEL 2</a> &nbsp;·&nbsp; <a href="#reading-level-3">LEVEL 3</a> &nbsp;·&nbsp; <a href="#reading-level-4">LEVEL 4</a> &nbsp;·&nbsp; <a href="#reading-level-5">LEVEL 5</a></p>
+<p><a href="#user-content-reading-level-1">LEVEL 1</a> &nbsp;·&nbsp; <a href="#user-content-reading-level-2">LEVEL 2</a> &nbsp;·&nbsp; <a href="#user-content-reading-level-3">LEVEL 3</a> &nbsp;·&nbsp; <a href="#user-content-reading-level-4">LEVEL 4</a> &nbsp;·&nbsp; <a href="#user-content-reading-level-5">LEVEL 5</a></p>
 <!-- ky-reader:end -->
 
 # 32차·지역 검색과 날짜별 입체 조형
@@ -17,7 +17,7 @@
 <details open>
 <summary><strong>LEVEL 1 · Beginner — 목적과 동작부터</strong></summary>
 
-<a id="reading-level-1"></a>
+<div id="reading-level-1"></div>
 
 <a id="level-1---beginner"></a>
 
@@ -96,7 +96,7 @@ IP 자동 위치는 추정이며 미래 법 개정이나 모든 도시 축제의
 <details>
 <summary><strong>LEVEL 2 · Explorer — 구성과 연결 원리</strong></summary>
 
-<a id="reading-level-2"></a>
+<div id="reading-level-2"></div>
 
 <a id="level-2---explorer"></a>
 
@@ -171,7 +171,7 @@ IP 자동 위치는 추정이며 미래 법 개정이나 모든 도시 축제의
 <details>
 <summary><strong>LEVEL 3 · Practitioner — 준비·실행·결과 확인</strong></summary>
 
-<a id="reading-level-3"></a>
+<div id="reading-level-3"></div>
 
 <a id="level-3---practitioner"></a>
 
@@ -244,7 +244,7 @@ IP 자동 위치는 추정이며 미래 법 개정이나 모든 도시 축제의
 <details>
 <summary><strong>LEVEL 4 · Advanced — 구현·설계·실패 처리</strong></summary>
 
-<a id="reading-level-4"></a>
+<div id="reading-level-4"></div>
 
 <a id="level-4---advanced"></a>
 
@@ -323,7 +323,7 @@ IP 위치 추정과 사용자 선택 위치, 전후 모델/강도 관측과 화�
 <details>
 <summary><strong>LEVEL 5 · Expert — 근거·프로토콜·한계 검토</strong></summary>
 
-<a id="reading-level-5"></a>
+<div id="reading-level-5"></div>
 
 <a id="level-5---expert"></a>
 

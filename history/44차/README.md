@@ -1,6 +1,6 @@
 <!-- ky-reader:start -->
 <p><a href="../../README.md">프로젝트</a> &nbsp;·&nbsp; <a href="README.md">한국어</a> &nbsp;·&nbsp; <a href="../../en/README.md">English overview</a> &nbsp;·&nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=ko#project=Codex-Orbit&amp;view=doc&amp;file=history%2F44%EC%B0%A8%2FREADME.md">웹에서 보기 ↗</a></p>
-<p><a href="#reading-level-1">LEVEL 1</a> &nbsp;·&nbsp; <a href="#reading-level-2">LEVEL 2</a> &nbsp;·&nbsp; <a href="#reading-level-3">LEVEL 3</a> &nbsp;·&nbsp; <a href="#reading-level-4">LEVEL 4</a> &nbsp;·&nbsp; <a href="#reading-level-5">LEVEL 5</a></p>
+<p><a href="#user-content-reading-level-1">LEVEL 1</a> &nbsp;·&nbsp; <a href="#user-content-reading-level-2">LEVEL 2</a> &nbsp;·&nbsp; <a href="#user-content-reading-level-3">LEVEL 3</a> &nbsp;·&nbsp; <a href="#user-content-reading-level-4">LEVEL 4</a> &nbsp;·&nbsp; <a href="#user-content-reading-level-5">LEVEL 5</a></p>
 <!-- ky-reader:end -->
 
 # 44차 · 알림과 내부 화면 통일
@@ -15,7 +15,7 @@
 
 [전체 비교](직전차수.diff) · [웹 비교](비교.md) · [사용 안내](../../docs/44차_내부화면과날짜별위젯.md)
 
-<a id="reading-level-1"></a>
+<div id="reading-level-1"></div>
 
 <a id="level-1---beginner"></a>
 
@@ -67,7 +67,7 @@
 
 [같은 수준 프로젝트](../../docs/읽기안내/레벨1.md) · [직전43차 같은 수준](../43차/README.md#user-content-reading-level-1)
 
-<a id="reading-level-2"></a>
+<div id="reading-level-2"></div>
 
 <a id="level-2---explorer"></a>
 
@@ -119,7 +119,7 @@
 
 [같은 수준 프로젝트](../../docs/읽기안내/레벨2.md) · [직전43차 같은 수준](../43차/README.md#user-content-reading-level-2)
 
-<a id="reading-level-3"></a>
+<div id="reading-level-3"></div>
 
 <a id="level-3---practitioner"></a>
 
@@ -171,7 +171,7 @@
 
 [같은 수준 프로젝트](../../docs/읽기안내/레벨3.md) · [직전43차 같은 수준](../43차/README.md#user-content-reading-level-3)
 
-<a id="reading-level-4"></a>
+<div id="reading-level-4"></div>
 
 <a id="level-4---advanced"></a>
 
@@ -223,7 +223,7 @@ Notice의 position/opacity 병렬 애니메이션과 notice_positions의 가용 
 
 [같은 수준 프로젝트](../../docs/읽기안내/레벨4.md) · [직전43차 같은 수준](../43차/README.md#user-content-reading-level-4)
 
-<a id="reading-level-5"></a>
+<div id="reading-level-5"></div>
 
 <a id="level-5---expert"></a>
 

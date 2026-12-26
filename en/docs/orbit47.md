@@ -1,13 +1,13 @@
 <!-- ky-reader:start -->
 <p><a href="../README.md">Overview</a> &nbsp;·&nbsp; <a href="../../history/47%EC%B0%A8/docs/%EC%B0%A8%EC%88%98%EC%84%A4%EB%AA%85.md">한국어</a> &nbsp;·&nbsp; <a href="orbit47.md">English</a> &nbsp;·&nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=en#project=Codex-Orbit&amp;view=doc&amp;file=en%2Fdocs%2Forbit47.md">Open explorer ↗</a></p>
-<p><a href="#reading-level-1">LEVEL 1</a> &nbsp;·&nbsp; <a href="#reading-level-2">LEVEL 2</a> &nbsp;·&nbsp; <a href="#reading-level-3">LEVEL 3</a> &nbsp;·&nbsp; <a href="#reading-level-4">LEVEL 4</a> &nbsp;·&nbsp; <a href="#reading-level-5">LEVEL 5</a></p>
+<p><a href="#user-content-reading-level-1">LEVEL 1</a> &nbsp;·&nbsp; <a href="#user-content-reading-level-2">LEVEL 2</a> &nbsp;·&nbsp; <a href="#user-content-reading-level-3">LEVEL 3</a> &nbsp;·&nbsp; <a href="#user-content-reading-level-4">LEVEL 4</a> &nbsp;·&nbsp; <a href="#user-content-reading-level-5">LEVEL 5</a></p>
 <!-- ky-reader:end -->
 
 # Revision 47 · notifications, graphics and updates
 
 [한국어](../../history/47차/docs/차수설명.md)
 
-<a id="reading-level-1"></a>
+<div id="reading-level-1"></div>
 
 ## LEVEL 1 - Beginner
 
@@ -23,7 +23,7 @@ Revision 47 refines notification typography, emoji, model labels, design-bundle 
 | **Graphics** | Date-linked objects and rotation motion |
 | **Scope** | Separate source archive of the 4.7.0 development state |
 
-<a id="reading-level-2"></a>
+<div id="reading-level-2"></div>
 
 ## LEVEL 2 - Explorer
 
@@ -40,7 +40,7 @@ Missing private explanations are never invented.
 | **Application** | Official stable release → existing verified recovery/install path |
 | **Intervals** | Design checks default to 15 seconds; app checks at startup and every 6 hours |
 
-<a id="reading-level-3"></a>
+<div id="reading-level-3"></div>
 
 ## LEVEL 3 - Practitioner
 
@@ -58,7 +58,7 @@ Executables, runtimes and motion assets are omitted.
 | **Graphics** | 30/60/120 FPS targets; rotation speed is independent |
 | **Authoring UI** | Poll update marker every second; unchanged marker avoids a full redraw |
 
-<a id="reading-level-4"></a>
+<div id="reading-level-4"></div>
 
 ## LEVEL 4 - Advanced
 
@@ -76,7 +76,7 @@ Failure preserves the last known-good bundle.
 | **Labels** | Display names do not mutate raw model/effort fields |
 | **Excluded** | 30 held geometry recipes and assets, binaries and private records |
 
-<a id="reading-level-5"></a>
+<div id="reading-level-5"></div>
 
 ## LEVEL 5 - Expert
 

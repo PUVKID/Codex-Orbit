@@ -1,6 +1,6 @@
 <!-- ky-reader:start -->
 <p><a href="../README.md">Overview</a> &nbsp;·&nbsp; <a href="../../history/42%EC%B0%A8/docs/%EC%B0%A8%EC%88%98%EC%84%A4%EB%AA%85.md">한국어</a> &nbsp;·&nbsp; <a href="round42.md">English</a> &nbsp;·&nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=en#project=Codex-Orbit&amp;view=doc&amp;file=en%2Fdocs%2Fround42.md">Open explorer ↗</a></p>
-<p><a href="#reading-level-1">LEVEL 1</a> &nbsp;·&nbsp; <a href="#reading-level-2">LEVEL 2</a> &nbsp;·&nbsp; <a href="#reading-level-3">LEVEL 3</a> &nbsp;·&nbsp; <a href="#reading-level-4">LEVEL 4</a> &nbsp;·&nbsp; <a href="#reading-level-5">LEVEL 5</a></p>
+<p><a href="#user-content-reading-level-1">LEVEL 1</a> &nbsp;·&nbsp; <a href="#user-content-reading-level-2">LEVEL 2</a> &nbsp;·&nbsp; <a href="#user-content-reading-level-3">LEVEL 3</a> &nbsp;·&nbsp; <a href="#user-content-reading-level-4">LEVEL 4</a> &nbsp;·&nbsp; <a href="#user-content-reading-level-5">LEVEL 5</a></p>
 <!-- ky-reader:end -->
 
 # Round 42 · Astryx native UI source
@@ -11,7 +11,7 @@
 
 [한국어](../../history/42차/docs/차수설명.md)
 
-<a id="reading-level-1"></a>
+<div id="reading-level-1"></div>
 
 ## LEVEL 1 - Beginner
 
@@ -23,7 +23,7 @@ Historical source and the running app are distinct.
 | **UI** | Preserve navigation, tasks, settings and history routes | No new functional experiment or performance-improvement claim |
 | **Theme** | Retain palette and persistent light/dark/system selection | Nanum Gothic Bold700 font |
 
-<a id="reading-level-2"></a>
+<div id="reading-level-2"></div>
 
 ## LEVEL 2 - Explorer
 
@@ -35,7 +35,7 @@ Historical source and the running app are distinct.
 | **Spacing** | 4px scale, page24px, panel20px, control gaps8–12px | 44px minimum controls and10px radius |
 | **Small window** | Put observatory navigation in QScrollArea | Short windows require scrolling; navigation visibility checked |
 
-<a id="reading-level-3"></a>
+<div id="reading-level-3"></div>
 
 ## LEVEL 3 - Practitioner
 
@@ -47,7 +47,7 @@ Historical source and the running app are distinct.
 | **Dependencies** | Preserve original requirements, font and licenses | Do not copy user settings, default instructions, large motion caches or model assets |
 | **Rust path** | ASTRYX_THEME_ENGINE or astryx-theme.exe on PATH | Propagate errors when a compatible compiler is unavailable |
 
-<a id="reading-level-4"></a>
+<div id="reading-level-4"></div>
 
 ## LEVEL 4 - Advanced
 
@@ -59,7 +59,7 @@ Historical source and the running app are distinct.
 | **Cache** | Palette-specific lru_cache with maxsize24 | Do not disguise compiler failures as a successful theme |
 | **Errors** | Propagate nonzero exit, empty stdout and TimeoutExpired as RuntimeError | Three inherited controlled failures differ from naturally occurring defects |
 
-<a id="reading-level-5"></a>
+<div id="reading-level-5"></div>
 
 ## LEVEL 5 - Expert
 

@@ -96,7 +96,7 @@ GitHub does not currently host a public 3.8.0 release. The sizes and hashes belo
 [LEVEL 1](읽기안내/레벨1.md) · [LEVEL 2](읽기안내/레벨2.md) · [LEVEL 3](읽기안내/레벨3.md) · [LEVEL 4](읽기안내/레벨4.md) · [LEVEL 5](읽기안내/레벨5.md)
 <!-- user-levels:end -->
 
-[37차 상세](../history/37차/README.md#reading-level-1) · [실제 확인 범위](37차_최소검사.md) · [전체 비교 목차](../history/37차/비교/README.md)
+[37차 상세](../history/37차/README.md#user-content-reading-level-1) · [실제 확인 범위](37차_최소검사.md) · [전체 비교 목차](../history/37차/비교/README.md)
 
 | 파일 | 바이트 | SHA-256 |
 | :--- | ---: | :--- |
@@ -110,7 +110,7 @@ GitHub does not currently host a public 3.8.0 release. The sizes and hashes belo
 
 ## 3.5.0 정식 다운로드
 
-[35차 상세](../history/35차/README.md#reading-level-1) · [최소 검사 상태](35차_최소검사.md) · [사용법](사용법.md)
+[35차 상세](../history/35차/README.md#user-content-reading-level-1) · [최소 검사 상태](35차_최소검사.md) · [사용법](사용법.md)
 
 **정식 배포본**입니다. 사용자는 150% 배율의 실 사용이 정상이라고 직접 확인했습니다. 이는 자동 검사 전체 통과와 구분합니다. 기본 실행의 최소 확인과 합성 UI 세 조합 완료를 관측했습니다. 네 번째 자동 검사와 설정 검사는 미완료로 보존하며, 실제 150% 제품 고장으로 확정하지 않습니다.
 
@@ -121,7 +121,7 @@ GitHub does not currently host a public 3.8.0 release. The sizes and hashes belo
 
 ## 36차 설치 파일 교체
 
-제품 버전 v3.5.0과 단일 EXE는 유지하고, 선택 화면 없이 바탕 화면 바로 가기를 자동 생성하며 완료 화면 실행 체크 박스를 제거한 36차 Setup으로 교체합니다. [36차 상세](../history/36차/README.md#reading-level-1) · [전체 비교](../history/36차/직전차수.diff)
+제품 버전 v3.5.0과 단일 EXE는 유지하고, 선택 화면 없이 바탕 화면 바로 가기를 자동 생성하며 완료 화면 실행 체크 박스를 제거한 36차 Setup으로 교체합니다. [36차 상세](../history/36차/README.md#user-content-reading-level-1) · [전체 비교](../history/36차/직전차수.diff)
 
 <details>
 <summary><strong>교체 전 35차 Setup 생성 메타</strong></summary>
