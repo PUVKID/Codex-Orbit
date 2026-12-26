@@ -530,7 +530,7 @@ Windows에서 이 차수의 [requirements.txt](requirements.txt)에 맞는 Pytho
 
 - [`MOTION_PERIOD`](src/visuals.py#L23) (src/visuals.py)
 
-  모션 계산의 기준 주기이며 단위는 초입니다. 각 고리가 그 동안 몇 번·어느 방향으로 도는지는 별도 회전 횟수 설정과 함께 읽어야합니다. 선언 숫자는 18입니다. 원문 선언: `정의=18`.
+  모션 계산의 기준 주기이며 단위는 초입니다. 각 고리가 그 동안 몇 번·어느 방향으로 도는지는 별도 회전 횟수 설정과 함께 읽어야 합니다. 선언 숫자는 18입니다. 원문 선언: `정의=18`.
 
 - [`RING_TURNS`](src/visuals.py#L24) (src/visuals.py)
 
@@ -1393,7 +1393,7 @@ Windows에서 이 차수의 [requirements.txt](requirements.txt)에 맞는 Pytho
 
 - [`MOTION_PERIOD`](src/visuals.py#L23) (src/visuals.py)
 
-  모션 계산의 기준 주기이며 단위는 초입니다. 각 고리가 그 동안 몇 번·어느 방향으로 도는지는 별도 회전 횟수 설정과 함께 읽어야합니다. 선언 숫자는 18입니다. 원문 선언: `정의=18`.
+  모션 계산의 기준 주기이며 단위는 초입니다. 각 고리가 그 동안 몇 번·어느 방향으로 도는지는 별도 회전 횟수 설정과 함께 읽어야 합니다. 선언 숫자는 18입니다. 원문 선언: `정의=18`.
 
 - [`RING_TURNS`](src/visuals.py#L24) (src/visuals.py)
 
@@ -2174,7 +2174,7 @@ Windows에서 이 차수의 [requirements.txt](requirements.txt)에 맞는 Pytho
 
 - [`MOTION_PERIOD`](src/visuals.py#L23) (src/visuals.py)
 
-  모션 계산의 기준 주기이며 단위는 초입니다. 각 고리가 그 동안 몇 번·어느 방향으로 도는지는 별도 회전 횟수 설정과 함께 읽어야합니다. 선언 숫자는 18입니다. 원문 선언: `정의=18`.
+  모션 계산의 기준 주기이며 단위는 초입니다. 각 고리가 그 동안 몇 번·어느 방향으로 도는지는 별도 회전 횟수 설정과 함께 읽어야 합니다. 선언 숫자는 18입니다. 원문 선언: `정의=18`.
 
 - [`RING_TURNS`](src/visuals.py#L24) (src/visuals.py)
 
@@ -3061,7 +3061,7 @@ Windows에서 이 차수의 [requirements.txt](requirements.txt)에 맞는 Pytho
 
 - [`MOTION_PERIOD`](src/visuals.py#L23) (src/visuals.py)
 
-  모션 계산의 기준 주기이며 단위는 초입니다. 각 고리가 그 동안 몇 번·어느 방향으로 도는지는 별도 회전 횟수 설정과 함께 읽어야합니다. 선언 숫자는 18입니다. 원문 선언: `정의=18`.
+  모션 계산의 기준 주기이며 단위는 초입니다. 각 고리가 그 동안 몇 번·어느 방향으로 도는지는 별도 회전 횟수 설정과 함께 읽어야 합니다. 선언 숫자는 18입니다. 원문 선언: `정의=18`.
 
 - [`RING_TURNS`](src/visuals.py#L24) (src/visuals.py)
 
