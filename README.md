@@ -400,9 +400,9 @@ OS의 모든 정지를 기한 안에 해결한다는 보장은 아닙니다.
 
 실제 배포 EXE에서 개인 기록·네트워크 없이 검사한 화면입니다. 기온·습도·잔량과 모델 값은 합성 예시입니다. [검증 범위](docs/공개검증_32차.md)
 
-![라이트 화면](docs/images/32-light-window-synthetic.png)
+![라이트 테마의 Orbit 창을 보여 주는 합성 시연 화면](docs/images/32-light-window-synthetic.png)
 
-![다크 화면](docs/images/32-dark-window-synthetic.png)
+![다크 테마의 Orbit 창을 보여 주는 합성 시연 화면](docs/images/32-dark-window-synthetic.png)
 
 <img src="assets/ky/section.svg" width="46" height="5" alt=""/>
 
