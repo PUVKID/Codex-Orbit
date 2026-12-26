@@ -981,7 +981,7 @@ Windows에서 이 차수의 [requirements.txt](requirements.txt)에 맞는 Pytho
 
 - [`target.name.lower() != 'agents.md'`](src/core.py#L91) (src/core.py)
 
-  선택한 파일 이름이 AGENTS.md가 아니면 적용하지 않습니다. 다른 문서나 데이터 파일을 지침 대상이라고 잘못 수정하지 않기 위한 이름 확인입니다. 원문 오류: “적용 대상은 AGENTS.md 파일이어야합니다.”입니다.
+  선택한 파일 이름이 AGENTS.md가 아니면 적용하지 않습니다. 다른 문서나 데이터 파일을 지침 대상이라고 잘못 수정하지 않기 위한 이름 확인입니다. 원문 오류: “적용 대상은 AGENTS.md 파일이어야 합니다.”입니다.
 
 - [`not target.parent.is_dir()`](src/core.py#L93) (src/core.py)
 
@@ -989,7 +989,7 @@ Windows에서 이 차수의 [requirements.txt](requirements.txt)에 맞는 Pytho
 
 - [`target.exists() and (not target.is_file() or target.stat().st_size &gt; MAX_TEXT_BYTES)`](src/core.py#L95) (src/core.py)
 
-  기존 대상이 일반 파일이 아니거나 2 MiB보다 크면 적용하지 않습니다. 폴더·특수 파일을 문서처럼 취급하거나 대용량 원본을 바꾸지 않게합니다. 원문 오류: “대상은 2 MiB 이하의 일반 파일이어야합니다.”입니다.
+  기존 대상이 일반 파일이 아니거나 2 MiB보다 크면 적용하지 않습니다. 폴더·특수 파일을 문서처럼 취급하거나 대용량 원본을 바꾸지 않게합니다. 원문 오류: “대상은 2 MiB 이하의 일반 파일이어야 합니다.”입니다.
 
 - [`not content.strip() or len(added) &gt; MAX_TEXT_BYTES`](src/core.py#L102) (src/core.py)
 
