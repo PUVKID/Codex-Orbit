@@ -27,7 +27,9 @@
 
 <div id="reading-level-1"></div>
 
-## LEVEL 1 - Beginner
+<div id="level-1---beginner"></div>
+
+## 레벨 1 · 입문
 
 ### LEVEL 1 · 이 자료가 하는 일과 달라진 점
 
@@ -203,7 +205,9 @@ SHA-256은 파일 내용의 지문이고, 큰 그림·실행 파일은 크기와
 
 <div id="reading-level-2"></div>
 
-## LEVEL 2 - Explorer
+<div id="level-2---explorer"></div>
+
+## 레벨 2 · 초급
 
 ### LEVEL 2 · 목적과 구성의 연결
 
@@ -383,7 +387,9 @@ SHA-256은 파일 내용의 지문이고, 큰 그림·실행 파일은 크기와
 
 <div id="reading-level-3"></div>
 
-## LEVEL 3 - Practitioner
+<div id="level-3---practitioner"></div>
+
+## 레벨 3 · 중급
 
 ### LEVEL 3 · 이 차수를 준비하는 범위
 
@@ -561,7 +567,9 @@ SHA-256은 파일 내용의 지문이고, 큰 그림·실행 파일은 크기와
 
 <div id="reading-level-4"></div>
 
-## LEVEL 4 - Advanced
+<div id="level-4---advanced"></div>
+
+## 레벨 4 · 고급
 
 ### LEVEL 4 · 설계 의도와 검토 경계
 
@@ -741,7 +749,9 @@ SHA-256은 파일 내용의 지문이고, 큰 그림·실행 파일은 크기와
 
 <div id="reading-level-5"></div>
 
-## LEVEL 5 - Expert
+<div id="level-5---expert"></div>
+
+## 레벨 5 · 전문가
 
 ### LEVEL 5·27차의 구체적인 기능과 확인
 
