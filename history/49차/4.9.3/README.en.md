@@ -8,6 +8,52 @@ Give higher reasoning-effort levels distinct names and markers, and exercise con
 
 Calendar artwork and installers are covered by a separate distribution review.
 
+**Reading levels** · [1 Beginner](#user-content-reading-level-1) · [2 Explorer](#user-content-reading-level-2) · [3 Practitioner](#user-content-reading-level-3) · [4 Advanced](#user-content-reading-level-4) · [5 Expert](#user-content-reading-level-5)
+
+<div id="reading-level-1"></div>
+
+### Level 1 · Beginner
+
+The upper reasoning-effort settings have distinct names and markers so you can tell neighboring steps apart.
+
+[한국어 · 같은 수준](README.md#user-content-reading-level-1) · [4.9.2](../4.9.2/README.en.md#user-content-reading-level-1) · [4.9.4](../4.9.4/README.en.md#user-content-reading-level-1)
+
+<div id="reading-level-2"></div>
+
+### Level 2 · Explorer
+
+The patch changes how the application labels and displays effort levels. A label or icon describes the setting the app shows.
+
+[한국어 · 같은 수준](README.md#user-content-reading-level-2) · [4.9.2](../4.9.2/README.en.md#user-content-reading-level-2) · [4.9.4](../4.9.4/README.en.md#user-content-reading-level-2)
+
+<div id="reading-level-3"></div>
+
+### Level 3 · Practitioner
+
+The documented test covers consecutive settings changes without creating a new user turn. Compare each reported setting with the corresponding notification or display marker.
+
+[한국어 · 같은 수준](README.md#user-content-reading-level-3) · [4.9.2](../4.9.2/README.en.md#user-content-reading-level-3) · [4.9.4](../4.9.4/README.en.md#user-content-reading-level-3)
+
+<div id="reading-level-4"></div>
+
+### Level 4 · Advanced
+
+The build inventory identifies effort mapping, notice formatting and UI test files. Compare the mapping and rendered marker when reviewing a specific setting.
+
+[한국어 · 같은 수준](README.md#user-content-reading-level-4) · [4.9.2](../4.9.2/README.en.md#user-content-reading-level-4) · [4.9.4](../4.9.4/README.en.md#user-content-reading-level-4)
+
+<div id="reading-level-5"></div>
+
+### Level 5 · Expert
+
+The test described here concerns recorded settings and their presentation. Use this release's checksums to identify a distribution file before inspecting the installed display.
+
+[한국어 · 같은 수준](README.md#user-content-reading-level-5) · [4.9.2](../4.9.2/README.en.md#user-content-reading-level-5) · [4.9.4](../4.9.4/README.en.md#user-content-reading-level-5)
+
+## Build inventory
+
+This repository folder contains the two reading guides. The table records files from the build inventory. Download Windows files from the [versioned release](https://github.com/PUVKID/Codex-Orbit/releases/tag/v4.9.3).
+
 | File | Bytes |
 | --- | ---: |
 | `src/app.py` | 183,185 |

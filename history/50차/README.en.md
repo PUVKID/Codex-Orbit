@@ -8,6 +8,52 @@ Show usage, monitoring status, and recent activity on first run. Adds an orbit l
 
 Calendar artwork and installers are covered by a separate distribution review.
 
+**Reading levels** · [1 Beginner](#user-content-reading-level-1) · [2 Explorer](#user-content-reading-level-2) · [3 Practitioner](#user-content-reading-level-3) · [4 Advanced](#user-content-reading-level-4) · [5 Expert](#user-content-reading-level-5)
+
+<div id="reading-level-1"></div>
+
+### Level 1 · Beginner
+
+Start with the dashboard to find usage, monitoring status and recent activity. Appearance offers ten color presets.
+
+[한국어 · 같은 수준](README.md#user-content-reading-level-1) · [4.9.4](../49차/4.9.4/README.en.md#user-content-reading-level-1)
+
+<div id="reading-level-2"></div>
+
+### Level 2 · Explorer
+
+The first-run dashboard groups current status and recent activity. The orbit logo and color presets are appearance controls.
+
+[한국어 · 같은 수준](README.md#user-content-reading-level-2) · [4.9.4](../49차/4.9.4/README.en.md#user-content-reading-level-2)
+
+<div id="reading-level-3"></div>
+
+### Level 3 · Practitioner
+
+Open the 5.0.0 release by its version. Choose the Windows x64 installer or standalone file, then check the dashboard and a color preset on first run.
+
+[한국어 · 같은 수준](README.md#user-content-reading-level-3) · [4.9.4](../49차/4.9.4/README.en.md#user-content-reading-level-3)
+
+<div id="reading-level-4"></div>
+
+### Level 4 · Advanced
+
+The build inventory separates dashboard, appearance and calendar loading components. The reported Drive check observed the final executable loading two specific monthly artwork samples into memory.
+
+[한국어 · 같은 수준](README.md#user-content-reading-level-4) · [4.9.4](../49차/4.9.4/README.en.md#user-content-reading-level-4)
+
+<div id="reading-level-5"></div>
+
+### Level 5 · Expert
+
+The observed samples were December 2026 and December 2037. Treat those two observations as the documented scope. Verify the 5.0.0 executable using the checksum published for that file.
+
+[한국어 · 같은 수준](README.md#user-content-reading-level-5) · [4.9.4](../49차/4.9.4/README.en.md#user-content-reading-level-5)
+
+## Build inventory
+
+This repository folder contains the two reading guides. The table records files from the build inventory. Download Windows files from the [versioned release](https://github.com/PUVKID/Codex-Orbit/releases/tag/v5.0.0).
+
 | File | Bytes |
 | --- | ---: |
 | `assets/Check50-dark.png` | 365 |

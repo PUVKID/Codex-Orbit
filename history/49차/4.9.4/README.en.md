@@ -8,6 +8,52 @@ Localize territory names across 20 UI languages. The final locale build and the 
 
 Calendar artwork and installers are covered by a separate distribution review.
 
+**Reading levels** · [1 Beginner](#user-content-reading-level-1) · [2 Explorer](#user-content-reading-level-2) · [3 Practitioner](#user-content-reading-level-3) · [4 Advanced](#user-content-reading-level-4) · [5 Expert](#user-content-reading-level-5)
+
+<div id="reading-level-1"></div>
+
+### Level 1 · Beginner
+
+The widget displays localized country and territory names in 20 interface languages.
+
+[한국어 · 같은 수준](README.md#user-content-reading-level-1) · [4.9.3](../4.9.3/README.en.md#user-content-reading-level-1) · [5.0.0](../../50차/README.en.md#user-content-reading-level-1)
+
+<div id="reading-level-2"></div>
+
+### Level 2 · Explorer
+
+The localized name is display text. Keep the displayed language separate from the selected location when comparing two screens.
+
+[한국어 · 같은 수준](README.md#user-content-reading-level-2) · [4.9.3](../4.9.3/README.en.md#user-content-reading-level-2) · [5.0.0](../../50차/README.en.md#user-content-reading-level-2)
+
+<div id="reading-level-3"></div>
+
+### Level 3 · Practitioner
+
+Keep the selected location fixed, change the interface language and inspect the displayed name. Verify which build you are running before comparing results.
+
+[한국어 · 같은 수준](README.md#user-content-reading-level-3) · [4.9.3](../4.9.3/README.en.md#user-content-reading-level-3) · [5.0.0](../../50차/README.en.md#user-content-reading-level-3)
+
+<div id="reading-level-4"></div>
+
+### Level 4 · Advanced
+
+The inventory separates localized name data from display logic and the calendar component. Review the affected label in the widget alongside the corresponding language entry.
+
+[한국어 · 같은 수준](README.md#user-content-reading-level-4) · [4.9.3](../4.9.3/README.en.md#user-content-reading-level-4) · [5.0.0](../../50차/README.en.md#user-content-reading-level-4)
+
+<div id="reading-level-5"></div>
+
+### Level 5 · Expert
+
+The final locale build and the separate Drive test build have different hashes. Compare each with its own record when reporting localization behavior.
+
+[한국어 · 같은 수준](README.md#user-content-reading-level-5) · [4.9.3](../4.9.3/README.en.md#user-content-reading-level-5) · [5.0.0](../../50차/README.en.md#user-content-reading-level-5)
+
+## Build inventory
+
+This repository folder contains the two reading guides. The table records files from the build inventory. Download Windows files from the [versioned release](https://github.com/PUVKID/Codex-Orbit/releases/tag/v4.9.4).
+
 | File | Bytes |
 | --- | ---: |
 | `assets/design-names/ar.json` | 228 |
