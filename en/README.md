@@ -201,7 +201,7 @@ A Windows desktop app that shows 3D themes for the year, month, and day by defau
 | **Reasons** | A distinct explanation area and the complete disclosed original text |
 | **Controls** | Open history, 📌 pin, and ⭐ archive |
 
-[Revision 40 details (Korean source)](../history/40차/README.md) · [Usage (Korean source)](../docs/40차_이모지와알림.md) · [Downloads (Korean source)](../docs/DOWNLOADS.md)
+[Revision 40 · English reading guide](docs/round40.md) · [Revision 40 details (Korean source)](../history/40차/README.md) · [Usage (Korean source)](../docs/40차_이모지와알림.md) · [Downloads (Korean source)](../docs/DOWNLOADS.md)
 
 <a id="39차--선명한-변경-알림"></a>
 
@@ -218,7 +218,7 @@ A Windows desktop app that shows 3D themes for the year, month, and day by defau
 | **Scaling** | Adjusts text/graphic sizes, padding, and row heights together |
 | **Controls** | Graphic icons for pin, archive, and close |
 
-[Revision 39 details (Korean source)](../history/39차/README.md) · [Usage (Korean source)](../docs/39차_알림아이콘.md) · [Downloads (Korean source)](../docs/DOWNLOADS.md)
+[Revision 39 · English reading guide](docs/round39.md) · [Revision 39 details (Korean source)](../history/39차/README.md) · [Usage (Korean source)](../docs/39차_알림아이콘.md) · [Downloads (Korean source)](../docs/DOWNLOADS.md)
 
 <a id="38차--알림-가독성과-연도-포함-날짜"></a>
 
@@ -234,7 +234,7 @@ A Windows desktop app that shows 3D themes for the year, month, and day by defau
 | **Reasons** | An accessible sentence, separate original-text pane, and paused auto-dismiss while reading |
 | **Dates** | Year/month/day, with time separated at narrow widths |
 
-[Revision 38 details (Korean source)](../history/38차/README.md) · [Changes and controls (Korean source)](../docs/38차_알림가독성.md) · [Downloads (Korean source)](../docs/DOWNLOADS.md)
+[Revision 38 · English reading guide](docs/round38.md) · [Revision 38 details (Korean source)](../history/38차/README.md) · [Changes and controls (Korean source)](../docs/38차_알림가독성.md) · [Downloads (Korean source)](../docs/DOWNLOADS.md)
 
 <details>
 <summary><strong>Revision 31–37 features, distribution, and screen records</strong></summary>
@@ -253,7 +253,7 @@ A Windows desktop app that shows 3D themes for the year, month, and day by defau
 | **Monitoring and notifications** | Status, reconnecting, query times, focus/mute/display settings, and previews without recorded events |
 | **Updates** | Official sources, disk space, verification, stages, recent results, and failure guidance |
 
-[50 items and constraints (Korean source)](../docs/37차_50개개선.md) · [Current downloads (Korean source)](../docs/DOWNLOADS.md) · [Actual minimum checks (Korean source)](../docs/37차_최소검사.md) · [Full comparison index (Korean source)](../history/37차/비교/README.md)
+[Revision 37 · English reading guide](docs/round37.md) · [50 items and constraints (Korean source)](../docs/37차_50개개선.md) · [Current downloads (Korean source)](../docs/DOWNLOADS.md) · [Actual minimum checks (Korean source)](../docs/37차_최소검사.md) · [Full comparison index (Korean source)](../history/37차/비교/README.md)
 
 [LEVEL 1 (Korean source)](../history/37차/README.md#user-content-reading-level-1) · [LEVEL 2 (Korean source)](../history/37차/README.md#user-content-reading-level-2) · [LEVEL 3 (Korean source)](../history/37차/README.md#user-content-reading-level-3) · [LEVEL 4 (Korean source)](../history/37차/README.md#user-content-reading-level-4) · [LEVEL 5 (Korean source)](../history/37차/README.md#user-content-reading-level-5)
 

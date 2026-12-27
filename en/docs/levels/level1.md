@@ -33,7 +33,8 @@ A source archive may document an earlier design without including the files need
 | --- | --- | --- |
 | 1–25 | The revision index lists the early preserved project records. | [Revision index and source records](../../../docs/REVISION_INDEX.md) |
 | 26–28 | Phase and speed refinements, a documentation handoff in revision 27, and simpler alerts in revision 28. | [Versions and revision notes](../../../VERSIONS.md) |
-| 29–37 | The desktop observatory, date graphics, and notification center took shape. | [Full revision index](../../../docs/REVISION_INDEX.md) |
+| 29–36 | The desktop observatory and date graphics took shape. | [Full revision index](../../../docs/REVISION_INDEX.md) |
+| 37–40 | Notification history, monitoring and clearer model and effort displays. | [Revision 37](../round37.md#user-content-reading-level-1) · [Revision 38](../round38.md#user-content-reading-level-1) · [Revision 39](../round39.md#user-content-reading-level-1) · [Revision 40](../round40.md#user-content-reading-level-1) |
 | 41–44 | Revision 42 kept the native UI source separately. Revisions 43 and 44 refined weather and the activity display. | [Revision 41](../round41.md#user-content-reading-level-1) · [Revision 42, same level](../round42.md#user-content-reading-level-1) · [Revision 43](../round43.md#user-content-reading-level-1) · [Revision 44](../round44.md#user-content-reading-level-1) · [Revision 43 release](https://github.com/PUVKID/Codex-Orbit/releases/tag/v3.12.0) |
 | 47 | Notification graphics and update handling were preserved in a development source archive. | [Revision 47, same level](../orbit47.md#user-content-reading-level-1) |
 | 49 · 4.9.0 and 4.9.1 | Faster detection of recent local settings records, more compact history and HUD, and a shared three-color palette. | [4.9.0, same level](../../../history/49차/README.en.md#user-content-reading-level-1) · [4.9.1, same level](../../../history/49차/4.9.1/README.en.md#user-content-reading-level-1) |
