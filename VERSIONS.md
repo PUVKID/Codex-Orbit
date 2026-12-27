@@ -8,6 +8,8 @@
 
 ## 공개 릴리스 · Public releases
 
+버전 번호로 받을 때는 표의 GitHub 링크를 사용하세요. GitHub의 Latest 지정은 현재 4.9.1입니다. / Use the version-specific GitHub links below; GitHub currently marks 4.9.1 as Latest.
+
 | 버전 / Version | 차수 / Revision | 한국어 | English | GitHub release |
 | --- | --- | --- | --- | --- |
 | 5.0.0 | 50 | [설명](history/50차/README.md) | [Details](history/50차/README.en.md) | [v5.0.0](https://github.com/PUVKID/Codex-Orbit/releases/tag/v5.0.0) |

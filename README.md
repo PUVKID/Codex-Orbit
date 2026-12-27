@@ -14,6 +14,8 @@ Windows에서 채팅별 모델 설정과 사용량 변화를 한눈에 확인합
 
 **5.0.0 · 50차 공개 릴리스** · [한글 변경 내용](history/50차/README.md) · [Windows 다운로드](https://github.com/PUVKID/Codex-Orbit/releases/tag/v5.0.0) · [버전 목록](VERSIONS.md)
 
+5.0.0을 받으려면 위 버전 링크를 사용하세요. GitHub가 Latest로 표시하는 릴리스는 현재 4.9.1입니다.
+
 <img src="assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 49차 후속 · 4.9.1
