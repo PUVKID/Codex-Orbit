@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-179.md) · [Next](part-181.md)
+
 ```diff
 +        "review_scope": "끝 소엽이 갈라진 덩굴손이 되고 녹색 받침 위 큰 보라 종꽃 · 감김·갈고리·부착 기관 중심 입체 구성",
 +        "geometry_sha256": "b502da687a66eb9e5ae114cd159abaad429891edf848f5bbb9104e39612eb88b",

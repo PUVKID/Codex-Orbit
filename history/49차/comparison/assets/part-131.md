@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-130.md) · [Next](part-132.md)
+
 ```diff
 +        "avicennia_marina"
 +      ]

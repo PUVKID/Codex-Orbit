@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-248.md) · [Next](part-250.md)
+
 ```diff
 +      "visual_target": "46.visual.2",
 +      "topic_id": null,

@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-005.md) · [Next](part-007.md)
+
 ```diff
 @@ -0,0 +1,58 @@
 +# Revision 49 · Codex Orbit 4.9.0

@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-004.md) · [Next](part-006.md)
+
 ```diff
 -| Revision 13 | Codex Orbit·Revision 13 | **Material folder/original:** [Material folder (Korean source)](../history/13%EC%B0%A8) · **Detailed description:** [Detailed description (Korean source)](../history/13%EC%B0%A8/README.md) · **Preceding comparison/scope:** [Full comparison/scope (Korean source)](../history/13%EC%B0%A8/%EC%A7%81%EC%A0%84%EC%B0%A8%EC%88%98.diff) |
 -| Revision 14 | Codex Orbit·Revision 14 | **Material folder/original:** [Material folder (Korean source)](../history/14%EC%B0%A8) · **Detailed description:** [Detailed description (Korean source)](../history/14%EC%B0%A8/README.md) · **Preceding comparison/scope:** [Full comparison/scope (Korean source)](../history/14%EC%B0%A8/%EC%A7%81%EC%A0%84%EC%B0%A8%EC%88%98.diff) |

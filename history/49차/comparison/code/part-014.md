@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-013.md) · [Next](part-015.md)
+
 ```diff
 +_original_epiphyte=_epiphyte
 +_original_parasite=_parasite

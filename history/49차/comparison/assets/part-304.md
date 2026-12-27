@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-303.md) · [Next](part-305.md)
+
 ```diff
 +      "renderer": "builtin_object",
 +      "render_key": "cicada",

@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-195.md) · [Next](part-197.md)
+
 ```diff
 +          "topic_fit": "넓고 얕은 접시 안으로 내려가는 경사면과 부분 리플",
 +          "source": "47차 자체 제작 채굴·선광 장치 메시",

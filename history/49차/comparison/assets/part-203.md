@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-202.md) · [Next](part-204.md)
+
 ```diff
 +          "swima_bombiviridis"
 +        ],

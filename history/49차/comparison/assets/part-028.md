@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-027.md) · [Next](part-029.md)
+
 ```diff
 +      "render_key": "tapai",
 +      "event_kind": null,

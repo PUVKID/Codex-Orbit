@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-020.md) · [Next](part-022.md)
+
 ```diff
 +                a=(j/12-.5)*2
 +                for q in range(9):pts.append((24*math.sin(a),12*math.cos(a)-10,(q/8-.5)*40))

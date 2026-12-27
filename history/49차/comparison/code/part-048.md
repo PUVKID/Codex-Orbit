@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-047.md) · [Next](part-049.md)
+
 ```diff
 +            s.ell((sign*10,-24,3),(7,4,3),dark,angle=sign*.4)
 +        s.ell((0,4,11),(7,4,2),_hex_rgb('#A28766'))

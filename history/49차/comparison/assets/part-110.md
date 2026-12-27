@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-109.md) · [Next](part-111.md)
+
 ```diff
 +      "festival_exception": false,
 +      "status": "unprepared"

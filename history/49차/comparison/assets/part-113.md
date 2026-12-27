@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-112.md) · [Next](part-114.md)
+
 ```diff
 +      "date": "2089-03-27",
 +      "topic_id": null,

@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-332.md) · [Next](part-334.md)
+
 ```diff
 +        "pleopeltis_polypodioides"
 +      ],

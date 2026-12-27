@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-017.md) · [Next](part-019.md)
+
 ```diff
 +      "subject": "builtin:darkroom_tempering_bath",
 +      "event_kind": null,

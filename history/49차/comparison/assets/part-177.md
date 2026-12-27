@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-176.md) · [Next](part-178.md)
+
 ```diff
 +          "geometry_note": "실물의 주요 구조를 가독성 있게 단순화한 조형; 비율·미세구조의 학술 도판은 아님"
 +        },

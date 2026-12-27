@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-151.md) · [Next](part-153.md)
+
 ```diff
 +      },
 +      "countries": [],

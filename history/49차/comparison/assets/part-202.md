@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-201.md) · [Next](part-203.md)
+
 ```diff
 +          "visual_convention": "식별 구조를 강조한 픽셀 모형입니다. 땅속 저장기관은 비교를 위해 노출합니다. 서로 다른 생장 시기의 잎·꽃을 함께 설명할 수 있으며 실제 크기 비율이나 현지 3월의 개화 상태를 뜻하지 않습니다."
 +        },

@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-132.md) · [Next](part-134.md)
+
 ```diff
 +      "topic_id": "botanical_desserts",
 +      "planned_render_key": "mince_pie",

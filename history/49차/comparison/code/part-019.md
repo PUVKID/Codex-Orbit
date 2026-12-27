@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-018.md) · [Next](part-020.md)
+
 ```diff
 +baozi|바오쯔|D8D3B8|위로 모이는 나선 주름과 봉합점
 +siu_mai|슈마이|D3BF79|위가 열린 주름진 원통 피

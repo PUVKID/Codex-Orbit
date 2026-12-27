@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-015.md) · [Next](part-017.md)
+
 ```diff
 +      "subject": "builtin:stelechocarpus_burahol",
 +      "event_kind": null,

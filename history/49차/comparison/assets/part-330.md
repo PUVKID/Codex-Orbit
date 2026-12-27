@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-329.md) · [Next](part-331.md)
+
 ```diff
 +      "review_scope": "R -31 0 0 31 0 0 22 a;O -25 0 0 23 2 w yz;O 25 0 0 23 2 w yz;B -28 -27 0 15 13 41 m;B 28 -27 0 15 13 41 m;R -31 0 0 -44 0 0 5 m;B -47 -6 0 17 21 23 w;BALLWINDOW",
 +      "geometry_sha256": "a9fdc4320f29236b2cf0633149e4f4b6ea869651c95ddf91010e294cc7754ac8",

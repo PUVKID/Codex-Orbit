@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-019.md) · [Next](part-021.md)
+
 ```diff
 +| 32차 | 지역 검색과 날짜별 입체 조형 | [자료 폴더](../../history/32차) · **해당 수준 설명:** [같은 수준 상세](../../history/32차/README.md#reading-level-5) · **직전 비교 또는 범위:** [비교 또는 보존 범위](../32%EC%B0%A8_%EC%A0%84%EC%B2%B4%EB%B3%80%EA%B2%BD-%EC%97%B4%EB%9E%8C.md) |
 +| 33차 | 자동 위치·강수량·도시 행사 진행 자료 | [자료 폴더](../../history/33차) · **해당 수준 설명:** [같은 수준 상세](../../history/33차/README.md#reading-level-5) · **직전 비교 또는 범위:** [비교 또는 보존 범위](../../history/33%EC%B0%A8/%EC%A7%81%EC%A0%84%EC%B0%A8%EC%88%98-%EC%97%B4%EB%9E%8C.md) |

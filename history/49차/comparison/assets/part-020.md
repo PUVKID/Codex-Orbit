@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-019.md) · [Next](part-021.md)
+
 ```diff
 +    "2070-09": {
 +      "group_id": null,

@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-304.md) · [Next](part-306.md)
+
 ```diff
 +      "review_scope": "실루엣과 고유 부속 구조를 조형한 엘라스모사우루스",
 +      "geometry_sha256": "7ed0478c1649888c6c6b738f7979fc32e142a275d322ed4d7cded649fe9b01b4",

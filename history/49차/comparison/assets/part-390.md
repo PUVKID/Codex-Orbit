@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-389.md)
+
 ```diff
 -<!-- language-choice:start -->
 -🔵 **한국어** · [English overview](../../en/README.md)

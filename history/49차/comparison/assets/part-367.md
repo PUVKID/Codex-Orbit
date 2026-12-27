@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-366.md) · [Next](part-368.md)
+
 ```diff
 +    "tonfa": {
 +      "source_name": "톤파",

@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-006.md) · [Next](part-008.md)
+
 ```diff
 -from notifier import Watcher, append_log, atomic_json, stamp, POLL_INTERVAL_SECONDS, MAX_PENDING
 -from usage import UsageClient, reset_label

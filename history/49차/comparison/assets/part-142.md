@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-141.md) · [Next](part-143.md)
+
 ```diff
 +        "event_kinds": [],
 +        "material_key": "lectern",

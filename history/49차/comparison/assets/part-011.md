@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-010.md) · [Next](part-012.md)
+
 ```diff
 +      "topic_id": "objects_kitchen"
 +    },

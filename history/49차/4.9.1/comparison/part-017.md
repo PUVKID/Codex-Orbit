@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-016.md) · [Next](part-018.md)
+
 ```diff
 -| 17차 | Codex Orbit·17차 | 자료 폴더·원본: [자료 폴더](../../history/17%EC%B0%A8) · 상세 설명: [상세 설명](../../history/17%EC%B0%A8/README.md#user-content-reading-level-5) · 직전 비교·범위: [전체 비교·범위](../../history/17%EC%B0%A8/%EC%A7%81%EC%A0%84%EC%B0%A8%EC%88%98.diff) |
 -| 18차 | Codex Orbit·18차 | 자료 폴더·원본: [자료 폴더](../../history/18%EC%B0%A8) · 상세 설명: [상세 설명](../../history/18%EC%B0%A8/README.md#user-content-reading-level-5) · 직전 비교·범위: [전체 비교·범위](../../history/18%EC%B0%A8/%EC%A7%81%EC%A0%84%EC%B0%A8%EC%88%98-%EC%97%B4%EB%9E%8C.md) |

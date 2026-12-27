@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-052.md) · [Next](part-054.md)
+
 ```diff
 +chopsticks|#833E50|#D8B269|#DBD6C3|.52,.12|R -7 -27 0 -7 28 0 2 a;R 7 -27 0 7 28 0 2 w;O -7 20 0 2.2 .6 g xz;O 7 20 0 2.2 .6 g xz
 +spoon|#3F94B9|#D4DEE0|#DED6B8|-.55,.18|E 0 17 0 10 13 2.6 m;E 0 19 2 7 9 .7 d;R 0 6 0 0 -6 0 2 m;E 0 -17 0 4 13 3 a

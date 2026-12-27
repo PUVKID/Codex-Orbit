@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-043.md) · [Next](part-045.md)
+
 ```diff
 +      "render_key": null,
 +      "event_kind": null,

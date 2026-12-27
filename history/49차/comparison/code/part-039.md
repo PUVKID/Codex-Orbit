@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-038.md) · [Next](part-040.md)
+
 ```diff
 +        rodpath(b,[(-20,14,0),(-25,14,0),(-25,31,0),(25,31,0),(25,14,0),(20,14,0)],2,'m');b.R((0,36,0),(18,36,0),1,'s')
 +    elif k=='foundry_shakeout_grid':

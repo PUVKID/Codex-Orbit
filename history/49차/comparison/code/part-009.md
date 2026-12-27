@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-008.md) · [Next](part-010.md)
+
 ```diff
 -            self.window.summary.setText(t('감시 지연 · 20초 이상 진행 확인 없음. 작업자는 실행 중이며 강제 재시작하지 않습니다.'))
 -        self.orbit.update()

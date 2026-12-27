@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-161.md) · [Next](part-163.md)
+
 ```diff
 +        "key": "builtin:meat_terrine",
 +        "name": "미트 테린",

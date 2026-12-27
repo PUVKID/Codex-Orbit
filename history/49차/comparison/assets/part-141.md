@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-140.md) · [Next](part-142.md)
+
 ```diff
 +        ],
 +        "preview": "previews/dishwasher_8a2be6e93883_bd4cc2f969f8.png",

@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-030.md) · [Next](part-032.md)
+
 ```diff
 +      "theme": "육상 복족류의 몸과 패각",
 +      "render_key": "land_molluscs_oopelta_capensis",

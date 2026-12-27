@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-306.md) · [Next](part-308.md)
+
 ```diff
 +      "name": "현미경",
 +      "aliases": [

@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-180.md) · [Next](part-182.md)
+
 ```diff
 +        "key": "builtin:utricularia_vulgaris",
 +        "name": "통발",

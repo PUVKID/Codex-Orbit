@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-018.md) · [Next](part-020.md)
+
 ```diff
 +    },
 +    "2034-08": {

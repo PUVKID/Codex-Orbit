@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-033.md) · [Next](part-035.md)
+
 ```diff
 +      "topic_id": "objects_b10_envelope",
 +      "theme": "건물의 외피와 구조를 만드는 자재",

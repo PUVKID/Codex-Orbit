@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-381.md) · [Next](part-383.md)
+
 ```diff
 +    "패스트 모드": "Snelle modus",
 +    "다크": "Donker",

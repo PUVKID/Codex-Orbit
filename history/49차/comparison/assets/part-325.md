@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-324.md) · [Next](part-326.md)
+
 ```diff
 +      "render_key": "weather_hailstone",
 +      "event_kinds": [],

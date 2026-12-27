@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-156.md) · [Next](part-158.md)
+
 ```diff
 +        "key": "builtin:lyonnaise_salad",
 +        "name": "리요네즈 샐러드",

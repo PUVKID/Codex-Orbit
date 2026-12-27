@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-020.md) · [Next](part-022.md)
+
 ```diff
 +      "topic_id": "nature_mammals",
 +      "theme": "포유동물의 체형",

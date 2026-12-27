@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-009.md) · [Next](part-011.md)
+
 ```diff
 +        if not self.underMouse() and hasattr(self,'experience'):self.experience.dock()
 +

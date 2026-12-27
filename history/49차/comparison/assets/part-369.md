@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-368.md) · [Next](part-370.md)
+
 ```diff
 +      "basis": "Explicit translation of the current Korean display name; not mesh taxonomy verification"
 +    },

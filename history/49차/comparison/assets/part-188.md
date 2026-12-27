@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-187.md) · [Next](part-189.md)
+
 ```diff
 +        "preview_visual_revision": "46.visual.2",
 +        "visual_revision": "46.visual.2"

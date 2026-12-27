@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-351.md) · [Next](part-353.md)
+
 ```diff
 +        "visual_convention": "형태 설명용 색과 개방·절개 모형입니다. 작업 온도·연료 연결·실제 사용 절차나 특정 제품을 재현하지 않습니다."
 +      },

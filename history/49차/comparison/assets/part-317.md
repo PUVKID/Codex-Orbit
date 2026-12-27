@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-316.md) · [Next](part-318.md)
+
 ```diff
 +      "license": "프로젝트 라이선스",
 +      "review_scope": "수술견인기의 실제 부품 구조",

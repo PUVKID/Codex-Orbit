@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-011.md) · [Next](part-013.md)
+
 ```diff
 +`CodexOrbit.exe` 또는 현재 사용자용 `CodexOrbit-Setup.exe`를 사용하며, 두 실행본을 같은 데이터 폴더에서 동시에 실행하지 않습니다.
 +

@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-247.md) · [Next](part-249.md)
+
 ```diff
 +      "theme": "주제 준비 중",
 +      "visual_target": "46.visual.2",

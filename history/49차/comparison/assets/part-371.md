@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-370.md) · [Next](part-372.md)
+
 ```diff
 +      "source_name": "주형 모래 다짐도 검사기",
 +      "text": "Moulding sand compactability tester",

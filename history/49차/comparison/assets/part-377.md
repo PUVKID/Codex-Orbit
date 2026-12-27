@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-376.md) · [Next](part-378.md)
+
 ```diff
 +    "위치 또는 기온 조회 시간 초과": "Zeitüberschreitung bei Standort- oder Temperaturabfrage",
 +    "사용자 선택 지점 · Photon / OpenStreetMap": "Gewählter Ort · Photon / OpenStreetMap",

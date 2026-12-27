@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-353.md) · [Next](part-355.md)
+
 ```diff
 +      "renderer": "builtin_object",
 +      "render_key": "sabellaria_alveolata",

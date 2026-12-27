@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-367.md) · [Next](part-369.md)
+
 ```diff
 +      "text": "Omphalea diandra",
 +      "review_state": "ready",

@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-031.md) · [Next](part-033.md)
+
 ```diff
 +    elif k=='clothespin':
 +        for z in (-2,2):b((0,0,z),(7,38,3),'wood',.08 if z>0 else -.08)

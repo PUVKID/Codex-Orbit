@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-039.md) · [Next](part-041.md)
+
 ```diff
 +            except (OSError,ValueError,KeyError,zipfile.BadZipFile):continue
 +

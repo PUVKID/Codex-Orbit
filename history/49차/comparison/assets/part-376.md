@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-375.md) · [Next](part-377.md)
+
 ```diff
 +    "파파야": "بابايا",
 +    "키위": "كيوي",

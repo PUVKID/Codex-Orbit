@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-017.md) · [Next](part-019.md)
+
 ```diff
 +    elif k=='lygodium_japonicum':
 +        # A rachis, rather than an independent ornament, continues into the curl.

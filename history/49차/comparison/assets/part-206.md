@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-205.md) · [Next](part-207.md)
+
 ```diff
 +        "license": "프로젝트 라이선스",
 +        "review_scope": "다이얼을 잡는 원형 받침과 옆에서 닿는 가는 전극 팔·조절 상자",

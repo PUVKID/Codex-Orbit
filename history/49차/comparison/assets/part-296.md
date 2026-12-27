@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-295.md) · [Next](part-297.md)
+
 ```diff
 +      "status": "unprepared",
 +      "theme": "주제 준비 중",

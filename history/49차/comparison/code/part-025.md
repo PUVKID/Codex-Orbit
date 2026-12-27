@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-024.md) · [Next](part-026.md)
+
 ```diff
 +   x=-14+j*9;y=14-j*11;b.ball((x,y,0),(6,8,4),a);b.ball((x,y+5,3),(2,.6,1.5),D)
 +   roots(b,(x,y+5,3),i,3,6,2);blade(b,(x,y,0),(x+7,y+2,3),2,i,c,curl=1)

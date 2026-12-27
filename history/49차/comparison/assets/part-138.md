@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-137.md) · [Next](part-139.md)
+
 ```diff
 +        "renderer": "builtin_object",
 +        "render_key": "fluorite",

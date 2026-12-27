@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-043.md) · [Next](part-045.md)
+
 ```diff
 +'amber_disc':(.95,-.35,.2),'hairy_disc':(.8,.4,-.15),'painted_globe':(.25,-.3,.15),'pinklip_oval':(.1,-.15,-.28),'giant_egg':(.3,.2,.3),'left_spire':(.0,2.8,.3),'decollate':(.15,-.3,.2),'trumpet_shell':(.3,-.6,-.2),'uncoiled_shell':(.6,.25,.15),'detached_tube':(.4,-.4,-.2)}
 +

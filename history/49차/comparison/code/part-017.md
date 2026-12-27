@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-016.md) · [Next](part-018.md)
+
 ```diff
 -        raise TypeError('조형 날짜는 datetime.date여야 합니다.')
 -    if not FIRST_DATE <= value <= LAST_DATE:

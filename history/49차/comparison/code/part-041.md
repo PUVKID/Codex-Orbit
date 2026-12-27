@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-040.md) · [Next](part-042.md)
+
 ```diff
 -    result = _EN.get(text, text) if _language == 'en' else text
 -    if _language == 'en' and result == text and isinstance(text, str):

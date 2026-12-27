@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-388.md) · [Next](part-390.md)
+
 ```diff
 +    "실로폰": "木琴",
 +    "마림바": "马林巴琴",

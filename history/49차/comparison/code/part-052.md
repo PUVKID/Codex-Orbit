@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-051.md) · [Next](part-053.md)
+
 ```diff
 +projector|G -12 -6 11 1 5 0 2 7 0.5 0.5 d;O 0 -7 14 6 0.5 g xy;R -9 13 2 9 13 2 0.5 w
 +radio|G -15 -7 8 8 1 2 0 0.5 15 0.5 g;R 4 4 9 13 4 9 0.4 w;E 9 -6 10 1 1 0.5 g

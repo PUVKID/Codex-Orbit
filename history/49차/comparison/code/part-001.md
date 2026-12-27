@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Next](part-002.md)
+
 ```diff
 --- before/CHANGELOG.md
 +++ after/CHANGELOG.md

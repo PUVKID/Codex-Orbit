@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-007.md) · [Next](part-009.md)
+
 ```diff
 -        labels = {'none': t('없음'), 'minimal': t('최소'), 'low': t('낮음'), 'medium': t('보통'),
 -                  'high': t('높음'), 'xhigh': t('매우 높음'), 'ultra': t('최고')}

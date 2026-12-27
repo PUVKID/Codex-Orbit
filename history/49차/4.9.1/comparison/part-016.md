@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-015.md) · [Next](part-017.md)
+
 ```diff
 +| **기록 확인** | 작업 재개 알림·간결 표시·알림음·미리보기·고정 제외 닫기는 기존 기록 수집과 분리합니다. |
 +| **검증 확인** | safe_update는 준비 볼륨의 공간과 검증·결과 기록을 보완하고 update_widgets는 현재 버전·고정 공식 URL·MB·단계·검증 SHA·설정 유지·쉬운 오류와 읽기 전용 원문을 연결합니다. |

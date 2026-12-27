@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-012.md) · [Next](part-014.md)
+
 ```diff
 + 'turducken':'Rear turkey half-body and two projecting turkey legs, front nested irregular turkey/duck/chicken breast cross-sections; no cylindrical roll or detached disc.'}
 +def cross_arch(b,cx,y0,z,rx,height,c):

@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-022.md) · [Next](part-024.md)
+
 ```diff
 +satay_peanut_sauce|사테 땅콩 소스|B77F38|DEB778|9B674B|볶은 땅콩과 코코넛을 끓인 황토색 거친 소스
 +bagna_cauda|바냐 카우다|A28A55|D2BF85|7D6C8A|촛불 화로 위 따뜻하게 데우는 마늘 멸치 오일 소스

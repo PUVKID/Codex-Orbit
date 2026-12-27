@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-152.md) · [Next](part-154.md)
+
 ```diff
 +      "status": "prepared",
 +      "theme": "농업의 파종과 수확·가공 장치",

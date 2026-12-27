@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-009.md) · [Next](part-011.md)
+
 ```diff
 -| 2차 | Codex Orbit·2차 | [자료 폴더](../../history/02차) · **해당 수준 설명:** [같은 수준 상세](../../history/02차/README.md#reading-level-3) · **직전 비교 또는 범위:** [비교 또는 보존 범위](../../history/02차/직전차수.diff) |
 -| 3차 | Codex Orbit·3차 | [자료 폴더](../../history/03차) · **해당 수준 설명:** [같은 수준 상세](../../history/03차/README.md#reading-level-3) · **직전 비교 또는 범위:** [비교 또는 보존 범위](../../history/03차/직전차수.diff) |

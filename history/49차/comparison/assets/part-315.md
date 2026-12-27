@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-314.md) · [Next](part-316.md)
+
 ```diff
 +      "renderer": "builtin_object",
 +      "render_key": "rotelle",

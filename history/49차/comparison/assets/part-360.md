@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-359.md) · [Next](part-361.md)
+
 ```diff
 +      "text": "Carnation",
 +      "review_state": "ready",

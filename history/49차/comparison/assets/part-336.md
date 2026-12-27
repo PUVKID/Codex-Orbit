@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-335.md) · [Next](part-337.md)
+
 ```diff
 +      "license": "프로젝트 라이선스",
 +      "review_scope": "양쪽으로 길게 올라간 두 모서리와 낮고 긴 배형 윤곽",

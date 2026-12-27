@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-006.md) · [Next](part-008.md)
+
 ```diff
 +| 위젯과 날짜 조형 | 날짜별 대상 하나와 직접 검색한 지역의 날씨를 보여 줍니다. |
 +| 화면 확인 | **흐름과 개념:** 당일 조형·지역 선택·IP 추정·전후 알림과 화면 테마를 확인합니다. |

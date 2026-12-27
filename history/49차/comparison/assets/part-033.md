@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-032.md) · [Next](part-034.md)
+
 ```diff
 +      "date": "2033-10-31",
 +      "topic_id": "botanical_breads",

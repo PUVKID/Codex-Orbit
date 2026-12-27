@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-378.md) · [Next](part-380.md)
+
 ```diff
 +    "Codex Orbit · 로컬 모델 변경 기록": "Codex Orbit · मॉडल में बदलावों का स्थानीय इतिहास",
 +    "사용 한도 미확인": "उपयोग सीमा अज्ञात",

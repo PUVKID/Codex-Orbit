@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-200.md) · [Next](part-202.md)
+
 ```diff
 +      "theme": "유리 공방의 성형 도구와 작업 설비",
 +      "visual_target": "46.visual.2",

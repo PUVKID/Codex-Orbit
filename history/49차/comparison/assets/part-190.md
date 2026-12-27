@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-189.md) · [Next](part-191.md)
+
 ```diff
 +        "geometry_sha256": "75ad33a98bae919394280a339cd0b36c1cf89d553cccfee01170d30987ae39ac",
 +        "preview_visual_revision": "46.visual.2",

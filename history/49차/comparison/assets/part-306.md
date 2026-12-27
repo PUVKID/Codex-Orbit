@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-305.md) · [Next](part-307.md)
+
 ```diff
 +      "material_key": "hole_punch",
 +      "source": "46차 자체 입체 모형",

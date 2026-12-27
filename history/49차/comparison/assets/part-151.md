@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-150.md) · [Next](part-152.md)
+
 ```diff
 +      "planned_render_key": "parthenon",
 +      "festival_exception": false,

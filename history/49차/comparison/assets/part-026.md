@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-025.md) · [Next](part-027.md)
+
 ```diff
 +      "render_key": "paneer_cheese",
 +      "event_kind": null,

@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-003.md) · [Next](part-005.md)
+
 ```diff
 +| **기록 확인** | 알림에 마우스를 올리면 자동 닫힘이 멈추고 고정하거나 기록을 보관할 수 있습니다. |
 +

@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-011.md) · [Next](part-013.md)
+
 ```diff
 +        controller.usage.start()
 +    if args.show_event and not controller.replay_event(args.show_event):

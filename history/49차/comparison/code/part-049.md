@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-048.md) · [Next](part-050.md)
+
 ```diff
 + 'sea_angel':('5CA7AC','D27B3D','487CA6'),'sea_butterfly':('BA9B56','5FA7B5','735C9B'),
 + 'blue_dragon':('2B6CA6','A9C8C5','263F81'),'limpet':('8D6F3D','C6B16A','4B6252'),

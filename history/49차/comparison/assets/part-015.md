@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-014.md) · [Next](part-016.md)
+
 ```diff
 +      "topic_id": "botanical_b07_parasites"
 +    },

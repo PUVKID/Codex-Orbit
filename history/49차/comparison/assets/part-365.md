@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-364.md) · [Next](part-366.md)
+
 ```diff
 +      "text": "Trapdoor spider's hinged-door burrow",
 +      "review_state": "ready",

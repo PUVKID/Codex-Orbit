@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-021.md) · [Next](part-023.md)
+
 ```diff
 +        for j in range(9):b.blade((j*7-30,7,0),0,2,9,red,1)
 +    elif t=='lotus_lantern':

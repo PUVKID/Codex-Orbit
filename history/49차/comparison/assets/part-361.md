@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-360.md) · [Next](part-362.md)
+
 ```diff
 +      "source_name": "문 경첩",
 +      "text": "Door hinge",

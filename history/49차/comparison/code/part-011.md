@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-010.md) · [Next](part-012.md)
+
 ```diff
 +        set_ui_style(self.summary,'color:#55736b;font-size:11px;')
 +        self.summary.setTextFormat(Qt.TextFormat.PlainText)

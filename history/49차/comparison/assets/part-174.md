@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-173.md) · [Next](part-175.md)
+
 ```diff
 +        "event_kinds": [],
 +        "material_key": "jokduri",

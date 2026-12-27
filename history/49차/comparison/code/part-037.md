@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-036.md) · [Next](part-038.md)
+
 ```diff
 +    if k in DATA:raise ValueError(k)
 +    DATA[k]=(n,t,a,s,m,tuple(map(float,p.split(','))),feature,recipe)

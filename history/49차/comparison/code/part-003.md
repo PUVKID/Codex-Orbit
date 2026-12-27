@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-002.md) · [Next](part-004.md)
+
 ```diff
 -| 9월 | 백합과 무화과 잎·잎이 감싼 화원 | 감싸는 형태 |
 -| 10월 | 목련과 라임·꽃과 열매의 정물 | 대각선형 |

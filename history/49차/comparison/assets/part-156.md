@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-155.md) · [Next](part-157.md)
+
 ```diff
 +      "planned_render_key": "french_onion_soup",
 +      "festival_exception": false,

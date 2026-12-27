@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-186.md) · [Next](part-188.md)
+
 ```diff
 +        "source": "Codex Orbit 44차 자체 모형",
 +        "license": "프로젝트 라이선스",

@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-001.md) · [Next](part-003.md)
+
 ```diff
 +The optional basic Markdown starter is a starting point you choose to use. Review it for your project, remove private material, and explicitly place applicable instructions in that project’s supported `AGENTS.md`. The app does not automatically inject the starter into chats or expose protected instructions.
 +

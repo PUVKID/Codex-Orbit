@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-315.md) · [Next](part-317.md)
+
 ```diff
 +      "motion_geometry_sha256": "964d8e55efee2a248f94e7d51c3c3ece8218343ef2b2d895fe52e4f3993732ba",
 +      "motion_date": "2028-02-28",

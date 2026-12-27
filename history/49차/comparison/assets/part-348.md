@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-347.md) · [Next](part-349.md)
+
 ```diff
 +        "note": "핵심 구조를 드러낸 창작 픽셀 조형입니다. 실물 제품 복제나 작업·시공 지침이 아닙니다."
 +      },

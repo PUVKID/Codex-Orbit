@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-133.md) · [Next](part-135.md)
+
 ```diff
 +      "subject": {
 +        "key": "builtin:bison",

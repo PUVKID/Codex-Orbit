@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-310.md) · [Next](part-312.md)
+
 ```diff
 +      "license": "프로젝트 라이선스",
 +      "review_scope": "이층침대의 실제 구조를 조립한 입체 모형",

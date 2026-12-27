@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-026.md) · [Next](part-028.md)
+
 ```diff
 +('gibbon','긴팔원숭이',12,25,1,2,'gibbon'),('baboon','개코원숭이',18,10,2,2,'baboon'),
 +('lemur','여우원숭이',13,9,2,4,'ringtail'),('squirrel','다람쥐',12,5,2,3,'squirrel'),

@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-350.md) · [Next](part-352.md)
+
 ```diff
 +        "visual_convention": "도구의 주요 구조를 읽기 위한 색과 절개·개방 표현입니다. 특정 제조사의 제품이나 실제 약품 사용·노광 설정을 재현하지 않습니다."
 +      },

@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-204.md) · [Next](part-206.md)
+
 ```diff
 +        "key": "builtin:foundry_wet_tensile_tester",
 +        "name": "주형 모래 습윤 인장 검사기",

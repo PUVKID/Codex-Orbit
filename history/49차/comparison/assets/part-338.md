@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-337.md) · [Next](part-339.md)
+
 ```diff
 +      "render_key": "utricularia_sandersonii",
 +      "event_kinds": [],

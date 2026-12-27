@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-321.md) · [Next](part-323.md)
+
 ```diff
 +      "renderer": "builtin_object",
 +      "render_key": "brie_cheese",

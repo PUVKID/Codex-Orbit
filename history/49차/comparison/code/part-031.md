@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-030.md) · [Next](part-032.md)
+
 ```diff
 +        ext=curve([end,end+[9,-3,2],end+[16,-12,4],end+[11,-20,10]],36);radii=np.linspace(rr[-1],rr[-1]*1.3,len(ext));tube(s,ext,radii,a,18);tube(s,ext[-13:],radii[-13:]*.85,c,18)
 +        if f=='detached_tube':s.rod([tuple(end+[2,3,1]),tuple(end+[4,9,0]),tuple(end+[1,10,2])],1,b)

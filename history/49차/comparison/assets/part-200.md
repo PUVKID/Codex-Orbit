@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-199.md) · [Next](part-201.md)
+
 ```diff
 +        "source_info": {
 +          "kind": "authored_darkroom_equipment",

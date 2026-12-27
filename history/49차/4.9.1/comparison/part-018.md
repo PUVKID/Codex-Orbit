@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-017.md) · [Next](part-019.md)
+
 ```diff
 -
 -`ui_appearance_smoke35.py`와 `test_appearance35.py`의 준비 검사는 실제 새 제품 및 독립 검증 결과와 구분해야 합니다.

@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-023.md) · [Next](part-025.md)
+
 ```diff
 +   t=j*math.tau/8;q=_Builder(a);q.ball((0,0,0),(10,.45,15),a);q.tube([(-6,.6,-11),(-1,.8,-3),(3,.6,7)],.5,i);place(b,q,(14*math.cos(t),-12+j*.12,11*math.sin(t)),(0,t,0))
 +  for j in range(4):leaf(b,(0,-9,0),2,15,j*1.7,G)

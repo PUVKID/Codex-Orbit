@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-336.md) · [Next](part-338.md)
+
 ```diff
 +      "render_key": "lichens_xanthoria_parietina",
 +      "event_kinds": [],

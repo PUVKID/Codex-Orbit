@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-147.md) · [Next](part-149.md)
+
 ```diff
 +        "motion_date": "2028-12-12",
 +        "motion_topic_id": "objects_street",

@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-014.md) · [Next](part-016.md)
+
 ```diff
 +글자 크기·가장자리 도킹·펼침·재생/일시 정지·모션 축소·자원 품질을 조절할 수 있으며 일시 정지 중에도 알림 감시는 계속됩니다.
 +

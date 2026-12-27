@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-005.md) · [Next](part-007.md)
+
 ```diff
 -정확한 모델 ID와 기록된 강도 없음·최소·낮음·보통·높음·매우 높음·최고를 유지하고 기록 없는 값은 만들지 않습니다.
 -

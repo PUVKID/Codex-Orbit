@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-142.md) · [Next](part-144.md)
+
 ```diff
 +        "preview_sha256": "9041351da81df38ef55dbacb135f18270439e29d5ef6682fa5438d366b92f645",
 +        "renderer": "builtin_object",

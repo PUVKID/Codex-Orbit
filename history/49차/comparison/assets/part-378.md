@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-377.md) · [Next](part-379.md)
+
 ```diff
 +    "도시 특집만": "Éditions de la ville uniquement",
 +    "월별 주제만": "Thème du mois uniquement",

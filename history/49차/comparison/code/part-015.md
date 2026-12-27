@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-014.md) · [Next](part-016.md)
+
 ```diff
 +INTEGRATION={'candidate_only':True,'live_modules_changed':False,'global_scope_complete':False,'no_triangle_splitting':True,'excluded_date_aliases':['krapfen','paczki'],'dates_unchanged':True}
 +

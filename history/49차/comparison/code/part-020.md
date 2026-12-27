@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-019.md) · [Next](part-021.md)
+
 ```diff
 +                for r in (9,17):
 +                    for s in (-1,1):tube([(r*math.cos(a),1,r*math.sin(a)),((r+5)*math.cos(a+s*.25),1,(r+5)*math.sin(a+s*.25))],.5,brown)

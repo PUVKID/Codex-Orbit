@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-032.md) · [Next](part-034.md)
+
 ```diff
 +vehicles|snowplow|제설차|B 0 -9 0 41 5 21 m;B -11 3 0 19 22 19 r;B 10 -1 0 21 13 19 r;B -10 6 11 13 8 1 v;B 25 -11 0 4 18 34 g;W -15,15 -15 11 6
 +vehicles|garbage_truck|쓰레기수거차|B 0 -8 0 45 5 21 m;B 15 2 0 15 21 19 w;B -9 4 0 30 26 22 a;B -25 -3 0 3 14 19 d;B 15 6 11 11 8 1 v;W -16,16 -15 11 6

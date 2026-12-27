@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-028.md) · [Next](part-030.md)
+
 ```diff
 +        for z in range(-12,15,4):s.rod([(-28,-17,z),(-17,-10,z),(-11,1,z),(-3,7,z),(7,7,z),(14,1,z)],1.5,SAND)
 +        for x in range(-28,26,8):s.rod([(x,-19,14),(x+13,-19,14)],.6,ORANGE)

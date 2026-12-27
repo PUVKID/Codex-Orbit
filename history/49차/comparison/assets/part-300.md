@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-299.md) · [Next](part-301.md)
+
 ```diff
 +      "material_key": "rosemary",
 +      "motion_geometry_sha256": "e0b649aa6b93dabda61a65951c8b440610f87552afdb94bc8657eb5474e86a17",

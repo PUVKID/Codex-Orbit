@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-129.md) · [Next](part-131.md)
+
 ```diff
 +          "name": "유니케 아프로디토이스"
 +        },

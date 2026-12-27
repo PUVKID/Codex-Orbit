@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-193.md) · [Next](part-195.md)
+
 ```diff
 +          "references": [
 +            "https://media.corporate-ir.net/media_files/irol/22/222529/JBT_Product_overview.pdf"

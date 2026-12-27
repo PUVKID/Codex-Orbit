@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-033.md) · [Next](part-035.md)
+
 ```diff
 +        for t in np.linspace(0,math.tau,12,endpoint=False):b.R((r*math.cos(t),lo,r*math.sin(t)),(r*math.cos(t),hi,r*math.sin(t)),.35,'m')
 +    elif op=='MESHDISC':

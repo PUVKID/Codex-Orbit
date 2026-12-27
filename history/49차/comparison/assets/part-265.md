@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-264.md) · [Next](part-266.md)
+
 ```diff
 +      "planned_render_key": null,
 +      "festival_exception": false

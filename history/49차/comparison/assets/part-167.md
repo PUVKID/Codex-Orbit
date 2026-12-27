@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-166.md) · [Next](part-168.md)
+
 ```diff
 +        "name": "자뼈",
 +        "aliases": [

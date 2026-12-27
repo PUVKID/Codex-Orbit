@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-020.md) · [Next](part-022.md)
+
 ```diff
 +     above shall be interpreted in a manner that, to the extent
 +     possible, most closely approximates an absolute disclaimer and

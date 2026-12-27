@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-050.md) · [Next](part-052.md)
+
 ```diff
 +    def __exit__(self, *args):
 +        self.handle.close()

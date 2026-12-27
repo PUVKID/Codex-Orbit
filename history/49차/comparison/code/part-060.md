@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-059.md)
+
 ```diff
 -        values=(self.model_previous,self.model_current,self.effort_previous,self.effort_current)
 +        speed_visible=hasattr(self,'speed_previous') and not self.speed_previous.isHidden()

@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-343.md) · [Next](part-345.md)
+
 ```diff
 +        "display_scope": "Authored pixel interpretation of attached climbing structures; not an engineering or botanical measurement"
 +      },

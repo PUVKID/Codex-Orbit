@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-338.md) · [Next](part-340.md)
+
 ```diff
 +      "license": "프로젝트 라이선스; 외부 사진이나 메시를 복제하지 않음",
 +      "review_scope": "Riella helicophylla; spiral_wing",

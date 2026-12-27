@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-023.md) · [Next](part-025.md)
+
 ```diff
 +      "theme": "관찰과 실험의 장비",
 +      "render_key": "retort_stand",

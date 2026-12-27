@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-029.md) · [Next](part-031.md)
+
 ```diff
 +        for q in (-1,1):s.cone((q*10,-3,7),1.7,8,CORTEX,7,angle=q*.55)
 +    elif f=='clavicle':

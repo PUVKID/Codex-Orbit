@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-346.md) · [Next](part-348.md)
+
 ```diff
 +      "preview_visual_revision": "46.visual.2",
 +      "source_info": {

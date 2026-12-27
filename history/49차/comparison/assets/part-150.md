@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-149.md) · [Next](part-151.md)
+
 ```diff
 +        "license": "프로젝트 라이선스",
 +        "review_scope": "실제 오리온성운의 구조를 축약한 입체 조형",

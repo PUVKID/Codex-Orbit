@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-196.md) · [Next](part-198.md)
+
 ```diff
 +          "license": "프로젝트 라이선스",
 +          "references": [

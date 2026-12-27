@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-358.md) · [Next](part-360.md)
+
 ```diff
 +        "lichens_hypogymnia_physodes",
 +        "lichens_lobaria_pulmonaria",

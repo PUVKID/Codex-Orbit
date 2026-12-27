@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-042.md) · [Next](part-044.md)
+
 ```diff
 +        s.rod([(-22,-28,-6),(22,-28,-6),(22,28,-6),(-22,28,-6)],.7,B.CYAN)
 +    elif f=='wedge':

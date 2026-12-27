@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-128.md) · [Next](part-130.md)
+
 ```diff
 +          "name": "항공 화물 하이 로더",
 +          "identifying_structure": "넓은 상부 롤러 데크와 가위식 승강 링크·작은 운전석",

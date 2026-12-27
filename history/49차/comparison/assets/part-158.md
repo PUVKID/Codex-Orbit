@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-157.md) · [Next](part-159.md)
+
 ```diff
 +        "motion_topic_id": "botanical_b05_sauces",
 +        "visual_revision": "46.visual.2"

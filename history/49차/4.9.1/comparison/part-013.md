@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-012.md) · [Next](part-014.md)
+
 ```diff
 -| 설정 확인 | 설정값과 처리 결과의 책임을 나누어 검토합니다. |
 -| 기록 확인 | 개인 기록 없이 만든 합성 작업입니다. |

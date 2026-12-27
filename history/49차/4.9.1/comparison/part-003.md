@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-002.md) · [Next](part-004.md)
+
 ```diff
 +[같은 수준의 프로필](https://github.com/PUVKID/PUVKID/blob/main/docs/읽기안내/레벨1.md) · [프로젝트 첫 화면](../../README.md)
 +

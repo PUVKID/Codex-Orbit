@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-046.md) · [Next](part-048.md)
+
 ```diff
 +    elif k=='alligator':
 +        s.ell((0,4,-2),(21,24,11),body);s.ell((0,-13,8),(21,13,10),body)

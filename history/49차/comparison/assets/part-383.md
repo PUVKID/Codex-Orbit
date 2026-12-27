@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-382.md) · [Next](part-384.md)
+
 ```diff
 +    "감시 지연 · 이전 작업자가 종료 중입니다. 종료 후 다시 시작하세요.": "Monitor opóźniony · poprzedni agent jest zatrzymywany. Uruchom ponownie po jego zatrzymaniu.",
 +    "감시 준비 중 · 첫 진행 확인 대기": "Przygotowywanie monitora · oczekiwanie na pierwszy postęp",

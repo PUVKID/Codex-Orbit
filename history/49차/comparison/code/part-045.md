@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-044.md) · [Next](part-046.md)
+
 ```diff
 +        # Lateral view exposes the true enlarged jumping or digging hind legs.
 +        s.ell((0,0,0),(14 if k!='flea' else 8,5 if k!='flea' else 12,4));s.ell((13,4,0),(5,5,4))

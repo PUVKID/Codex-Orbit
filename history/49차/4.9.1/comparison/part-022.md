@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-021.md)
+
 ```diff
 -             clock_text, weather_text, location_text, text_scale=1.0, weather_extras=(), weather_metrics=None):
 +             clock_text, weather_text, location_text, text_scale=1.0, weather_extras=(), weather_metrics=None,reduced_motion=False):

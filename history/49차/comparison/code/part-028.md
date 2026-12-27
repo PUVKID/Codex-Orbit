@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-027.md) · [Next](part-029.md)
+
 ```diff
 +    _bird(s,(key,name,span,neck,bill,leg,base));hx=12;hy=leg+10+neck
 +    dark=(.20,.28,.25);pale=(.82,.81,.65)

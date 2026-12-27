@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-018.md) · [Next](part-020.md)
+
 ```diff
 +공통 생성 규칙을 재사용하므로 888개 수작업 모델을 뜻하지 않습니다.
 +

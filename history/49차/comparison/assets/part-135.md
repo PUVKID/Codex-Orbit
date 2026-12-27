@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-134.md) · [Next](part-136.md)
+
 ```diff
 +        "material_key": "swordfish",
 +        "source": "46차 자체 입체 모형",

@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-185.md) · [Next](part-187.md)
+
 ```diff
 +        "name": "은행나무 잎",
 +        "aliases": [

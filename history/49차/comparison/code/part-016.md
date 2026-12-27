@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-015.md) · [Next](part-017.md)
+
 ```diff
 +  # A thin, genuinely deep concave bowl pancake; center disk remains recessed.
 +  b.profile([(0,-14),(6,-14),(14,-11),(21,-4),(27,8),(29,16),(28,17),(25,8),(19,-3),(12,-9),(0,-10)],color=body)

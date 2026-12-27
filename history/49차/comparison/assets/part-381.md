@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-380.md) · [Next](part-382.md)
+
 ```diff
 +    "국가 이름 · 예: 대한민국, Japan": "Nome del paese · Es.: Corea, Giappone",
 +    "주소나 장소 이름": "Indirizzo o nome del luogo",

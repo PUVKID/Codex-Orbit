@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-342.md) · [Next](part-344.md)
+
 ```diff
 +        "theme": "육상 양치의 생식 구조",
 +        "display_scope": "Pixel interpretation: reproductive structure and curved frond, not a botanical measurement"

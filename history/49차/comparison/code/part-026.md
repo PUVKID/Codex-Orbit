@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-025.md) · [Next](part-027.md)
+
 ```diff
 +SOURCES+=['https://www.nparks.gov.sg/florafaunaweb/flora/2/8/2833','https://www.nparks.gov.sg/FloraFaunaWeb/Flora/2/8/2867','https://www.biovirtual.unal.edu.co/floradecolombia/es/description/235/index.html','https://www.worldfloraonline.org/taxon/wfo-0001228139','https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:109255-1','https://www.mobot.org/mobot/research/ven-guayana/annonaceae/page6.shtml','https://worldfloraonline.org/taxon/wfo-0000657838','https://seasianfloweringplants.linnaeus.naturalis.nl/linnaeus_ng/app/views/highertaxa/taxon.php?cat=TAB_DESCRIPTION&epi=1&id=2778']
 +

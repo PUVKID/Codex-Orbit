@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-003.md) · [Next](part-005.md)
+
 ```diff
 +| 6월 | 벚꽃과 데이지 · 꽃의 화원 | 꽃다발형 |
 +| 7월 | 무궁화와 리라 · 꽃의 실내악 | 연주대형 |

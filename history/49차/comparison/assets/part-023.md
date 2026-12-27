@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-022.md) · [Next](part-024.md)
+
 ```diff
 +      "theme": "집과 몸을 돌보는 생활 도구",
 +      "render_key": "plunger",

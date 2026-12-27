@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-011.md) · [Next](part-013.md)
+
 ```diff
 +      "topic_id": "objects_street"
 +    },

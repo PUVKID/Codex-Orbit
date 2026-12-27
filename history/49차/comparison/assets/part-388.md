@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-387.md) · [Next](part-389.md)
+
 ```diff
 +    "일정 갱신 실패 · 기존 자료 유지": "Cập nhật lịch thất bại · giữ dữ liệu trước",
 +    "표시: 소수 둘째 자리 아래 버림 · 원값: ": "Hiển thị: cắt bỏ sau 2 chữ số thập phân · Giá trị gốc: ",

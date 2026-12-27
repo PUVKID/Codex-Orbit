@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-146.md) · [Next](part-148.md)
+
 ```diff
 +        "name": "분별 깔때기",
 +        "aliases": [

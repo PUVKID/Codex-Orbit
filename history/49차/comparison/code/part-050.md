@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-049.md) · [Next](part-051.md)
+
 ```diff
 -                    if not isinstance(record, dict):
 -                        raise ValueError('JSON 객체가 아닙니다.')

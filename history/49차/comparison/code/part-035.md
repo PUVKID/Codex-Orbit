@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-034.md) · [Next](part-036.md)
+
 ```diff
 +                                      'source_sha256': 'ef8e0429ee4dd8e918908923d5efdc6d3576b9216cc8e16533b50dd28c196bca',
 +                                      'repository_commit': '11ebb4ee043715aefbba6aeec8a61746fad67fa7',

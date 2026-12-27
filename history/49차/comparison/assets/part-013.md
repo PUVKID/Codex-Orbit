@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-012.md) · [Next](part-014.md)
+
 ```diff
 +      "subject": "builtin:lassi_drink",
 +      "event_kind": null,

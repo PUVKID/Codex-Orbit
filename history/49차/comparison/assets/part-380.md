@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-379.md) · [Next](part-381.md)
+
 ```diff
 +    "공개된 작업 설명을 기다립니다.": "Menunggu deskripsi tugas publik.",
 +    "왜 맡겼나요? · 공개 설명": "Mengapa tugas ini diberikan? · Penjelasan publik",

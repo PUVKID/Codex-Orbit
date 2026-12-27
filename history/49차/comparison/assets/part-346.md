@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-345.md) · [Next](part-347.md)
+
 ```diff
 +        "topic_fit": "낮은 바퀴 프레임 위 회전 테이블·여러 롤러와 견인 혀",
 +        "note": "공항 지상지원 장비의 식별 구조를 표현한 창작 픽셀 모형. 시공·정비용 치수 도면이 아닙니다.",

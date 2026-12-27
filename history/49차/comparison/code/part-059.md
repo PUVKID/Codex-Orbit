@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-058.md) · [Next](part-060.md)
+
 ```diff
              layout = desktop_widget_layout(width, height, title,
 -                                           weather_text is not None, location_text is not None,text_scale=text_scale,weather_extras=weather_extras,clock_text=clock_text,weather_text=weather_text,fraction=fraction,state=state,calendar_date=design.date.strftime('%Y/%m/%d'))

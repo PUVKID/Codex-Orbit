@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-383.md) · [Next](part-385.md)
+
 ```diff
 +    "공식 페이지에서 날짜 확인 · 시간은 미확인": "Data verificada na página oficial · Horário ainda não confirmado",
 +    " · 음소거 {muted}개 · 조용히 기록 {suppressed}건": " · {muted} silenciadas · {suppressed} registradas sem aviso",

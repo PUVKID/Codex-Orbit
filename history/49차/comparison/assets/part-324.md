@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-323.md) · [Next](part-325.md)
+
 ```diff
 +      "source": "46차 자체 입체 모형",
 +      "license": "프로젝트 라이선스",

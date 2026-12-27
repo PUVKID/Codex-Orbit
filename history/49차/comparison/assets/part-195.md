@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-194.md) · [Next](part-196.md)
+
 ```diff
 +        "source": "47차 자체 제작 도예 공방 도구 메시",
 +        "license": "프로젝트 라이선스",

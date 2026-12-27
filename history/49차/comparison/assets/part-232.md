@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-231.md) · [Next](part-233.md)
+
 ```diff
 +    "2052-09-16": {
 +      "date": "2052-09-16",

@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-340.md) · [Next](part-342.md)
+
 ```diff
 +      "key": "builtin:polyps_millepora_complanata",
 +      "name": "판형불산호",

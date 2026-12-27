@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-348.md) · [Next](part-350.md)
+
 ```diff
 +      "source_info": {
 +        "kind": "authored_structural_interpretation",

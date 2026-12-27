@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-013.md) · [Next](part-015.md)
+
 ```diff
 +      "subject": "builtin:takoyaki",
 +      "event_kind": null,

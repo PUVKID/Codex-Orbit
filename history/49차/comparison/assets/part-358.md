@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-357.md) · [Next](part-359.md)
+
 ```diff
 +    {
 +      "id": "botanical_orchard_fruits",

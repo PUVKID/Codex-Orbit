@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-065.md) · [Next](part-067.md)
+
 ```diff
 +      "topic_id": null,
 +      "theme": "주제 준비 중",

@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-056.md) · [Next](part-058.md)
+
 ```diff
 +        key=(hashlib.sha256(raw).hexdigest(),identity,category)
 +        if getattr(self,'remote_key',None)==key:return

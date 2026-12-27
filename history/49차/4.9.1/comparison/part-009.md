@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-008.md) · [Next](part-010.md)
+
 ```diff
 -| --- | --- |
 -| 관측 확인 | **실제 처리:** calendar가 기본이며 명시 선택한 관측소는 유지합니다. |

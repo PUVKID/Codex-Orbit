@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-016.md) · [Next](part-018.md)
+
 ```diff
 +    },
 +    {

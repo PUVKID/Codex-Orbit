@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-054.md) · [Next](part-056.md)
+
 ```diff
 +for key,(main,*_) in _MEDICAL_MAP.items():COLORS[key]=main
 +_PRE_MEDICAL_GEOMETRY=geometry

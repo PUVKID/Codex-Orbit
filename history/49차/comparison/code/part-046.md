@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-045.md) · [Next](part-047.md)
+
 ```diff
 +            for j in range(11):
 +                a=j*2.4;x=sign*(8+3*math.cos(a));y=-5+6*math.sin(a)

@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-311.md) · [Next](part-313.md)
+
 ```diff
 +      "license": "프로젝트 라이선스",
 +      "review_scope": "맨홀뚜껑의 실제 구조를 조립한 입체 모형",

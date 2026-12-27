@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-131.md) · [Next](part-133.md)
+
 ```diff
 +        "review_scope": "굵은 중심 줄 양쪽에 짧은 원통 폭죽이 촘촘하게 달림",
 +        "geometry_sha256": "2ef0d0bc274cedf2218c7a6745f1ae8326a1c1212cafa4572231fc956485232f",

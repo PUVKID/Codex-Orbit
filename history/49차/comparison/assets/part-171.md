@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-170.md) · [Next](part-172.md)
+
 ```diff
 +      "planned_render_key": "bdallophytum_americanum",
 +      "festival_exception": false,

@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-164.md) · [Next](part-166.md)
+
 ```diff
 +        "license": "프로젝트 라이선스",
 +        "review_scope": "B 0 -19 0 61 10 35 a;B 0 3 -1 31 34 19 a;B 0 5 10 25 23 2 w;B 0 5 12 19 17 1 d;REEL -29 17 0 18 4 m;REEL 29 17 0 18 4 m;T -29,0,3/-17,-13,3/17,-13,3/29,0,3 .8 d;DIAL -22 -19 20 4 w;DIAL 22 -19 20 4 w",

@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-365.md) · [Next](part-367.md)
+
 ```diff
 +    "acoustic_release": {
 +      "source_name": "해저 계류 음향 해제기",

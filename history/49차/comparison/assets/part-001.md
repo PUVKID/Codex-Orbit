@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Next](part-002.md)
+
 ```diff
 --- before/assets/NanumGothic-OFL.txt
 +++ after/assets/NanumGothic-OFL.txt

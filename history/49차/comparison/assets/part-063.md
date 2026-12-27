@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-062.md) · [Next](part-064.md)
+
 ```diff
 +      "status": "unprepared"
 +    },

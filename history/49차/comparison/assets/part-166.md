@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-165.md) · [Next](part-167.md)
+
 ```diff
 +        "preview": "previews/ball_mill_a9fdc4320f29_5411213ba1bd.png",
 +        "preview_sha256": "5411213ba1bdb649aeb52ace3ca019e85072a64b2146fabf70e7c698d2a90f4e",

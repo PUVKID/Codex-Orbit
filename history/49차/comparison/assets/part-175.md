@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-174.md) · [Next](part-176.md)
+
 ```diff
 +        "motion_topic_id": "objects_b07_masks",
 +        "visual_revision": "46.visual.2"

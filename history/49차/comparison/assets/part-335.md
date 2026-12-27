@@ -1,5 +1,7 @@
 # Full comparison
 
+[Index](README.md) · [Previous](part-334.md) · [Next](part-336.md)
+
 ```diff
 +      "key": "builtin:parker_solar_probe",
 +      "name": "파커 태양 탐사선",
