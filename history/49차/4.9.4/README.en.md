@@ -16,7 +16,7 @@ Calendar artwork and installers are covered by a separate distribution review.
 
 The widget displays localized country and territory names in 20 interface languages.
 
-[한국어 · 같은 수준](README.md#user-content-reading-level-1) · [4.9.3](../4.9.3/README.en.md#user-content-reading-level-1) · [5.0.0](../../50차/README.en.md#user-content-reading-level-1)
+[Read this level in Korean](README.md#user-content-reading-level-1) · [4.9.3](../4.9.3/README.en.md#user-content-reading-level-1) · [5.0.0](../../50차/README.en.md#user-content-reading-level-1)
 
 <div id="reading-level-2"></div>
 
@@ -24,7 +24,7 @@ The widget displays localized country and territory names in 20 interface langua
 
 The localized name is display text. Keep the displayed language separate from the selected location when comparing two screens.
 
-[한국어 · 같은 수준](README.md#user-content-reading-level-2) · [4.9.3](../4.9.3/README.en.md#user-content-reading-level-2) · [5.0.0](../../50차/README.en.md#user-content-reading-level-2)
+[Read this level in Korean](README.md#user-content-reading-level-2) · [4.9.3](../4.9.3/README.en.md#user-content-reading-level-2) · [5.0.0](../../50차/README.en.md#user-content-reading-level-2)
 
 <div id="reading-level-3"></div>
 
@@ -32,7 +32,7 @@ The localized name is display text. Keep the displayed language separate from th
 
 Keep the selected location fixed, change the interface language and inspect the displayed name. Verify which build you are running before comparing results.
 
-[한국어 · 같은 수준](README.md#user-content-reading-level-3) · [4.9.3](../4.9.3/README.en.md#user-content-reading-level-3) · [5.0.0](../../50차/README.en.md#user-content-reading-level-3)
+[Read this level in Korean](README.md#user-content-reading-level-3) · [4.9.3](../4.9.3/README.en.md#user-content-reading-level-3) · [5.0.0](../../50차/README.en.md#user-content-reading-level-3)
 
 <div id="reading-level-4"></div>
 
@@ -40,7 +40,7 @@ Keep the selected location fixed, change the interface language and inspect the 
 
 The inventory separates localized name data from display logic and the calendar component. Review the affected label in the widget alongside the corresponding language entry.
 
-[한국어 · 같은 수준](README.md#user-content-reading-level-4) · [4.9.3](../4.9.3/README.en.md#user-content-reading-level-4) · [5.0.0](../../50차/README.en.md#user-content-reading-level-4)
+[Read this level in Korean](README.md#user-content-reading-level-4) · [4.9.3](../4.9.3/README.en.md#user-content-reading-level-4) · [5.0.0](../../50차/README.en.md#user-content-reading-level-4)
 
 <div id="reading-level-5"></div>
 
@@ -48,7 +48,7 @@ The inventory separates localized name data from display logic and the calendar 
 
 The final locale build and the separate Drive test build have different hashes. Compare each with its own record when reporting localization behavior.
 
-[한국어 · 같은 수준](README.md#user-content-reading-level-5) · [4.9.3](../4.9.3/README.en.md#user-content-reading-level-5) · [5.0.0](../../50차/README.en.md#user-content-reading-level-5)
+[Read this level in Korean](README.md#user-content-reading-level-5) · [4.9.3](../4.9.3/README.en.md#user-content-reading-level-5) · [5.0.0](../../50차/README.en.md#user-content-reading-level-5)
 
 ## Build inventory
 

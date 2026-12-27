@@ -19,7 +19,7 @@ This patch refines the small HUD, shared colors, model labels and startup screen
 
 ## LEVEL 1 - Beginner
 
-[Revision 49 · 4.9.0](../README.en.md#user-content-reading-level-1) · [4.9.2](../4.9.2/README.en.md#user-content-reading-level-1) · [한국어 · 같은 수준](README.md#user-content-reading-level-1)
+[Revision 49 · 4.9.0](../README.en.md#user-content-reading-level-1) · [4.9.2](../4.9.2/README.en.md#user-content-reading-level-1) · [Read this level in Korean](README.md#user-content-reading-level-1)
 
 Read a smaller widget without losing its text and remaining-usage display. Choose three colors in settings; the preview, allowance bar and logo share them. The next launch uses the last saved colors in the loading screen.
 
@@ -27,7 +27,7 @@ Read a smaller widget without losing its text and remaining-usage display. Choos
 
 ## LEVEL 2 - Explorer
 
-[Revision 49 · 4.9.0](../README.en.md#user-content-reading-level-2) · [4.9.2](../4.9.2/README.en.md#user-content-reading-level-2) · [한국어 · 같은 수준](README.md#user-content-reading-level-2)
+[Revision 49 · 4.9.0](../README.en.md#user-content-reading-level-2) · [4.9.2](../4.9.2/README.en.md#user-content-reading-level-2) · [Read this level in Korean](README.md#user-content-reading-level-2)
 
 The model version is the original value from the record, not a substitute from a fixed list. The allowance is a measurement; the colors are presentation. The bar endpoint stays at the observed allowance while its animation is separate. Preview the three HEX colors before saving them.
 
@@ -35,7 +35,7 @@ The model version is the original value from the record, not a substitute from a
 
 ## LEVEL 3 - Practitioner
 
-[Revision 49 · 4.9.0](../README.en.md#user-content-reading-level-3) · [4.9.2](../4.9.2/README.en.md#user-content-reading-level-3) · [한국어 · 같은 수준](README.md#user-content-reading-level-3)
+[Revision 49 · 4.9.0](../README.en.md#user-content-reading-level-3) · [4.9.2](../4.9.2/README.en.md#user-content-reading-level-3) · [Read this level in Korean](README.md#user-content-reading-level-3)
 
 Update using the installer while preserving settings/history. Check that the saved palette reaches the HUD, logo and startup view. The loading overlay is a separate process and ends when the main view is ready. Actual installation, normal launch and account allowance observations are separate from source regressions.
 
@@ -43,7 +43,7 @@ Update using the installer while preserving settings/history. Check that the sav
 
 ## LEVEL 4 - Advanced
 
-[Revision 49 · 4.9.0](../README.en.md#user-content-reading-level-4) · [4.9.2](../4.9.2/README.en.md#user-content-reading-level-4) · [한국어 · 같은 수준](README.md#user-content-reading-level-4)
+[Revision 49 · 4.9.0](../README.en.md#user-content-reading-level-4) · [4.9.2](../4.9.2/README.en.md#user-content-reading-level-4) · [Read this level in Korean](README.md#user-content-reading-level-4)
 
 Color logic and localized labels live in gradient491.py and gradient_labels491.py. Cache static HUD painting and animate the allowance bar separately. Pass through the original model version rather than a legacy fixed lookup. The startup_overlay48.py child receives the saved palette; state transfer, paint and termination have separate checks.
 
@@ -51,7 +51,7 @@ Color logic and localized labels live in gradient491.py and gradient_labels491.p
 
 ## LEVEL 5 - Expert
 
-[Revision 49 · 4.9.0](../README.en.md#user-content-reading-level-5) · [4.9.2](../4.9.2/README.en.md#user-content-reading-level-5) · [한국어 · 같은 수준](README.md#user-content-reading-level-5)
+[Revision 49 · 4.9.0](../README.en.md#user-content-reading-level-5) · [4.9.2](../4.9.2/README.en.md#user-content-reading-level-5) · [Read this level in Korean](README.md#user-content-reading-level-5)
 
 Keep the verified 19-module production-EXE equivalence, four UI combinations, four original kimbap/sushi frames, anonymous Drive download and custom startup-child checks separate. Same-hash installation, shortcut, normal run, saved-color transfer, transparent motion and actual account allowance are not interchangeable with source unit tests. The checks do not establish complete future artwork, a measured 120 FPS rate, or a completed online upgrade through public GitHub. The source already excludes held recipes: zero newly excluded items does not erase the historical 30-day hold record.
 

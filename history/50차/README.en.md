@@ -16,7 +16,7 @@ Calendar artwork and installers are covered by a separate distribution review.
 
 Start with the dashboard to find usage, monitoring status and recent activity. Appearance offers ten color presets.
 
-[한국어 · 같은 수준](README.md#user-content-reading-level-1) · [4.9.4](../49차/4.9.4/README.en.md#user-content-reading-level-1)
+[Read this level in Korean](README.md#user-content-reading-level-1) · [4.9.4](../49차/4.9.4/README.en.md#user-content-reading-level-1)
 
 <div id="reading-level-2"></div>
 
@@ -24,7 +24,7 @@ Start with the dashboard to find usage, monitoring status and recent activity. A
 
 The first-run dashboard groups current status and recent activity. The orbit logo and color presets are appearance controls.
 
-[한국어 · 같은 수준](README.md#user-content-reading-level-2) · [4.9.4](../49차/4.9.4/README.en.md#user-content-reading-level-2)
+[Read this level in Korean](README.md#user-content-reading-level-2) · [4.9.4](../49차/4.9.4/README.en.md#user-content-reading-level-2)
 
 <div id="reading-level-3"></div>
 
@@ -32,7 +32,7 @@ The first-run dashboard groups current status and recent activity. The orbit log
 
 Open the 5.0.0 release by its version. Choose the Windows x64 installer or standalone file, then check the dashboard and a color preset on first run.
 
-[한국어 · 같은 수준](README.md#user-content-reading-level-3) · [4.9.4](../49차/4.9.4/README.en.md#user-content-reading-level-3)
+[Read this level in Korean](README.md#user-content-reading-level-3) · [4.9.4](../49차/4.9.4/README.en.md#user-content-reading-level-3)
 
 <div id="reading-level-4"></div>
 
@@ -40,7 +40,7 @@ Open the 5.0.0 release by its version. Choose the Windows x64 installer or stand
 
 The build inventory separates dashboard, appearance and calendar loading components. The reported Drive check observed the final executable loading two specific monthly artwork samples into memory.
 
-[한국어 · 같은 수준](README.md#user-content-reading-level-4) · [4.9.4](../49차/4.9.4/README.en.md#user-content-reading-level-4)
+[Read this level in Korean](README.md#user-content-reading-level-4) · [4.9.4](../49차/4.9.4/README.en.md#user-content-reading-level-4)
 
 <div id="reading-level-5"></div>
 
@@ -48,7 +48,7 @@ The build inventory separates dashboard, appearance and calendar loading compone
 
 The observed samples were December 2026 and December 2037. Treat those two observations as the documented scope. Verify the 5.0.0 executable using the checksum published for that file.
 
-[한국어 · 같은 수준](README.md#user-content-reading-level-5) · [4.9.4](../49차/4.9.4/README.en.md#user-content-reading-level-5)
+[Read this level in Korean](README.md#user-content-reading-level-5) · [4.9.4](../49차/4.9.4/README.en.md#user-content-reading-level-5)
 
 ## Build inventory
 

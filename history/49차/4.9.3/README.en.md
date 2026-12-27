@@ -16,7 +16,7 @@ Calendar artwork and installers are covered by a separate distribution review.
 
 The upper reasoning-effort settings have distinct names and markers so you can tell neighboring steps apart.
 
-[한국어 · 같은 수준](README.md#user-content-reading-level-1) · [4.9.2](../4.9.2/README.en.md#user-content-reading-level-1) · [4.9.4](../4.9.4/README.en.md#user-content-reading-level-1)
+[Read this level in Korean](README.md#user-content-reading-level-1) · [4.9.2](../4.9.2/README.en.md#user-content-reading-level-1) · [4.9.4](../4.9.4/README.en.md#user-content-reading-level-1)
 
 <div id="reading-level-2"></div>
 
@@ -24,7 +24,7 @@ The upper reasoning-effort settings have distinct names and markers so you can t
 
 The patch changes how the application labels and displays effort levels. A label or icon describes the setting the app shows.
 
-[한국어 · 같은 수준](README.md#user-content-reading-level-2) · [4.9.2](../4.9.2/README.en.md#user-content-reading-level-2) · [4.9.4](../4.9.4/README.en.md#user-content-reading-level-2)
+[Read this level in Korean](README.md#user-content-reading-level-2) · [4.9.2](../4.9.2/README.en.md#user-content-reading-level-2) · [4.9.4](../4.9.4/README.en.md#user-content-reading-level-2)
 
 <div id="reading-level-3"></div>
 
@@ -32,7 +32,7 @@ The patch changes how the application labels and displays effort levels. A label
 
 The documented test covers consecutive settings changes without creating a new user turn. Compare each reported setting with the corresponding notification or display marker.
 
-[한국어 · 같은 수준](README.md#user-content-reading-level-3) · [4.9.2](../4.9.2/README.en.md#user-content-reading-level-3) · [4.9.4](../4.9.4/README.en.md#user-content-reading-level-3)
+[Read this level in Korean](README.md#user-content-reading-level-3) · [4.9.2](../4.9.2/README.en.md#user-content-reading-level-3) · [4.9.4](../4.9.4/README.en.md#user-content-reading-level-3)
 
 <div id="reading-level-4"></div>
 
@@ -40,7 +40,7 @@ The documented test covers consecutive settings changes without creating a new u
 
 The build inventory identifies effort mapping, notice formatting and UI test files. Compare the mapping and rendered marker when reviewing a specific setting.
 
-[한국어 · 같은 수준](README.md#user-content-reading-level-4) · [4.9.2](../4.9.2/README.en.md#user-content-reading-level-4) · [4.9.4](../4.9.4/README.en.md#user-content-reading-level-4)
+[Read this level in Korean](README.md#user-content-reading-level-4) · [4.9.2](../4.9.2/README.en.md#user-content-reading-level-4) · [4.9.4](../4.9.4/README.en.md#user-content-reading-level-4)
 
 <div id="reading-level-5"></div>
 
@@ -48,7 +48,7 @@ The build inventory identifies effort mapping, notice formatting and UI test fil
 
 The test described here concerns recorded settings and their presentation. Use this release's checksums to identify a distribution file before inspecting the installed display.
 
-[한국어 · 같은 수준](README.md#user-content-reading-level-5) · [4.9.2](../4.9.2/README.en.md#user-content-reading-level-5) · [4.9.4](../4.9.4/README.en.md#user-content-reading-level-5)
+[Read this level in Korean](README.md#user-content-reading-level-5) · [4.9.2](../4.9.2/README.en.md#user-content-reading-level-5) · [4.9.4](../4.9.4/README.en.md#user-content-reading-level-5)
 
 ## Build inventory
 

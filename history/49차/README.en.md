@@ -22,7 +22,7 @@ This revision addresses issues observed after the 48th candidate: delayed fast-s
 
 ## LEVEL 1 - Beginner
 
-[Revision 47 source archive](../../en/docs/orbit47.md#user-content-reading-level-1) · [4.9.1](4.9.1/README.en.md#user-content-reading-level-1) · [한국어 · 같은 수준](README.md#user-content-reading-level-1)
+[Revision 47 source archive](../../en/docs/orbit47.md#user-content-reading-level-1) · [4.9.1](4.9.1/README.en.md#user-content-reading-level-1) · [Read this level in Korean](README.md#user-content-reading-level-1)
 
 Click the widget to open the change history. Choose a chat to compare its previous and current settings. Lightning means fast responses are selected; it is not a measurement of actual response latency. Read the remaining allowance as a whole-number percent and bar. A weather failure does not turn an old observation into a new one.
 
@@ -30,7 +30,7 @@ Click the widget to open the change history. Choose a chat to compare its previo
 
 ## LEVEL 2 - Explorer
 
-[Revision 47 source archive](../../en/docs/orbit47.md#user-content-reading-level-2) · [4.9.1](4.9.1/README.en.md#user-content-reading-level-2) · [한국어 · 같은 수준](README.md#user-content-reading-level-2)
+[Revision 47 source archive](../../en/docs/orbit47.md#user-content-reading-level-2) · [4.9.1](4.9.1/README.en.md#user-content-reading-level-2) · [Read this level in Korean](README.md#user-content-reading-level-2)
 
 The application observes records written by local Codex. Selected settings, observed execution and resumed work are different events. Missing previous settings are not guessed. Only explanations present in readable records are displayed; private reasoning is not reconstructed. Check the observation time separately from the application's request time, and distinguish retained recent weather from expired weather.
 
@@ -38,7 +38,7 @@ The application observes records written by local Codex. Selected settings, obse
 
 ## LEVEL 3 - Practitioner
 
-[Revision 47 source archive](../../en/docs/orbit47.md#user-content-reading-level-3) · [4.9.1](4.9.1/README.en.md#user-content-reading-level-3) · [한국어 · 같은 수준](README.md#user-content-reading-level-3)
+[Revision 47 source archive](../../en/docs/orbit47.md#user-content-reading-level-3) · [4.9.1](4.9.1/README.en.md#user-content-reading-level-3) · [Read this level in Korean](README.md#user-content-reading-level-3)
 
 Use the installer for the current Windows user and a desktop shortcut. Updating preserves existing settings/history. A new local setting record can be detected without sending a chat message, while the baseline scan continues independently. Reconnect to the network and read the last-check time before treating weather as current. Rendering targets are 30, 60 and 120 FPS by selected mode; they are targets rather than measured guarantees.
 
@@ -46,7 +46,7 @@ Use the installer for the current Windows user and a desktop shortcut. Updating 
 
 ## LEVEL 4 - Advanced
 
-[Revision 47 source archive](../../en/docs/orbit47.md#user-content-reading-level-4) · [4.9.1](4.9.1/README.en.md#user-content-reading-level-4) · [한국어 · 같은 수준](README.md#user-content-reading-level-4)
+[Revision 47 source archive](../../en/docs/orbit47.md#user-content-reading-level-4) · [4.9.1](4.9.1/README.en.md#user-content-reading-level-4) · [Read this level in Korean](README.md#user-content-reading-level-4)
 
 The recent-record reader processes a bounded amount separately from the baseline. It accepts complete LF records belonging to the file's chat, handles file replacement/truncation and suppresses duplicates. Timestamp comparison prevents a late old record from rolling back a newer selection. Vector setting symbols and bundled Unicode artwork serve different rendering paths. Date views share render workers; hidden views stop requests. State timers are separate from rate-limited weather/location requests.
 
@@ -54,7 +54,7 @@ The recent-record reader processes a bounded amount separately from the baseline
 
 ## LEVEL 5 - Expert
 
-[Revision 47 source archive](../../en/docs/orbit47.md#user-content-reading-level-5) · [4.9.1](4.9.1/README.en.md#user-content-reading-level-5) · [한국어 · 같은 수준](README.md#user-content-reading-level-5)
+[Revision 47 source archive](../../en/docs/orbit47.md#user-content-reading-level-5) · [4.9.1](4.9.1/README.en.md#user-content-reading-level-5) · [Read this level in Korean](README.md#user-content-reading-level-5)
 
 Interpret synthetic record tests, packaged-module equality, runtime asset/frame checks, anonymous network download and installation observations as separate evidence. Packaging includes the runtime certificate-policy resource without disabling TLS validation. The producer reported the same executable hashes after installation; this is not proof of every UI combination, an actual 120 FPS rate or an already completed public GitHub upgrade. The date range runs from 2026-12-01 through 2099-12-31, but artwork for all dates/countries is not complete. An unavailable explanation or exact physical location cannot be inferred from a network result.
 
