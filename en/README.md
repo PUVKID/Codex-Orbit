@@ -538,7 +538,7 @@ Actual generation rate and monitor display rate are separate; constant 240fps is
 <details>
 <summary><strong>View all revisions and actual materials in detail</strong></summary>
 
-[Complete index (Korean source)](../docs/REVISION_INDEX.md) · [Revision supplements, designs, and exclusion correspondence (Korean source)](../docs/ARCHIVE_FILES.md)
+[Public revision index](docs/REVISION_INDEX.md) · [Complete index (Korean source)](../docs/REVISION_INDEX.md) · [Revision supplements, designs, and exclusion correspondence (Korean source)](../docs/ARCHIVE_FILES.md)
 
 | Revision | Main changes | Materials |
 | :---: | :--- | :--- |
