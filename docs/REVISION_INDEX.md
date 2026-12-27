@@ -67,14 +67,10 @@
 | :---: | :---: | :---: | :---: |
 | **49차 · 4.9.0** | [자료](../history/49차/) | [한국어](../history/49차/README.md) · [English](../history/49차/README.en.md) | [비교](../history/49차/comparison/code/README.md) |
 | **49차 후속 · 4.9.1** | [자료](../history/49차/4.9.1/) | [한국어](../history/49차/4.9.1/README.md) · [English](../history/49차/4.9.1/README.en.md) | [비교](../history/49차/4.9.1/comparison/README.md) |
-
-- [**4.9.2 · 제목과 HUD 읽기 개선**](../history/49%EC%B0%A8/4.9.2/README.md)
-
-- [**4.9.3 · 상위 추론 단계 구분**](../history/49%EC%B0%A8/4.9.3/README.md)
-
-- [**4.9.4 · 국가 이름과 위젯 지역화**](../history/49%EC%B0%A8/4.9.4/README.md)
-
-- [**5.0.0 · 첫 실행 대시보드와 색상 설정**](../history/50%EC%B0%A8/README.md)
+| **49차 후속 · 4.9.2** | [자료](../history/49%EC%B0%A8/4.9.2/) | [제목과 HUD 읽기 개선](../history/49%EC%B0%A8/4.9.2/README.md) · [영어로 읽기](../history/49%EC%B0%A8/4.9.2/README.en.md) | [변경 설명](../history/49%EC%B0%A8/4.9.2/README.md#제목과-hud-읽기-개선) |
+| **49차 후속 · 4.9.3** | [자료](../history/49%EC%B0%A8/4.9.3/) | [상위 추론 단계 구분](../history/49%EC%B0%A8/4.9.3/README.md) · [영어로 읽기](../history/49%EC%B0%A8/4.9.3/README.en.md) | [변경 설명](../history/49%EC%B0%A8/4.9.3/README.md#상위-추론-단계-구분) |
+| **49차 후속 · 4.9.4** | [자료](../history/49%EC%B0%A8/4.9.4/) | [국가 이름과 위젯 지역화](../history/49%EC%B0%A8/4.9.4/README.md) · [영어로 읽기](../history/49%EC%B0%A8/4.9.4/README.en.md) | [변경 설명](../history/49%EC%B0%A8/4.9.4/README.md#국가-이름과-위젯-지역화) |
+| **50차 · 5.0.0** | [자료](../history/50%EC%B0%A8/) | [첫 실행 대시보드와 색상 설정](../history/50%EC%B0%A8/README.md) · [영어로 읽기](../history/50%EC%B0%A8/README.en.md) | [변경 설명](../history/50%EC%B0%A8/README.md#첫-실행-대시보드와-색상-설정) |
 
 ## 별도 보존 기록
 
