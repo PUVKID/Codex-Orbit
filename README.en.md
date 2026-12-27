@@ -230,7 +230,7 @@ The observatory remains available as an explicit choice.
 
 Model-change notifications, account rate-limit percentages, time and weather are preserved.
 
-[한국어](README.md) · [Downloads](docs/DOWNLOADS.md) · [User guide](docs/Usage.en.md) · [Validation scope](docs/공개검증_32차.md) · [All revisions](docs/REVISION_INDEX.md)
+[한국어](README.md) · [Downloads](docs/DOWNLOADS.md) · [User guide](docs/Usage.en.md) · [Validation scope](docs/공개검증_32차.md) · [English revision index](en/docs/REVISION_INDEX.md) · [Korean revision index](docs/REVISION_INDEX.md)
 
 In the optional observatory, three silver mesh rings surround model-specific sun, crystal, sphere or crescent cores.
 
