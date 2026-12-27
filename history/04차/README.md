@@ -37,6 +37,8 @@
 
 ## 레벨 1 · 입문
 
+[English · 같은 수준](../../en/docs/round4.md#user-content-reading-level-1)
+
 ### LEVEL 1 · 이 자료가 하는 일과 달라진 점
 
 사용 한도 탭과 Codex 실행 경로 선택·감시 건강 상태 확인·알림 진행·종료 보호를 연결합니다.
@@ -762,6 +764,8 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 
 ## 레벨 2 · 초급
 
+[English · 같은 수준](../../en/docs/round4.md#user-content-reading-level-2)
+
 ### LEVEL 2 · 목적과 구성의 연결
 
 사용 한도 탭과 Codex 실행 경로 선택·감시 건강 상태 확인·알림 진행·종료 보호를 연결합니다.
@@ -1408,6 +1412,8 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 <a id="level-3---practitioner"></a>
 
 ## 레벨 3 · 중급
+
+[English · 같은 수준](../../en/docs/round4.md#user-content-reading-level-3)
 
 ### LEVEL 3 · 이 차수를 준비하는 범위
 
@@ -2160,6 +2166,8 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 
 ## 레벨 4 · 고급
 
+[English · 같은 수준](../../en/docs/round4.md#user-content-reading-level-4)
+
 ### LEVEL 4 · 설계 의도와 검토 경계
 
 사용 한도 탭과 Codex 실행 경로 선택·감시 건강 상태 확인·알림 진행·종료 보호를 연결합니다.
@@ -2799,6 +2807,8 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 <a id="level-5---expert"></a>
 
 ## 레벨 5 · 전문가
+
+[English · 같은 수준](../../en/docs/round4.md#user-content-reading-level-5)
 
 ### LEVEL 5·4차의 구체적인 기능과 확인
 

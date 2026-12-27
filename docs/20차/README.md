@@ -41,6 +41,8 @@
 
 ## 레벨 1 · 입문
 
+[English · 같은 수준](../../en/docs/round20.md#user-content-reading-level-1)
+
 ### LEVEL 1 · 이 자료가 하는 일과 달라진 점
 
 20차에는 디자인 시안과 생성 작업 파일이 확인되었으나 이 공개 보존 이력의 Python `src/` 스냅샷은 확인되지 않았습니다.
@@ -193,6 +195,8 @@ SHA-256은 파일 내용의 지문이고, 큰 그림·실행 파일은 크기와
 <a id="level-2---explorer"></a>
 
 ## 레벨 2 · 초급
+
+[English · 같은 수준](../../en/docs/round20.md#user-content-reading-level-2)
 
 ### LEVEL 2 · 목적과 구성의 연결
 
@@ -347,6 +351,8 @@ SHA-256은 파일 내용의 지문이고, 큰 그림·실행 파일은 크기와
 
 ## 레벨 3 · 중급
 
+[English · 같은 수준](../../en/docs/round20.md#user-content-reading-level-3)
+
 ### LEVEL 3 · 이 차수를 준비하는 범위
 
 20차에는 디자인 시안과 생성 작업 파일이 확인되었으나 이 공개 보존 이력의 Python `src/` 스냅샷은 확인되지 않았습니다.
@@ -495,6 +501,8 @@ SHA-256은 파일 내용의 지문이고, 큰 그림·실행 파일은 크기와
 <a id="level-4---advanced"></a>
 
 ## 레벨 4 · 고급
+
+[English · 같은 수준](../../en/docs/round20.md#user-content-reading-level-4)
 
 ### LEVEL 4 · 설계 의도와 검토 경계
 
@@ -660,6 +668,8 @@ SHA-256은 파일 내용의 지문이고, 큰 그림·실행 파일은 크기와
 <a id="level-5---expert"></a>
 
 ## 레벨 5 · 전문가
+
+[English · 같은 수준](../../en/docs/round20.md#user-content-reading-level-5)
 
 ### LEVEL 5·20차의 구체적인 기능과 확인
 

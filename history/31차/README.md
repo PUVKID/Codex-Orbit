@@ -25,6 +25,8 @@
 
 ## 레벨 1 · 입문
 
+[English · 같은 수준](../../en/docs/round31.md#user-content-reading-level-1)
+
 ### LEVEL 1 · 주요 동작 비교
 
 | 기능 | 조건 | 결과·한계 |
@@ -114,6 +116,8 @@ SHA는 파일 일치를 확인하는 지문입니다.
 
 ## 레벨 2 · 초급
 
+[English · 같은 수준](../../en/docs/round31.md#user-content-reading-level-2)
+
 ### LEVEL 2 · 주요 동작 비교
 
 | 기능 | 조건 | 결과·한계 |
@@ -195,6 +199,8 @@ SHA는 파일 일치를 확인하는 지문입니다.
 
 ## 레벨 3 · 중급
 
+[English · 같은 수준](../../en/docs/round31.md#user-content-reading-level-3)
+
 ### LEVEL 3 · 주요 동작 비교
 
 | 기능 | 조건 | 결과·한계 |
@@ -273,6 +279,8 @@ SHA는 파일 일치를 확인하는 지문입니다.
 <a id="level-4---advanced"></a>
 
 ## 레벨 4 · 고급
+
+[English · 같은 수준](../../en/docs/round31.md#user-content-reading-level-4)
 
 ### LEVEL 4 · 주요 동작 비교
 
@@ -356,6 +364,8 @@ SHA는 파일 일치를 확인하는 지문입니다.
 <a id="level-5---expert"></a>
 
 ## 레벨 5 · 전문가
+
+[English · 같은 수준](../../en/docs/round31.md#user-content-reading-level-5)
 
 ### LEVEL 5 · 주요 동작 비교
 

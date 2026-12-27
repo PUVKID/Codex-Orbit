@@ -16,6 +16,8 @@
 
 ## LEVEL 1 - Beginner·34차
 
+[English · 같은 수준](../../en/docs/round34.md#user-content-reading-level-1)
+
 ### LEVEL 1 · 주요 동작 비교
 
 | 기능 | 조건 | 결과·한계 |
@@ -93,6 +95,8 @@ OS의 모든 정지를 기한 안에 해결한다는 보장은 아닙니다.
 
 ## LEVEL 2 - Explorer·34차
 
+[English · 같은 수준](../../en/docs/round34.md#user-content-reading-level-2)
+
 ### LEVEL 2 · 주요 동작 비교
 
 | 기능 | 조건 | 결과·한계 |
@@ -159,6 +163,8 @@ OS의 모든 정지를 기한 안에 해결한다는 보장은 아닙니다.
 <div id="reading-level-3"></div>
 
 ## LEVEL 3 - Practitioner·34차
+
+[English · 같은 수준](../../en/docs/round34.md#user-content-reading-level-3)
 
 ### LEVEL 3 · 주요 동작 비교
 
@@ -227,6 +233,8 @@ OS의 모든 정지를 기한 안에 해결한다는 보장은 아닙니다.
 
 ## LEVEL 4 - Advanced·34차
 
+[English · 같은 수준](../../en/docs/round34.md#user-content-reading-level-4)
+
 ### LEVEL 4 · 주요 동작 비교
 
 | 기능 | 조건 | 결과·한계 |
@@ -293,6 +301,8 @@ OS의 모든 정지를 기한 안에 해결한다는 보장은 아닙니다.
 <div id="reading-level-5"></div>
 
 ## LEVEL 5 - Expert·34차
+
+[English · 같은 수준](../../en/docs/round34.md#user-content-reading-level-5)
 
 ### LEVEL 5 · 주요 동작 비교
 

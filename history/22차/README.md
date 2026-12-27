@@ -27,9 +27,13 @@
 
 <div id="reading-level-1"></div>
 
+[English · 같은 수준](../../en/docs/round22.md#user-content-reading-level-1)
+
 [reading-level-1](../../docs/%EC%83%81%EC%84%B8%EC%9E%90%EB%A3%8C/README_6f8990ee/%EB%B3%B8%EB%AC%B8_01.md#user-content-reading-level-1)
 
 <div id="reading-level-2"></div>
+
+[English · 같은 수준](../../en/docs/round22.md#user-content-reading-level-2)
 
 [reading-level-2](../../docs/%EC%83%81%EC%84%B8%EC%9E%90%EB%A3%8C/README_6f8990ee/%EB%B3%B8%EB%AC%B8_01.md#user-content-reading-level-2)
 
@@ -199,6 +203,8 @@
 
 <div id="reading-level-3"></div>
 
+[English · 같은 수준](../../en/docs/round22.md#user-content-reading-level-3)
+
 [reading-level-3](../../docs/%EC%83%81%EC%84%B8%EC%9E%90%EB%A3%8C/README_6f8990ee/%EB%B3%B8%EB%AC%B8_02.md#user-content-reading-level-3)
 
 <a id="level-2--srcelement_framespysrcelement_framespy"></a>
@@ -355,6 +361,8 @@
 
 <div id="reading-level-4"></div>
 
+[English · 같은 수준](../../en/docs/round22.md#user-content-reading-level-4)
+
 [reading-level-4](../../docs/%EC%83%81%EC%84%B8%EC%9E%90%EB%A3%8C/README_6f8990ee/%EB%B3%B8%EB%AC%B8_03.md#user-content-reading-level-4)
 
 <a id="level-4---advanced"></a>
@@ -462,6 +470,8 @@
 [level-422차의-구체적인-기능과-확인](../../docs/%EC%83%81%EC%84%B8%EC%9E%90%EB%A3%8C/README_6f8990ee/%EB%B3%B8%EB%AC%B8_03.md#level-422차의-구체적인-기능과-확인)
 
 <div id="reading-level-5"></div>
+
+[English · 같은 수준](../../en/docs/round22.md#user-content-reading-level-5)
 
 [reading-level-5](../../docs/%EC%83%81%EC%84%B8%EC%9E%90%EB%A3%8C/README_6f8990ee/%EB%B3%B8%EB%AC%B8_04.md#user-content-reading-level-5)
 

@@ -23,6 +23,8 @@
 
 ## 레벨 1 · 입문
 
+[English · 같은 수준](../../en/docs/round32.md#user-content-reading-level-1)
+
 ### LEVEL 1 · 주요 동작 비교
 
 | 기능 | 조건 | 결과·한계 |
@@ -102,6 +104,8 @@ IP 자동 위치는 추정이며 미래 법 개정이나 모든 도시 축제의
 
 ## 레벨 2 · 초급
 
+[English · 같은 수준](../../en/docs/round32.md#user-content-reading-level-2)
+
 ### LEVEL 2 · 주요 동작 비교
 
 | 기능 | 조건 | 결과·한계 |
@@ -177,6 +181,8 @@ IP 자동 위치는 추정이며 미래 법 개정이나 모든 도시 축제의
 
 ## 레벨 3 · 중급
 
+[English · 같은 수준](../../en/docs/round32.md#user-content-reading-level-3)
+
 ### LEVEL 3 · 주요 동작 비교
 
 | 기능 | 조건 | 결과·한계 |
@@ -249,6 +255,8 @@ IP 자동 위치는 추정이며 미래 법 개정이나 모든 도시 축제의
 <a id="level-4---advanced"></a>
 
 ## 레벨 4 · 고급
+
+[English · 같은 수준](../../en/docs/round32.md#user-content-reading-level-4)
 
 ### LEVEL 4 · 주요 동작 비교
 
@@ -328,6 +336,8 @@ IP 위치 추정과 사용자 선택 위치, 전후 모델/강도 관측과 화�
 <a id="level-5---expert"></a>
 
 ## 레벨 5 · 전문가
+
+[English · 같은 수준](../../en/docs/round32.md#user-content-reading-level-5)
 
 ### LEVEL 5 · 주요 동작 비교
 

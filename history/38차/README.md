@@ -30,6 +30,8 @@
 
 ## 레벨 1 · 입문
 
+[English · 같은 수준](../../en/docs/round38.md#user-content-reading-level-1)
+
 ### 기능과 정보의 순서
 
 | 항목 | 동작·의미 |
@@ -71,6 +73,8 @@
 <a id="level-2---explorer"></a>
 
 ## 레벨 2 · 초급
+
+[English · 같은 수준](../../en/docs/round38.md#user-content-reading-level-2)
 
 ### 기능과 정보의 순서
 
@@ -114,6 +118,8 @@
 
 ## 레벨 3 · 중급
 
+[English · 같은 수준](../../en/docs/round38.md#user-content-reading-level-3)
+
 ### 기능과 정보의 순서
 
 | 항목 | 동작·의미 |
@@ -156,6 +162,8 @@
 
 ## 레벨 4 · 고급
 
+[English · 같은 수준](../../en/docs/round38.md#user-content-reading-level-4)
+
 ### 기능과 정보의 순서
 
 | 항목 | 동작·의미 |
@@ -197,6 +205,8 @@
 <a id="level-5---expert"></a>
 
 ## 레벨 5 · 전문가
+
+[English · 같은 수준](../../en/docs/round38.md#user-content-reading-level-5)
 
 ### 기능과 정보의 순서
 

@@ -20,6 +20,8 @@
 
 ## LEVEL 1 - Beginner · 37차
 
+[English · 같은 수준](../../en/docs/round37.md#user-content-reading-level-1)
+
 | 영역 | 기능·조건 |
 | :---: | :--- |
 | **기록 찾기** | 통합 검색·초기화, 모델 변경·추론 변경·작업 재개, 오늘·최근 7일·보관·관심 채팅, 정렬·묶음과 건수·빈 결과 |
@@ -60,6 +62,8 @@
 <div id="reading-level-2"></div>
 
 ## LEVEL 2 - Explorer · 37차
+
+[English · 같은 수준](../../en/docs/round37.md#user-content-reading-level-2)
 
 | 영역 | 기능·조건 |
 | :---: | :--- |
@@ -106,6 +110,8 @@
 
 ## LEVEL 3 - Practitioner · 37차
 
+[English · 같은 수준](../../en/docs/round37.md#user-content-reading-level-3)
+
 | 영역 | 기능·조건 |
 | :---: | :--- |
 | **탐색 준비** | 검색·변경 종류·기간·보관·관심·순서·묶음·건수와 빈 결과 확인 |
@@ -146,6 +152,8 @@
 <div id="reading-level-4"></div>
 
 ## LEVEL 4 - Advanced · 37차
+
+[English · 같은 수준](../../en/docs/round37.md#user-content-reading-level-4)
 
 | 영역 | 기능·조건 |
 | :--- | :--- |
@@ -190,6 +198,8 @@ safe_update는 준비 볼륨의 공간과 검증·결과 기록을 보완하고 
 <div id="reading-level-5"></div>
 
 ## LEVEL 5 - Expert · 37차
+
+[English · 같은 수준](../../en/docs/round37.md#user-content-reading-level-5)
 
 | 영역 | 기능·조건 |
 | :---: | :--- |

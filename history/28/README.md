@@ -23,9 +23,13 @@
 
 <div id="reading-level-1"></div>
 
+[English · 같은 수준](../../en/docs/round28.md#user-content-reading-level-1)
+
 [reading-level-1](../../docs/%EC%83%81%EC%84%B8%EC%9E%90%EB%A3%8C/README_b6e225bf/%EB%B3%B8%EB%AC%B8_01.md#user-content-reading-level-1)
 
 <div id="reading-level-2"></div>
+
+[English · 같은 수준](../../en/docs/round28.md#user-content-reading-level-2)
 
 [reading-level-2](../../docs/%EC%83%81%EC%84%B8%EC%9E%90%EB%A3%8C/README_b6e225bf/%EB%B3%B8%EB%AC%B8_01.md#user-content-reading-level-2)
 
@@ -370,6 +374,8 @@
 [level-2--srcelement_framespysrcelement_framespy](../../docs/%EC%83%81%EC%84%B8%EC%9E%90%EB%A3%8C/README_b6e225bf/%EB%B3%B8%EB%AC%B8_01.md#level-2--srcelement_framespysrcelement_framespy)
 
 <div id="reading-level-3"></div>
+
+[English · 같은 수준](../../en/docs/round28.md#user-content-reading-level-3)
 
 [reading-level-3](../../docs/%EC%83%81%EC%84%B8%EC%9E%90%EB%A3%8C/README_b6e225bf/%EB%B3%B8%EB%AC%B8_02.md#user-content-reading-level-3)
 
@@ -727,6 +733,8 @@
 
 <div id="reading-level-4"></div>
 
+[English · 같은 수준](../../en/docs/round28.md#user-content-reading-level-4)
+
 [reading-level-4](../../docs/%EC%83%81%EC%84%B8%EC%9E%90%EB%A3%8C/README_b6e225bf/%EB%B3%B8%EB%AC%B8_03.md#user-content-reading-level-4)
 
 <a id="level-328차-추가-해설level-3실제-자료-구성"></a>
@@ -1034,6 +1042,8 @@
 [level-428차-추가-해설level-4srcatom_framespysrcatom_framespy](../../docs/%EC%83%81%EC%84%B8%EC%9E%90%EB%A3%8C/README_b6e225bf/%EB%B3%B8%EB%AC%B8_03.md#level-428차-추가-해설level-4srcatom_framespysrcatom_framespy)
 
 <div id="reading-level-5"></div>
+
+[English · 같은 수준](../../en/docs/round28.md#user-content-reading-level-5)
 
 [reading-level-5](../../docs/%EC%83%81%EC%84%B8%EC%9E%90%EB%A3%8C/README_b6e225bf/%EB%B3%B8%EB%AC%B8_04.md#user-content-reading-level-5)
 

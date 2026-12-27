@@ -18,6 +18,8 @@
 
 ## LEVEL 1 - Beginner·35차
 
+[English · 같은 수준](../../en/docs/round35.md#user-content-reading-level-1)
+
 | 구분 | 동작·조건과 확인 범위 |
 | :---: | :--- |
 | **테마·색상 선택** | 검정과 초록을 기본으로 하는 화면에서 **화면 테마**를 시스템·라이트·다크로 선택하고, **색상 꾸미기**에서 여섯 색 조합을 고르거나 포인트·다크 배경·라이트 배경의 6 자리 HEX 색상 코드를 입력할 수 있도록 준비했습니다. |
@@ -73,6 +75,8 @@
 
 ## LEVEL 2 - Explorer·35차
 
+[English · 같은 수준](../../en/docs/round35.md#user-content-reading-level-2)
+
 | 구분 | 동작·조건과 확인 범위 |
 | :---: | :--- |
 | **테마·색상 분리** | 35차 준비에서는 테마 모드와 색상 구성을 따로 다룹니다. |
@@ -121,6 +125,8 @@
 <div id="reading-level-3"></div>
 
 ## LEVEL 3 - Practitioner·35차
+
+[English · 같은 수준](../../en/docs/round35.md#user-content-reading-level-3)
 
 | 구분 | 동작·조건과 확인 범위 |
 | :---: | :--- |
@@ -171,6 +177,8 @@
 
 ## LEVEL 4 - Advanced·35차
 
+[English · 같은 수준](../../en/docs/round35.md#user-content-reading-level-4)
+
 | 구분 | 동작·조건과 확인 범위 |
 | :---: | :--- |
 | **구현 파일별 책임** | 구현 준비본은 색상 정규화·대비 계산과 팔레트 산출을 `appearance35.py`, 테마와 캐시 및 조명 배경을 `theme.py`, 설정 연결과 표시를 앱·관측소에서 담당합니다. |
@@ -219,6 +227,8 @@
 <div id="reading-level-5"></div>
 
 ## LEVEL 5 - Expert·35차
+
+[English · 같은 수준](../../en/docs/round35.md#user-content-reading-level-5)
 
 35차 준비 명세는 시스템·라이트·다크 모드와 기존 모드 보존, 여섯 프리셋, 포인트·다크/라이트 배경의 6 자리 HEX, 색 선택기 및 0~100 정적 발광을 정의합니다.
 

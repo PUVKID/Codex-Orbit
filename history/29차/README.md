@@ -28,6 +28,8 @@
 
 <div id="reading-level-1"></div>
 
+[English · 같은 수준](../../en/docs/round29.md#user-content-reading-level-1)
+
 [reading-level-1](../../docs/%EC%83%81%EC%84%B8%EC%9E%90%EB%A3%8C/README_cba470d8/%EB%B3%B8%EB%AC%B8_01.md#user-content-reading-level-1)
 
 <a id="codex-orbit29차"></a>
@@ -336,6 +338,8 @@
 
 <div id="reading-level-2"></div>
 
+[English · 같은 수준](../../en/docs/round29.md#user-content-reading-level-2)
+
 [reading-level-2](../../docs/%EC%83%81%EC%84%B8%EC%9E%90%EB%A3%8C/README_cba470d8/%EB%B3%B8%EB%AC%B8_02.md#user-content-reading-level-2)
 
 <a id="level-129차-추가-해설level-1srcweatherpysrcweatherpy"></a>
@@ -631,6 +635,8 @@
 [level-229차-추가-해설level-2srcsafe_updatepysrcsafe_updatepy](../../docs/%EC%83%81%EC%84%B8%EC%9E%90%EB%A3%8C/README_cba470d8/%EB%B3%B8%EB%AC%B8_02.md#level-229차-추가-해설level-2srcsafe_updatepysrcsafe_updatepy)
 
 <div id="reading-level-3"></div>
+
+[English · 같은 수준](../../en/docs/round29.md#user-content-reading-level-3)
 
 [reading-level-3](../../docs/%EC%83%81%EC%84%B8%EC%9E%90%EB%A3%8C/README_cba470d8/%EB%B3%B8%EB%AC%B8_03.md#user-content-reading-level-3)
 
@@ -940,6 +946,8 @@
 
 <div id="reading-level-4"></div>
 
+[English · 같은 수준](../../en/docs/round29.md#user-content-reading-level-4)
+
 [reading-level-4](../../docs/%EC%83%81%EC%84%B8%EC%9E%90%EB%A3%8C/README_cba470d8/%EB%B3%B8%EB%AC%B8_04.md#user-content-reading-level-4)
 
 <a id="level-329차-추가-해설level-3srcobservatory_panelpysrcobservatory_panelpy"></a>
@@ -1223,6 +1231,8 @@
 [level-429차-추가-해설level-4srccalendar_motionpysrccalendar_motionpy](../../docs/%EC%83%81%EC%84%B8%EC%9E%90%EB%A3%8C/README_cba470d8/%EB%B3%B8%EB%AC%B8_04.md#level-429차-추가-해설level-4srccalendar_motionpysrccalendar_motionpy)
 
 <div id="reading-level-5"></div>
+
+[English · 같은 수준](../../en/docs/round29.md#user-content-reading-level-5)
 
 [reading-level-5](../../docs/%EC%83%81%EC%84%B8%EC%9E%90%EB%A3%8C/README_cba470d8/%EB%B3%B8%EB%AC%B8_05.md#user-content-reading-level-5)
 

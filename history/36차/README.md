@@ -18,6 +18,8 @@
 
 ## LEVEL 1 - Beginner·36차
 
+[English · 같은 수준](../../en/docs/round36.md#user-content-reading-level-1)
+
 | 구분 | 동작·조건과 확인 범위 |
 | :---: | :--- |
 | **바탕화면 바로가기** | 설치 중 바로가기 선택 화면을 없애고 **바탕화면 바로가기를 자동으로 생성**하도록 바꿨습니다. |
@@ -39,6 +41,8 @@
 
 ## LEVEL 2 - Explorer·36차
 
+[English · 같은 수준](../../en/docs/round36.md#user-content-reading-level-2)
+
 | 구분 | 동작·조건과 확인 범위 |
 | :---: | :--- |
 | **설치 선택 항목 제거** | 36차는 설치명세에서 선택 작업과 완료 화면의 선택 항목을 제거한 차수입니다. |
@@ -58,6 +62,8 @@
 <div id="reading-level-3"></div>
 
 ## LEVEL 3 - Practitioner·36차
+
+[English · 같은 수준](../../en/docs/round36.md#user-content-reading-level-3)
 
 | 구분 | 동작·조건과 확인 범위 |
 | :---: | :--- |
@@ -80,6 +86,8 @@
 
 ## LEVEL 4 - Advanced·36차
 
+[English · 같은 수준](../../en/docs/round36.md#user-content-reading-level-4)
+
 | 구분 | 동작·조건과 확인 범위 |
 | :---: | :--- |
 | **설치 명세 변경** | tools/installer.iss의 Tasks/desktopicon 조건과 Run의 postinstall 플래그를 제거하고 Icons의 autodesktop 바로 가기를 조건 없이 생성합니다. |
@@ -99,6 +107,8 @@
 <div id="reading-level-5"></div>
 
 ## LEVEL 5 - Expert·36차
+
+[English · 같은 수준](../../en/docs/round36.md#user-content-reading-level-5)
 
 **36차의 공개 소스 변경은 설치 명세와 그에 대응하는 문서·탐색 연결입니다.**
 
