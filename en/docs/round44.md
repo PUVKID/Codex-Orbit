@@ -12,6 +12,8 @@ This guide summarizes the public revision record.
 
 ## LEVEL 1 · Beginner
 
+[Revision 47 source archive](orbit47.md#user-content-reading-level-1)
+
 **Read previous and current values in one place**
 
 The app presents previous and current model identifiers and effort values together. On narrow layouts it stacks the groups. A short recorded explanation comes first, and the longer text and evidence can be expanded when available.
@@ -21,6 +23,8 @@ The app presents previous and current model identifiers and effort values togeth
 <div id="reading-level-2"></div>
 
 ## LEVEL 2 · Explorer
+
+[Revision 47 source archive](orbit47.md#user-content-reading-level-2)
 
 **Distinguish the comparison from the calendar display**
 
@@ -32,6 +36,8 @@ The comparison uses model icons and effort bars; the date-based widget still use
 
 ## LEVEL 3 · Practitioner
 
+[Revision 47 source archive](orbit47.md#user-content-reading-level-3)
+
 **Check controls, scale and motion in the running interface**
 
 The release retains English and Korean, light and dark modes, custom colors and scaling. Notification placement can use any of the four corners of the available monitor area. The record checks successive notices, mid-animation closing, reduced motion and updates that keep the same placement.
@@ -42,6 +48,8 @@ The release retains English and Korean, light and dark modes, custom colors and 
 
 ## LEVEL 4 · Advanced
 
+[Revision 47 source archive](orbit47.md#user-content-reading-level-4)
+
 **Trace the theme generation path**
 
 The app invokes its bundled Astryx theme executable to generate Qt styles and caches the output by palette. A failed engine invocation, invalid output, invalid UTF-8 or timeout is surfaced as an error rather than accepted as an empty style. The existing native weather validator remains on the weather-response acceptance path.
@@ -51,6 +59,8 @@ The app invokes its bundled Astryx theme executable to generate Qt styles and ca
 <div id="reading-level-5"></div>
 
 ## LEVEL 5 · Expert
+
+[Revision 47 source archive](orbit47.md#user-content-reading-level-5)
 
 **Keep date coverage separate from render coverage**
 

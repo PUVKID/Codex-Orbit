@@ -11,6 +11,8 @@
 
 ## LEVEL 1 - Beginner
 
+[Revision 44](round44.md#user-content-reading-level-1) · [Revision 49 · 4.9.0](../../history/49차/README.en.md#user-content-reading-level-1) · [한국어 · 같은 수준](../../history/47차/docs/차수설명.md#user-content-reading-level-1)
+
 [LEVEL 1](levels/level1.md)
 
 A **Windows application for Codex task notifications and rotating graphics**.
@@ -26,6 +28,8 @@ Revision 47 refines notification typography, emoji, model labels, design-bundle 
 <div id="reading-level-2"></div>
 
 ## LEVEL 2 - Explorer
+
+[Revision 44](round44.md#user-content-reading-level-2) · [Revision 49 · 4.9.0](../../history/49차/README.en.md#user-content-reading-level-2) · [한국어 · 같은 수준](../../history/47차/docs/차수설명.md#user-content-reading-level-2)
 
 [LEVEL 2](levels/level2.md)
 
@@ -43,6 +47,8 @@ Missing private explanations are never invented.
 <div id="reading-level-3"></div>
 
 ## LEVEL 3 - Practitioner
+
+[Revision 44](round44.md#user-content-reading-level-3) · [Revision 49 · 4.9.0](../../history/49차/README.en.md#user-content-reading-level-3) · [한국어 · 같은 수준](../../history/47차/docs/차수설명.md#user-content-reading-level-3)
 
 [LEVEL 3](levels/level3.md)
 
@@ -62,6 +68,8 @@ Executables, runtimes and motion assets are omitted.
 
 ## LEVEL 4 - Advanced
 
+[Revision 44](round44.md#user-content-reading-level-4) · [Revision 49 · 4.9.0](../../history/49차/README.en.md#user-content-reading-level-4) · [한국어 · 같은 수준](../../history/47차/docs/차수설명.md#user-content-reading-level-4)
+
 [LEVEL 4](levels/level4.md)
 
 Downloaded content is applied only after validation.
@@ -79,6 +87,8 @@ Failure preserves the last known-good bundle.
 <div id="reading-level-5"></div>
 
 ## LEVEL 5 - Expert
+
+[Revision 44](round44.md#user-content-reading-level-5) · [Revision 49 · 4.9.0](../../history/49차/README.en.md#user-content-reading-level-5) · [한국어 · 같은 수준](../../history/47차/docs/차수설명.md#user-content-reading-level-5)
 
 [LEVEL 5](levels/level5.md)
 

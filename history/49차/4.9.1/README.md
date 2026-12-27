@@ -20,12 +20,16 @@
 
 ## 레벨 1 · 입문
 
+[49차 · 4.9.0](../README.md#user-content-reading-level-1) · [4.9.2](../4.9.2/README.md#user-content-reading-level-1) · [English · same level](README.en.md#user-content-reading-level-1)
+
 위젯을 작게 쓰면서 글자와 남은 사용량을 읽을 수 있게 정리했습니다. 설정에서 세 색을 고르면 미리보기와 잔량 바·로고가 함께 바뀝니다. 앱을 다시 켤 때도 마지막으로 저장한 색의 시작 화면을 봅니다.
 
 <a id="reading-level-2"></a>
 <a id="level-2---explorer"></a>
 
 ## 레벨 2 · 초급
+
+[49차 · 4.9.0](../README.md#user-content-reading-level-2) · [4.9.2](../4.9.2/README.md#user-content-reading-level-2) · [English · same level](README.en.md#user-content-reading-level-2)
 
 화면에 표시되는 모델 버전은 실제 기록의 원문입니다. 버전 이름을 미리 정한 목록으로 바꾸지 않습니다. 남은 사용량 수치와 색상 장식은 다른 값이며, 잔량 바의 끝점은 해당 잔량을 유지합니다. 세 HEX 색은 미리보기로 확인한 뒤 저장합니다.
 
@@ -34,6 +38,8 @@
 
 ## 레벨 3 · 중급
 
+[49차 · 4.9.0](../README.md#user-content-reading-level-3) · [4.9.2](../4.9.2/README.md#user-content-reading-level-3) · [English · same level](README.en.md#user-content-reading-level-3)
+
 이전 설정을 보존한 상태에서 설치 파일을 업데이트합니다. 저장한 세 색이 위젯·로고·시작 화면에 일관되게 적용되는지 확인합니다. 시작 로딩은 별도 프로세스이며 실제 메인 창 준비 뒤 끝나는 흐름을 구분합니다. 설치·일반 실행·실제 계정 잔량 확인은 소스 단위 시험과 별도 근거입니다.
 
 <a id="reading-level-4"></a>
@@ -41,12 +47,16 @@
 
 ## 레벨 4 · 고급
 
+[49차 · 4.9.0](../README.md#user-content-reading-level-4) · [4.9.2](../4.9.2/README.md#user-content-reading-level-4) · [English · same level](README.en.md#user-content-reading-level-4)
+
 `gradient491.py`와 `gradient_labels491.py`에서 색상 처리와 번역을 분리합니다. HUD의 정적 부분을 캐시하고 잔량 바만 별도로 애니메이션 처리합니다. 구형 장면의 모델 목록 대신 기록의 원래 버전을 전달합니다. `startup_overlay48.py`의 별도 시작 프로세스는 저장한 팔레트를 전달받으며 paint와 종료를 각각 확인합니다.
 
 <a id="reading-level-5"></a>
 <a id="level-5---expert"></a>
 
 ## 레벨 5 · 전문가
+
+[49차 · 4.9.0](../README.md#user-content-reading-level-5) · [4.9.2](../4.9.2/README.md#user-content-reading-level-5) · [English · same level](README.en.md#user-content-reading-level-5)
 
 생산 EXE의 19개 모듈 의미 동등, 네 화면 조합, 김밥·김초밥 원본 네 프레임, 익명 Drive 다운로드와 커스텀 시작 화면을 구분해 검토했습니다. 같은 해시의 설치본·바로가기·일반 실행·저장 색상 전달·실제 잔량 조회와 소스 회귀를 구분합니다. 모든 미래 그림·120 FPS 실측·공개 GitHub 온라인 업그레이드 완료를 주장하지 않습니다. 보류 그림이 이미 빠진 기반 사전을 사용하므로 이번 추가 제외 수 0과 기존 30일 보류 이력을 혼동하지 않습니다.
 

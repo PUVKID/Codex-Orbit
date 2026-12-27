@@ -14,6 +14,8 @@ Calendar artwork and installers are covered by a separate distribution review.
 
 ### Level 1 · Beginner
 
+[4.9.1](../4.9.1/README.en.md#user-content-reading-level-1)
+
 Check the updated notification title and compact HUD. The title emoji, change indicator and reasoning display help distinguish what changed.
 
 [한국어 · 같은 수준](README.md#user-content-reading-level-1) · [4.9.3](../4.9.3/README.en.md#user-content-reading-level-1)
@@ -21,6 +23,8 @@ Check the updated notification title and compact HUD. The title emoji, change in
 <div id="reading-level-2"></div>
 
 ### Level 2 · Explorer
+
+[4.9.1](../4.9.1/README.en.md#user-content-reading-level-2)
 
 The notification title, HUD header and spacing around settings buttons are separate parts of the interface. The three-color header is a display setting.
 
@@ -30,6 +34,8 @@ The notification title, HUD header and spacing around settings buttons are separ
 
 ### Level 3 · Practitioner
 
+[4.9.1](../4.9.1/README.en.md#user-content-reading-level-3)
+
 Open a notification with a recorded change, compare the title with the change details and then check the compact HUD. Open settings to inspect button spacing separately.
 
 [한국어 · 같은 수준](README.md#user-content-reading-level-3) · [4.9.3](../4.9.3/README.en.md#user-content-reading-level-3)
@@ -38,6 +44,8 @@ Open a notification with a recorded change, compare the title with the change de
 
 ### Level 4 · Advanced
 
+[4.9.1](../4.9.1/README.en.md#user-content-reading-level-4)
+
 The build inventory records notification, theme and window-chrome components. Use it to identify the files associated with each display change.
 
 [한국어 · 같은 수준](README.md#user-content-reading-level-4) · [4.9.3](../4.9.3/README.en.md#user-content-reading-level-4)
@@ -45,6 +53,8 @@ The build inventory records notification, theme and window-chrome components. Us
 <div id="reading-level-5"></div>
 
 ### Level 5 · Expert
+
+[4.9.1](../4.9.1/README.en.md#user-content-reading-level-5)
 
 The table records file paths and byte counts for the build inventory. Use the versioned release and its published digests to verify an installer or standalone file.
 

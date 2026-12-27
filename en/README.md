@@ -36,6 +36,8 @@ Bounded recent-setting detection, compact history, shared date artwork, a smalle
 
 [한국어](../README.md)
 
+**Reading path:** [Revision 44](docs/round44.md) → [Revision 47 source archive](docs/orbit47.md) → [Revision 49 · 4.9.0](../history/49차/README.en.md) → [4.9.1 follow-up](../history/49차/4.9.1/README.en.md).
+
 **Revision 47 · 4.7.0 development source archive.** Executables, runtime/motion assets and 30 held geometry recipes are excluded. The installed application and historical source remain unchanged.
 
 <img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
