@@ -16,7 +16,7 @@ Track model choices and usage in a Windows desktop companion.
 
 Use the 5.0.0 version link above for that build. GitHub currently marks 4.9.1 as Latest.
 
-[Windows downloads by version](en/docs/DOWNLOADS.md)
+[Windows downloads by version](en/docs/DOWNLOADS.md) · [Calendar artwork by date](en/docs/CALENDAR_ART.md)
 
 <img src="assets/ky/section.svg" width="46" height="5" alt=""/>
 
