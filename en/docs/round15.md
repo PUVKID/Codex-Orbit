@@ -14,7 +14,7 @@ Revision 15 combines compressed, pre-rendered metal atom frames with the current
 
 The metal atom is an animated design. Read the usage ratio and monitoring state from their own indicators.
 
-[같은 수준의 한국어 설명](../../history/15차/README.md#user-content-reading-level-1) · [Next: 16](round16.md#user-content-reading-level-1)
+[같은 수준의 한국어 설명](../../history/15차/README.md#user-content-reading-level-1) · [Next: 16](round16.md#user-content-reading-level-1) · [Previous: 14](round14.md#user-content-reading-level-1)
 
 <div id="reading-level-2"></div>
 
@@ -24,7 +24,7 @@ The metal atom is an animated design. Read the usage ratio and monitoring state 
 
 The player reads compressed frames without extracting the whole set and keeps playback memory bounded. The application places the usage and state beside the animation.
 
-[같은 수준의 한국어 설명](../../history/15차/README.md#user-content-reading-level-2) · [Next: 16](round16.md#user-content-reading-level-2)
+[같은 수준의 한국어 설명](../../history/15차/README.md#user-content-reading-level-2) · [Next: 16](round16.md#user-content-reading-level-2) · [Previous: 14](round14.md#user-content-reading-level-2)
 
 <div id="reading-level-3"></div>
 
@@ -34,7 +34,7 @@ The player reads compressed frames without extracting the whole set and keeps pl
 
 Compare the displayed usage ratio with its recorded source and keep the frame playback separate. Check the monitoring state independently of the appearance of the atom.
 
-[같은 수준의 한국어 설명](../../history/15차/README.md#user-content-reading-level-3) · [Next: 16](round16.md#user-content-reading-level-3)
+[같은 수준의 한국어 설명](../../history/15차/README.md#user-content-reading-level-3) · [Next: 16](round16.md#user-content-reading-level-3) · [Previous: 14](round14.md#user-content-reading-level-3)
 
 <div id="reading-level-4"></div>
 
@@ -44,7 +44,7 @@ Compare the displayed usage ratio with its recorded source and keep the frame pl
 
 The branding and animation reuse the prepared metal atom graphics. This snapshot plays those frames. Later revisions document runtime mesh rendering separately.
 
-[같은 수준의 한국어 설명](../../history/15차/README.md#user-content-reading-level-4) · [Next: 16](round16.md#user-content-reading-level-4)
+[같은 수준의 한국어 설명](../../history/15차/README.md#user-content-reading-level-4) · [Next: 16](round16.md#user-content-reading-level-4) · [Previous: 14](round14.md#user-content-reading-level-4)
 
 <div id="reading-level-5"></div>
 
@@ -54,4 +54,4 @@ The branding and animation reuse the prepared metal atom graphics. This snapshot
 
 The account rate-limit query reads an account limit ratio. It does not return a remaining token count. The documented frame player and the live status each require their own evidence.
 
-[같은 수준의 한국어 설명](../../history/15차/README.md#user-content-reading-level-5) · [Next: 16](round16.md#user-content-reading-level-5)
+[같은 수준의 한국어 설명](../../history/15차/README.md#user-content-reading-level-5) · [Next: 16](round16.md#user-content-reading-level-5) · [Previous: 14](round14.md#user-content-reading-level-5)
