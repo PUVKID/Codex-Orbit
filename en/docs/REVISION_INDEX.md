@@ -7,7 +7,6 @@ The numbered rows follow the public revision order. Use the individual guide or 
 | Revision | Topic | Reading guides |
 | ---: | --- | --- |
 | **1** | Command-line watcher and local records | [English · LEVEL 1–5](round1.md) · [한국어](../../history/01차/README.md) |
-| **20** | Design archive and preserved mockups | [English · LEVEL 1–5](round20.md) · [한국어](../../docs/20차/README.md) |
 | **2** | Desktop widget and explicit Markdown application | [English · LEVEL 1–5](round2.md) · [한국어](../../history/02차/README.md) |
 | **3** | Persistent notices and content-aware sizing | [English · LEVEL 1–5](round3.md) · [한국어](../../history/03차/README.md) |
 | **4** | Usage limits, watcher health and safe exit | [English · LEVEL 1–5](round4.md) · [한국어](../../history/04차/README.md) |
@@ -26,6 +25,7 @@ The numbered rows follow the public revision order. Use the individual guide or 
 | **17** | Shared brand graphics and visibility-aware playback | [English · LEVEL 1–5](round17.md) · [한국어](../../history/17차/README.md) |
 | **18** | Activity attribution and date-based color | [English · LEVEL 1–5](round18.md) · [한국어](../../history/18차/README.md) |
 | **19** | Shared SUIT font registration | [English · LEVEL 1–5](round19.md) · [한국어](../../history/19차/README.md) |
+| **20** | Design archive and preserved mockups | [English · LEVEL 1–5](round20.md) · [한국어](../../docs/20차/README.md) |
 | **21** | Daily element frames and bounded playback | [English · LEVEL 1–5](round21.md) · [한국어](../../history/21차/README.md) |
 | **22** | Date rules and shared graphics rendering | [English · LEVEL 1–5](round22.md) · [한국어](../../history/22차/README.md) |
 | **23** | Asynchronous weather and notification records | [English · LEVEL 1–5](round23.md) · [한국어](../../history/23차/README.md) |

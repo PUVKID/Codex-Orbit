@@ -18,6 +18,8 @@
 
 ## LEVEL 1 - Beginner·35차
 
+[다음 수록 안내 · 36](../36%EC%B0%A8/README.md#user-content-reading-level-1)
+
 [English · 같은 수준](../../en/docs/round35.md#user-content-reading-level-1)
 
 | 구분 | 동작·조건과 확인 범위 |
@@ -75,6 +77,8 @@
 
 ## LEVEL 2 - Explorer·35차
 
+[다음 수록 안내 · 36](../36%EC%B0%A8/README.md#user-content-reading-level-2)
+
 [English · 같은 수준](../../en/docs/round35.md#user-content-reading-level-2)
 
 | 구분 | 동작·조건과 확인 범위 |
@@ -125,6 +129,8 @@
 <div id="reading-level-3"></div>
 
 ## LEVEL 3 - Practitioner·35차
+
+[다음 수록 안내 · 36](../36%EC%B0%A8/README.md#user-content-reading-level-3)
 
 [English · 같은 수준](../../en/docs/round35.md#user-content-reading-level-3)
 
@@ -177,6 +183,8 @@
 
 ## LEVEL 4 - Advanced·35차
 
+[다음 수록 안내 · 36](../36%EC%B0%A8/README.md#user-content-reading-level-4)
+
 [English · 같은 수준](../../en/docs/round35.md#user-content-reading-level-4)
 
 | 구분 | 동작·조건과 확인 범위 |
@@ -227,6 +235,8 @@
 <div id="reading-level-5"></div>
 
 ## LEVEL 5 - Expert·35차
+
+[다음 수록 안내 · 36](../36%EC%B0%A8/README.md#user-content-reading-level-5)
 
 [English · 같은 수준](../../en/docs/round35.md#user-content-reading-level-5)
 

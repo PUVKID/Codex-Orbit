@@ -28,6 +28,8 @@
 
 <div id="reading-level-1"></div>
 
+[이전 수록 안내 · 28](../28/README.md#user-content-reading-level-1) · [다음 수록 안내 · 30](../30%EC%B0%A8/README.md#user-content-reading-level-1)
+
 [English · 같은 수준](../../en/docs/round29.md#user-content-reading-level-1)
 
 [reading-level-1](../../docs/%EC%83%81%EC%84%B8%EC%9E%90%EB%A3%8C/README_cba470d8/%EB%B3%B8%EB%AC%B8_01.md#user-content-reading-level-1)
@@ -338,6 +340,8 @@
 
 <div id="reading-level-2"></div>
 
+[이전 수록 안내 · 28](../28/README.md#user-content-reading-level-2) · [다음 수록 안내 · 30](../30%EC%B0%A8/README.md#user-content-reading-level-2)
+
 [English · 같은 수준](../../en/docs/round29.md#user-content-reading-level-2)
 
 [reading-level-2](../../docs/%EC%83%81%EC%84%B8%EC%9E%90%EB%A3%8C/README_cba470d8/%EB%B3%B8%EB%AC%B8_02.md#user-content-reading-level-2)
@@ -635,6 +639,8 @@
 [level-229차-추가-해설level-2srcsafe_updatepysrcsafe_updatepy](../../docs/%EC%83%81%EC%84%B8%EC%9E%90%EB%A3%8C/README_cba470d8/%EB%B3%B8%EB%AC%B8_02.md#level-229차-추가-해설level-2srcsafe_updatepysrcsafe_updatepy)
 
 <div id="reading-level-3"></div>
+
+[이전 수록 안내 · 28](../28/README.md#user-content-reading-level-3) · [다음 수록 안내 · 30](../30%EC%B0%A8/README.md#user-content-reading-level-3)
 
 [English · 같은 수준](../../en/docs/round29.md#user-content-reading-level-3)
 
@@ -946,6 +952,8 @@
 
 <div id="reading-level-4"></div>
 
+[이전 수록 안내 · 28](../28/README.md#user-content-reading-level-4) · [다음 수록 안내 · 30](../30%EC%B0%A8/README.md#user-content-reading-level-4)
+
 [English · 같은 수준](../../en/docs/round29.md#user-content-reading-level-4)
 
 [reading-level-4](../../docs/%EC%83%81%EC%84%B8%EC%9E%90%EB%A3%8C/README_cba470d8/%EB%B3%B8%EB%AC%B8_04.md#user-content-reading-level-4)
@@ -1231,6 +1239,8 @@
 [level-429차-추가-해설level-4srccalendar_motionpysrccalendar_motionpy](../../docs/%EC%83%81%EC%84%B8%EC%9E%90%EB%A3%8C/README_cba470d8/%EB%B3%B8%EB%AC%B8_04.md#level-429차-추가-해설level-4srccalendar_motionpysrccalendar_motionpy)
 
 <div id="reading-level-5"></div>
+
+[이전 수록 안내 · 28](../28/README.md#user-content-reading-level-5) · [다음 수록 안내 · 30](../30%EC%B0%A8/README.md#user-content-reading-level-5)
 
 [English · 같은 수준](../../en/docs/round29.md#user-content-reading-level-5)
 

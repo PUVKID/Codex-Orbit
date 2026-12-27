@@ -23,6 +23,8 @@
 
 ## 레벨 1 · 입문
 
+[이전 수록 안내 · 31](../31%EC%B0%A8/README.md#user-content-reading-level-1) · [다음 수록 안내 · 33](../33%EC%B0%A8/README.md#user-content-reading-level-1)
+
 [English · 같은 수준](../../en/docs/round32.md#user-content-reading-level-1)
 
 ### LEVEL 1 · 주요 동작 비교
@@ -104,6 +106,8 @@ IP 자동 위치는 추정이며 미래 법 개정이나 모든 도시 축제의
 
 ## 레벨 2 · 초급
 
+[이전 수록 안내 · 31](../31%EC%B0%A8/README.md#user-content-reading-level-2) · [다음 수록 안내 · 33](../33%EC%B0%A8/README.md#user-content-reading-level-2)
+
 [English · 같은 수준](../../en/docs/round32.md#user-content-reading-level-2)
 
 ### LEVEL 2 · 주요 동작 비교
@@ -181,6 +185,8 @@ IP 자동 위치는 추정이며 미래 법 개정이나 모든 도시 축제의
 
 ## 레벨 3 · 중급
 
+[이전 수록 안내 · 31](../31%EC%B0%A8/README.md#user-content-reading-level-3) · [다음 수록 안내 · 33](../33%EC%B0%A8/README.md#user-content-reading-level-3)
+
 [English · 같은 수준](../../en/docs/round32.md#user-content-reading-level-3)
 
 ### LEVEL 3 · 주요 동작 비교
@@ -255,6 +261,8 @@ IP 자동 위치는 추정이며 미래 법 개정이나 모든 도시 축제의
 <a id="level-4---advanced"></a>
 
 ## 레벨 4 · 고급
+
+[이전 수록 안내 · 31](../31%EC%B0%A8/README.md#user-content-reading-level-4) · [다음 수록 안내 · 33](../33%EC%B0%A8/README.md#user-content-reading-level-4)
 
 [English · 같은 수준](../../en/docs/round32.md#user-content-reading-level-4)
 
@@ -336,6 +344,8 @@ IP 위치 추정과 사용자 선택 위치, 전후 모델/강도 관측과 화�
 <a id="level-5---expert"></a>
 
 ## 레벨 5 · 전문가
+
+[이전 수록 안내 · 31](../31%EC%B0%A8/README.md#user-content-reading-level-5) · [다음 수록 안내 · 33](../33%EC%B0%A8/README.md#user-content-reading-level-5)
 
 [English · 같은 수준](../../en/docs/round32.md#user-content-reading-level-5)
 

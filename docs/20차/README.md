@@ -41,6 +41,8 @@
 
 ## 레벨 1 · 입문
 
+[이전 수록 안내 · 19](../../history/19%EC%B0%A8/README.md#user-content-reading-level-1) · [다음 수록 안내 · 21](../../history/21%EC%B0%A8/README.md#user-content-reading-level-1)
+
 [English · 같은 수준](../../en/docs/round20.md#user-content-reading-level-1)
 
 ### LEVEL 1 · 이 자료가 하는 일과 달라진 점
@@ -195,6 +197,8 @@ SHA-256은 파일 내용의 지문이고, 큰 그림·실행 파일은 크기와
 <a id="level-2---explorer"></a>
 
 ## 레벨 2 · 초급
+
+[이전 수록 안내 · 19](../../history/19%EC%B0%A8/README.md#user-content-reading-level-2) · [다음 수록 안내 · 21](../../history/21%EC%B0%A8/README.md#user-content-reading-level-2)
 
 [English · 같은 수준](../../en/docs/round20.md#user-content-reading-level-2)
 
@@ -351,6 +355,8 @@ SHA-256은 파일 내용의 지문이고, 큰 그림·실행 파일은 크기와
 
 ## 레벨 3 · 중급
 
+[이전 수록 안내 · 19](../../history/19%EC%B0%A8/README.md#user-content-reading-level-3) · [다음 수록 안내 · 21](../../history/21%EC%B0%A8/README.md#user-content-reading-level-3)
+
 [English · 같은 수준](../../en/docs/round20.md#user-content-reading-level-3)
 
 ### LEVEL 3 · 이 차수를 준비하는 범위
@@ -501,6 +507,8 @@ SHA-256은 파일 내용의 지문이고, 큰 그림·실행 파일은 크기와
 <a id="level-4---advanced"></a>
 
 ## 레벨 4 · 고급
+
+[이전 수록 안내 · 19](../../history/19%EC%B0%A8/README.md#user-content-reading-level-4) · [다음 수록 안내 · 21](../../history/21%EC%B0%A8/README.md#user-content-reading-level-4)
 
 [English · 같은 수준](../../en/docs/round20.md#user-content-reading-level-4)
 
@@ -668,6 +676,8 @@ SHA-256은 파일 내용의 지문이고, 큰 그림·실행 파일은 크기와
 <a id="level-5---expert"></a>
 
 ## 레벨 5 · 전문가
+
+[이전 수록 안내 · 19](../../history/19%EC%B0%A8/README.md#user-content-reading-level-5) · [다음 수록 안내 · 21](../../history/21%EC%B0%A8/README.md#user-content-reading-level-5)
 
 [English · 같은 수준](../../en/docs/round20.md#user-content-reading-level-5)
 

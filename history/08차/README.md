@@ -37,6 +37,8 @@
 
 ## 레벨 1 · 입문
 
+[이전 수록 안내 · 7](../07%EC%B0%A8/README.md#user-content-reading-level-1) · [다음 수록 안내 · 9](../09%EC%B0%A8/README.md#user-content-reading-level-1)
+
 [English · 같은 수준](../../en/docs/round8.md#user-content-reading-level-1)
 
 ### LEVEL 1 · 이 자료가 하는 일과 달라진 점
@@ -882,6 +884,8 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 
 ## 레벨 2 · 초급
 
+[이전 수록 안내 · 7](../07%EC%B0%A8/README.md#user-content-reading-level-2) · [다음 수록 안내 · 9](../09%EC%B0%A8/README.md#user-content-reading-level-2)
+
 [English · 같은 수준](../../en/docs/round8.md#user-content-reading-level-2)
 
 ### LEVEL 2 · 목적과 구성의 연결
@@ -1636,6 +1640,8 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 <a id="level-3---practitioner"></a>
 
 ## 레벨 3 · 중급
+
+[이전 수록 안내 · 7](../07%EC%B0%A8/README.md#user-content-reading-level-3) · [다음 수록 안내 · 9](../09%EC%B0%A8/README.md#user-content-reading-level-3)
 
 [English · 같은 수준](../../en/docs/round8.md#user-content-reading-level-3)
 
@@ -2508,6 +2514,8 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 
 ## 레벨 4 · 고급
 
+[이전 수록 안내 · 7](../07%EC%B0%A8/README.md#user-content-reading-level-4) · [다음 수록 안내 · 9](../09%EC%B0%A8/README.md#user-content-reading-level-4)
+
 [English · 같은 수준](../../en/docs/round8.md#user-content-reading-level-4)
 
 ### LEVEL 4 · 설계 의도와 검토 경계
@@ -3261,6 +3269,8 @@ Python 외에 존재하는 보조 PowerShell·의존성 목록도 비교에 포�
 <a id="level-5---expert"></a>
 
 ## 레벨 5 · 전문가
+
+[이전 수록 안내 · 7](../07%EC%B0%A8/README.md#user-content-reading-level-5) · [다음 수록 안내 · 9](../09%EC%B0%A8/README.md#user-content-reading-level-5)
 
 [English · 같은 수준](../../en/docs/round8.md#user-content-reading-level-5)
 

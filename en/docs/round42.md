@@ -15,6 +15,8 @@
 
 ## LEVEL 1 - Beginner
 
+[Previous guide in the index · 41](round41.md#user-content-reading-level-1) · [Next guide in the index · 43](round43.md#user-content-reading-level-1)
+
 [한국어 · same level](../../history/42%EC%B0%A8/docs/%EC%B0%A8%EC%88%98%EC%84%A4%EB%AA%85.md#user-content-reading-level-1)
 
 Historical source and the running app are distinct.
@@ -28,6 +30,8 @@ Historical source and the running app are distinct.
 <div id="reading-level-2"></div>
 
 ## LEVEL 2 - Explorer
+
+[Previous guide in the index · 41](round41.md#user-content-reading-level-2) · [Next guide in the index · 43](round43.md#user-content-reading-level-2)
 
 [한국어 · same level](../../history/42%EC%B0%A8/docs/%EC%B0%A8%EC%88%98%EC%84%A4%EB%AA%85.md#user-content-reading-level-2)
 
@@ -43,6 +47,8 @@ Historical source and the running app are distinct.
 
 ## LEVEL 3 - Practitioner
 
+[Previous guide in the index · 41](round41.md#user-content-reading-level-3) · [Next guide in the index · 43](round43.md#user-content-reading-level-3)
+
 [한국어 · same level](../../history/42%EC%B0%A8/docs/%EC%B0%A8%EC%88%98%EC%84%A4%EB%AA%85.md#user-content-reading-level-3)
 
 Historical source and the running app are distinct.
@@ -57,6 +63,8 @@ Historical source and the running app are distinct.
 
 ## LEVEL 4 - Advanced
 
+[Previous guide in the index · 41](round41.md#user-content-reading-level-4) · [Next guide in the index · 43](round43.md#user-content-reading-level-4)
+
 [한국어 · same level](../../history/42%EC%B0%A8/docs/%EC%B0%A8%EC%88%98%EC%84%A4%EB%AA%85.md#user-content-reading-level-4)
 
 Historical source and the running app are distinct.
@@ -70,6 +78,8 @@ Historical source and the running app are distinct.
 <div id="reading-level-5"></div>
 
 ## LEVEL 5 - Expert
+
+[Previous guide in the index · 41](round41.md#user-content-reading-level-5) · [Next guide in the index · 43](round43.md#user-content-reading-level-5)
 
 [한국어 · same level](../../history/42%EC%B0%A8/docs/%EC%B0%A8%EC%88%98%EC%84%A4%EB%AA%85.md#user-content-reading-level-5)
 

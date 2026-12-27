@@ -16,6 +16,8 @@
 
 ## LEVEL 1 - Beginner·33차
 
+[이전 수록 안내 · 32](../32%EC%B0%A8/README.md#user-content-reading-level-1)
+
 [English · 같은 수준](../../en/docs/round33.md#user-content-reading-level-1)
 
 ### LEVEL 1 · 주요 동작 비교
@@ -58,6 +60,8 @@ Markdown 원문은 목록의 SHA 주소 객체에 바이트 그대로 보관해 
 <div id="reading-level-2"></div>
 
 ## LEVEL 2 - Explorer·33차
+
+[이전 수록 안내 · 32](../32%EC%B0%A8/README.md#user-content-reading-level-2)
 
 [English · 같은 수준](../../en/docs/round33.md#user-content-reading-level-2)
 
@@ -104,6 +108,8 @@ Markdown 원문은 목록의 SHA 주소 객체에 바이트 그대로 보관해 
 
 ## LEVEL 3 - Practitioner·33차
 
+[이전 수록 안내 · 32](../32%EC%B0%A8/README.md#user-content-reading-level-3)
+
 [English · 같은 수준](../../en/docs/round33.md#user-content-reading-level-3)
 
 ### LEVEL 3 · 주요 동작 비교
@@ -149,6 +155,8 @@ Markdown 원문은 목록의 SHA 주소 객체에 바이트 그대로 보관해 
 
 ## LEVEL 4 - Advanced·33차
 
+[이전 수록 안내 · 32](../32%EC%B0%A8/README.md#user-content-reading-level-4)
+
 [English · 같은 수준](../../en/docs/round33.md#user-content-reading-level-4)
 
 ### LEVEL 4 · 주요 동작 비교
@@ -191,6 +199,8 @@ Markdown 원문은 목록의 SHA 주소 객체에 바이트 그대로 보관해 
 <div id="reading-level-5"></div>
 
 ## LEVEL 5 - Expert·33차
+
+[이전 수록 안내 · 32](../32%EC%B0%A8/README.md#user-content-reading-level-5) · [다음 수록 안내 · 34](../34%EC%B0%A8/README.md#user-content-reading-level-5)
 
 [English · 같은 수준](../../en/docs/round33.md#user-content-reading-level-5)
 

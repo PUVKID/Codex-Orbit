@@ -745,6 +745,8 @@ SHA-256은 파일 내용의 지문이고, 큰 그림·실행 파일은 크기와
 
 ## 레벨 5 · 전문가
 
+[이전 수록 안내 · 26](../26/README.md#user-content-reading-level-5) · [다음 수록 안내 · 28](../28/README.md#user-content-reading-level-5)
+
 [English · 같은 수준](../../en/docs/round27.md#user-content-reading-level-5)
 
 ### LEVEL 5·27차의 구체적인 기능과 확인

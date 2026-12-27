@@ -23,11 +23,15 @@
 
 <div id="reading-level-1"></div>
 
+[이전 수록 안내 · 24](../24%EC%B0%A8/README.md#user-content-reading-level-1) · [다음 수록 안내 · 26](../26/README.md#user-content-reading-level-1)
+
 [English · 같은 수준](../../en/docs/round25.md#user-content-reading-level-1)
 
 [reading-level-1](../../docs/%EC%83%81%EC%84%B8%EC%9E%90%EB%A3%8C/README_3f0df529/%EB%B3%B8%EB%AC%B8_01.md#user-content-reading-level-1)
 
 <div id="reading-level-2"></div>
+
+[이전 수록 안내 · 24](../24%EC%B0%A8/README.md#user-content-reading-level-2) · [다음 수록 안내 · 26](../26/README.md#user-content-reading-level-2)
 
 [English · 같은 수준](../../en/docs/round25.md#user-content-reading-level-2)
 
@@ -162,6 +166,8 @@
 [level-2--목적과-구성의-연결](../../docs/%EC%83%81%EC%84%B8%EC%9E%90%EB%A3%8C/README_3f0df529/%EB%B3%B8%EB%AC%B8_01.md#level-2--목적과-구성의-연결)
 
 <div id="reading-level-3"></div>
+
+[이전 수록 안내 · 24](../24%EC%B0%A8/README.md#user-content-reading-level-3) · [다음 수록 안내 · 26](../26/README.md#user-content-reading-level-3)
 
 [English · 같은 수준](../../en/docs/round25.md#user-content-reading-level-3)
 
@@ -305,6 +311,8 @@
 
 <div id="reading-level-4"></div>
 
+[이전 수록 안내 · 24](../24%EC%B0%A8/README.md#user-content-reading-level-4) · [다음 수록 안내 · 26](../26/README.md#user-content-reading-level-4)
+
 [English · 같은 수준](../../en/docs/round25.md#user-content-reading-level-4)
 
 [reading-level-4](../../docs/%EC%83%81%EC%84%B8%EC%9E%90%EB%A3%8C/README_3f0df529/%EB%B3%B8%EB%AC%B8_03.md#user-content-reading-level-4)
@@ -410,6 +418,8 @@
 [level-4--이-차수-구현의-실제-근거](../../docs/%EC%83%81%EC%84%B8%EC%9E%90%EB%A3%8C/README_3f0df529/%EB%B3%B8%EB%AC%B8_03.md#level-4--이-차수-구현의-실제-근거)
 
 <div id="reading-level-5"></div>
+
+[이전 수록 안내 · 24](../24%EC%B0%A8/README.md#user-content-reading-level-5) · [다음 수록 안내 · 26](../26/README.md#user-content-reading-level-5)
 
 [English · 같은 수준](../../en/docs/round25.md#user-content-reading-level-5)
 

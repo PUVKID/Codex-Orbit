@@ -20,6 +20,8 @@
 
 ## LEVEL 1 - Beginner · 37차
 
+[다음 수록 안내 · 38](../38%EC%B0%A8/README.md#user-content-reading-level-1)
+
 [English · 같은 수준](../../en/docs/round37.md#user-content-reading-level-1)
 
 | 영역 | 기능·조건 |
@@ -62,6 +64,8 @@
 <div id="reading-level-2"></div>
 
 ## LEVEL 2 - Explorer · 37차
+
+[다음 수록 안내 · 38](../38%EC%B0%A8/README.md#user-content-reading-level-2)
 
 [English · 같은 수준](../../en/docs/round37.md#user-content-reading-level-2)
 
@@ -110,6 +114,8 @@
 
 ## LEVEL 3 - Practitioner · 37차
 
+[다음 수록 안내 · 38](../38%EC%B0%A8/README.md#user-content-reading-level-3)
+
 [English · 같은 수준](../../en/docs/round37.md#user-content-reading-level-3)
 
 | 영역 | 기능·조건 |
@@ -152,6 +158,8 @@
 <div id="reading-level-4"></div>
 
 ## LEVEL 4 - Advanced · 37차
+
+[다음 수록 안내 · 38](../38%EC%B0%A8/README.md#user-content-reading-level-4)
 
 [English · 같은 수준](../../en/docs/round37.md#user-content-reading-level-4)
 
@@ -198,6 +206,8 @@ safe_update는 준비 볼륨의 공간과 검증·결과 기록을 보완하고 
 <div id="reading-level-5"></div>
 
 ## LEVEL 5 - Expert · 37차
+
+[다음 수록 안내 · 38](../38%EC%B0%A8/README.md#user-content-reading-level-5)
 
 [English · 같은 수준](../../en/docs/round37.md#user-content-reading-level-5)
 

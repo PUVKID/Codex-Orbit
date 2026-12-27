@@ -21,6 +21,8 @@
 
 ## 레벨 1 · 입문
 
+[이전 수록 안내 · 42](../42%EC%B0%A8/docs/%EC%B0%A8%EC%88%98%EC%84%A4%EB%AA%85.md#user-content-reading-level-1) · [다음 수록 안내 · 44](../44%EC%B0%A8/README.md#user-content-reading-level-1)
+
 ### 기능과 흐름
 
 | 항목 | 동작·의미 |
@@ -60,6 +62,8 @@
 <a id="level-2---explorer"></a>
 
 ## 레벨 2 · 초급
+
+[이전 수록 안내 · 42](../42%EC%B0%A8/docs/%EC%B0%A8%EC%88%98%EC%84%A4%EB%AA%85.md#user-content-reading-level-2) · [다음 수록 안내 · 44](../44%EC%B0%A8/README.md#user-content-reading-level-2)
 
 ### 기능과 흐름
 
@@ -101,6 +105,8 @@
 
 ## 레벨 3 · 중급
 
+[이전 수록 안내 · 42](../42%EC%B0%A8/docs/%EC%B0%A8%EC%88%98%EC%84%A4%EB%AA%85.md#user-content-reading-level-3) · [다음 수록 안내 · 44](../44%EC%B0%A8/README.md#user-content-reading-level-3)
+
 ### 기능과 흐름
 
 | 항목 | 동작·의미 |
@@ -141,6 +147,8 @@
 
 ## 레벨 4 · 고급
 
+[이전 수록 안내 · 42](../42%EC%B0%A8/docs/%EC%B0%A8%EC%88%98%EC%84%A4%EB%AA%85.md#user-content-reading-level-4) · [다음 수록 안내 · 44](../44%EC%B0%A8/README.md#user-content-reading-level-4)
+
 ### 기능과 흐름
 
 | 항목 | 동작·의미 |
@@ -180,6 +188,8 @@
 <a id="level-5---expert"></a>
 
 ## 레벨 5 · 전문가
+
+[이전 수록 안내 · 42](../42%EC%B0%A8/docs/%EC%B0%A8%EC%88%98%EC%84%A4%EB%AA%85.md#user-content-reading-level-5) · [다음 수록 안내 · 44](../44%EC%B0%A8/README.md#user-content-reading-level-5)
 
 ### 기능과 흐름
 
