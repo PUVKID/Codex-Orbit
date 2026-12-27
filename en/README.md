@@ -16,6 +16,8 @@ Track model choices and usage in a Windows desktop companion.
 
 Use the 5.0.0 version link above for that build. GitHub currently marks 4.9.1 as Latest.
 
+[Windows downloads by version](docs/DOWNLOADS.md)
+
 <img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Revision 49 follow-up · 4.9.1

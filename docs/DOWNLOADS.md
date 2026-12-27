@@ -1,8 +1,8 @@
 # Codex Orbit 공개 다운로드 · Public downloads
 
-Windows x64 설치 파일과 단일 실행 파일은 버전별 GitHub 릴리스에서 받을 수 있습니다. 아래 표는 공개된 버전을 버전 번호 순으로 정리합니다.
+Windows x64 설치 파일과 단일 실행 파일은 버전별 GitHub 릴리스에서 받을 수 있습니다. 아래 표에는 4.9.1부터 5.0.0까지 다섯 버전을 버전 번호 순으로 표시합니다.
 
-Download the Windows x64 installer or standalone executable from the release for your chosen version.
+[영문 다운로드 · 전체 공개 릴리스](../en/docs/DOWNLOADS.md)
 
 | 버전 / Version | 설치 파일 / Installer | 단일 실행 파일 / Standalone | SHA-256 |
 | --- | --- | --- | --- |
