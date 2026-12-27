@@ -46,10 +46,10 @@ The numbered rows follow the public revision order. Use the individual guide or 
 | **38** | Readable notifications and dates with the year | [English · LEVEL 1–5](round38.md) · [한국어](../../history/38차/README.md) |
 | **39** | Clear model and effort indicators | [English · LEVEL 1–5](round39.md) · [한국어](../../history/39차/README.md) |
 | **40** | Emoji and notification readability | [English · LEVEL 1–5](round40.md) · [한국어](../../history/40차/README.md) |
-| **41** | the selected change notification | [English · LEVEL 1–5](round41.md) · [한국어](../../history/41차/README.md) |
+| **41** | Restoring the selected change-notification layout | [English · LEVEL 1–5](round41.md) · [한국어](../../history/41차/README.md) |
 | **42** | Separate Astryx UI source | [English · LEVEL 1–5](round42.md) · [한국어](../../history/42차/docs/차수설명.md) |
-| **43** | one-minute weather requests and connection-scoped city correction | [English · LEVEL 1–5](round43.md) · [한국어](../../history/43차/README.md) |
-| **44** | consistent comparisons, controls and date-based widgets | [English · LEVEL 1–5](round44.md) · [한국어](../../history/44차/README.md) |
+| **43** | One-minute weather requests and connection-scoped city correction | [English · LEVEL 1–5](round43.md) · [한국어](../../history/43차/README.md) |
+| **44** | Consistent comparisons, controls and date-based widgets | [English · LEVEL 1–5](round44.md) · [한국어](../../history/44차/README.md) |
 | **47** | Development source for notifications, graphics and updates | [English · LEVEL 1–5](orbit47.md) · [한국어](../../history/47차/docs/차수설명.md) |
 | **49 · 4.9.0** | Settings, history and weather | [English · LEVEL 1–5](../../history/49차/README.en.md) · [한국어](../../history/49차/README.md) |
 | **49 · 4.9.1** | Compact HUD and shared three-color palette | [English · LEVEL 1–5](../../history/49차/4.9.1/README.en.md) · [한국어](../../history/49차/4.9.1/README.md) |
