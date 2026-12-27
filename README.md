@@ -82,9 +82,9 @@ Windows에서 채팅별 모델 설정과 사용량 변화를 한눈에 확인합
 | **9차** | [자료](history/09차/) | [설명](history/09차/README.md) · [English](en/docs/round9.md) | [비교](history/09차/직전차수.diff) |
 | **10차** | [자료](history/10차/) | [설명](history/10차/README.md) · [English](en/docs/round10.md) | [비교](history/10차/직전차수.diff) |
 | **11차** | [자료](history/11차/) | [설명](history/11차/README.md) · [English](en/docs/round11.md) | [비교](history/11차/직전차수.diff) |
-| **12차** | [자료](history/12차/) | [설명](history/12차/README.md) · [한국어 요약](history/12차/READING.md) · [English](en/docs/round12.md) | [비교](history/12차/직전차수.diff) |
-| **13차** | [자료](history/13차/) | [설명](history/13차/README.md) · [한국어 요약](history/13차/READING.md) · [English](en/docs/round13.md) | [비교](history/13차/직전차수.diff) |
-| **14차** | [자료](history/14차/) | [설명](history/14차/README.md) · [한국어 요약](history/14차/READING.md) · [English](en/docs/round14.md) | [비교](history/14차/직전차수.diff) |
+| **12차** | [자료](history/12차/) | [한국어 Markdown 원문](history/12차/README.md) · [한국어 요약](history/12차/READING.md) · [English](en/docs/round12.md) | [비교](history/12차/직전차수.diff) |
+| **13차** | [자료](history/13차/) | [한국어 Markdown 원문](history/13차/README.md) · [한국어 요약](history/13차/READING.md) · [English](en/docs/round13.md) | [비교](history/13차/직전차수.diff) |
+| **14차** | [자료](history/14차/) | [한국어 Markdown 원문](history/14차/README.md) · [한국어 요약](history/14차/READING.md) · [English](en/docs/round14.md) | [비교](history/14차/직전차수.diff) |
 | **15차** | [자료](history/15차/) | [설명](history/15차/README.md) · [English](en/docs/round15.md) | [비교](history/15차/직전차수.diff) |
 | **16차** | [자료](history/16차/) | [설명](history/16차/README.md) · [English](en/docs/round16.md) | [비교](history/16차/직전차수.diff) |
 | **17차** | [자료](history/17차/) | [설명](history/17차/README.md) · [English](en/docs/round17.md) | [비교](history/17차/직전차수.diff) |
@@ -541,9 +541,9 @@ OS의 모든 정지를 기한 안에 해결한다는 보장은 아닙니다.
 | **9차** | Codex Orbit·9차 | **자료 폴더·원본:** [자료 폴더](history/09%EC%B0%A8) · **상세 설명:** [상세 설명](history/09%EC%B0%A8/README.md) · **직전 비교·범위:** [전체 비교·범위](history/09%EC%B0%A8/%EC%A7%81%EC%A0%84%EC%B0%A8%EC%88%98.diff) |
 | **10차** | Codex Orbit·10차 | **자료 폴더·원본:** [자료 폴더](history/10%EC%B0%A8) · **상세 설명:** [상세 설명](history/10%EC%B0%A8/README.md) · **직전 비교·범위:** [전체 비교·범위](history/10%EC%B0%A8/%EC%A7%81%EC%A0%84%EC%B0%A8%EC%88%98.diff) |
 | **11차** | Codex Orbit·11차 | **자료 폴더·원본:** [자료 폴더](history/11%EC%B0%A8) · **상세 설명:** [상세 설명](history/11%EC%B0%A8/README.md) · **직전 비교·범위:** [전체 비교·범위](history/11%EC%B0%A8/%EC%A7%81%EC%A0%84%EC%B0%A8%EC%88%98.diff) |
-| **12차** | Codex Orbit·12차 | **자료 폴더·원본:** [자료 폴더](history/12%EC%B0%A8) · **상세 설명:** [상세 설명](history/12%EC%B0%A8/README.md) · **직전 비교·범위:** [전체 비교·범위](history/12%EC%B0%A8/%EC%A7%81%EC%A0%84%EC%B0%A8%EC%88%98.diff) |
-| **13차** | Codex Orbit·13차 | **자료 폴더·원본:** [자료 폴더](history/13%EC%B0%A8) · **상세 설명:** [상세 설명](history/13%EC%B0%A8/README.md) · **직전 비교·범위:** [전체 비교·범위](history/13%EC%B0%A8/%EC%A7%81%EC%A0%84%EC%B0%A8%EC%88%98.diff) |
-| **14차** | Codex Orbit·14차 | **자료 폴더·원본:** [자료 폴더](history/14%EC%B0%A8) · **상세 설명:** [상세 설명](history/14%EC%B0%A8/README.md) · **직전 비교·범위:** [전체 비교·범위](history/14%EC%B0%A8/%EC%A7%81%EC%A0%84%EC%B0%A8%EC%88%98.diff) |
+| **12차** | Codex Orbit·12차 | **자료 폴더·원본:** [자료 폴더](history/12%EC%B0%A8) · **상세 설명:** [한국어 요약](history/12%EC%B0%A8/READING.md) · [한국어 Markdown 원문](history/12%EC%B0%A8/README.md) · **직전 비교·범위:** [전체 비교·범위](history/12%EC%B0%A8/%EC%A7%81%EC%A0%84%EC%B0%A8%EC%88%98.diff) |
+| **13차** | Codex Orbit·13차 | **자료 폴더·원본:** [자료 폴더](history/13%EC%B0%A8) · **상세 설명:** [한국어 요약](history/13%EC%B0%A8/READING.md) · [한국어 Markdown 원문](history/13%EC%B0%A8/README.md) · **직전 비교·범위:** [전체 비교·범위](history/13%EC%B0%A8/%EC%A7%81%EC%A0%84%EC%B0%A8%EC%88%98.diff) |
+| **14차** | Codex Orbit·14차 | **자료 폴더·원본:** [자료 폴더](history/14%EC%B0%A8) · **상세 설명:** [한국어 요약](history/14%EC%B0%A8/READING.md) · [한국어 Markdown 원문](history/14%EC%B0%A8/README.md) · **직전 비교·범위:** [전체 비교·범위](history/14%EC%B0%A8/%EC%A7%81%EC%A0%84%EC%B0%A8%EC%88%98.diff) |
 | **15차** | Codex Orbit·15차 | **자료 폴더·원본:** [자료 폴더](history/15%EC%B0%A8) · **상세 설명:** [상세 설명](history/15%EC%B0%A8/README.md) · **직전 비교·범위:** [전체 비교·범위](history/15%EC%B0%A8/%EC%A7%81%EC%A0%84%EC%B0%A8%EC%88%98.diff) |
 | **16차** | Codex Orbit·16차 | **자료 폴더·원본:** [자료 폴더](history/16%EC%B0%A8) · **상세 설명:** [상세 설명](history/16%EC%B0%A8/README.md) · **직전 비교·범위:** [전체 비교·범위](history/16%EC%B0%A8/%EC%A7%81%EC%A0%84%EC%B0%A8%EC%88%98.diff) |
 | **17차** | Codex Orbit·17차 | **자료 폴더·원본:** [자료 폴더](history/17%EC%B0%A8) · **상세 설명:** [상세 설명](history/17%EC%B0%A8/README.md) · **직전 비교·범위:** [전체 비교·범위](history/17%EC%B0%A8/%EC%A7%81%EC%A0%84%EC%B0%A8%EC%88%98.diff) |
