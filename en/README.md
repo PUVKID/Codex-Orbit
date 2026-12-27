@@ -179,13 +179,11 @@ A Windows desktop app that shows 3D themes for the year, month, and day by defau
 
 | Level | Explanation scope |
 | :--- | :--- |
-| **[LEVEL 1 - Beginner (Korean source)](../docs/읽기안내/레벨1.md)** | Unfamiliar terms explained with actual behavior, examples, and easily misunderstood limits. |
-| **[LEVEL 2 - Explorer (Korean source)](../docs/읽기안내/레벨2.md)** | Inputs, processing, outputs, feature connections, and revision changes. |
-| **[LEVEL 3 - Practitioner (Korean source)](../docs/읽기안내/레벨3.md)** | Prerequisites, usage steps, settings, results, and checking failures. |
-| **[LEVEL 4 - Advanced (Korean source)](../docs/읽기안내/레벨4.md)** | Module design, state transitions, verification boundaries, and implementation choices. |
-| **[LEVEL 5 - Expert (Korean source)](../docs/읽기안내/레벨5.md)** | Actual code, protocols, settings, full comparisons, and measurement evidence. |
-
-All guides cover the same project and all revisions. The existing detailed body remains below.
+| **[LEVEL 1 - Beginner](docs/levels/level1.md)**<br>[한국어](../docs/읽기안내/레벨1.md) | Unfamiliar terms explained with actual behavior, examples, and easily misunderstood limits. |
+| **[LEVEL 2 - Explorer](docs/levels/level2.md)**<br>[한국어](../docs/읽기안내/레벨2.md) | Inputs, processing, outputs, feature connections, and revision changes. |
+| **[LEVEL 3 - Practitioner](docs/levels/level3.md)**<br>[한국어](../docs/읽기안내/레벨3.md) | Prerequisites, usage steps, settings, results, and checking failures. |
+| **[LEVEL 4 - Advanced](docs/levels/level4.md)**<br>[한국어](../docs/읽기안내/레벨4.md) | Module design, state transitions, verification boundaries, and implementation choices. |
+| **[LEVEL 5 - Expert](docs/levels/level5.md)**<br>[한국어](../docs/읽기안내/레벨5.md) | Actual code, protocols, settings, full comparisons, and measurement evidence. |
 <!-- project-levels:end -->
 
 <a id="40차--이모지와-알림-가독성"></a>
