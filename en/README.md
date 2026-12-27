@@ -273,7 +273,7 @@ This revision **automatically creates a desktop shortcut** without a selection p
 
 The app EXE and 150% settings are unchanged at the same version. [Current downloads (Korean source)](../docs/DOWNLOADS.md) distinguish the new Setup from revision 35 hashes before replacement.
 
-[LEVEL 1 (Korean source)](../history/36차/README.md#user-content-reading-level-1) · [LEVEL 2 (Korean source)](../history/36차/README.md#user-content-reading-level-2) · [LEVEL 3 (Korean source)](../history/36차/README.md#user-content-reading-level-3) · [LEVEL 4 (Korean source)](../history/36차/README.md#user-content-reading-level-4) · [LEVEL 5 (Korean source)](../history/36차/README.md#user-content-reading-level-5)
+[Revision 36 · English reading guide](docs/round36.md) · [LEVEL 1 (Korean source)](../history/36차/README.md#user-content-reading-level-1) · [LEVEL 2 (Korean source)](../history/36차/README.md#user-content-reading-level-2) · [LEVEL 3 (Korean source)](../history/36차/README.md#user-content-reading-level-3) · [LEVEL 4 (Korean source)](../history/36차/README.md#user-content-reading-level-4) · [LEVEL 5 (Korean source)](../history/36차/README.md#user-content-reading-level-5)
 
 <a id="35차색상과-조명"></a>
 
@@ -305,7 +305,7 @@ Lighting does not add whole-screen blur or a separate animation timer.
 
 **3.5.0 is an official distribution release.**
 
-[Check scope and distribution status (Korean source)](../docs/35차_최소검사.md) distinguish EXE/Setup generation and minimum startup checks, three completed synthetic-screen combinations, an unfinished fourth automated check, and a settings-check timeout.
+[Revision 35 · English reading guide](docs/round35.md) · [Check scope and distribution status (Korean source)](../docs/35차_최소검사.md) distinguish EXE/Setup generation and minimum startup checks, three completed synthetic-screen combinations, an unfinished fourth automated check, and a settings-check timeout.
 
 The user directly confirmed normal practical use at 150% scaling.
 
@@ -341,7 +341,7 @@ This does not guarantee that every OS hang can be resolved within the deadline.
 
 Actual final results are distinguished in the verification documents.
 
-[Revision 34 details (Korean source)](../history/34차/README.md) · [Revision 33 work-in-progress materials (Korean source)](../history/33차/README.md) · [Change log (Korean source)](../변경기록_34차.md) · [Feature scope (Korean source)](../docs/2026-11-13_34차_픽셀3D_명세.md) · [GPU process isolation (Korean source)](../docs/34차_그래픽프로세스격리.md)
+[Revision 34 · English reading guide](docs/round34.md) · [Revision 34 details (Korean source)](../history/34차/README.md) · [Revision 33 · English reading guide](docs/round33.md) · [Revision 33 work-in-progress materials (Korean source)](../history/33차/README.md) · [Change log (Korean source)](../변경기록_34차.md) · [Feature scope (Korean source)](../docs/2026-11-13_34차_픽셀3D_명세.md) · [GPU process isolation (Korean source)](../docs/34차_그래픽프로세스격리.md)
 
 A Windows desktop app that shows 3D themes for the year, month, and day by default. The observatory is available through explicit selection.
 
@@ -369,7 +369,7 @@ Notifications compare previous/current models and reasoning effort side by side,
 
 The screen offers white/slate-blue and dark themes.
 
-[Revision 32 details (Korean source)](../history/32차/README.md) · [Change log (Korean source)](../변경기록_32차.md) · [Location/event scope (Korean source)](../docs/2026-11-10_32차_지역검색과국가별행사_추가명세.md)
+[Revision 32 · English reading guide](docs/round32.md) · [Revision 32 details (Korean source)](../history/32차/README.md) · [Change log (Korean source)](../변경기록_32차.md) · [Location/event scope (Korean source)](../docs/2026-11-10_32차_지역검색과국가별행사_추가명세.md)
 
 <a id="32차-실제-배포-본의-합성-화면"></a>
 
@@ -433,7 +433,7 @@ Privacy mode masks on-screen titles and task descriptions while retaining stored
 
 Date-specific fruit, three metal rings, date rules, and model/reasoning change notifications are retained.
 
-[Revision 31 details (Korean source)](../history/31차/README.md) · [Change log (Korean source)](../변경기록_32차.md)
+[Revision 31 · English reading guide](docs/round31.md) · [Revision 31 details (Korean source)](../history/31차/README.md) · [Change log (Korean source)](../변경기록_32차.md)
 
 </details>
 
