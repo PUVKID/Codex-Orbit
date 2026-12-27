@@ -18,7 +18,7 @@
 
 새 알림의 제목과 작은 HUD를 확인하세요. 제목 이모지와 변경 유형, 추론 표시를 보고 바뀐 항목을 구분할 수 있습니다.
 
-[English · same level](README.en.md#user-content-reading-level-1) · [4.9.3](../4.9.3/README.md#user-content-reading-level-1)
+[같은 수준 영어로 읽기](README.en.md#user-content-reading-level-1) · [4.9.3](../4.9.3/README.md#user-content-reading-level-1)
 
 <div id="reading-level-2"></div>
 
@@ -28,7 +28,7 @@
 
 알림 제목, HUD 머리글, 설정 버튼 간격은 화면의 서로 다른 부분입니다. 3색 머리글은 표시 설정입니다.
 
-[English · same level](README.en.md#user-content-reading-level-2) · [4.9.3](../4.9.3/README.md#user-content-reading-level-2)
+[같은 수준 영어로 읽기](README.en.md#user-content-reading-level-2) · [4.9.3](../4.9.3/README.md#user-content-reading-level-2)
 
 <div id="reading-level-3"></div>
 
@@ -38,7 +38,7 @@
 
 변경 기록이 있는 알림을 열어 제목과 변경 상세를 비교한 뒤 작은 HUD를 확인하세요. 설정 버튼 간격은 설정 화면에서 따로 살펴봅니다.
 
-[English · same level](README.en.md#user-content-reading-level-3) · [4.9.3](../4.9.3/README.md#user-content-reading-level-3)
+[같은 수준 영어로 읽기](README.en.md#user-content-reading-level-3) · [4.9.3](../4.9.3/README.md#user-content-reading-level-3)
 
 <div id="reading-level-4"></div>
 
@@ -48,7 +48,7 @@
 
 빌드 파일 목록에는 알림·테마·창 조작부 구성 파일이 있습니다. 화면 변경과 관련된 파일을 찾을 때 이 목록을 참고하세요.
 
-[English · same level](README.en.md#user-content-reading-level-4) · [4.9.3](../4.9.3/README.md#user-content-reading-level-4)
+[같은 수준 영어로 읽기](README.en.md#user-content-reading-level-4) · [4.9.3](../4.9.3/README.md#user-content-reading-level-4)
 
 <div id="reading-level-5"></div>
 
@@ -58,7 +58,7 @@
 
 아래 표는 빌드 목록의 파일 경로와 바이트 수를 기록합니다. 설치 파일이나 단일 실행 파일은 이 버전의 릴리스와 공개 해시로 대조하세요.
 
-[English · same level](README.en.md#user-content-reading-level-5) · [4.9.3](../4.9.3/README.md#user-content-reading-level-5)
+[같은 수준 영어로 읽기](README.en.md#user-content-reading-level-5) · [4.9.3](../4.9.3/README.md#user-content-reading-level-5)
 
 ## 빌드 파일 목록
 

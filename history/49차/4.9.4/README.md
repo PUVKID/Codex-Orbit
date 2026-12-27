@@ -16,7 +16,7 @@
 
 위젯에서 20개 인터페이스 언어에 맞춰 국가와 지역 이름을 표시합니다.
 
-[English · same level](README.en.md#user-content-reading-level-1) · [4.9.3](../4.9.3/README.md#user-content-reading-level-1) · [5.0.0](../../50차/README.md#user-content-reading-level-1)
+[같은 수준 영어로 읽기](README.en.md#user-content-reading-level-1) · [4.9.3](../4.9.3/README.md#user-content-reading-level-1) · [5.0.0](../../50차/README.md#user-content-reading-level-1)
 
 <div id="reading-level-2"></div>
 
@@ -24,7 +24,7 @@
 
 현지화된 지역 이름은 화면에 표시하는 문자열입니다. 두 화면을 비교할 때 표시 언어와 선택한 위치를 구분하세요.
 
-[English · same level](README.en.md#user-content-reading-level-2) · [4.9.3](../4.9.3/README.md#user-content-reading-level-2) · [5.0.0](../../50차/README.md#user-content-reading-level-2)
+[같은 수준 영어로 읽기](README.en.md#user-content-reading-level-2) · [4.9.3](../4.9.3/README.md#user-content-reading-level-2) · [5.0.0](../../50차/README.md#user-content-reading-level-2)
 
 <div id="reading-level-3"></div>
 
@@ -32,7 +32,7 @@
 
 선택한 위치를 유지한 채 인터페이스 언어를 바꾸고 표시 이름을 확인하세요. 비교하기 전에 실행 중인 빌드도 확인합니다.
 
-[English · same level](README.en.md#user-content-reading-level-3) · [4.9.3](../4.9.3/README.md#user-content-reading-level-3) · [5.0.0](../../50차/README.md#user-content-reading-level-3)
+[같은 수준 영어로 읽기](README.en.md#user-content-reading-level-3) · [4.9.3](../4.9.3/README.md#user-content-reading-level-3) · [5.0.0](../../50차/README.md#user-content-reading-level-3)
 
 <div id="reading-level-4"></div>
 
@@ -40,7 +40,7 @@
 
 파일 목록은 이름 번역 데이터, 표시 로직, 달력 구성 파일을 구분합니다. 위젯의 지역 이름과 해당 언어의 번역 항목을 대조하세요.
 
-[English · same level](README.en.md#user-content-reading-level-4) · [4.9.3](../4.9.3/README.md#user-content-reading-level-4) · [5.0.0](../../50차/README.md#user-content-reading-level-4)
+[같은 수준 영어로 읽기](README.en.md#user-content-reading-level-4) · [4.9.3](../4.9.3/README.md#user-content-reading-level-4) · [5.0.0](../../50차/README.md#user-content-reading-level-4)
 
 <div id="reading-level-5"></div>
 
@@ -48,7 +48,7 @@
 
 최종 언어판과 별도 Drive 시험 빌드의 해시는 서로 다릅니다. 지역화 동작을 기록할 때 각각의 빌드 기록과 대조하세요.
 
-[English · same level](README.en.md#user-content-reading-level-5) · [4.9.3](../4.9.3/README.md#user-content-reading-level-5) · [5.0.0](../../50차/README.md#user-content-reading-level-5)
+[같은 수준 영어로 읽기](README.en.md#user-content-reading-level-5) · [4.9.3](../4.9.3/README.md#user-content-reading-level-5) · [5.0.0](../../50차/README.md#user-content-reading-level-5)
 
 ## 빌드 파일 목록
 

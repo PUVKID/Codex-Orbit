@@ -16,7 +16,7 @@
 
 높은 추론 강도를 선택할 때 단계별 이름과 표시를 보고 인접한 단계를 구분할 수 있습니다.
 
-[English · same level](README.en.md#user-content-reading-level-1) · [4.9.2](../4.9.2/README.md#user-content-reading-level-1) · [4.9.4](../4.9.4/README.md#user-content-reading-level-1)
+[같은 수준 영어로 읽기](README.en.md#user-content-reading-level-1) · [4.9.2](../4.9.2/README.md#user-content-reading-level-1) · [4.9.4](../4.9.4/README.md#user-content-reading-level-1)
 
 <div id="reading-level-2"></div>
 
@@ -24,7 +24,7 @@
 
 이 패치는 앱이 추론 강도 이름과 표시를 보여 주는 방식을 바꿉니다. 이름과 아이콘은 화면에 표시되는 설정을 나타냅니다.
 
-[English · same level](README.en.md#user-content-reading-level-2) · [4.9.2](../4.9.2/README.md#user-content-reading-level-2) · [4.9.4](../4.9.4/README.md#user-content-reading-level-2)
+[같은 수준 영어로 읽기](README.en.md#user-content-reading-level-2) · [4.9.2](../4.9.2/README.md#user-content-reading-level-2) · [4.9.4](../4.9.4/README.md#user-content-reading-level-2)
 
 <div id="reading-level-3"></div>
 
@@ -32,7 +32,7 @@
 
 공개 기록의 테스트는 새 사용자 턴 없이 설정을 연속으로 바꾸는 경우를 다룹니다. 각 설정 값과 알림 또는 화면에 나타난 표시를 대조합니다.
 
-[English · same level](README.en.md#user-content-reading-level-3) · [4.9.2](../4.9.2/README.md#user-content-reading-level-3) · [4.9.4](../4.9.4/README.md#user-content-reading-level-3)
+[같은 수준 영어로 읽기](README.en.md#user-content-reading-level-3) · [4.9.2](../4.9.2/README.md#user-content-reading-level-3) · [4.9.4](../4.9.4/README.md#user-content-reading-level-3)
 
 <div id="reading-level-4"></div>
 
@@ -40,7 +40,7 @@
 
 빌드 목록에서 추론 강도 매핑, 알림 서식, UI 시험 파일을 찾을 수 있습니다. 특정 설정을 검토할 때 매핑 값과 실제 화면 표시를 대조하세요.
 
-[English · same level](README.en.md#user-content-reading-level-4) · [4.9.2](../4.9.2/README.md#user-content-reading-level-4) · [4.9.4](../4.9.4/README.md#user-content-reading-level-4)
+[같은 수준 영어로 읽기](README.en.md#user-content-reading-level-4) · [4.9.2](../4.9.2/README.md#user-content-reading-level-4) · [4.9.4](../4.9.4/README.md#user-content-reading-level-4)
 
 <div id="reading-level-5"></div>
 
@@ -48,7 +48,7 @@
 
 이 기록의 테스트 범위는 설정 기록과 화면 표시입니다. 설치 화면을 비교하기 전에 이 릴리스의 체크섬으로 배포 파일을 식별하세요.
 
-[English · same level](README.en.md#user-content-reading-level-5) · [4.9.2](../4.9.2/README.md#user-content-reading-level-5) · [4.9.4](../4.9.4/README.md#user-content-reading-level-5)
+[같은 수준 영어로 읽기](README.en.md#user-content-reading-level-5) · [4.9.2](../4.9.2/README.md#user-content-reading-level-5) · [4.9.4](../4.9.4/README.md#user-content-reading-level-5)
 
 ## 빌드 파일 목록
 

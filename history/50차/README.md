@@ -16,7 +16,7 @@
 
 첫 실행 대시보드에서 잔량, 감시 상태, 최근 활동을 확인하세요. 화면 설정에서 기본 색 조합 10개를 고를 수 있습니다.
 
-[English · same level](README.en.md#user-content-reading-level-1) · [4.9.4](../49차/4.9.4/README.md#user-content-reading-level-1)
+[같은 수준 영어로 읽기](README.en.md#user-content-reading-level-1) · [4.9.4](../49차/4.9.4/README.md#user-content-reading-level-1)
 
 <div id="reading-level-2"></div>
 
@@ -24,7 +24,7 @@
 
 첫 실행 대시보드는 현재 상태와 최근 활동을 한곳에 모았습니다. 궤도 로고와 기본 색 조합은 화면 설정에 해당합니다.
 
-[English · same level](README.en.md#user-content-reading-level-2) · [4.9.4](../49차/4.9.4/README.md#user-content-reading-level-2)
+[같은 수준 영어로 읽기](README.en.md#user-content-reading-level-2) · [4.9.4](../49차/4.9.4/README.md#user-content-reading-level-2)
 
 <div id="reading-level-3"></div>
 
@@ -32,7 +32,7 @@
 
 5.0.0 릴리스를 버전으로 직접 열고 Windows x64 설치 파일이나 단일 실행 파일을 선택하세요. 첫 실행에서 대시보드와 색 조합을 확인합니다.
 
-[English · same level](README.en.md#user-content-reading-level-3) · [4.9.4](../49차/4.9.4/README.md#user-content-reading-level-3)
+[같은 수준 영어로 읽기](README.en.md#user-content-reading-level-3) · [4.9.4](../49차/4.9.4/README.md#user-content-reading-level-3)
 
 <div id="reading-level-4"></div>
 
@@ -40,7 +40,7 @@
 
 빌드 목록은 대시보드, 화면 설정, 달력 자료 로딩 구성 파일을 구분합니다. 공개 기록의 Drive 시험에서는 최종 실행 파일이 두 달의 그림 표본을 메모리에 읽는 것을 관찰했습니다.
 
-[English · same level](README.en.md#user-content-reading-level-4) · [4.9.4](../49차/4.9.4/README.md#user-content-reading-level-4)
+[같은 수준 영어로 읽기](README.en.md#user-content-reading-level-4) · [4.9.4](../49차/4.9.4/README.md#user-content-reading-level-4)
 
 <div id="reading-level-5"></div>
 
@@ -48,7 +48,7 @@
 
 관찰한 표본은 2026년 12월과 2037년 12월 그림입니다. 공개된 관찰 범위는 이 두 표본입니다. 5.0.0 실행 파일은 해당 파일의 공개 체크섬으로 확인하세요.
 
-[English · same level](README.en.md#user-content-reading-level-5) · [4.9.4](../49차/4.9.4/README.md#user-content-reading-level-5)
+[같은 수준 영어로 읽기](README.en.md#user-content-reading-level-5) · [4.9.4](../49차/4.9.4/README.md#user-content-reading-level-5)
 
 ## 빌드 파일 목록
 
