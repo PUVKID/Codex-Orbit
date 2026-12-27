@@ -14,7 +14,7 @@ Revision 10 measures the available notification area, shortens chat titles only 
 
 Read the title shown in the card. If it is shortened, use the tooltip or details view to read the original.
 
-[같은 수준의 한국어 설명](../../history/10차/README.md#user-content-reading-level-1) · [Next: 11](round11.md#user-content-reading-level-1)
+[같은 수준의 한국어 설명](../../history/10차/README.md#user-content-reading-level-1) · [Next: 11](round11.md#user-content-reading-level-1) · [Previous: 9](round9.md#user-content-reading-level-1)
 
 <div id="reading-level-2"></div>
 
@@ -24,7 +24,7 @@ Read the title shown in the card. If it is shortened, use the tooltip or details
 
 The layout checks available width and height. A shorter line in one window can still fit in a larger window without truncation.
 
-[같은 수준의 한국어 설명](../../history/10차/README.md#user-content-reading-level-2) · [Next: 11](round11.md#user-content-reading-level-2)
+[같은 수준의 한국어 설명](../../history/10차/README.md#user-content-reading-level-2) · [Next: 11](round11.md#user-content-reading-level-2) · [Previous: 9](round9.md#user-content-reading-level-2)
 
 <div id="reading-level-3"></div>
 
@@ -34,7 +34,7 @@ The layout checks available width and height. A shorter line in one window can s
 
 Open a notice with a long title at different available sizes. If the card shortens it, compare the tooltip or detail with the original string.
 
-[같은 수준의 한국어 설명](../../history/10차/README.md#user-content-reading-level-3) · [Next: 11](round11.md#user-content-reading-level-3)
+[같은 수준의 한국어 설명](../../history/10차/README.md#user-content-reading-level-3) · [Next: 11](round11.md#user-content-reading-level-3) · [Previous: 9](round9.md#user-content-reading-level-3)
 
 <div id="reading-level-4"></div>
 
@@ -44,7 +44,7 @@ Open a notice with a long title at different available sizes. If the card shorte
 
 After a setting change, the previous watcher must finish before the next watcher starts with the final settings. Review this separately from text measurement.
 
-[같은 수준의 한국어 설명](../../history/10차/README.md#user-content-reading-level-4) · [Next: 11](round11.md#user-content-reading-level-4)
+[같은 수준의 한국어 설명](../../history/10차/README.md#user-content-reading-level-4) · [Next: 11](round11.md#user-content-reading-level-4) · [Previous: 9](round9.md#user-content-reading-level-4)
 
 <div id="reading-level-5"></div>
 
@@ -54,4 +54,4 @@ After a setting change, the previous watcher must finish before the next watcher
 
 The history folder preserves the public source. A reproduction also needs dependencies and matching assets. The archive distinguishes a source review, a display check and observation of a packaged executable.
 
-[같은 수준의 한국어 설명](../../history/10차/README.md#user-content-reading-level-5) · [Next: 11](round11.md#user-content-reading-level-5)
+[같은 수준의 한국어 설명](../../history/10차/README.md#user-content-reading-level-5) · [Next: 11](round11.md#user-content-reading-level-5) · [Previous: 9](round9.md#user-content-reading-level-5)
