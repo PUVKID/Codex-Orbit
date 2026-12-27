@@ -14,7 +14,7 @@ Revision 24 adjusts the separate ring mesh and camera matrix, and revisits how t
 
 The desktop widget places the drawn object and weather information in different areas. The ring is part of the 3D depiction.
 
-[같은 수준의 한국어 설명](../../history/24차/README.md#user-content-reading-level-1) · [Previous: 23](round23.md#user-content-reading-level-1) · [Later guide: 29](round29.md#user-content-reading-level-1)
+[같은 수준의 한국어 설명](../../history/24차/README.md#user-content-reading-level-1) · [Previous: 23](round23.md#user-content-reading-level-1) · [Next: 25](round25.md#user-content-reading-level-1)
 
 <div id="reading-level-2"></div>
 
@@ -24,7 +24,7 @@ The desktop widget places the drawn object and weather information in different 
 
 The mesh and camera determine how the shape is rendered. Qt calculates the available screen areas for the artwork and weather controls.
 
-[같은 수준의 한국어 설명](../../history/24차/README.md#user-content-reading-level-2) · [Previous: 23](round23.md#user-content-reading-level-2) · [Later guide: 29](round29.md#user-content-reading-level-2)
+[같은 수준의 한국어 설명](../../history/24차/README.md#user-content-reading-level-2) · [Previous: 23](round23.md#user-content-reading-level-2) · [Next: 25](round25.md#user-content-reading-level-2)
 
 <div id="reading-level-3"></div>
 
@@ -34,7 +34,7 @@ The mesh and camera determine how the shape is rendered. Qt calculates the avail
 
 Inspect the appearance of the ring from the chosen camera and check whether the weather and artwork fit their assigned areas. A geometry change and a layout change can affect different components.
 
-[같은 수준의 한국어 설명](../../history/24차/README.md#user-content-reading-level-3) · [Previous: 23](round23.md#user-content-reading-level-3) · [Later guide: 29](round29.md#user-content-reading-level-3)
+[같은 수준의 한국어 설명](../../history/24차/README.md#user-content-reading-level-3) · [Previous: 23](round23.md#user-content-reading-level-3) · [Next: 25](round25.md#user-content-reading-level-3)
 
 <div id="reading-level-4"></div>
 
@@ -44,7 +44,7 @@ Inspect the appearance of the ring from the chosen camera and check whether the 
 
 Read the scene and camera changes alongside the widget geometry. The archive describes how the ring is drawn independently of where Qt places the image.
 
-[같은 수준의 한국어 설명](../../history/24차/README.md#user-content-reading-level-4) · [Previous: 23](round23.md#user-content-reading-level-4) · [Later guide: 29](round29.md#user-content-reading-level-4)
+[같은 수준의 한국어 설명](../../history/24차/README.md#user-content-reading-level-4) · [Previous: 23](round23.md#user-content-reading-level-4) · [Next: 25](round25.md#user-content-reading-level-4)
 
 <div id="reading-level-5"></div>
 
@@ -54,4 +54,4 @@ Read the scene and camera changes alongside the widget geometry. The archive des
 
 Use the preceding-version comparison to identify actual mesh, view and layout changes. Those source changes do not provide a measured rendering speed or screen-coverage guarantee.
 
-[같은 수준의 한국어 설명](../../history/24차/README.md#user-content-reading-level-5) · [Previous: 23](round23.md#user-content-reading-level-5) · [Later guide: 29](round29.md#user-content-reading-level-5)
+[같은 수준의 한국어 설명](../../history/24차/README.md#user-content-reading-level-5) · [Previous: 23](round23.md#user-content-reading-level-5) · [Next: 25](round25.md#user-content-reading-level-5)

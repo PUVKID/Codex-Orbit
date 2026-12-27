@@ -16,7 +16,7 @@
 
 The calendar shows the date subject. The observatory shows the ring, model core, effort particles and explicitly observed work states. The history and usage panels remain available.
 
-[같은 수준의 한국어 설명](../../history/29차/README.md#user-content-reading-level-1) · [Earlier guide: 24](round24.md#user-content-reading-level-1) · [Next: 30](round30.md#user-content-reading-level-1)
+[같은 수준의 한국어 설명](../../history/29차/README.md#user-content-reading-level-1) · [Previous: 28](round28.md#user-content-reading-level-1) · [Next: 30](round30.md#user-content-reading-level-1)
 
 <div id="reading-level-2"></div>
 
@@ -26,7 +26,7 @@ The calendar shows the date subject. The observatory shows the ring, model core,
 
 The scene maps recorded values to graphical parts. The usage vessel represents the observed usage ratio. A work-state satellite represents an explicit state in the observations.
 
-[같은 수준의 한국어 설명](../../history/29차/README.md#user-content-reading-level-2) · [Earlier guide: 24](round24.md#user-content-reading-level-2) · [Next: 30](round30.md#user-content-reading-level-2)
+[같은 수준의 한국어 설명](../../history/29차/README.md#user-content-reading-level-2) · [Previous: 28](round28.md#user-content-reading-level-2) · [Next: 30](round30.md#user-content-reading-level-2)
 
 <div id="reading-level-3"></div>
 
@@ -36,7 +36,7 @@ The scene maps recorded values to graphical parts. The usage vessel represents t
 
 Compare the highlighted work state with the corresponding record, and confirm the displayed usage ratio. Use pin and archive controls to keep or file selected notices.
 
-[같은 수준의 한국어 설명](../../history/29차/README.md#user-content-reading-level-3) · [Earlier guide: 24](round24.md#user-content-reading-level-3) · [Next: 30](round30.md#user-content-reading-level-3)
+[같은 수준의 한국어 설명](../../history/29차/README.md#user-content-reading-level-3) · [Previous: 28](round28.md#user-content-reading-level-3) · [Next: 30](round30.md#user-content-reading-level-3)
 
 <div id="reading-level-4"></div>
 
@@ -46,7 +46,7 @@ Compare the highlighted work state with the corresponding record, and confirm th
 
 The observatory renders mesh components, while the history view presents stored records. The release describes checksum verification for official update files.
 
-[같은 수준의 한국어 설명](../../history/29차/README.md#user-content-reading-level-4) · [Earlier guide: 24](round24.md#user-content-reading-level-4) · [Next: 30](round30.md#user-content-reading-level-4)
+[같은 수준의 한국어 설명](../../history/29차/README.md#user-content-reading-level-4) · [Previous: 28](round28.md#user-content-reading-level-4) · [Next: 30](round30.md#user-content-reading-level-4)
 
 <div id="reading-level-5"></div>
 
@@ -56,4 +56,4 @@ The observatory renders mesh components, while the history view presents stored 
 
 The release lists 458 development checks with one skip and 185 public checks with zero skips. It does not establish fixed 240 fps or an exact remaining token count. The calendar and its 888 monthly themes remain in the product.
 
-[같은 수준의 한국어 설명](../../history/29차/README.md#user-content-reading-level-5) · [Earlier guide: 24](round24.md#user-content-reading-level-5) · [Next: 30](round30.md#user-content-reading-level-5)
+[같은 수준의 한국어 설명](../../history/29차/README.md#user-content-reading-level-5) · [Previous: 28](round28.md#user-content-reading-level-5) · [Next: 30](round30.md#user-content-reading-level-5)
